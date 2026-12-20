@@ -12,7 +12,6 @@
   import { useThreadSidebar } from '#lib/features/sidebar/thread-sidebar.svelte.js';
   import { i18n } from '#lib/i18n.js';
   import type { ThreadUnread } from '#lib/rooms/thread-roots.svelte.js';
-  import { preferences } from '#lib/settings/preferences.svelte.js';
   import { formatMessageTimestamp } from '#lib/ui/date-time.js';
   import Avatar from '#lib/ui/primitives/Avatar.svelte';
   import { formatUnreadCount } from '#lib/ui/primitives/unread-badge.js';
@@ -164,7 +163,7 @@
       {#if unreadState.replies > 0}
         <span class="thread-unread-count">
           <span aria-hidden="true">
-            {formatUnreadCount(unreadState.replies, preferences.showEasterEggs)}
+            {formatUnreadCount(unreadState.replies)}
           </span>
           <span class="screen-reader-only">
             {i18n.t('timeline.threadUnreadReplies', { count: unreadState.replies })}

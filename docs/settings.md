@@ -102,7 +102,6 @@ accepts the same settings except those marked deployment only.
 - `restoreLastRoom` (Restore last viewed room): `true` or `false`. Default `true`.
 - `showUnreadCounts` (Show counts on quiet rooms): `true` or `false`. Default `false`.
 - `badgeCountDMsOnly` (Show counts on quiet direct messages): `true` or `false`. Default `true`.
-- `showEasterEggs` (Show :3 instead of 1k+ on huge counts): `true` or `false`. Default `true`.
 - `showPingCounts` (Show counts on mentions): `true` or `false`. Default `true`.
 - `showUnreadDots` (Show dots on rooms with unread messages but no mention): `true` or `false`. Default `true`.
 - `uniformIcons` (Fill transparent room icons): `true` or `false`. Default `false`.

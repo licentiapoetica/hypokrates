@@ -363,7 +363,6 @@ const SETTINGS = {
   showSearch: toggle(false, { account: true }),
   showUnreadCounts: toggle(false, { account: true }),
   badgeCountDMsOnly: toggle(true, { account: true }),
-  showEasterEggs: toggle(true, { account: true }),
   showPingCounts: toggle(true, { account: true }),
   showUnreadDots: toggle(true, { account: true }),
   uniformIcons: toggle(false, { account: true }),

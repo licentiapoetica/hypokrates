@@ -64,15 +64,13 @@ test('counts stop spelling themselves out past a thousand', () => {
   expect(formatUnreadCount(999)).toBe('999');
   expect(formatUnreadCount(1000)).toBe('1k');
   expect(formatUnreadCount(1001)).toBe('1k+');
-  expect(formatUnreadCount(1001, true)).toBe(':3');
-  expect(formatUnreadCount(1000, true)).toBe('1k');
 });
 
 test('a count missing events after the read receipt reads as a lower bound', () => {
   const on = { ...off, showUnreadCounts: true };
   expect(resolveUnreadBadge({ unread: 3, highlight: 0, partial: true }, on)?.partial).toBe(true);
-  expect(formatUnreadCount(3, false, true)).toBe('3+');
-  expect(formatUnreadCount(1001, false, true)).toBe('1k+');
+  expect(formatUnreadCount(3, true)).toBe('3+');
+  expect(formatUnreadCount(1001, true)).toBe('1k+');
 });
 
 test('a room whose ordinary messages notify is always counted, and counted loudly', () => {

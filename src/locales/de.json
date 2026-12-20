@@ -2270,7 +2270,6 @@
     "showDmTopics": "Themen in Direktnachrichten anzeigen",
     "renderProfileColorsHint": "Farben, die von Personen für ihren Namen im Profil gewählt wurden. Falls deaktiviert, wird stattdessen die Raum- oder Rollenfarbe angezeigt.",
     "showDmTopicsHint": "In überbrückten Konversationen gibt es häufig weitere Details im Raumthema. Falls deaktiviert, wird stattdessen der Status des Kontakts angezeigt.",
-    "showEasterEggs": "Bei großen Anzahlen :3 statt 1k+ anzeigen",
     "timeZoneHint": "Nachrichtenzeiten werden in dieser Zeitzone angezeigt. Nützlich, falls dein Browser deine echte Zeitzone nicht freigibt.",
     "spacingNone": "Keiner",
     "groupMembersByPresence": "Mitglieder nach Präsenz gruppieren",

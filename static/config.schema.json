@@ -675,11 +675,6 @@
           "type": "boolean",
           "default": true
         },
-        "showEasterEggs": {
-          "title": "Show :3 instead of 1k+ on huge counts",
-          "type": "boolean",
-          "default": true
-        },
         "showPingCounts": {
           "title": "Show counts on mentions",
           "type": "boolean",
@@ -2478,11 +2473,6 @@
         },
         "badgeCountDMsOnly": {
           "title": "Show counts on quiet direct messages",
-          "type": "boolean",
-          "default": true
-        },
-        "showEasterEggs": {
-          "title": "Show :3 instead of 1k+ on huge counts",
           "type": "boolean",
           "default": true
         },

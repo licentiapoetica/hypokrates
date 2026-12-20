@@ -2422,7 +2422,6 @@
     "spacingNone": "无",
     "renderProfileColorsHint": "用户在个人资料中为其名称所选的颜色。若此功能关闭，名称将显示为所在房间或角色的对应颜色。",
     "showDmTopicsHint": "跨平台互通的聊天往往会在话题中包含额外信息。若将其关闭，该行则会显示联系人的状态。",
-    "showEasterEggs": "当数值极大时，显示“:3”而非“1k+”",
     "timeZone": "时区",
     "minimizeToTray": "最小化到托盘",
     "webRtcIpPolicyDefault": "自动",
