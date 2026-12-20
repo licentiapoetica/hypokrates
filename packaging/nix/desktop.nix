@@ -95,14 +95,14 @@ stdenv.mkDerivation (finalAttrs: {
 
     codesign --force --sign - $out/Applications/Hypokrates.app
 
-    makeWrapper $out/Applications/Hypokrates.app/Contents/MacOS/Hypokrates $out/bin/sable
+    makeWrapper $out/Applications/Hypokrates.app/Contents/MacOS/Hypokrates $out/bin/hypokrates
   ''
   + lib.optionalString stdenv.hostPlatform.isLinux ''
     mkdir -p $out/share/sable
     cp -r electron/release/linux*-unpacked/resources/. $out/share/sable
     echo nix > $out/share/sable/package-type
 
-    makeWrapper ${lib.getExe electron} $out/bin/sable \
+    makeWrapper ${lib.getExe electron} $out/bin/hypokrates \
       --add-flags $out/share/sable/app.asar \
       --set-default ELECTRON_FORCE_IS_PACKAGED 1
 
@@ -125,6 +125,6 @@ stdenv.mkDerivation (finalAttrs: {
       "aarch64-linux"
       "aarch64-darwin"
     ];
-    mainProgram = "sable";
+    mainProgram = "hypokrates";
   };
 })

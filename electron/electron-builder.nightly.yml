@@ -9,8 +9,8 @@ protocols:
       - io.github.licentiapoetica.hypokrates.next
       - matrix
 linux:
-  executableName: sable-nightly
+  executableName: hypokrates-nightly
 deb:
-  packageName: sable-nightly
+  packageName: hypokrates-nightly
 rpm:
-  packageName: sable-nightly
+  packageName: hypokrates-nightly

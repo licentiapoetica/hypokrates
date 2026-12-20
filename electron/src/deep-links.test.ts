@@ -43,7 +43,7 @@ test('extracts OIDC and SSO callbacks from argv', () => {
   ];
   expect(
     deepLinksIn(
-      ['/opt/Hypokrates Nightly/sable-nightly', '--flag', ...callbacks],
+      ['/opt/Hypokrates Nightly/hypokrates-nightly', '--flag', ...callbacks],
       deepLinkSchemes('io.github.licentiapoetica.hypokrates.next.nightly')
     )
   ).toEqual(callbacks);

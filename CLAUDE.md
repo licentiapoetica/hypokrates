@@ -17,16 +17,17 @@ The internal `sable` names (crates, `sable-app:`, `sable:*` messages, CSS hooks)
 
 `.mise/config.toml` has the full task list. Without mise, run these directly:
 
-| Task               | Command                                                       |
-| ------------------ | ------------------------------------------------------------- |
-| Run in the browser | `pnpm dev` (builds the WASM core first)                       |
-| Rebuild the core   | `pnpm wasm:dev`                                               |
-| Frontend tests     | `pnpm exec vitest run --project node --project happy-dom`     |
-| Script tests       | `node --test scripts/lib/*.test.mjs scripts/build/*.test.mjs` |
-| Type check         | `pnpm check`                                                  |
-| Lint and format    | `pnpm lint`, `pnpm stylelint`, `pnpm fmt`, `cargo fmt --all`  |
-| Rust tests         | `cargo test --locked -p sable-core -p sable-model`            |
-| Desktop app        | `pnpm --dir electron start`                                   |
+| Task                    | Command                                                                                                                             |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Run in the browser      | `pnpm dev` (builds the WASM core first)                                                                                             |
+| Rebuild the core        | `pnpm wasm:dev`                                                                                                                     |
+| Frontend tests          | `pnpm exec vitest run --project node --project happy-dom`                                                                           |
+| Script tests            | `node --test scripts/lib/*.test.mjs scripts/build/*.test.mjs`                                                                       |
+| Type check              | `pnpm check`                                                                                                                        |
+| Lint and format         | `pnpm lint`, `pnpm stylelint`, `pnpm fmt`, `cargo fmt --all`                                                                        |
+| Rust tests              | `cargo test --locked -p sable-core -p sable-model`                                                                                  |
+| Desktop app             | `pnpm --dir electron start`                                                                                                         |
+| Package the desktop app | `pnpm build`, then `pnpm --dir electron package --linux AppImage`, both with `SABLE_BUILD_FLAVOR=stable` and `VITE_APP_VERSION` set |
 
 - `sable-core` takes minutes to compile and has used over 10 GB of memory. Limit jobs with `-j`,
   and add `--config profile.dev.debug=false` to use less. It refuses to build at `opt-level = 0`.
@@ -68,10 +69,9 @@ The internal `sable` names (crates, `sable-app:`, `sable:*` messages, CSS hooks)
 
 ## Known test failures
 
-These failed when the fork was made. Don't mistake them for regressions:
+These also fail on the original Sable code. Don't mistake them for regressions:
 
 - `MediaContent.svelte.test.ts`: "a video the platform cannot decode offers a download instead".
-  It also fails on the original code.
 - `sable-core`: `large_cached_photos_do_not_replace_plain_thumbnails`,
   `sticker_previews_prefer_the_persisted_thumbnail_over_the_original` and `a_knock_alerts_like_a_join`.
 

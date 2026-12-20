@@ -109,7 +109,7 @@ test.each([
   mocks.app.getVersion = () => version;
   const fetch = vi.fn().mockResolvedValue({
     ok: true,
-    text: () => Promise.resolve('version: 2.1.0\nfiles:\n  - url: sable.AppImage\n'),
+    text: () => Promise.resolve('version: 2.1.0\nfiles:\n  - url: hypokrates.AppImage\n'),
   });
   vi.stubGlobal('fetch', fetch);
   const updater = await import('./updater');

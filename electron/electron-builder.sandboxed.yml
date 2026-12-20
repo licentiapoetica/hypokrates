@@ -10,7 +10,7 @@ electronDownload:
 publish: null
 forceCodeSigning: true
 mac:
-  artifactName: sable-sandboxed-${version}-${arch}.${ext}
+  artifactName: hypokrates-sandboxed-${version}-${arch}.${ext}
   identity: NXLJ6G3CP7
   type: distribution
   hardenedRuntime: true

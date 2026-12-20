@@ -683,6 +683,8 @@ function createWindow(): BrowserWindow {
     minHeight: Math.min(MIN_HEIGHT, workArea.height),
     show: false,
     autoHideMenuBar: true,
+    // Wayland otherwise takes it from a desktop entry, which an AppImage does not install.
+    ...(isFreedesktop && { icon: trayIconPath() }),
     ...(settings.customTitleBar &&
       (process.platform === 'darwin' ? { titleBarStyle: 'hidden' } : { frame: false })),
     webPreferences: {

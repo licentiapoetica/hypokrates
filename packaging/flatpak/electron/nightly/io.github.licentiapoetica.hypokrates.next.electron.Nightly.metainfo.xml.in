@@ -5,16 +5,16 @@
   <name>Hypokrates Nightly</name>
   <summary>Chat over the Matrix network</summary>
 
-  <developer id="moe.sable">
+  <developer id="io.github.licentiapoetica">
     <name>Hypokrates Maintainers</name>
   </developer>
 
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>AGPL-3.0-or-later</project_license>
 
-  <url type="homepage">https://sable.moe</url>
-  <url type="bugtracker">https://git.sable.moe/SableClient/sable-next/issues</url>
-  <url type="vcs-browser">https://git.sable.moe/SableClient/sable-next</url>
+  <url type="homepage">https://github.com/licentiapoetica/hypokrates</url>
+  <url type="bugtracker">https://github.com/licentiapoetica/hypokrates/issues</url>
+  <url type="vcs-browser">https://github.com/licentiapoetica/hypokrates</url>
 
   <branding>
     <color type="primary" scheme_preference="light">#b9abfa</color>
@@ -51,16 +51,9 @@
 
   <launchable type="desktop-id">io.github.licentiapoetica.hypokrates.next.electron.Nightly.desktop</launchable>
 
-  <screenshots>
-    <screenshot type="default">
-      <image>https://raw.githubusercontent.com/SableClient/Hypokrates/dev/docs/screenshots/timeline.png</image>
-      <caption>Catching up on a room timeline</caption>
-    </screenshot>
-  </screenshots>
-
   <releases>
     <release version="@VERSION@" date="@DATE@">
-      <url type="details">https://git.sable.moe/SableClient/sable-next/releases</url>
+      <url type="details">https://github.com/licentiapoetica/hypokrates/releases</url>
       <description>
         <p>Nightly build from the main branch</p>
       </description>

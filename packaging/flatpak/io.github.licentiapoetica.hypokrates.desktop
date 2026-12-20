@@ -2,10 +2,10 @@
 Type=Application
 Name=Hypokrates
 Comment=Chat over the Matrix network
-Exec=sable %U
+Exec=hypokrates %U
 Icon=io.github.licentiapoetica.hypokrates
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
 Keywords=Matrix;
 StartupWMClass=io.github.licentiapoetica.hypokrates
-MimeType=x-scheme-handler/matrix;x-scheme-handler/sable;x-scheme-handler/io.github.licentiapoetica.hypokrates;
+MimeType=x-scheme-handler/matrix;x-scheme-handler/hypokrates;x-scheme-handler/io.github.licentiapoetica.hypokrates;

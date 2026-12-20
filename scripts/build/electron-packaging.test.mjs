@@ -52,7 +52,7 @@ for (const flavor of ['stable', 'nightly']) {
       assert.ok(!args.includes(otherHook));
       assert.ok(args.includes('--after-remove'));
 
-      const executable = flavor === 'stable' ? 'sable' : 'sable-nightly';
+      const executable = flavor === 'stable' ? 'hypokrates' : 'hypokrates-nightly';
       const product = flavor === 'stable' ? 'Hypokrates' : 'Hypokrates Nightly';
       const desktopName =
         flavor === 'stable'

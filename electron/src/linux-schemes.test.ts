@@ -54,7 +54,7 @@ test('Linux registers the renamed AppImage with the nightly callback scheme', as
 
 test('launching after an executable rename rewrites a stale handler', async () => {
   vi.stubEnv('APPIMAGE', '/home/user/Hypokrates Nightly.AppImage');
-  mocks.readFile.mockResolvedValue('Name=Hypokrates\nExec="/home/user/sable.AppImage" %u\n');
+  mocks.readFile.mockResolvedValue('Name=Hypokrates\nExec="/home/user/hypokrates.AppImage" %u\n');
   await claimSchemes('/data/applications', 'io.github.licentiapoetica.hypokrates.next.nightly', [
     'io.github.licentiapoetica.hypokrates.next',
   ]);

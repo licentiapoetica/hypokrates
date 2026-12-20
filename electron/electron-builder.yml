@@ -34,7 +34,7 @@ publish:
   url: https://updates.invalid/${channel}
 
 mac:
-  artifactName: sable-${version}-${arch}.${ext}
+  artifactName: hypokrates-${version}-${arch}.${ext}
   category: public.app-category.social-networking
   icon: ../src-tauri/icons/icon.icns
   minimumSystemVersion: '12.0'
@@ -55,7 +55,7 @@ dmg:
   background: ../src-tauri/icons/installer/dmg-background.png
 
 win:
-  artifactName: sable-${version}-${arch}.${ext}
+  artifactName: hypokrates-${version}-${arch}.${ext}
   icon: ../src-tauri/icons/icon.ico
   target:
     - nsis
@@ -69,8 +69,8 @@ nsis:
 
 linux:
   maintainer: licentiapoetica
-  artifactName: sable-${version}-${arch}.${ext}
-  executableName: sable
+  artifactName: hypokrates-${version}-${arch}.${ext}
+  executableName: hypokrates
   syncDesktopName: true
   icon: ../src-tauri/icons/icon.png
   category: Network;InstantMessaging
@@ -83,7 +83,7 @@ linux:
 # Chromium loads libpulse at runtime and falls back to bare ALSA without it.
 # These lists replace electron-builder's defaults, which are repeated here.
 deb:
-  packageName: sable
+  packageName: hypokrates
   depends:
     - libgtk-3-0
     - libnotify4
@@ -96,7 +96,7 @@ deb:
     - libsecret-1-0
     - libpulse0
 rpm:
-  packageName: sable
+  packageName: hypokrates
   depends:
     - gtk3
     - libnotify
