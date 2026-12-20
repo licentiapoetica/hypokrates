@@ -1,0 +1,20 @@
+[package]
+name = "audiofox-showcases"
+description = "Library examples and reference implementations."
+publish = false
+
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+readme.workspace = true
+repository.workspace = true
+license-file.workspace = true
+
+[dependencies]
+audiofox = { workspace = true }
+crossterm = "0.29.0"
+ratatui = "0.30.2"
+
+[lints]
+workspace = true

@@ -1,0 +1,109 @@
+appId: io.github.licentiapoetica.hypokrates.next.electron
+productName: Hypokrates
+copyright: Copyright © SableClient contributors and Hypokrates contributors
+
+directories:
+  output: release
+
+files:
+  - dist/**/*
+  - '!dist/**/*.map'
+  - '!dist/**/*.pdb'
+  - package.json
+  - '!node_modules/**/*'
+asarUnpack:
+  - dist/*.node
+extraResources:
+  - from: ../dist
+    to: dist
+    filter:
+      - '**/*'
+      - '!**/*.map'
+      - '!**/sable_wasm_bg-*.wasm'
+  - from: ../src-tauri/icons/icon.png
+    to: sable-tray.png
+  - from: ../src-tauri/icons/icon.ico
+    to: sable-tray.ico
+
+npmRebuild: false
+afterPack: ./after-pack.mjs
+# Generate metadata here; CI uploads it to Forgejo.
+publish:
+  provider: generic
+  # The app sets its feed from VITE_UPDATE_FEED at run time, so this is never contacted.
+  url: https://updates.invalid/${channel}
+
+mac:
+  artifactName: sable-${version}-${arch}.${ext}
+  category: public.app-category.social-networking
+  icon: ../src-tauri/icons/icon.icns
+  minimumSystemVersion: '12.0'
+  target:
+    - dmg
+    - zip
+  # Not '-': 26.15.3 signs with any keychain certificate whose name has a dash.
+  identity: null
+  hardenedRuntime: false
+  entitlements: entitlements.mac.plist
+  entitlementsInherit: entitlements.mac.plist
+  extendInfo:
+    NSCameraUsageDescription: Hypokrates needs camera access for video calls, photos and videos.
+    NSMicrophoneUsageDescription: Hypokrates needs microphone access for calls and videos.
+    NSAudioCaptureUsageDescription: Hypokrates captures system audio when sharing your screen with sound.
+    NSLocalNetworkUsageDescription: Hypokrates connects to homeservers and call servers on your local network.
+dmg:
+  background: ../src-tauri/icons/installer/dmg-background.png
+
+win:
+  artifactName: sable-${version}-${arch}.${ext}
+  icon: ../src-tauri/icons/icon.ico
+  target:
+    - nsis
+    - msi
+nsis:
+  oneClick: false
+  installerIcon: ../src-tauri/icons/icon.ico
+  uninstallerIcon: ../src-tauri/icons/icon.ico
+  installerHeader: ../src-tauri/icons/installer/nsis-header.bmp
+  installerSidebar: ../src-tauri/icons/installer/nsis-sidebar.bmp
+
+linux:
+  maintainer: licentiapoetica
+  artifactName: sable-${version}-${arch}.${ext}
+  executableName: sable
+  syncDesktopName: true
+  icon: ../src-tauri/icons/icon.png
+  category: Network;InstantMessaging
+  target:
+    - deb
+    - rpm
+    - AppImage
+    - tar.gz
+
+# Chromium loads libpulse at runtime and falls back to bare ALSA without it.
+# These lists replace electron-builder's defaults, which are repeated here.
+deb:
+  packageName: sable
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0
+    - libpulse0
+rpm:
+  packageName: sable
+  depends:
+    - gtk3
+    - libnotify
+    - nss
+    - libXScrnSaver
+    - (libXtst or libXtst6)
+    - xdg-utils
+    - at-spi2-core
+    - (libuuid or libuuid1)
+    - (pulseaudio-libs or libpulse0)

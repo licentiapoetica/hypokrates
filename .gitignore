@@ -1,0 +1,75 @@
+dist
+electron/release
+coverage
+node_modules
+.svelte-kit
+
+# WASM build output (`mise run wasm:build`)
+src/generated/wasm/
+src/generated/wasm-e2e/
+
+.DS_Store
+Thumbs.db
+.idea
+*.code-workspace
+.env
+
+.dev.vars*
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfbackend
+!*.tfbackend.example
+crash.log
+
+.lh
+
+# Tauri
+/target/
+dist-js
+
+# Gradle / Android build artifacts
+**/android/build/
+**/android/.tauri/
+**/android/.gradle/
+**/.gradle/
+
+# Tauri Android build outputs
+src-tauri/gen/android/app/build/
+# Tauri Apple outputs
+src-tauri/gen/apple/*
+!src-tauri/gen/apple/PrivacyInfo.xcprivacy
+# Tauri Android release keystore
+*.jks
+
+# ESLint cache
+.eslintcache
+
+# Worktrees
+.worktrees
+
+.vscode/bookmarks.json
+
+# Test output
+/test-results
+/.vitest
+/playwright-report
+/blob-report
+/tests/e2e/.auth
+
+# Local mise overrides
+mise.local.toml
+mise.local.lock
+
+# direnv
+.envrc
+.direnv
+
+storybook-static
+
+# cargo-mutants output
+mutants.out/
+mutants.out.old/
+.storybook/storybook.lock

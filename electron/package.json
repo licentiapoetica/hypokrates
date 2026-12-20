@@ -1,0 +1,36 @@
+{
+  "name": "@sable/electron",
+  "productName": "Hypokrates",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "description": "Hypokrates, a Matrix client.",
+  "author": "licentiapoetica",
+  "homepage": "https://github.com/licentiapoetica/hypokrates",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/licentiapoetica/hypokrates.git",
+    "directory": "electron"
+  },
+  "desktopName": "io.github.licentiapoetica.hypokrates.desktop",
+  "type": "module",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "pnpm --dir .. build && node build.mjs && electron .",
+    "check": "tsc -p tsconfig.json",
+    "package": "node package.mjs"
+  },
+  "optionalDependencies": {
+    "@vencord/venmic": "7.2.5"
+  },
+  "devDependencies": {
+    "@sentry/electron": "8.5.0",
+    "@types/node": "26.6.12",
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0",
+    "electron-updater": "6.8.11",
+    "esbuild": "0.28.2",
+    "typescript": "^6.0.3"
+  }
+}

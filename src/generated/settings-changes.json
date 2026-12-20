@@ -1,0 +1,34 @@
+{
+  "upcoming": {
+    "added": [
+      "nameColorsEverywhere",
+      "keepEmojiSheetOpen",
+      "streamerMode",
+      "streamerModeAuto",
+      "streamerHidePersonalInfo",
+      "streamerNotifications",
+      "streamerMuteSounds",
+      "appLock",
+      "appLockGrace",
+      "confirmExternalLinks"
+    ],
+    "changed": []
+  },
+  "v26.12.3": {
+    "added": [
+      "confirmCallSwitch",
+      "messageLongSwipeAction",
+      "messageSwipeEndAction",
+      "messageLongSwipeEndAction",
+      "doubleTapAction"
+    ],
+    "changed": []
+  },
+  "v26.12.2": {
+    "added": [
+      "inputMode",
+      "compactEmbeds"
+    ],
+    "changed": []
+  }
+}

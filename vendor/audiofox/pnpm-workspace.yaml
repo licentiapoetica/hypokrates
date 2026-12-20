@@ -1,0 +1,3 @@
+packages:
+  - 'showcases/references/node'
+  - 'bindings/node'

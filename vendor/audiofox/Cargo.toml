@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["bindings/node", "core", "showcases"]
+
+[workspace.package]
+version = "1.1.0"
+authors = ["foxberries"]
+edition = "2024"
+rust-version = "1.88.0"
+readme = "README.md"
+repository = "https://codeberg.org/foxberries/audiofox"
+license = "GPL-2.0-or-later WITH Classpath-exception-2.0"
+license-file = "LICENSE.md"
+
+[workspace.dependencies]
+audiofox = { path = "core" }
+
+[workspace.lints.clippy]
+incompatible_msrv = "deny"
+nursery = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+# We have to do quite a bit of casts, all of which are OK
+cast_possible_truncation = "allow"
+cast_precision_loss = "allow"
+cast_ptr_alignment = "allow"
+cast_sign_loss = "allow"
+
+# Style / false positives
+collapsible_if = "allow"
+doc_markdown = "allow"
+similar_names = "allow"
+struct_field_names = "allow"

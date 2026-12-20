@@ -1,0 +1,16 @@
+extends: file:./electron-builder.yml
+productName: Hypokrates Nightly
+extraMetadata:
+  productName: Hypokrates Nightly
+  desktopName: io.github.licentiapoetica.hypokrates.next.electron.Nightly.desktop
+protocols:
+  - name: Hypokrates Nightly
+    schemes:
+      - io.github.licentiapoetica.hypokrates.next
+      - matrix
+linux:
+  executableName: sable-nightly
+deb:
+  packageName: sable-nightly
+rpm:
+  packageName: sable-nightly

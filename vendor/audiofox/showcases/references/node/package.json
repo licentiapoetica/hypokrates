@@ -1,0 +1,21 @@
+{
+  "name": "screenshare-with-audiofox",
+  "version": "1.1.0",
+  "description": "Reference implementation of app-isolated screenshare with Audiofox!",
+  "license": "GPL-2.0-or-later OR Apache-2.0",
+  "author": "foxberries",
+  "main": "main/app.js",
+  "type": "module",
+  "scripts": {
+    "demo": "npm install && cd ../../../bindings/node/ && npm install && npm run build && cd ../../showcases/references/node/ && electron main/app.js",
+    "pdemo": "pnpm install && cd ../../../bindings/node/ && pnpm install && pnpm run build && cd ../../showcases/references/node/ && electron main/app.js",
+    "start": "cd ../../../bindings/node/ && pnpm run build && cd ../../showcases/references/node/ && electron main/app.js"
+  },
+  "dependencies": {
+    "audiofox": "../../../bindings/node"
+  },
+  "devDependencies": {
+    "electron": "latest"
+  },
+  "private": true
+}

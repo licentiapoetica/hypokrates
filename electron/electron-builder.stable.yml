@@ -1,0 +1,23 @@
+extends: file:./electron-builder.yml
+appId: io.github.licentiapoetica.hypokrates
+productName: Hypokrates
+protocols:
+  - name: Hypokrates
+    schemes:
+      - io.github.licentiapoetica.hypokrates
+      - hypokrates
+      - matrix
+linux:
+  extraFiles:
+    - from: ../packaging/flatpak/io.github.licentiapoetica.hypokrates.desktop
+      to: share/applications/io.github.licentiapoetica.hypokrates.desktop
+    - from: ../packaging/flatpak/io.github.licentiapoetica.hypokrates.metainfo.xml
+      to: share/metainfo/io.github.licentiapoetica.hypokrates.metainfo.xml
+    - from: ../packaging/flatpak/icons/32x32.png
+      to: share/icons/hicolor/32x32/apps/io.github.licentiapoetica.hypokrates.png
+    - from: ../packaging/flatpak/icons/64x64.png
+      to: share/icons/hicolor/64x64/apps/io.github.licentiapoetica.hypokrates.png
+    - from: ../packaging/flatpak/icons/128x128.png
+      to: share/icons/hicolor/128x128/apps/io.github.licentiapoetica.hypokrates.png
+    - from: ../packaging/flatpak/icons/256x256.png
+      to: share/icons/hicolor/256x256/apps/io.github.licentiapoetica.hypokrates.png

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Hypokrates Nightly
+Comment=Chat over the Matrix network
+Exec=sable-electron %U
+Icon=io.github.licentiapoetica.hypokrates.next.electron.Nightly
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+Keywords=Matrix;
+StartupWMClass=io.github.licentiapoetica.hypokrates.next.electron.Nightly
+MimeType=x-scheme-handler/matrix;x-scheme-handler/io.github.licentiapoetica.hypokrates.next;

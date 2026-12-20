@@ -1,0 +1,79 @@
+[package]
+name = "sable-link-preview"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+rust-version = "1.88"
+description = "Matrix link previews: scrapes Open Graph data and reads and writes bundled m.url_previews"
+publish = false
+
+[features]
+default = []
+scrape = ["dep:lol_html", "dep:futures-util", "dep:html-escape", "dep:mime"]
+reqwest = ["scrape", "dep:reqwest", "dep:tokio"]
+tunnel = [
+  "scrape",
+  "dep:futures-rustls",
+  "dep:hyper",
+  "dep:http-body-util",
+  "dep:smol-hyper",
+  "dep:webpki-roots",
+  "futures-util/io",
+  "futures-util/sink",
+  "dep:tokio",
+  "dep:tokio-tungstenite",
+  "dep:futures-channel",
+  "dep:futures-timer",
+  "dep:js-sys",
+  "dep:ring",
+  "dep:rustls-pki-types",
+  "dep:send_wrapper",
+  "dep:wasm-bindgen",
+  "dep:web-sys",
+]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_with = "3"
+url = "2"
+jiff = { version = "1.0.3", default-features = false, features = ["std"] }
+html-escape = { version = "0.3.1", optional = true }
+mime = { version = "0.3.18", optional = true }
+hyper = { version = "1.13.0", default-features = false, features = ["client", "http1"], optional = true }
+http-body-util = { version = "0.1.5", optional = true }
+smol-hyper = { version = "0.1.1", default-features = false, optional = true }
+lol_html = { version = "3", optional = true }
+futures-util = { version = "0.3", default-features = false, features = ["std"], optional = true }
+reqwest = { version = "0.13", default-features = false, optional = true }
+futures-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"], optional = true }
+webpki-roots = { version = "1", optional = true }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+tokio = { version = "1", features = ["net", "time"], optional = true }
+tokio-tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"], optional = true }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+futures-channel = { version = "0.3", optional = true }
+futures-timer = { version = "3", features = ["wasm-bindgen"], optional = true }
+js-sys = { version = "0.3", optional = true }
+send_wrapper = { version = "0.6", features = ["futures"], optional = true }
+ring = { version = "0.17", features = ["wasm32_unknown_unknown_js"], optional = true }
+rustls-pki-types = { version = "1", features = ["web"], optional = true }
+wasm-bindgen = { version = "0.2", optional = true }
+web-sys = { version = "0.3", features = ["BinaryType", "MessageEvent", "WebSocket"], optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "deny"
+
+[lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"

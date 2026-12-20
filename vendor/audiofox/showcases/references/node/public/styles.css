@@ -1,0 +1,149 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later OR Apache-2.0
+ * Audiofox, the audio capturer!
+ * Copyright (c) 2026 foxberries */
+
+/* Reset defaults */
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+/* Background */
+body {
+    background: radial-gradient(circle, lightskyblue 0%, steelblue 100%);
+}
+
+/* Font */
+body, input, button {
+    font-family: sans-serif;
+}
+
+/* Primary container */
+.container {
+    align-items: center;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    justify-content: space-between;
+}
+
+/* Space elements from sides of screen */
+.top, .center, .bottom {
+    padding: 1rem;
+}
+
+/* Stack preview and source selector */
+.center {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    overflow: hidden;
+}
+
+/* Header */
+#title {
+    font-size: 2.5rem;
+    padding-bottom: 0;
+}
+
+/* Screenshare video stream */
+#stream {
+    height: 50vh;
+    width: 50vw;
+}
+
+/* Control buttons */
+.buttons {
+    border: 2px solid #999;
+    border-radius: 10px;
+    color: white;
+    font-size: 1.5rem;
+    margin: auto 1rem;
+    padding: 1rem;
+}
+
+#start-button {
+    background-color: limegreen;
+}
+
+#start-button:hover {
+    background-color: forestgreen;
+}
+
+#stop-button {
+    background-color: indianred;
+}
+
+#stop-button:hover {
+    background-color: firebrick;
+}
+
+.sources-hidden {
+    display: none;
+}
+
+/* Source selector header */
+.dropdown-header {
+    background-color: white;
+    border: 2px solid #999;
+    border-radius: 8px 8px 0 0;
+    color: black;
+    cursor: pointer;
+    display: flex;
+    font-size: 1rem;
+    justify-content: space-between;
+    padding: 12px;
+    width: 300px;
+}
+
+/* Source selector dropdown arrow */
+.dropdown-arrow {
+    transition: transform 0.3s;
+}
+
+.dropdown-header.expanded .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+/* Primary source display container */
+.sources-container {
+    background-color: white;
+    border: 2px solid #999;
+    border-radius: 0 0 8px 8px;
+    border-top: none;
+    box-sizing: border-box;
+    margin-top: -1rem;
+    max-height: 200px;
+    overflow: auto;
+    padding: 10px;
+    width: 300px;
+}
+
+/* Individual audio sources */
+.source-item {
+    cursor: pointer;
+    display: flex;
+    padding: 8px 0;
+}
+
+.source-item:hover {
+    background-color: #f0f0f0;
+}
+
+.source-item input[type="checkbox"] {
+    cursor: pointer;
+}
+
+.source-item label {
+    color: black;
+    cursor: pointer;
+}
+
+/* Displayed when no capturable sources found */
+.source-placeholder {
+    color: #999;
+    font-style: italic;
+    padding: 8px;
+}

@@ -1,0 +1,674 @@
+<script lang="ts">
+  import ArrowsDownUpIcon from 'phosphor-svelte/lib/ArrowsDownUpIcon';
+  import { redact } from '#lib/privacy/redact.js';
+  import type { MemberView, RoomPermissionsView, RoomListItemView } from '#src/generated/protocol';
+
+  import { isCoreError } from '#src/transport';
+
+  import { useCoreClient } from '#lib/core/context.js';
+  import { i18n } from '#lib/i18n.js';
+  import { isUserId } from '#lib/guards.js';
+  import { preferences, setPreference } from '#lib/settings/preferences.svelte.js';
+  import ActionMenu from '#lib/ui/primitives/ActionMenu.svelte';
+  import ActionMenuItem from '#lib/ui/primitives/ActionMenuItem.svelte';
+  import Alert from '#lib/ui/primitives/Alert.svelte';
+  import Button from '#lib/ui/primitives/Button.svelte';
+  import ConfirmDialog from '#lib/ui/primitives/ConfirmDialog.svelte';
+  import Select from '#lib/ui/primitives/Select.svelte';
+  import Switcher from '#lib/ui/primitives/Switcher.svelte';
+  import MemberIdentityRow from '../members/MemberIdentityRow.svelte';
+  import {
+    MEMBERSHIP_FILTERS,
+    MEMBERSHIP_FILTER_LABELS,
+    MEMBER_SORTS,
+    MEMBER_SORT_LABELS,
+    groupMembers,
+    matchesFilter,
+    memberName,
+    membershipFor,
+    type MembershipFilter,
+  } from '#lib/rooms/member-listing.js';
+  import MentionProfile from '../members/MentionProfile.svelte';
+  import { powerTag } from '../members/power-tags';
+  import RoleTagIcon from '../members/RoleTagIcon.svelte';
+  import { UserDirectoryLookup } from '../members/user-directory-lookup.svelte.js';
+  import RoomInviteDialog from '../RoomInviteDialog.svelte';
+  import SettingsRow from '#lib/ui/primitives/SettingsRow.svelte';
+  import SettingsSection from '#lib/ui/primitives/SettingsSection.svelte';
+  import Spinner from '#lib/ui/primitives/Spinner.svelte';
+
+  import '#lib/ui/primitives/settings-row.css';
+  import SearchField from '#lib/ui/primitives/SearchField.svelte';
+  import { toasts } from '#lib/ui/toasts.svelte.js';
+  import ModerationDialog from '../members/ModerationDialog.svelte';
+  import { deletedMessagesNotice } from '../members/member-profile-actions';
+  import { MemberProfile } from '../members/member-profile.svelte.js';
+
+  import {
+    FOUNDER_POWER_LEVEL,
+    isValidPowerLevel,
+    needsPowerConfirmation,
+    type PowerLevelTagMap,
+  } from './power-level-tags';
+  import SpaceApplySettings from './SpaceApplySettings.svelte';
+
+  interface Props {
+    room: RoomListItemView | null;
+    permissions: RoomPermissionsView | null;
+  }
+
+  let { room, permissions }: Props = $props();
+  const core = useCoreClient();
+
+  const powerChoices: readonly { level: number; label: string }[] = [
+    { level: 100, label: 'timeline.powerLevelAdmin' },
+    { level: 50, label: 'timeline.powerLevelModerator' },
+    { level: 0, label: 'timeline.powerLevelMember' },
+    { level: -1, label: 'timeline.powerLevelMuted' },
+  ];
+
+  const noMembers: MemberView[] = [];
+
+  let tab = $state<MembershipFilter>('join');
+  let search = $state('');
+  let members = $state.raw<MemberView[]>([]);
+  let loading = $state(false);
+  let failed = $state(false);
+  let denied = $state(false);
+  let busy = $state<string | null>(null);
+  let inviteOpen = $state(false);
+  const directory = new UserDirectoryLookup(core);
+  let inviting = $state<string | null>(null);
+  let invitedIds = $state.raw<string[]>([]);
+  let inviteFailed = $state(false);
+  let powerTags = $state.raw<PowerLevelTagMap>({});
+  const memberProfile = new MemberProfile(core);
+  let run = 0;
+
+  let roomId = $derived(room?.room_id ?? null);
+  let ownPowerLevel = $derived(permissions?.own_power_level ?? 0);
+  let canSetPower = $derived(permissions?.can_change_power_levels ?? false);
+  let selfId = $derived(core.session?.user_id ?? null);
+  let powerConfirm = $state<{ member: MemberView; level: number } | null>(null);
+  // Outlives powerConfirm so the dialog keeps its wording while it closes.
+  let promoted = $state<MemberView | null>(null);
+  let powerResets = $state(0);
+  let canInviteInline = $derived(
+    (permissions?.can_invite ?? false) && tab !== 'ban' && tab !== 'knock'
+  );
+  let inviteQuery = $derived(canInviteInline ? search.trim() : '');
+  let candidates = $derived.by(() => {
+    const typed =
+      isUserId(inviteQuery) && !directory.results.some((entry) => entry.user_id === inviteQuery)
+        ? [{ user_id: inviteQuery, display_name: null, avatar_url: null }]
+        : [];
+    return [...typed, ...directory.results].filter(
+      (entry) => !members.some((member) => member.user_id === entry.user_id)
+    );
+  });
+  let sort = $derived(preferences.memberSort);
+  let shown = $derived.by(() => {
+    const query = search.trim().toLocaleLowerCase();
+    if (!query) return members;
+    return members.filter(
+      (member) =>
+        memberName(member).toLocaleLowerCase().includes(query) ||
+        member.user_id.toLocaleLowerCase().includes(query)
+    );
+  });
+
+  let groups = $derived(groupMembers(shown, sort, () => true));
+
+  $effect(() => {
+    void tab;
+    void room;
+    void load();
+  });
+
+  $effect(() =>
+    core.subscribeEvents((event) => {
+      if (event.type === 'members_changed' && event.room_id === roomId) void load();
+    })
+  );
+
+  $effect(() => {
+    const target = roomId;
+    if (!target) return;
+    let current = true;
+    void core.rpc.members
+      .powerLevelTags({ room_id: target })
+      .then((tags) => {
+        if (current) powerTags = tags;
+      })
+      .catch((error: unknown) => {
+        console.debug('[sable room] power level tags unavailable', error);
+        if (current) powerTags = {};
+      });
+    return () => {
+      current = false;
+    };
+  });
+
+  $effect(() => {
+    directory.search(inviteQuery);
+    return () => {
+      directory.cancel();
+    };
+  });
+
+  async function invite(userId: string): Promise<void> {
+    const target = roomId;
+    if (!target || inviting) return;
+
+    inviting = userId;
+    inviteFailed = false;
+    try {
+      await core.rpc.rooms.invite({ room_id: target, user_id: userId });
+      invitedIds = [...invitedIds, userId];
+      await load();
+    } catch (error) {
+      console.warn('[sable room] invite failed', error);
+      inviteFailed = true;
+    } finally {
+      inviting = null;
+    }
+  }
+
+  async function load(): Promise<void> {
+    const target = roomId;
+    const filter = tab;
+    if (!target) return;
+
+    const current = ++run;
+    loading = true;
+    failed = false;
+    denied = false;
+    try {
+      const loaded = await core.rpc.members.list({
+        room_id: target,
+        memberships: [membershipFor(filter)],
+      });
+      if (current !== run) return;
+      members = loaded.filter((member) => matchesFilter(member, filter));
+    } catch (error) {
+      console.warn('[sable room] members unavailable', error);
+      if (current === run) failed = true;
+    } finally {
+      if (current === run) loading = false;
+    }
+  }
+
+  function outranked(member: MemberView): boolean {
+    return member.power_level >= ownPowerLevel;
+  }
+
+  function canChangePower(member: MemberView): boolean {
+    if (!canSetPower) return false;
+    if (member.user_id === selfId) return ownPowerLevel < FOUNDER_POWER_LEVEL;
+    return !outranked(member);
+  }
+
+  async function act(
+    userId: string,
+    action: () => Promise<unknown>,
+    patch?: (member: MemberView) => MemberView
+  ): Promise<void> {
+    busy = userId;
+    try {
+      await action();
+      await load();
+      if (patch)
+        members = members
+          .map((entry) => (entry.user_id === userId ? patch(entry) : entry))
+          .filter((entry) => matchesFilter(entry, tab));
+    } catch (error) {
+      console.warn('[sable room] member action failed', error);
+      await load();
+      failed = true;
+      denied = isCoreError(error, 'denied');
+    } finally {
+      busy = null;
+    }
+  }
+
+  function powerLabel(level: number): string {
+    if (level >= 100) return i18n.t('timeline.powerLevelAdmin');
+    if (level >= 50) return i18n.t('timeline.powerLevelModerator');
+    if (level < 0) return i18n.t('timeline.powerLevelMuted');
+    return i18n.t('timeline.powerLevelMember');
+  }
+
+  function powerOptions(member: MemberView): { value: string; label: string }[] {
+    const labels: Record<string, string> = Object.fromEntries(
+      powerChoices.map((choice) => [String(choice.level), i18n.t(choice.label)])
+    );
+    for (const [level, tag] of Object.entries(powerTags)) labels[String(Number(level))] = tag.name;
+    const known = Object.entries(labels)
+      .filter(([level]) => isValidPowerLevel(Number(level)) && Number(level) <= ownPowerLevel)
+      .sort(([left], [right]) => Number(right) - Number(left))
+      .map(([value, label]) => ({ value, label }));
+    const current = String(member.power_level);
+    if (known.some((option) => option.value === current)) return known;
+    return [{ value: current, label: current }, ...known];
+  }
+
+  function setPower(member: MemberView, level: number, confirmed = false): void {
+    const target = roomId;
+    if (!target || level === member.power_level) return;
+    if (needsPowerConfirmation(member.user_id === selfId, level, ownPowerLevel) && !confirmed) {
+      promoted = member.user_id === selfId ? null : member;
+      powerConfirm = { member, level };
+      return;
+    }
+    void act(
+      member.user_id,
+      () =>
+        core.rpc.members.setUserPowerLevel({
+          room_id: target,
+          user_id: member.user_id,
+          power_level: level,
+        }),
+      (entry) => ({ ...entry, power_level: level })
+    );
+  }
+
+  let moderationTarget = $state<{ userId: string; action: 'kick' | 'ban' } | null>(null);
+  let moderationName = $derived.by(() => {
+    const target = moderationTarget;
+    if (target === null) return '';
+    const member = members.find((entry) => entry.user_id === target.userId);
+    return member ? memberName(member) : target.userId;
+  });
+
+  function openModeration(userId: string, action: 'kick' | 'ban'): void {
+    moderationTarget = { userId, action };
+  }
+
+  async function confirmModeration(reason: string | null, redactEvents: boolean): Promise<void> {
+    const target = moderationTarget;
+    const room = roomId;
+    if (!target || !room) return;
+
+    const params = { room_id: room, user_id: target.userId, reason, redact_events: redactEvents };
+    await act(target.userId, async () => {
+      const deleted = await (target.action === 'kick'
+        ? core.rpc.members.kick(params)
+        : core.rpc.members.ban(params));
+      if (redactEvents) toasts.info(deletedMessagesNotice(moderationName, deleted));
+    });
+  }
+</script>
+
+<div class="section">
+  <div class="tabs">
+    <Switcher
+      label={i18n.t('room.settingsMembers')}
+      items={MEMBERSHIP_FILTERS.map((entry) => ({
+        value: entry,
+        label: i18n.t(MEMBERSHIP_FILTER_LABELS[entry]),
+      }))}
+      value={tab}
+      onValueChange={(next) => {
+        tab = next as MembershipFilter;
+        search = '';
+      }}
+    />
+    <div class="sort">
+      <ActionMenu label={i18n.t('timeline.memberSort')}>
+        {#snippet trigger({ props })}
+          <Button {...props} variant="secondary" aria-label={i18n.t('timeline.memberSort')}>
+            <ArrowsDownUpIcon aria-hidden="true" />
+            {i18n.t(MEMBER_SORT_LABELS[sort])}
+          </Button>
+        {/snippet}
+        {#each MEMBER_SORTS as option (option)}
+          <ActionMenuItem
+            checked={sort === option}
+            onSelect={() => {
+              setPreference('memberSort', option);
+            }}
+          >
+            {i18n.t(MEMBER_SORT_LABELS[option])}
+          </ActionMenuItem>
+        {/each}
+      </ActionMenu>
+    </div>
+  </div>
+
+  <div class="search">
+    <SearchField
+      bind:value={search}
+      label={canInviteInline
+        ? i18n.t('room.membersSearchOrInvite')
+        : i18n.t('timeline.searchMembers')}
+    />
+    {#if permissions?.can_invite}
+      <Button
+        variant="secondary"
+        onclick={() => {
+          inviteOpen = true;
+        }}
+      >
+        {i18n.t('room.inviteTitle')}
+      </Button>
+    {/if}
+  </div>
+
+  {#if failed}
+    <Alert variant="critical" role="alert">
+      {i18n.t(denied ? 'room.membersDenied' : 'room.membersFailed')}
+    </Alert>
+  {/if}
+
+  <SpaceApplySettings
+    {room}
+    canEdit={permissions?.can_change_power_levels ?? false}
+    disabled={busy !== null}
+  />
+
+  {#if loading && members.length === 0}
+    <p class="settings-status" role="status"><Spinner small /></p>
+  {:else if shown.length === 0}
+    <p class="settings-status">
+      {tab === 'knock' && !search.trim()
+        ? i18n.t('room.membersNoRequests')
+        : i18n.t('timeline.noMembersFound')}
+    </p>
+  {:else}
+    {#each groups as group (group.key)}
+      {@const tag = powerTag(group.level ?? 0, i18n.t, powerTags)}
+      {#snippet tagIcon()}
+        <RoleTagIcon icon={tag.icon ?? ''} />
+      {/snippet}
+      <SettingsSection
+        headingId={`room-settings-members-${group.key}`}
+        title={tag.name}
+        description={i18n.t('timeline.memberCount', { count: group.members.length })}
+        icon={tag.icon ? tagIcon : undefined}
+      >
+        <ul class="settings-rows">
+          {#each group.members as member (member.user_id)}
+            <SettingsRow>
+              {#snippet copy()}
+                <MemberIdentityRow
+                  userId={member.user_id}
+                  members={shown}
+                  powerTag={tag}
+                  onProfile={(userId, anchor) => void memberProfile.show(userId, anchor)}
+                >
+                  {#snippet trailing()}
+                    <span class="user-id">{redact(member.user_id)}</span>
+                  {/snippet}
+                </MemberIdentityRow>
+              {/snippet}
+              {#if tab === 'knock'}
+                {#if permissions?.can_invite}
+                  <Button
+                    size="small"
+                    disabled={busy !== null}
+                    onclick={() => {
+                      const target = roomId;
+                      if (target)
+                        void act(
+                          member.user_id,
+                          () => core.rpc.rooms.invite({ room_id: target, user_id: member.user_id }),
+                          (entry) => ({ ...entry, membership: 'invite' })
+                        );
+                    }}
+                  >
+                    {i18n.t('room.membersApprove')}
+                  </Button>
+                {/if}
+                {#if permissions?.can_kick && !outranked(member)}
+                  <Button
+                    size="small"
+                    variant="secondary"
+                    disabled={busy !== null}
+                    onclick={() => {
+                      const target = roomId;
+                      if (target)
+                        void act(
+                          member.user_id,
+                          () =>
+                            core.rpc.members.kick({
+                              room_id: target,
+                              user_id: member.user_id,
+                              reason: null,
+                            }),
+                          (entry) => ({ ...entry, membership: 'leave' })
+                        );
+                    }}
+                  >
+                    {i18n.t('room.membersDeny')}
+                  </Button>
+                {/if}
+              {:else if tab === 'leave' || tab === 'kick'}
+                {#if permissions?.can_ban && !outranked(member)}
+                  <Button
+                    size="small"
+                    variant="danger"
+                    disabled={busy === member.user_id}
+                    onclick={() => {
+                      openModeration(member.user_id, 'ban');
+                    }}
+                  >
+                    {i18n.t('timeline.profileBan')}
+                  </Button>
+                {/if}
+              {:else if tab === 'ban'}
+                {#if permissions?.can_ban}
+                  <Button
+                    size="small"
+                    variant="secondary"
+                    disabled={busy === member.user_id}
+                    onclick={() => {
+                      const target = roomId;
+                      if (target)
+                        void act(member.user_id, () =>
+                          core.rpc.members.unban({
+                            room_id: target,
+                            user_id: member.user_id,
+                            reason: null,
+                          })
+                        );
+                    }}
+                  >
+                    {i18n.t('timeline.profileUnban')}
+                  </Button>
+                {/if}
+              {:else}
+                {#if canChangePower(member)}
+                  {#key powerResets}
+                    <Select
+                      value={String(member.power_level)}
+                      aria-label={i18n.t('timeline.profileChangePower')}
+                      disabled={busy === member.user_id}
+                      items={powerOptions(member)}
+                      onValueChange={(next: string) => {
+                        setPower(member, Number(next));
+                      }}
+                    />
+                  {/key}
+                {:else}
+                  <span class="power">{powerLabel(member.power_level)}</span>
+                {/if}
+                {#if permissions?.can_kick && !outranked(member)}
+                  <Button
+                    size="small"
+                    variant="secondary"
+                    disabled={busy === member.user_id}
+                    onclick={() => {
+                      openModeration(member.user_id, 'kick');
+                    }}
+                  >
+                    {i18n.t('timeline.profileKick')}
+                  </Button>
+                {/if}
+                {#if permissions?.can_ban && !outranked(member)}
+                  <Button
+                    size="small"
+                    variant="danger"
+                    disabled={busy === member.user_id}
+                    onclick={() => {
+                      openModeration(member.user_id, 'ban');
+                    }}
+                  >
+                    {i18n.t('timeline.profileBan')}
+                  </Button>
+                {/if}
+              {/if}
+            </SettingsRow>
+          {/each}
+        </ul>
+      </SettingsSection>
+    {/each}
+  {/if}
+
+  {#if inviteQuery}
+    <SettingsSection headingId="room-settings-members-invite" title={i18n.t('common.invitePeople')}>
+      {#if inviteFailed}
+        <div class="settings-form">
+          <Alert variant="critical" role="alert">{i18n.t('room.inviteSendFailed')}</Alert>
+        </div>
+      {/if}
+      {#if candidates.length > 0}
+        <ul class="settings-rows">
+          {#each candidates as entry (entry.user_id)}
+            <SettingsRow>
+              {#snippet copy()}
+                <MemberIdentityRow userId={entry.user_id} members={noMembers}>
+                  {#snippet trailing()}
+                    <span class="user-id">{redact(entry.user_id)}</span>
+                  {/snippet}
+                </MemberIdentityRow>
+              {/snippet}
+              {#if invitedIds.includes(entry.user_id)}
+                <span class="power">{i18n.t('room.membersInvited')}</span>
+              {:else}
+                <Button
+                  size="small"
+                  variant="secondary"
+                  loading={inviting === entry.user_id}
+                  disabled={inviting !== null}
+                  onclick={() => {
+                    void invite(entry.user_id);
+                  }}
+                >
+                  {i18n.t('room.inviteSubmit')}
+                </Button>
+              {/if}
+            </SettingsRow>
+          {/each}
+        </ul>
+      {:else}
+        <div class="settings-form">
+          {#if directory.searching}
+            <p class="settings-note" role="status"><Spinner small /></p>
+          {:else}
+            <p class="settings-note">{i18n.t('room.membersInviteEmpty')}</p>
+          {/if}
+        </div>
+      {/if}
+    </SettingsSection>
+  {/if}
+</div>
+
+{#if roomId}
+  <MentionProfile
+    open={memberProfile.open}
+    onOpenChange={(open: boolean) => {
+      if (!open) memberProfile.close();
+    }}
+    userId={memberProfile.userId}
+    anchor={memberProfile.anchor}
+    member={members.find((member) => member.user_id === memberProfile.userId) ?? null}
+    {roomId}
+    {ownPowerLevel}
+    {permissions}
+    {powerTags}
+    profile={memberProfile.profile}
+    failed={memberProfile.failed}
+    onPowerLevelChange={() => void load()}
+  />
+{/if}
+
+<RoomInviteDialog
+  open={inviteOpen}
+  {room}
+  onOpenChange={(open: boolean) => {
+    inviteOpen = open;
+    if (!open) void load();
+  }}
+/>
+
+<ConfirmDialog
+  open={powerConfirm !== null}
+  title={promoted
+    ? i18n.t('timeline.profilePromoteEqualTitle', { name: memberName(promoted) })
+    : i18n.t('timeline.profileDemoteSelfTitle')}
+  description={promoted
+    ? i18n.t('timeline.profilePromoteEqualBody', {
+        name: memberName(promoted),
+        user: promoted.user_id,
+      })
+    : i18n.t('timeline.profileDemoteSelfBody')}
+  confirmLabel={promoted
+    ? i18n.t('timeline.profilePromoteEqualConfirm')
+    : i18n.t('timeline.profileDemoteSelfConfirm')}
+  onOpenChange={(next: boolean) => {
+    if (next || powerConfirm === null) return;
+    powerConfirm = null;
+    powerResets += 1;
+  }}
+  onCancel={() => {
+    powerConfirm = null;
+    powerResets += 1;
+  }}
+  onConfirm={() => {
+    const pending = powerConfirm;
+    powerConfirm = null;
+    if (pending) setPower(pending.member, pending.level, true);
+  }}
+/>
+
+<ModerationDialog
+  action={moderationTarget?.action ?? null}
+  name={moderationName}
+  onConfirm={confirmModeration}
+  onClose={() => (moderationTarget = null)}
+/>
+
+<style>
+  .section {
+    display: grid;
+    gap: var(--space-600);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tabs {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-200);
+  }
+
+  .sort {
+    margin-inline-start: auto;
+  }
+
+  .search {
+    align-items: center;
+    display: flex;
+    gap: var(--space-200);
+  }
+
+  .user-id {
+    color: var(--surface-var-on-container);
+    font-size: var(--font-size-small);
+  }
+
+  .power {
+    color: var(--surface-var-on-container);
+    font-size: var(--font-size-small);
+  }
+</style>

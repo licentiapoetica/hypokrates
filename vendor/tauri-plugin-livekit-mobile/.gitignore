@@ -1,0 +1,28 @@
+/.vs
+.DS_Store
+.Thumbs.db
+*.sublime*
+.idea/
+debug.log
+package-lock.json
+.vscode/settings.json
+yarn.lock
+
+/.tauri
+/target
+Cargo.lock
+node_modules/
+
+# Android build output and Tauri/Gradle caches
+.gradle/
+build/
+/android/.tauri/
+/ios/.tauri/
+/ios/.build/
+
+/ios/.swiftpm/
+
+dist
+
+# Built by the prepare script when a host installs the guest package.
+dist-js/

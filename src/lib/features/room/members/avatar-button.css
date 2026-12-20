@@ -1,0 +1,14 @@
+.sender-avatar-button {
+  align-self: start;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.compact-user .sender-avatar-button {
+  align-items: center;
+}

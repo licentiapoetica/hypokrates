@@ -1,0 +1,27 @@
+variables:
+  - &audiofox_ci codeberg.org/foxberries/audiofox-ci@sha256:78e98d0709dd7a1325066f16aa8d08df177272780b2687bdf4dcf381f4702c97
+
+when:
+  event: pull_request
+
+steps:
+  rustfmt:
+    image: *audiofox_ci
+    when:
+      path:
+        - "**/*.rs"
+        - "**/Cargo.toml"
+        - "**/Cargo.lock"
+        - "**/.rustfmt.toml"
+    commands:
+      - cargo +nightly fmt --check
+
+  reuse:
+    image: fsfe/reuse
+    commands:
+      - reuse lint
+
+  typos:
+    image: *audiofox_ci
+    commands:
+      - typos

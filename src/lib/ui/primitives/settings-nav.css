@@ -1,0 +1,30 @@
+.settings-nav {
+  background: var(--bg-container);
+  border-inline-end: var(--border-width) solid var(--bg-container-line);
+  box-sizing: border-box;
+  color: var(--bg-on-container);
+  display: flex;
+  flex: 0 0 16rem;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding-bottom: var(--space-400);
+}
+
+.settings-nav-paged {
+  border-inline-end: 0;
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.settings-nav-header {
+  align-items: center;
+  background: var(--bg-container);
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-300);
+  justify-content: space-between;
+  min-height: var(--control-height-large);
+  padding: 0 var(--space-300);
+}

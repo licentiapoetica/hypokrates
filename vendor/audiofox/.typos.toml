@@ -1,0 +1,3 @@
+[default.extend-words]
+# Used by PipeWire
+datas = "datas"

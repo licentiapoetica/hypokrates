@@ -1,0 +1,69 @@
+version = 1
+
+# Configuration and orchestration
+#
+# These files may omit the standard copyright banner.
+[[annotations]]
+path = [
+  ".docker/**",
+  ".woodpecker/**",
+  ".gitattributes",
+  ".gitignore",
+  ".rustfmt.toml",
+  ".typos.toml",
+  "bindings/node/build.rs",
+  "bindings/node/scripts/**",
+  "core/.clippy.toml",
+]
+SPDX-FileCopyrightText = "Copyright (c) 2026 foxberries"
+SPDX-License-Identifier = "GPL-2.0-or-later WITH Classpath-exception-2.0"
+
+# Developer Certificate of Origin
+[[annotations]]
+path = "DCO-1.1.txt"
+SPDX-FileCopyrightText = "Copyright (C) 2004, 2006 The Linux Foundation and its contributors."
+SPDX-License-Identifier = "LicenseRef-DCO-1.1"
+
+# Documentation
+#
+# These files do not contain example code, which may be desirable to be licensed under different
+# terms. Otherwise, the standard license is acceptable.
+[[annotations]]
+path = [
+  "CREDITS.md",
+  "DEVELOPMENT.md",
+  "IDEAS.md",
+  "README.md",
+]
+SPDX-FileCopyrightText = "Copyright (c) 2026 foxberries"
+SPDX-License-Identifier = "GPL-2.0-or-later WITH Classpath-exception-2.0"
+
+# Lock files
+[[annotations]]
+path = ["Cargo.lock", "pnpm-lock.yaml"]
+SPDX-FileCopyrightText = "NONE"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Logo
+[[annotations]]
+path = "audiofox.png"
+SPDX-FileCopyrightText = "Copyright (c) 2026 SAWARATSUKI"
+SPDX-License-Identifier = "LicenseRef-KawaiiLogos"
+
+# Workspace files
+#
+# These files are themselves consistently licensed with the base project, but the packages they
+# represent may be provided under different terms. See LICENSE.md for more information.
+[[annotations]]
+path = [
+  "bindings/node/Cargo.toml",
+  "bindings/node/package.json",
+  "Cargo.toml",
+  "core/Cargo.toml",
+  "package.json",
+  "pnpm-workspace.yaml",
+  "showcases/Cargo.toml",
+  "showcases/references/node/package.json",
+]
+SPDX-FileCopyrightText = "Copyright (c) 2026 foxberries"
+SPDX-License-Identifier = "GPL-2.0-or-later WITH Classpath-exception-2.0"

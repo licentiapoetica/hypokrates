@@ -1,0 +1,27 @@
+[package]
+name = "audiofox-node"
+description = "Node bindings for Audiofox, the audio capturer!"
+publish = false
+
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+readme.workspace = true
+repository.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+doc = false
+
+[dependencies]
+audiofox = { workspace = true }
+napi = "3.16.3"
+napi-derive = "3.7.2"
+
+[build-dependencies]
+napi-build = "2.7.0"
+
+[lints]
+workspace = true

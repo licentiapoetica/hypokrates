@@ -1,0 +1,97 @@
+.auth-page .auth-card-surface {
+  background: var(--surface-container);
+  border: var(--border-width) solid var(--surface-container-line);
+  border-radius: var(--radius);
+  color: var(--surface-on-container);
+  display: grid;
+  gap: var(--space-400);
+  padding: var(--space-500);
+}
+
+.auth-page .auth-card-surface.login-form {
+  gap: var(--space-200);
+  padding-bottom: var(--space-400);
+}
+
+.auth-page .auth-card-surface.registration-card {
+  gap: var(--space-200);
+  padding-bottom: var(--space-400);
+}
+
+.auth-page .auth-card-surface > * {
+  animation: auth-card-content-in var(--motion-normal) ease-in-out both;
+}
+
+.auth-page .auth-card-heading {
+  align-items: center;
+  display: flex;
+  gap: var(--space-300);
+  justify-content: space-between;
+}
+
+.auth-page .auth-card-heading.centered {
+  justify-content: center;
+  text-align: center;
+}
+
+.auth-page .auth-card-heading h2 {
+  font-size: var(--font-size-heading);
+}
+
+.auth-page .auth-card-surface h2,
+.auth-page .auth-card-surface h3,
+.auth-page .auth-card-surface p {
+  margin: 0;
+}
+
+.auth-page .auth-card-surface .eyebrow {
+  color: var(--sec-main);
+  font-size: var(--font-size-small);
+}
+
+.auth-page .auth-card-surface .user-id {
+  background: var(--surface-var-container);
+  border-radius: var(--radius);
+  color: var(--surface-var-on-container);
+  overflow-wrap: anywhere;
+  padding: var(--space-250) var(--space-300);
+}
+
+@keyframes auth-card-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-150));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page .auth-card-surface > * {
+    animation: none;
+  }
+}
+
+html[data-reduced-motion='on'] .auth-page .auth-card-surface > * {
+  animation: none;
+}
+
+.auth-page .btn.auth-secondary-button {
+  --button-container-hover: var(--sec-container);
+  --button-container-active: var(--sec-container-hover);
+  --button-on-container: var(--sec-main);
+
+  font-size: var(--font-size-body);
+}
+
+.auth-page .btn.auth-secondary-button:is(:hover, :focus-visible, :active):not(:disabled) {
+  --button-on-container: var(--sec-on-container);
+}
+
+.auth-page .btn.auth-secondary-button.tone-danger {
+  --button-container-hover: var(--crit-container);
+  --button-container-active: var(--crit-container-hover);
+}
+
+.auth-page
+  .btn.auth-secondary-button.tone-danger:is(:hover, :focus-visible, :active):not(:disabled) {
+  --button-on-container: var(--crit-on-container);
+}

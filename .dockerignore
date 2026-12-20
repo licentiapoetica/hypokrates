@@ -1,0 +1,14 @@
+.git
+.svelte-kit
+.vitest
+dist
+**/node_modules
+**/target
+test-results
+tests/e2e/.auth
+*.log
+electron/dist
+electron/release
+src-tauri/gen
+plugins/*/android/build
+plugins/*/android/.gradle

@@ -1,0 +1,36 @@
+[package]
+name = "sable-model"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+typegen = ["dep:specta", "dep:specta-typescript"]
+
+[dependencies]
+form_urlencoded = { workspace = true }
+gif = "0.14.2"
+html-escape = { workspace = true }
+icu_properties = { workspace = true }
+jiff = { workspace = true }
+idna = { workspace = true }
+image-webp = "0.2.4"
+linkify = { workspace = true }
+matroska-demuxer = "0.8.1"
+mp4-atom = "0.17.1"
+png = "0.18.1"
+comrak = { workspace = true }
+regex-lite = { workspace = true }
+ruma-html = { workspace = true }
+ruma-common = { workspace = true, features = ["client", "server"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_with = { workspace = true }
+specta = { workspace = true, optional = true }
+specta-typescript = { workspace = true, optional = true }
+unicode-segmentation = { workspace = true }
+
+[lints]
+workspace = true

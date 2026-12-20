@@ -1,0 +1,4 @@
+[target.wasm32-unknown-unknown]
+# Ships with the mise-pinned wasm-bindgen, so it matches the `wasm-bindgen`
+# the tests were compiled against.
+runner = "wasm-bindgen-test-runner"

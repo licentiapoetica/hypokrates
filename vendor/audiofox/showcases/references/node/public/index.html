@@ -1,0 +1,39 @@
+<!-- 
+    SPDX-License-Identifier: GPL-2.0-or-later OR Apache-2.0
+    Audiofox, the audio capturer!
+    Copyright (c) 2026 foxberries
+-->
+
+<!doctype html>
+<html>
+
+<head>
+    <title>Audiofox</title>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="ui.js" defer></script>
+    <script src="../renderer/screenshare.js" defer></script>
+</head>
+
+<body>
+    
+<div class="container">
+    <div class="top" id="title">Screenshare with Audiofox</div>
+    <div class="center">
+        <video id="stream" autoplay></video>
+        <button class="dropdown-header" id="dropdown">
+            Audio Sources
+            <span class="dropdown-arrow">▼</span>
+        </button>
+        <div id="sources" class="sources-container sources-hidden"></div>
+    </div>
+    <div class="bottom">
+        <button class="buttons" id="start-button">Start</button>
+        <button class="buttons" id="stop-button">Stop</button>
+    </div>
+</div>
+
+</body>
+
+</html>

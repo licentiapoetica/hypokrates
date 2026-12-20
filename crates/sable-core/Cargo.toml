@@ -1,0 +1,181 @@
+[package]
+name = "sable-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+default = ["client"]
+client = []
+server = []
+unoptimized-build = []
+typegen = [
+  "dep:specta",
+  "dep:specta-serde",
+  "dep:specta-typescript",
+  "sable-frostbite/typegen",
+  "sable-model/typegen",
+]
+
+[[example]]
+name = "generate-types"
+required-features = ["typegen"]
+
+[[bench]]
+name = "room_list"
+harness = false
+
+[dependencies]
+sable-frostbite = { path = "../sable-frostbite", version = "0.1.0" }
+sable-model = { path = "../sable-model", version = "0.1.0" }
+sable-search = { path = "../sable-search", version = "0.1.0" }
+sable-sql = { path = "../sable-sql", version = "0.1.0" }
+sable-link-preview = { workspace = true, features = ["tunnel"] }
+matrix-sdk = { workspace = true, features = ["qrcode", "unstable-msc3814", "unstable-msc4388"] }
+qrcode = { version = "0.15.0", default-features = false }
+matrix-sdk-ui = { workspace = true }
+matrix-sdk-base = { workspace = true }
+matrix-sdk-common = { workspace = true }
+ruma.workspace = true
+mime = "0.3"
+hashlink = "0.12"
+icu_normalizer = { workspace = true }
+backon = { version = "1.6", default-features = false }
+pastey = "0.2.3"
+http = "1.5"
+web-time = "1"
+serde = { workspace = true }
+serde_bytes = "0.11.19"
+serde_json = { workspace = true, features = ["raw_value"] }
+serde_with = { workspace = true }
+rmp-serde = "1.3.1"
+futures-util = { workspace = true }
+tokio-stream = { version = "0.1", default-features = false, features = ["sync"] }
+tokio-util = { workspace = true }
+tracing = { workspace = true }
+specta = { workspace = true, optional = true }
+specta-serde = { workspace = true, optional = true }
+specta-typescript = { workspace = true, optional = true }
+url = { workspace = true }
+percent-encoding = { workspace = true }
+thiserror = { workspace = true }
+error-stack = { version = "0.8.0", default-features = false, features = ["std", "spantrace"] }
+tracing-error = "0.2.1"
+parking_lot = { workspace = true, features = ["arc_lock"] }
+reqwest = { version = "0.13", default-features = false, features = ["stream"] }
+ammonia = "4.2.5"
+async-trait = "0.1"
+html-escape = { workspace = true }
+html5ever = { workspace = true }
+linkify = { workspace = true }
+regex-lite = { workspace = true }
+miniz_oxide = { version = "0.9.1", default-features = false, features = ["with-alloc"] }
+base64 = "0.23"
+unicode-segmentation = { workspace = true }
+sha2 = "0.11"
+getrandom = "0.4"
+aes = { version = "0.9.3", default-features = false }
+ctr = { version = "0.10.1", default-features = false }
+hkdf = "0.13"
+hmac = "0.13"
+zeroize = "1.9.1"
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+sable-sql = { path = "../sable-sql", version = "0.1.0", features = ["engine"] }
+aes-gcm = "0.11"
+p256 = { version = "0.14", default-features = false, features = ["alloc", "ecdh"] }
+reqwest = { version = "0.13", default-features = false, features = ["socks", "gzip"] }
+hyper-util = { version = "0.1", features = ["client-legacy", "client-proxy", "http1", "tokio"] }
+tower-service = "0.3"
+matrix-sdk = { workspace = true, features = ["bundled-sqlite", "automatic-room-key-forwarding"] }
+tempfile = { workspace = true }
+rusqlite = { version = "0.43.0", default-features = false, features = ["backup"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+tokio = { workspace = true }
+
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+rusqlite = { version = "0.43.0", default-features = false, features = [
+  "bundled-sqlcipher",
+  "cache",
+  "fallible_uint",
+] }
+keyring-core = "1.0.1"
+apple-native-keyring-store = { version = "1.0.2", features = ["keychain", "protected"] }
+
+[target.'cfg(all(not(target_family = "wasm"), not(any(target_os = "macos", target_os = "ios"))))'.dependencies]
+rusqlite = { version = "0.43.0", default-features = false, features = [
+  "bundled-sqlcipher-vendored-openssl",
+  "cache",
+  "fallible_uint",
+] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring-core = "1.0.1"
+windows-native-keyring-store = "1.1.0"
+windows-sys = { version = "0.101.0", features = [
+  "Win32_Foundation",
+  "Win32_Security_Cryptography",
+] }
+
+[target.'cfg(all(unix, not(any(target_os = "macos", target_os = "ios", target_os = "android"))))'.dependencies]
+keyring-core = "1.0.1"
+zbus-secret-service-keyring-store = { version = "1.0.1", features = ["rt-async-io-crypto-rust"] }
+secret-service = { version = "6.0.0", features = ["crypto-rust"] }
+oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "native_crypto"] }
+async-io = "2.6"
+
+[target.'cfg(target_os = "android")'.dependencies]
+webpki-roots = "1"
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+matrix_indexed_db_futures = { version = "0.7", features = ["typed-arrays", "version-change"] }
+matrix-sdk = { workspace = true, features = ["indexeddb", "js", "automatic-room-key-forwarding"] }
+matrix-sdk-indexeddb = { workspace = true, features = [
+  "e2e-encryption",
+  "state-store",
+  "event-cache-store",
+  "media-store",
+] }
+matrix-sdk-ui = { workspace = true, features = ["js"] }
+tokio = { version = "1", default-features = false, features = ["sync", "macros"] }
+wasm-bindgen = { workspace = true }
+wasm-bindgen-futures = { workspace = true }
+js-sys = { workspace = true }
+web-sys = { version = "0.3", features = [
+  "IdbDatabase",
+  "IdbFactory",
+  "IdbObjectStore",
+  "IdbOpenDbRequest",
+  "IdbRequest",
+  "IdbTransaction",
+  "IdbTransactionMode",
+  "DomException",
+  "DomStringList",
+  "Request",
+  "RequestInit",
+  "RequestMode",
+  "MessagePort",
+  "MessageEvent",
+] }
+getrandom = { version = "0.4", features = ["wasm_js"] }
+
+[dev-dependencies]
+criterion = { version = "0.8.2", default-features = false }
+matrix-sdk = { workspace = true, features = ["testing"] }
+matrix-sdk-test = { workspace = true }
+matrix-sdk-test-utils = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time", "test-util"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+wiremock = "0.6"
+bs58 = "0.5"
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+parking_lot = { workspace = true, features = ["arc_lock", "deadlock_detection"] }
+
+[build-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

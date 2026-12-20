@@ -1,0 +1,38 @@
+// @vitest-environment happy-dom
+
+import { render, screen } from '@testing-library/svelte';
+import { userEvent } from '@testing-library/user-event';
+import { afterEach, expect, test, vi } from 'vitest';
+
+vi.mock('#lib/i18n.js', () => import('#lib/test-support/i18n.js'));
+
+import { preferences } from '#lib/settings/preferences.svelte.js';
+
+import ScheduleComposer from './ScheduleComposer.svelte';
+
+afterEach(() => {
+  preferences.dateFormat = 'auto';
+  preferences.clockFormat = '12';
+});
+
+function segments(): string {
+  return [...document.querySelectorAll('.date-time-field-group')]
+    .map((group) => group.textContent.trim())
+    .join(' ');
+}
+
+test('a scheduled message being edited opens on its own time and can be saved as is', async () => {
+  preferences.dateFormat = 'dmy';
+  preferences.clockFormat = '24';
+  const dueTs = new Date('2099-09-20T14:30:00').getTime();
+  const user = userEvent.setup();
+  const onSchedule = vi.fn();
+  render(ScheduleComposer, { open: true, empty: false, dueTs, onSchedule });
+
+  const confirm = await screen.findByRole('button', { name: 'composer.scheduleConfirm' });
+  expect(segments()).toBe('20/09/2099 14:30');
+  expect(confirm).toBeEnabled();
+  await user.click(confirm);
+
+  expect(onSchedule).toHaveBeenCalledWith(dueTs);
+});

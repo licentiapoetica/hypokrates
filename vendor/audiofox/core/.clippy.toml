@@ -1,0 +1,9 @@
+msrv = "1.88.0"
+
+disallowed-macros = [
+    { path = "std::print", reason = "replace with `log` equivalent", replacement = "log::info!" },
+    { path = "std::println", reason = "replace with `log` equivalent", replacement = "log::info!" },
+    { path = "std::eprint", reason = "replace with `log` equivalent", replacement = "log::error!" },
+    { path = "std::eprintln", reason = "replace with `log` equivalent", replacement = "log::error!" },
+    { path = "std::dbg", reason = "replace with `log` equivalent", replacement = "log::debug!" },
+]

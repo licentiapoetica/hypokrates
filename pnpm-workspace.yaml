@@ -1,0 +1,55 @@
+packages:
+  - .
+  - electron
+
+hoistPattern:
+  - '*'
+  - '!electron'
+
+# addon-docs makes Vite pre-bundle bare react from the root, but only depends on it itself.
+publicHoistPattern:
+  - react
+  - react-dom
+
+allowBuilds:
+  '@vencord/venmic': false
+  cpu-features: false
+  core-js: false
+  electron: true
+  electron-winstaller: false
+  esbuild: true
+  exifreader: false
+  lightningcss: true
+  protobufjs: false
+  ssh2: false
+  workerd: true
+  '@swc/core': false
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - '@sableclient/*'
+  - electron@45.0.0
+  - '@tauri-apps/plugin-dialog@2.9.0'
+  - '@tauri-apps/plugin-fs@2.8.0'
+  - prosemirror-markdown@1.14.2
+overrides:
+  # One editor view for the plugins too.
+  prosemirror-view: 1.42.9
+packageExtensions:
+  # Its entry imports React without declaring it: https://github.com/storybookjs/storybook/issues/37184
+  '@storybook/addon-themes':
+    peerDependencies:
+      react: '*'
+    peerDependenciesMeta:
+      react:
+        optional: true
+patchedDependencies:
+  '@sveltejs/kit': patches/@sveltejs__kit.patch
+  # Run RPM setup after the previous version's removal script.
+  app-builder-lib: patches/app-builder-lib.patch
+  livekit-client: patches/livekit-client.patch
+  # Backport https://github.com/benjamn/recast/pull/1442 until it is released.
+  recast: patches/recast.patch
+  svelte: patches/svelte.patch
+permissions:
+  '@sveltejs/vite-devtools-svelte':
+    skills: false

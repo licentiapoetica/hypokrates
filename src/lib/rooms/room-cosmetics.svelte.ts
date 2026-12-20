@@ -1,0 +1,90 @@
+import { createContext } from 'svelte';
+import type { CoreEvent, PronounView, SenderCosmeticsView, Rpc } from '#src/generated/protocol';
+
+import { preferences } from '#lib/settings/preferences.svelte.js';
+
+export interface SenderCosmetics {
+  colorOnLight: string | null;
+  colorOnDark: string | null;
+  pronouns: readonly PronounView[];
+}
+
+interface CosmeticsCore {
+  rpc: { rooms: Pick<Rpc['rooms'], 'cosmetics'> };
+  subscribeEvents: (onEvent: (event: CoreEvent) => void) => () => void;
+}
+
+export class RoomCosmetics {
+  /* eslint-disable svelte/prefer-svelte-reactivity */
+  #users = $state.raw(new Map<string, SenderCosmeticsView>());
+  #spaceId = $state.raw<string | null>(null);
+  #roomId: string | null = null;
+  #requestedSpace: string | null = null;
+  #generation = 0;
+
+  constructor(private readonly core: CosmeticsCore) {}
+
+  get spaceId(): string | null {
+    return this.#spaceId;
+  }
+
+  watch(): () => void {
+    return this.core.subscribeEvents((event) => {
+      if (event.type !== 'room_cosmetics_changed') return;
+      if (event.room_id === this.#roomId || event.room_id === this.#spaceId) void this.#fetch();
+    });
+  }
+
+  async load(roomId: string, spaceId: string | null): Promise<void> {
+    if (this.#roomId !== roomId) {
+      this.#users = new Map();
+      this.#spaceId = null;
+    }
+    this.#roomId = roomId;
+    this.#requestedSpace = spaceId;
+    await this.#fetch();
+  }
+
+  async #fetch(): Promise<void> {
+    const roomId = this.#roomId;
+    if (roomId === null) return;
+    const generation = ++this.#generation;
+    try {
+      const found = await this.core.rpc.rooms.cosmetics({
+        room_id: roomId,
+        space_id: this.#requestedSpace,
+      });
+      if (generation !== this.#generation) return;
+      this.#users = new Map(found.users.map((user) => [user.user_id, user]));
+      this.#spaceId = found.space_id;
+    } catch (error) {
+      console.debug('[sable room] cosmetics unavailable', error);
+    }
+  }
+
+  /* eslint-enable svelte/prefer-svelte-reactivity */
+
+  stored(userId: string | null | undefined): SenderCosmeticsView | undefined {
+    return userId ? this.#users.get(userId) : undefined;
+  }
+
+  for(userId: string | null | undefined): SenderCosmetics | null {
+    const found = this.stored(userId);
+    if (!found) return null;
+    const colors = preferences.renderRoomColors;
+    return {
+      colorOnLight: colors ? found.color_on_light : null,
+      colorOnDark: colors ? found.color_on_dark : null,
+      pronouns: found.pronouns,
+    };
+  }
+}
+
+const [useRoomCosmeticsContext, provideRoomCosmetics, hasRoomCosmetics] =
+  createContext<RoomCosmetics>();
+
+export { provideRoomCosmetics };
+
+export function useRoomCosmetics(): RoomCosmetics | null {
+  return hasRoomCosmetics() ? useRoomCosmeticsContext() : null;
+}

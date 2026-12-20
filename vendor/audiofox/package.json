@@ -1,0 +1,16 @@
+{
+  "name": "audiofox",
+  "version": "1.1.0",
+  "description": "Audiofox, the audio capturer!",
+  "license": "SEE LICENSE IN README.md",
+  "author": "foxberries",
+  "scripts": {
+    "start": "cd showcases/references/node && npm run demo && cd ../../../",
+    "pstart": "cd showcases/references/node && pnpm run pdemo && cd ../../../"
+  },
+  "private": true,
+  "workspaces": [
+    "showcases/references/node",
+    "bindings/node"
+  ]
+}

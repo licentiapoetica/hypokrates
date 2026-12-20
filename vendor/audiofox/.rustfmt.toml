@@ -1,0 +1,34 @@
+edition = "2024"
+style_edition = "2024"
+unstable_features = true
+
+# Line width
+comment_width = 100
+max_width = 120
+use_small_heuristics = "Max"
+
+# Comments and documentation
+format_code_in_doc_comments = true
+normalize_comments = true
+normalize_doc_attributes = true
+wrap_comments = true
+
+# Ordering
+group_imports = "StdExternalCrate"
+imports_granularity = "Module"
+reorder_impl_items = true
+
+# Strings and literals
+float_literal_trailing_zero = "Always"
+format_strings = true
+hex_literal_case = "Upper"
+
+# Style and syntax
+condense_wildcard_suffixes = true
+format_macro_matchers = true
+use_field_init_shorthand = true
+use_try_shorthand = true
+
+# Project conventions
+newline_style = "Unix"
+trailing_comma = "Never"

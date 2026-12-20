@@ -1,0 +1,49 @@
+variables:
+  # Changes that should trigger a lint for all platforms
+  - &shared_paths
+    path:
+      - Cargo.toml
+      - Cargo.lock
+      - core/src/Cargo.toml
+      - core/src/.clippy.toml
+
+  # Base command for each target
+  - &lint_base
+    image: codeberg.org/foxberries/audiofox-ci@sha256:78e98d0709dd7a1325066f16aa8d08df177272780b2687bdf4dcf381f4702c97
+    commands:
+      - cargo +nightly clippy -j 4 --target $CLIPPY_TARGET -- -D warnings
+
+when:
+  event: pull_request
+
+steps:
+  check-linux:
+    <<: *lint_base
+    environment:
+      CLIPPY_TARGET: x86_64-unknown-linux-gnu
+    when:
+      - *shared_paths
+      - path:
+          - core/src/platform/linux/**
+          # Cross-platform paths
+          - core/src/common/**
+          - showcases/examples/**
+          - showcases/Cargo.toml
+          - bindings/node/*.rs
+          - bindings/node/Cargo.toml
+
+  check-mac:
+    <<: *lint_base
+    environment:
+      CLIPPY_TARGET: aarch64-apple-darwin
+    when:
+      - *shared_paths
+      - path: core/src/platform/mac/**
+
+  check-windows:
+    <<: *lint_base
+    environment:
+      CLIPPY_TARGET: x86_64-pc-windows-msvc
+    when:
+      - *shared_paths
+      - path: core/src/platform/windows/**

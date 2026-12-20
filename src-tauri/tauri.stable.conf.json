@@ -1,0 +1,23 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "plugins": {
+    "deep-link": {
+      "mobile": [
+        {
+          "scheme": ["io.github.licentiapoetica.hypokrates", "hypokrates", "matrix"],
+          "appLink": false
+        },
+        {
+          "scheme": ["https"],
+          "host": "link.sable.moe",
+          "appLink": false
+        },
+        {
+          "scheme": ["https"],
+          "host": "matrix.to",
+          "appLink": false
+        }
+      ]
+    }
+  }
+}
