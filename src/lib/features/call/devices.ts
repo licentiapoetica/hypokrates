@@ -1,4 +1,3 @@
-import { hasNativeCalls } from '#lib/platform/calls.js';
 import { SCREEN_AUDIO_LABELS, enumerateMediaDevices } from '#lib/platform/screen-audio.js';
 
 export type CallDevice = {
@@ -15,7 +14,6 @@ export const DEVICE_PREFERENCE = {
 
 export function supportsDeviceSelection(): boolean {
   return (
-    !hasNativeCalls() &&
     typeof navigator !== 'undefined' &&
     typeof (navigator.mediaDevices as MediaDevices | undefined)?.enumerateDevices === 'function'
   );

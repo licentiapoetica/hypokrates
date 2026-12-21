@@ -1,9 +1,7 @@
-import { isTauri } from '@tauri-apps/api/core';
-
 let registering: Promise<ServiceWorkerRegistration | undefined> | null = null;
 
 export function hostsServiceWorker(): boolean {
-  return !isTauri() && typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
+  return typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
 }
 
 export function registerServiceWorker(): Promise<ServiceWorkerRegistration | undefined> {

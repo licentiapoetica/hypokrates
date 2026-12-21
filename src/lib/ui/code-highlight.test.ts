@@ -7,9 +7,9 @@ import { EMPTY_RUNTIME_CONFIG } from '#lib/config/runtime-config.js';
 
 test('desktop CSP permits the default grammar modules', () => {
   const config = JSON.parse(
-    readFileSync(new URL('../../../src-tauri/tauri.conf.json', import.meta.url), 'utf8')
-  ) as { app: { security: { csp: { 'script-src': string } } } };
-  const sources: string[] = config.app.security.csp['script-src'].split(/\s+/);
+    readFileSync(new URL('../../../csp.json', import.meta.url), 'utf8')
+  ) as { 'script-src': string };
+  const sources: string[] = config['script-src'].split(/\s+/);
   const url = new URL(
     `${String(EMPTY_RUNTIME_CONFIG.codeHighlight.grammarsUrl)}/@arborium/rust@${pluginVersion}/grammar.js`
   );

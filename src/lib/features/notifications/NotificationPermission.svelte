@@ -5,18 +5,7 @@
   import { grantPermission, permissionGranted } from './present';
   import '#lib/ui/primitives/settings-row.css';
 
-  let granted = $state(true);
-
-  $effect(() => {
-    let alive = true;
-    void permissionGranted().then((allowed) => {
-      if (alive) granted = allowed;
-    });
-
-    return () => {
-      alive = false;
-    };
-  });
+  let granted = $state(permissionGranted());
 </script>
 
 {#if !granted}

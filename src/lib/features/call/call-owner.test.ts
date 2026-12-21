@@ -16,7 +16,7 @@ test('a second call cannot start while one is running', () => {
 test('releasing a lease lets the next call start', () => {
   acquireCallOwner('livekit-js', '!a:example.org')?.release();
 
-  expect(acquireCallOwner('livekit-native', '!b:example.org')).toBeDefined();
+  expect(acquireCallOwner('livekit-js', '!b:example.org')).toBeDefined();
 });
 
 test('a stale lease cannot release the call that replaced it', () => {

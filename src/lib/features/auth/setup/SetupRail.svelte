@@ -1,7 +1,6 @@
 <script lang="ts">
   import { useCoreClient } from '#lib/core/context.js';
   import { i18n } from '#lib/i18n.js';
-  import TelemetryConsentCard from '../consent/TelemetryConsentCard.svelte';
   import AuthRail from '../flow/AuthRail.svelte';
   import AuthStageCard from '../flow/AuthStageCard.svelte';
   import ProfileCard from '../profile/ProfileCard.svelte';
@@ -190,12 +189,6 @@
             profile.setAvatar(file);
           }}
           onContinue={() => void profile.save()}
-        />
-      {:else}
-        <TelemetryConsentCard
-          onAnswer={(enabled: boolean) => {
-            onAdvance('consent', enabled);
-          }}
         />
       {/if}
     </AuthStageCard>

@@ -405,7 +405,6 @@ pub async fn build_client(
     build_account_client(
         apply_server(Client::builder(), homeserver),
         store_id,
-        ClientRole::Account,
         persistent_event_cache,
     )
     .await
@@ -421,13 +420,7 @@ pub async fn build_client_at(
 ) -> Result<Client, BuildError> {
     let builder = crate::tls::apply_sdk(Client::builder()).homeserver_url(homeserver_url.as_str());
 
-    build_account_client(
-        builder,
-        store_id,
-        ClientRole::Account,
-        persistent_event_cache,
-    )
-    .await
+    build_account_client(builder, store_id, persistent_event_cache).await
 }
 
 /// # Errors
@@ -465,33 +458,6 @@ fn persisted_server_builder(persisted: &PersistedSession) -> ClientBuilder {
         || apply_server(Client::builder(), &persisted.homeserver),
         |url| crate::tls::apply_sdk(Client::builder()).homeserver_url(url.as_str()),
     )
-}
-
-#[cfg(not(target_family = "wasm"))]
-pub(crate) async fn restore_notification_client(
-    store_id: &str,
-    persisted: &PersistedSession,
-    role: ClientRole,
-    room_load: matrix_sdk::store::RoomLoadSettings,
-    before_restore: impl FnOnce(&Client),
-) -> Result<Client, CoreError> {
-    validate_saved_crypto_store_for(store_id, persisted, role)
-        .await
-        .map_err(|error| {
-            tracing::error!(context = "notification_restore_crypto_store", "{error}");
-            error
-        })?;
-    let client = build_account_client(persisted_server_builder(persisted), store_id, role, true)
-        .await
-        .backend()?;
-    // Fetching a push must not report the user online.
-    client
-        .set_presence(ruma::presence::PresenceState::Offline, None, false)
-        .await
-        .backend()?;
-    before_restore(&client);
-    restore_credentials_with(&client, persisted, room_load).await?;
-    Ok(client)
 }
 
 pub(crate) async fn restore_credentials(
@@ -565,14 +531,6 @@ pub(crate) async fn validate_saved_crypto_store(
     store_id: &str,
     persisted: &PersistedSession,
 ) -> Result<(), CoreError> {
-    validate_saved_crypto_store_for(store_id, persisted, ClientRole::Account).await
-}
-
-async fn validate_saved_crypto_store_for(
-    store_id: &str,
-    persisted: &PersistedSession,
-    role: ClientRole,
-) -> Result<(), CoreError> {
     use matrix_sdk_base::crypto::store::CryptoStore;
 
     #[cfg(not(target_family = "wasm"))]
@@ -591,21 +549,16 @@ async fn validate_saved_crypto_store_for(
             key => key?,
         };
         matrix_sdk::SqliteCryptoStore::open_with_config(
-            &role
-                .store_config(path)
-                .key(key.as_ref().map(|key| key.as_slice())),
+            &matrix_sdk::SqliteStoreConfig::new(path).key(key.as_ref().map(|key| key.as_slice())),
         )
         .await
         .context("saved crypto database could not be opened")?
     };
     #[cfg(target_family = "wasm")]
-    let store = {
-        let _ = role;
-        matrix_sdk_indexeddb::IndexeddbStores::open(store_id, None)
-            .await
-            .context("saved crypto database could not be opened")?
-            .crypto
-    };
+    let store = matrix_sdk_indexeddb::IndexeddbStores::open(store_id, None)
+        .await
+        .context("saved crypto database could not be opened")?
+        .crypto;
 
     let account = store
         .load_account()
@@ -643,106 +596,29 @@ pub(crate) async fn repair_room_key_sharing(client: &Client) -> Result<(), CoreE
         .backend()
 }
 
-#[derive(Clone, Copy)]
-pub(crate) enum ClientRole {
-    Account,
-    #[cfg(not(target_family = "wasm"))]
-    Notification,
-    /// Syncs for a push while the app is closed, keeping the stores of a notification client.
-    #[cfg(not(target_family = "wasm"))]
-    PushSync,
-}
-
-impl ClientRole {
-    const fn is_account(self) -> bool {
-        matches!(self, Self::Account)
-    }
-
-    /// A client that syncs keeps the event cache the timeline reads and refreshes its own login.
-    const fn syncs(self) -> bool {
-        match self {
-            Self::Account => true,
-            #[cfg(not(target_family = "wasm"))]
-            Self::PushSync => true,
-            #[cfg(not(target_family = "wasm"))]
-            Self::Notification => false,
-        }
-    }
-
-    #[cfg(not(target_family = "wasm"))]
-    async fn store_key(
-        self,
-        store_id: &str,
-    ) -> Result<Option<crate::secrets::Key>, crate::store::StoreError> {
-        if self.is_account() {
-            crate::store_encryption::account_key(store_id).await
-        } else {
-            crate::store_encryption::saved_key(store_id)?
-                .ok_or(crate::store::StoreError::Invalid(
-                    "the store is not encrypted yet",
-                ))
-                .map(Some)
-        }
-    }
-
-    /// A notification service extension is held to a few dozen megabytes.
-    #[cfg(not(target_family = "wasm"))]
-    fn store_config(self, path: std::path::PathBuf) -> matrix_sdk::SqliteStoreConfig {
-        if self.is_account() {
-            matrix_sdk::SqliteStoreConfig::new(path)
-        } else {
-            matrix_sdk::SqliteStoreConfig::with_low_memory_config(path)
-        }
-    }
-
-    const fn encryption_settings(self) -> EncryptionSettings {
-        let account = self.is_account();
-        EncryptionSettings {
-            backup_download_strategy: BackupDownloadStrategy::AfterDecryptionFailure,
-            auto_enable_cross_signing: account,
-            auto_enable_backups: account,
-        }
-    }
-}
-
 #[cfg(not(target_family = "wasm"))]
 async fn native_store_config(
     store_id: &str,
-    role: ClientRole,
     lock: matrix_sdk_common::cross_process_lock::CrossProcessLockConfig,
 ) -> Result<matrix_sdk_base::store::StoreConfig, BuildError> {
-    let key = role.store_key(store_id).await?;
-    let store = role
-        .store_config(std::path::Path::new(store_id).join("store"))
+    let key = crate::store_encryption::account_key(store_id).await?;
+    let store = matrix_sdk::SqliteStoreConfig::new(std::path::Path::new(store_id).join("store"))
         .key(key.as_ref().map(|key| key.as_slice()));
     let cache = store
         .clone()
         .path(std::path::Path::new(store_id).join("cache"));
-    // The iOS extension taking the event cache lock makes the app reset its open timelines.
-    let caches = async {
-        if role.syncs() {
-            futures_util::try_join!(
-                matrix_sdk::SqliteEventCacheStore::open_with_config(&cache),
-                matrix_sdk::SqliteMediaStore::open_with_config(&cache),
-            )
-            .map(Some)
-        } else {
-            Ok(None)
-        }
-    };
-    let (state, crypto, caches) = futures_util::try_join!(
+    let (state, crypto, event_cache, media) = futures_util::try_join!(
         matrix_sdk::SqliteStateStore::open_with_config(&store),
         matrix_sdk::SqliteCryptoStore::open_with_config(&store),
-        caches,
+        matrix_sdk::SqliteEventCacheStore::open_with_config(&cache),
+        matrix_sdk::SqliteMediaStore::open_with_config(&cache),
     )
     .map_err(matrix_sdk::ClientBuildError::from)?;
-    let config = matrix_sdk_base::store::StoreConfig::new(lock)
+    Ok(matrix_sdk_base::store::StoreConfig::new(lock)
         .state_store(state)
-        .crypto_store(crypto);
-    Ok(match caches {
-        Some((event_cache, media)) => config.event_cache_store(event_cache).media_store(media),
-        None => config,
-    })
+        .crypto_store(crypto)
+        .event_cache_store(event_cache)
+        .media_store(media))
 }
 
 /// Also names the client in the OAuth refresh lock, so no two clients share a holder.
@@ -761,50 +637,33 @@ fn lock_holder() -> String {
     )
 }
 
-/// Android runs in one process with one client per store, so it needs neither SDK lock.
-/// The iOS notification extension shares the stores from another process.
-#[cfg(not(target_family = "wasm"))]
-fn store_lock(holder: &str) -> matrix_sdk_common::cross_process_lock::CrossProcessLockConfig {
-    if cfg!(target_os = "ios") {
-        matrix_sdk_common::cross_process_lock::CrossProcessLockConfig::multi_process(
-            holder.to_owned(),
-        )
-    } else {
-        matrix_sdk_common::cross_process_lock::CrossProcessLockConfig::SingleProcess
-    }
-}
-
-#[cfg(not(target_family = "wasm"))]
-const OAUTH_REFRESH_LOCK: bool = !cfg!(target_os = "android");
-
 async fn build_account_client(
     builder: ClientBuilder,
     store_id: &str,
-    role: ClientRole,
     persistent_event_cache: bool,
 ) -> Result<Client, BuildError> {
-    let builder = if role.syncs() {
-        builder.handle_refresh_tokens()
-    } else {
-        builder
-    };
     let builder = builder
+        .handle_refresh_tokens()
         .request_config(
             RequestConfig::new()
                 .timeout(session_timeout(crate::tls::proxy_configured()))
                 .retry_limit(3),
         )
         .with_threading_support(THREADING_SUPPORT)
-        .with_encryption_settings(role.encryption_settings())
-        .with_event_cache(role.syncs());
+        .with_encryption_settings(EncryptionSettings {
+            backup_download_strategy: BackupDownloadStrategy::AfterDecryptionFailure,
+            auto_enable_cross_signing: true,
+            auto_enable_backups: true,
+        })
+        .with_event_cache(true);
 
     #[cfg(not(target_family = "wasm"))]
     {
         let _ = persistent_event_cache;
         let holder = lock_holder();
-        let lock = store_lock(&holder);
+        let lock = matrix_sdk_common::cross_process_lock::CrossProcessLockConfig::SingleProcess;
 
-        let config = native_store_config(store_id, role, lock.clone()).await?;
+        let config = native_store_config(store_id, lock.clone()).await?;
         let base = Arc::new(matrix_sdk_base::BaseClient::new(
             config,
             THREADING_SUPPORT,
@@ -816,24 +675,14 @@ async fn build_account_client(
             .build()
             .await?;
         // Before any restore or login, which is when the SDK sets the lock up.
-        if OAUTH_REFRESH_LOCK
-            && let Err(error) = client
-                .oauth()
-                .enable_cross_process_refresh_lock(holder)
-                .await
+        if let Err(error) = client
+            .oauth()
+            .enable_cross_process_refresh_lock(holder)
+            .await
         {
             tracing::error!("could not enable the OAuth refresh lock: {error}");
-            // Without it the app and the notification extension could both spend one refresh token.
-            if cfg!(target_os = "ios") {
-                return Err(crate::store::StoreError::Invalid(
-                    "the OAuth refresh lock could not be enabled",
-                )
-                .into());
-            }
         }
-        if role.is_account() {
-            register_base_client(store_id, base, &client);
-        }
+        register_base_client(store_id, base, &client);
         Ok(client)
     }
 

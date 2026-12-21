@@ -23,7 +23,6 @@
     'appearance',
     'layout',
     'sync',
-    'consent',
     'done',
   ];
   const core = {

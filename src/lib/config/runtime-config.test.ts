@@ -8,20 +8,8 @@ const details = {
   webPushAppID: 'io.github.licentiapoetica.hypokrates.sygnal',
 };
 
-test('a full block is read, with the native app id optional', () => {
-  expect(parseRuntimeConfig({ pushNotificationDetails: details }).push).toEqual({
-    ...details,
-    nativePushAppID: null,
-  });
-
-  expect(
-    parseRuntimeConfig({
-      pushNotificationDetails: {
-        ...details,
-        nativePushAppID: 'io.github.licentiapoetica.hypokrates.android',
-      },
-    }).push?.nativePushAppID
-  ).toBe('io.github.licentiapoetica.hypokrates.android');
+test('a full block is read', () => {
+  expect(parseRuntimeConfig({ pushNotificationDetails: details }).push).toEqual(details);
 });
 
 test('a block missing any of the three a subscription needs registers nothing', () => {
@@ -35,57 +23,9 @@ test('a block missing any of the three a subscription needs registers nothing', 
   }
 });
 
-test('invalid optional push fields do not discard the required subscription details', () => {
-  expect(
-    parseRuntimeConfig({
-      pushNotificationDetails: {
-        ...details,
-        nativePushAppID: [],
-        iosPushAppID: 42,
-        unifiedPushEmbeddedServerUrl: ' ',
-        unifiedPushGatewayUrl: {},
-      },
-    }).push
-  ).toEqual({ ...details, nativePushAppID: null });
-});
-
 test('a file a deployment broke leaves push unregistered without throwing', () => {
   for (const raw of [null, undefined, 'not an object', 42, {}, { pushNotificationDetails: 'no' }]) {
     expect(parseRuntimeConfig(raw).push).toBeNull();
-  }
-});
-
-test('a gifs block is read on its own, so a broken push block does not hide it', () => {
-  const parsed = parseRuntimeConfig({
-    pushNotificationDetails: 'no',
-    gifs: { provider: 'giphy', proxyUrl: ' gifs.example ', giphyApiKey: 'key' },
-  });
-
-  expect(parsed.push).toBeNull();
-  expect(parsed.gifs).toEqual({
-    provider: 'giphy',
-    proxyUrl: 'gifs.example',
-    klipyApiKey: null,
-    tenorApiKey: null,
-    giphyApiKey: 'key',
-  });
-});
-
-test('a provider name the client does not know falls back to the built-in default', () => {
-  for (const provider of ['gfycat', 42, '', null]) {
-    expect(parseRuntimeConfig({ gifs: { provider } }).gifs.provider).toBeNull();
-  }
-});
-
-test('a file with no gifs block leaves every gif field unset', () => {
-  for (const raw of [null, {}, { gifs: 'no' }]) {
-    expect(parseRuntimeConfig(raw).gifs).toEqual({
-      provider: null,
-      proxyUrl: null,
-      klipyApiKey: null,
-      tenorApiKey: null,
-      giphyApiKey: null,
-    });
   }
 });
 
@@ -162,28 +102,6 @@ test('custom servers are allowed unless the config says otherwise', () => {
     parseRuntimeConfig({ homeserverList: ['one.example'], allowCustomHomeservers: false })
       .homeservers.allowCustom
   ).toBe(false);
-});
-
-test('a deployment can select a separate Matrix gateway for UnifiedPush', () => {
-  expect(
-    parseRuntimeConfig({
-      pushNotificationDetails: {
-        ...details,
-        unifiedPushGatewayUrl: ' https://ntfy.example/_matrix/push/v1/notify ',
-      },
-    }).push?.unifiedPushGatewayUrl
-  ).toBe('https://ntfy.example/_matrix/push/v1/notify');
-});
-
-test('reads a deployment-provided built-in push server', () => {
-  expect(
-    parseRuntimeConfig({
-      pushNotificationDetails: {
-        ...details,
-        unifiedPushEmbeddedServerUrl: ' https://ntfy.example ',
-      },
-    }).push?.unifiedPushEmbeddedServerUrl
-  ).toBe('https://ntfy.example');
 });
 
 test('a deployment fallback focus is read, and a blank one is no focus', () => {

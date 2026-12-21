@@ -77,7 +77,6 @@ test('local sends expose only actions that do not require a server event', () =>
   expect(actions.pin).toBe(false);
   expect(actions.bookmark).toBe(false);
   expect(actions.viewSource).toBe(false);
-  expect(actions.reproxy).toBe(false);
 });
 
 test('forwarded messages cannot be edited', () => {
@@ -241,19 +240,6 @@ test('media and threaded events expose their respective actions', () => {
   });
 
   expect(media.download).toBe(true);
-  expect(media.reproxy).toBe(true);
-  expect(
-    policy({
-      content: {
-        kind: 'sticker',
-        body: 's',
-        source: 'mxc://x/y',
-        mime: null,
-        width: null,
-        height: null,
-      },
-    }).reproxy
-  ).toBe(false);
   expect(media.openThread).toBe(true);
   expect(media.threadTarget).toBe('$root');
   expect(media.copyText).toBe(true);

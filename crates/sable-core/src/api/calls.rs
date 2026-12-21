@@ -3,15 +3,13 @@ use std::sync::Arc;
 use matrix_sdk::ruma::OwnedRoomId;
 use serde::{Deserialize, Serialize};
 
-use super::{Handler, SessionHandler, Json};
+use super::{Handler, SessionHandler};
 use crate::SignedIn;
 use crate::Core;
 use crate::protocol::{CallBackendView, CallCompatibilityView, CallIntent, CallMode, CallModeReason, CallSessionId, CallSupportView, RpcError, TurnServerView};
 
 domain! {
     turn_server,
-    rtc_transports,
-    rtc_livekit,
     join,
     compatibility,
     support,
@@ -23,14 +21,6 @@ domain! {
     decline,
 }
 
-#[derive(Debug, Clone, Copy, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-#[serde(rename_all = "snake_case")]
-pub enum RtcLivekitEndpoint {
-    GetToken,
-    DelegateDelayedLeave,
-}
-
 #[derive(Debug, Deserialize)]
 #[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
 pub struct TurnServerParams {}
@@ -40,34 +30,6 @@ impl SessionHandler for TurnServerParams {
 
     async fn run(self, session: &SignedIn) -> Result<TurnServerView, RpcError> {
         session.turn_server().await
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct RtcTransportsParams {}
-
-impl SessionHandler for RtcTransportsParams {
-    type Ok = Json;
-
-    async fn run(self, session: &SignedIn) -> Result<Json, RpcError> {
-        session.rtc_transports().await.map(Json)
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct RtcLivekitParams {
-    pub endpoint: RtcLivekitEndpoint,
-    #[cfg_attr(feature = "typegen", specta(type = specta_typescript::Unknown))]
-    pub body: serde_json::Value,
-}
-
-impl SessionHandler for RtcLivekitParams {
-    type Ok = Json;
-
-    async fn run(self, session: &SignedIn) -> Result<Json, RpcError> {
-        session.rtc_livekit(self.endpoint, &self.body).await.map(Json)
     }
 }
 

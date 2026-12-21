@@ -599,12 +599,6 @@ impl Core {
             ),
         }
     }
-
-    pub async fn end_all_calls(self: &Arc<Self>) {
-        if let Ok(session) = self.signed_in() {
-            session.end_calls().await;
-        }
-    }
 }
 
 impl SignedIn {

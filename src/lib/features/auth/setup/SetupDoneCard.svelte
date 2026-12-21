@@ -18,16 +18,14 @@
 
   let { active, onComplete }: Props = $props();
   const core = useCoreClient();
-  let permission = $state<Awaited<ReturnType<typeof permissionState>> | null>(null);
+  let permission = $state(permissionState());
   let groupMode = $state<NotificationModeView | null>(null);
   const notifying = $derived(permission === 'granted' && preferences.systemNotifications);
 
   $effect(() => {
     if (!active) return;
     let alive = true;
-    void permissionState().then((state) => {
-      if (alive) permission = state;
-    });
+    permission = permissionState();
     void core.rpc.notifications.defaultModes().then(
       ({ group }) => {
         if (alive) groupMode = group;

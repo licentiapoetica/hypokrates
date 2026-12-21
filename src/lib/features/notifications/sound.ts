@@ -1,7 +1,4 @@
 import { recordDebugLog } from '#lib/observability/debug-log.svelte.js';
-import { nativeCallOwnsAudio } from '#lib/platform/calls.js';
-import { isAndroid, isIos } from '#lib/platform/os.js';
-import { playIosChime, playNativeChime } from '#lib/platform/native-notifications.js';
 import { preferences } from '#lib/settings/preferences.svelte.js';
 import { type NotificationChime, type RangePreference } from '#lib/settings/definitions.js';
 
@@ -128,10 +125,6 @@ async function start(
   name: keyof NotificationSounds,
   options: { exclusive: boolean; loop?: boolean }
 ): Promise<AudioBufferSourceNode | null> {
-  if (nativeCallOwnsAudio()) {
-    recordDebugLog('debug', 'notification', 'sound', 'skipped', { native_call: true });
-    return null;
-  }
   if (name === 'notification' && preferences.notificationChime === 'none') return null;
   const audioContext = (context ??= new AudioContext());
   try {
@@ -220,7 +213,6 @@ export async function playReactionClip(
   url: string,
   bytes: () => Promise<Uint8Array<ArrayBuffer>>
 ): Promise<void> {
-  if (nativeCallOwnsAudio()) return;
   const audioContext = (context ??= new AudioContext());
   const buffer = await loadClip(url, bytes, audioContext);
   if (audioContext.state !== 'running') await audioContext.resume();
@@ -233,26 +225,8 @@ export async function playReactionClip(
   source.start();
 }
 
-/** Closes the shared context, which otherwise keeps the WebView holding the audio session. */
-export function releaseNotificationAudio(): void {
-  const current = context;
-  context = undefined;
-  playing = undefined;
-  if (current && current.state !== 'closed') void current.close().catch(() => {});
-}
-
-/** On the web, skipped while another sound is playing. */
+/** Skipped while another sound is playing. */
 export async function playNotificationSound(name: keyof NotificationSounds): Promise<void> {
-  if (name === 'notification' && isAndroid()) {
-    await playNativeChime(preferences[SOUNDS[name].volumePreference] * GAIN_MODIFIER);
-    return;
-  }
-  // A system sound, so the ringer switch mutes it.
-  if (name === 'notification' && isIos()) {
-    if (nativeCallOwnsAudio() || preferences[SOUNDS[name].volumePreference] === 0) return;
-    await playIosChime();
-    return;
-  }
   await start(name, { exclusive: true });
 }
 

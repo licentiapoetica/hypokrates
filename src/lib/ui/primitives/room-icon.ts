@@ -1,7 +1,5 @@
 import type { Component } from 'svelte';
 import GlobeSimpleIcon from 'phosphor-svelte/lib/GlobeSimpleIcon';
-import ChatsCircleIcon from 'phosphor-svelte/lib/ChatsCircleIcon';
-import CalendarDotsIcon from 'phosphor-svelte/lib/CalendarDotsIcon';
 import HashStraightIcon from 'phosphor-svelte/lib/HashStraightIcon';
 import LockSimpleIcon from 'phosphor-svelte/lib/LockSimpleIcon';
 import SpeakerHighIcon from 'phosphor-svelte/lib/SpeakerHighIcon';
@@ -51,15 +49,13 @@ export function roomIconOverlayComponent(overlay: RoomIconOverlay): Component {
 export function roomIconComponent(room: RoomIconShape): Component {
   switch (room.roomKind) {
     case 'text':
+    case 'forum':
+    case 'calendar':
       return HashStraightIcon;
     case 'space':
       return SquaresFourIcon;
     case 'voice':
       return SpeakerHighIcon;
-    case 'forum':
-      return ChatsCircleIcon;
-    case 'calendar':
-      return CalendarDotsIcon;
     case 'policy':
       return GavelIcon;
     default:

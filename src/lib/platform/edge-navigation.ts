@@ -1,4 +1,3 @@
-import { isTauri } from '@tauri-apps/api/core';
 import { on } from 'svelte/events';
 
 import { hasIosUserAgent } from './os.js';
@@ -7,7 +6,7 @@ export const EDGE = 20;
 const CONTROL_SELECTOR = 'a, button, label, select, [role="button"], [role="link"], [role="tab"]';
 
 export function blockEdgeNavigation(): () => void {
-  if (isTauri() || !hasIosUserAgent()) return () => {};
+  if (!hasIosUserAgent()) return () => {};
 
   return on(
     document,

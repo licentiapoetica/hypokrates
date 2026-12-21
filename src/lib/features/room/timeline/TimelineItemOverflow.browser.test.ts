@@ -27,14 +27,6 @@ vi.mock('#lib/rooms/room-list.svelte.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/rooms/room-list.svelte.js')>()),
   useRoomList: () => ({ rooms: [], roomSpaces: () => null }),
 }));
-vi.mock('#lib/personas/personas.svelte.js', () => ({
-  usePersonaStore: () => ({
-    personas: [],
-    load: () => Promise.resolve(),
-    associationFor: () => undefined,
-    selectionFor: () => null,
-  }),
-}));
 vi.mock('../messages/event-items.svelte.js', () => ({
   useEventItems: () => ({ get: () => undefined }),
 }));
@@ -123,6 +115,7 @@ const cases: Record<string, TimelineItemView> = {
       filename: long,
       caption: long,
       html: null,
+      edited: false,
       source,
       external_url: null,
       mime: 'video/mp4',
@@ -141,6 +134,7 @@ const cases: Record<string, TimelineItemView> = {
       filename: long,
       caption: long,
       html: null,
+      edited: false,
       source: JSON.stringify({ Plain: 'mxc://example.test/overflow-audio' }),
       external_url: null,
       mime: 'audio/wav',
@@ -184,6 +178,7 @@ const cases: Record<string, TimelineItemView> = {
       filename: long,
       caption: long,
       html: null,
+      edited: false,
       source,
       external_url: null,
       mime: null,

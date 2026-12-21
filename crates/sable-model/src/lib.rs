@@ -11,7 +11,6 @@
 
 pub mod animation;
 pub mod bot_commands;
-pub mod calendar;
 mod civil;
 pub mod color;
 pub mod emote_picker;
@@ -26,7 +25,6 @@ pub mod mfm;
 pub mod non_blank;
 pub mod notifications;
 pub mod power_levels;
-pub mod proxy;
 pub mod rtc_invites;
 pub mod search_filter;
 pub mod search_query;

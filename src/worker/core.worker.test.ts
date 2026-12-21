@@ -1,6 +1,4 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { defaultStackParser } from '@sentry/sveltekit';
-import { applyWasmDebugImage } from '../transport/wasm-debug';
 import type { WorkerMessage } from './protocol';
 
 const { setPanicHandler, init } = vi.hoisted(() => ({
@@ -14,15 +12,8 @@ vi.mock('#src/generated/wasm/sable_wasm.js', () => ({
   },
   setPanicHandler,
   setLogHandler: vi.fn(),
-  setSpanHandler: vi.fn(),
   setLogCapture: vi.fn(),
   setLogFilter: vi.fn(),
-}));
-vi.mock('#src/generated/wasm/sable_wasm_build_id.js', () => ({
-  default: {
-    code_id: `10${'01'.repeat(16)}`,
-    debug_id: `10${'01'.repeat(15)}0`,
-  },
 }));
 vi.mock('#lib/platform/session-storage.js', () => ({}));
 vi.mock('./store-ownership', () => ({ claimStore: () => Promise.resolve() }));
@@ -74,28 +65,6 @@ test('the Rust panic callback captures wasm frames synchronously inside the work
   const [{ panic }] = postMessage.mock.calls[0] as [Extract<WorkerMessage, { panic: unknown }>];
   expect(panic.message).toBe('Rust panic');
   expect(panic.stack).toContain('wasm-function[1]');
-  expect(panic.wasm?.code_file).toContain('sable_wasm_bg.wasm');
-  expect(panic.wasm).toMatchObject({
-    type: 'wasm',
-    code_id: `10${'01'.repeat(16)}`,
-    debug_id: `10${'01'.repeat(15)}0`,
-  });
-  if (!panic.wasm || !panic.stack) throw new Error('missing wasm crash metadata');
-  const event = applyWasmDebugImage(
-    {
-      exception: { values: [{ stacktrace: { frames: defaultStackParser(panic.stack) } }] },
-    },
-    panic.wasm
-  );
-  expect(event.exception?.values?.[0].stacktrace?.frames).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({
-        filename: panic.wasm.code_file,
-        platform: 'native',
-        addr_mode: 'rel:0',
-      }),
-    ])
-  );
   expect(init).toHaveBeenCalledExactlyOnceWith();
   expect(compile).not.toHaveBeenCalled();
   expect(fetch).not.toHaveBeenCalled();

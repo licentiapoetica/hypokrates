@@ -13,7 +13,7 @@ use crate::ResultExt;
 use crate::SignedIn;
 use crate::api::packs::ListOk;
 use crate::protocol::{ReactionGroup, ReactionShortcodeView, RpcCode, RpcError};
-use crate::widgets::RelationsFilter;
+use crate::room_events::RelationsFilter;
 
 const MAX_SHORTCODE_BYTES: usize = 100;
 const RELATIONS_PAGE_SIZE: u32 = 100;

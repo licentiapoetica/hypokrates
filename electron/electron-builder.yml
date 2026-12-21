@@ -20,9 +20,9 @@ extraResources:
       - '**/*'
       - '!**/*.map'
       - '!**/sable_wasm_bg-*.wasm'
-  - from: ../src-tauri/icons/icon.png
+  - from: icons/icon.png
     to: sable-tray.png
-  - from: ../src-tauri/icons/icon.ico
+  - from: icons/icon.ico
     to: sable-tray.ico
 
 npmRebuild: false
@@ -36,7 +36,7 @@ publish:
 mac:
   artifactName: hypokrates-${version}-${arch}.${ext}
   category: public.app-category.social-networking
-  icon: ../src-tauri/icons/icon.icns
+  icon: icons/icon.icns
   minimumSystemVersion: '12.0'
   target:
     - dmg
@@ -52,27 +52,27 @@ mac:
     NSAudioCaptureUsageDescription: Hypokrates captures system audio when sharing your screen with sound.
     NSLocalNetworkUsageDescription: Hypokrates connects to homeservers and call servers on your local network.
 dmg:
-  background: ../src-tauri/icons/installer/dmg-background.png
+  background: icons/installer/dmg-background.png
 
 win:
   artifactName: hypokrates-${version}-${arch}.${ext}
-  icon: ../src-tauri/icons/icon.ico
+  icon: icons/icon.ico
   target:
     - nsis
     - msi
 nsis:
   oneClick: false
-  installerIcon: ../src-tauri/icons/icon.ico
-  uninstallerIcon: ../src-tauri/icons/icon.ico
-  installerHeader: ../src-tauri/icons/installer/nsis-header.bmp
-  installerSidebar: ../src-tauri/icons/installer/nsis-sidebar.bmp
+  installerIcon: icons/icon.ico
+  uninstallerIcon: icons/icon.ico
+  installerHeader: icons/installer/nsis-header.bmp
+  installerSidebar: icons/installer/nsis-sidebar.bmp
 
 linux:
   maintainer: licentiapoetica
   artifactName: hypokrates-${version}-${arch}.${ext}
   executableName: hypokrates
   syncDesktopName: true
-  icon: ../src-tauri/icons/icon.png
+  icon: icons/icon.png
   category: Network;InstantMessaging
   target:
     - deb

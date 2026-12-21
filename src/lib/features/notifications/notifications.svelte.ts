@@ -3,19 +3,17 @@ import type { CoreEvent, NotificationView, RoomListItemView } from '#src/generat
 import { createContext } from 'svelte';
 
 import type { CoreClient } from '#lib/core/client.svelte.js';
+import { sendMessage } from '#lib/core/api/messages.svelte.js';
 import { appName, faviconUrl } from '#lib/deployment/brand.js';
 import { recordDebugLog } from '#lib/observability/debug-log.svelte.js';
 import { electronBridge } from '#lib/platform/electron.js';
 import { deliversWebPush } from '#lib/platform/notifications.js';
-import { watchNativePushMessages } from '#lib/platform/native-notifications.js';
 import { hasUnread, roomNotifications, type RoomUnread } from '#lib/rooms/unread.js';
 import { preferences } from '#lib/settings/preferences.svelte.js';
 import { loadMediaUrl } from '#lib/ui/media-url.js';
 
-import { parsePushPayload, webPushValidation } from '#lib/notifications/push-payload.js';
 import { isRingingCall, type PresentedAlertData } from './call-alert';
 import { InAppBanners, showsBanner, type Banner } from './in-app-banners.svelte';
-import { performNotificationAction } from './native-actions';
 import { body, enabled, hidesNotificationDetails, suppressesNotifications, title } from './present';
 import { streamerMode } from '#lib/privacy/streamer-mode.svelte.js';
 import { type ListedLatest, retireReadAlerts, retireRoomAlerts, UNLISTED_GRACE_MS } from './retire';
@@ -34,8 +32,6 @@ type OpenRoom = (roomId: string, eventId: string | null) => void;
 export class NotificationCenter {
   readonly banners = new InAppBanners();
   private stopEvents: (() => void) | null = null;
-  private stopNativePush: (() => void) | null = null;
-  private nativePushGeneration = 0;
   private client: CoreClient | null = null;
   private open: OpenRoom | null = null;
   private reading: string | null = null;
@@ -60,7 +56,6 @@ export class NotificationCenter {
     for (const id of this.callAlerts.keys()) this.closeCall(id);
     void closeExpiredCalls().catch(failed('closing expired calls'));
     this.stopEvents?.();
-    this.stopNativePush?.();
     this.client = core;
     this.open = open;
     this.stopEvents = core.subscribeEvents((event) => {
@@ -72,32 +67,12 @@ export class NotificationCenter {
       if (event.type === 'incoming_call') this.showCall(event);
       if (event.type === 'incoming_call_ended') this.closeCall(event.notification_event_id);
     });
-    const generation = ++this.nativePushGeneration;
-    void watchNativePushMessages((message) => {
-      const validation = webPushValidation(message.message);
-      if (validation !== null) {
-        if (message.nativeActivation) return;
-        void core.rpc.push
-          .ackWebPusher({ app_id: validation.app_id, ack_token: validation.ack_token })
-          .catch(failed('acknowledging web pusher'));
-        return;
-      }
-      this.retirePush(message.message);
-    })
-      .then((stop) => {
-        if (generation === this.nativePushGeneration) this.stopNativePush = stop;
-        else stop();
-      })
-      .catch(failed('watching native push'));
   }
 
   stop(): void {
     for (const id of this.callAlerts.keys()) this.closeCall(id);
     this.stopEvents?.();
     this.stopEvents = null;
-    this.stopNativePush?.();
-    this.stopNativePush = null;
-    this.nativePushGeneration += 1;
     clearTimeout(this.retirePosted);
     this.retirePosted = undefined;
     this.readRooms.clear();
@@ -122,13 +97,17 @@ export class NotificationCenter {
   async replyToBanner(banner: Banner, text: string): Promise<void> {
     const core = this.client;
     if (core?.session?.user_id !== banner.userId) throw new Error('banner account unavailable');
-    await performNotificationAction(core, {
-      actionId: 'sable-reply',
-      userId: banner.userId,
-      roomId: banner.roomId,
-      eventId: banner.eventId,
-      text,
-    });
+    const session = core.session;
+    await sendMessage(core.rpc, banner.roomId, text);
+    if (core.session === session) {
+      await core.rpc.timeline.markRead({
+        room_id: banner.roomId,
+        event_id: banner.eventId,
+        thread_root: null,
+        subscription: null,
+        fully_read: true,
+      });
+    }
     this.banners.dismiss(banner.roomId);
   }
 
@@ -293,10 +272,6 @@ export class NotificationCenter {
     this.invites.delete(roomId);
   }
 
-  private retire(roomId: string): void {
-    this.retireAll([roomId]);
-  }
-
   private retireAll(roomIds: readonly string[]): void {
     if (roomIds.length === 0) return;
     for (const roomId of roomIds) {
@@ -350,28 +325,6 @@ export class NotificationCenter {
     if (!enabled()) return;
 
     void this.show(view);
-  }
-
-  private retirePush(raw: string): void {
-    const notification = parsePushPayload(raw);
-    if (!notification || notification.room_id === null) return;
-    const roomId = notification.room_id;
-    const userId = notification.user_id;
-    if (userId !== null && userId !== this.client?.session?.user_id) {
-      if (notification.unread === 0) {
-        void retireRoomAlerts(userId, [roomId]).catch(failed('retiring room alerts'));
-      }
-      return;
-    }
-    if (notification.unread === 0 || this.reading === roomId) {
-      this.retire(roomId);
-      return;
-    }
-    if (notification.event_id === null) return;
-
-    const room = this.rooms.find((item) => item.room_id === roomId);
-    if (room !== undefined && this.readThrough(room, notification.event_id)) this.settle(roomId);
-    else this.pushed.set(roomId, notification.event_id);
   }
 
   private readThrough(room: RoomListItemView, eventId: string | undefined): boolean {

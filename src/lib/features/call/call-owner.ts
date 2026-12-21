@@ -1,4 +1,4 @@
-export type CallOwnerKind = 'livekit-js' | 'livekit-native';
+export type CallOwnerKind = 'livekit-js';
 
 export type CallOwnerLease = {
   kind: CallOwnerKind;

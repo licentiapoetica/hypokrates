@@ -1066,7 +1066,12 @@ async fn reopening_a_room_reuses_the_state_it_probed() {
         .await;
 
     let core = core_for(&server, client).await;
+    let session = core.signed_in().unwrap();
     for _ in 0..2 {
+        session
+            .room_state_events(&room_id.to_owned(), "im.ponies.room_emotes")
+            .await
+            .unwrap();
         core.run(crate::api::rooms::OpenParams {
             room_id: room_id.to_owned(),
         })
@@ -1997,7 +2002,6 @@ async fn a_sticker_reaches_the_server_as_an_m_sticker_event() {
             source_pack: None,
             in_reply_to: None,
             thread_root: None,
-            persona: None,
         })
         .await;
 
@@ -2082,34 +2086,6 @@ async fn send_media_reply(
                 )
                 .await?;
         }
-        "gif" => {
-            core.run(crate::api::messages::SendGifParams {
-                room_id: room_id.to_owned(),
-                url: "mxc://example.org/gif".to_owned(),
-                body: "cat.gif".to_owned(),
-                width: None,
-                height: None,
-                mimetype: "image/gif".to_owned(),
-                size: None,
-                in_reply_to: outgoing.in_reply_to,
-                silent_reply: outgoing.silent_reply,
-                thread_root: outgoing.thread_root,
-                persona: outgoing.persona,
-            })
-            .await?;
-        }
-        "location" => {
-            core.run(crate::api::messages::SendLocationParams {
-                persona: outgoing.persona,
-                room_id: room_id.to_owned(),
-                body: "here".to_owned(),
-                geo_uri: "geo:48,2".to_owned(),
-                in_reply_to: outgoing.in_reply_to,
-                silent_reply: outgoing.silent_reply,
-                thread_root: outgoing.thread_root,
-            })
-            .await?;
-        }
         _ => unreachable!(),
     }
     Ok(())
@@ -2139,11 +2115,8 @@ async fn wait_for_sent_message(
 
 #[tokio::test]
 async fn media_replies_preserve_silent_mentions_on_the_wire() {
-    for kind in ["attachment", "gallery", "gif", "location"] {
+    for kind in ["attachment", "gallery"] {
         for (silent_reply, explicit_mention) in [(false, false), (true, false), (true, true)] {
-            if explicit_mention && matches!(kind, "gif" | "location") {
-                continue;
-            }
             let server = MatrixMockServer::new().await;
             let client = server.client_builder().build().await;
             let room_id = room_id!("!silent-media:example.org");
@@ -2190,17 +2163,6 @@ async fn media_replies_preserve_silent_mentions_on_the_wire() {
                     Vec::new()
                 },
                 mentions_room: false,
-                persona: Some(crate::protocol::PerMessageProfileView {
-                    id: Some("kris".to_owned()),
-                    display_name: Some("Kris".to_owned()),
-                    avatar_url: None,
-                    pronouns: Vec::new(),
-                    color_on_light: None,
-                    color_on_dark: None,
-                    has_fallback: false,
-                    biography: None,
-                    banner_url: None,
-                }),
             };
             Box::pin(send_media_reply(&core, room_id, kind, outgoing))
                 .await
@@ -2210,11 +2172,6 @@ async fn media_replies_preserve_silent_mentions_on_the_wire() {
             assert_eq!(
                 sent["m.relates_to"]["m.in_reply_to"]["event_id"],
                 target.as_str(),
-                "{kind}"
-            );
-            assert_eq!(
-                sent[crate::personas::PER_MESSAGE_PROFILE]["id"],
-                "kris",
                 "{kind}"
             );
             let expected = if explicit_mention {
@@ -2372,7 +2329,6 @@ async fn a_gallery_mixing_a_picture_and_a_pdf_sends_each_as_its_own_itemtype() {
                     in_reply_to: None,
                     silent_reply: false,
                     thread_root: None,
-                    persona: None,
                 },
             },
             [
@@ -5463,7 +5419,7 @@ async fn an_invite_joined_without_a_required_state_member_becomes_joined() {
 async fn redacting_an_event_outside_the_timeline_redacts_it_in_the_room() {
     let server = MatrixMockServer::new().await;
     let client = server.client_builder().build().await;
-    let room_id = room_id!("!calendar:example.org");
+    let room_id = room_id!("!elsewhere:example.org");
     server.sync_joined_room(&client, room_id).await;
     server.mock_room_state_encryption().plain().mount().await;
     server
@@ -5477,62 +5433,9 @@ async fn redacting_an_event_outside_the_timeline_redacts_it_in_the_room() {
 
     core.run(crate::api::messages::RedactParams {
         room_id: room_id.to_owned(),
-        event_id: event_id!("$calendar-entry").to_owned(),
+        event_id: event_id!("$elsewhere").to_owned(),
         reason: None,
         thread_root: None,
-    })
-    .await
-    .unwrap();
-}
-
-#[tokio::test]
-async fn a_new_calendar_room_is_set_up_by_its_creator() {
-    let server = MatrixMockServer::new().await;
-    let client = server.client_builder().build().await;
-    server.mock_create_room().ok().mock_once().mount().await;
-    server.mock_room_state_encryption().plain().mount().await;
-    Mock::given(method("GET"))
-        .and(path_regex(r"/rooms/.*/state/chat\.commet\.calendars/?$"))
-        .respond_with(ResponseTemplate::new(404).set_body_json(json!({
-            "errcode": "M_NOT_FOUND",
-            "error": "Event not found.",
-        })))
-        .mount(server.server())
-        .await;
-    server
-        .mock_room_send()
-        .for_type("chat.commet.calendar_create".into())
-        .ok(event_id!("$calendar"))
-        .expect(1)
-        .mount()
-        .await;
-    Mock::given(method("PUT"))
-        .and(path_regex(r"/rooms/.*/state/chat\.commet\.calendars/?$"))
-        .and(wiremock::matchers::body_json(
-            json!({ "calendars": ["$calendar"] }),
-        ))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "event_id": "$state" })))
-        .expect(1)
-        .mount(server.server())
-        .await;
-
-    let (core, _events) = crate::test_support::signed_in_core(&server, client).await;
-
-    core.run(crate::api::rooms::CreateParams {
-        name: Some("Raids".to_owned()),
-        topic: None,
-        kind: crate::api::rooms::RoomKind::Calendar,
-        public: false,
-        encrypted: false,
-        invite: Vec::new(),
-        additional_creators: Vec::new(),
-        parent_space: None,
-        alias: None,
-        room_version: None,
-        join_rule: None,
-        federate: true,
-        is_direct: false,
-        predecessor: None,
     })
     .await
     .unwrap();
@@ -5579,110 +5482,6 @@ async fn an_encrypted_private_space_includes_encryption_in_its_creation_request(
     })
     .await
     .unwrap();
-}
-
-fn calendar_event(event_id: &str, uid: &str) -> serde_json::Value {
-    json!({
-        "type": "chat.commet.calendar_events", "event_id": event_id,
-        "sender": "@ana:example.org", "origin_server_ts": 1,
-        "room_id": "!calendar:example.org",
-        "content": {
-            "format": "chat.commet.calendar.event.rfc8984",
-            "events": [{ "event": { "uid": uid, "start": "2026-10-01T20:00:00" } }]
-        }
-    })
-}
-
-#[tokio::test]
-async fn a_calendar_reload_reads_back_only_to_what_it_already_has() {
-    let raw_timeline_event = |event: serde_json::Value| {
-        ruma::serde::Raw::new(&event)
-            .unwrap()
-            .cast_unchecked::<ruma::events::AnyTimelineEvent>()
-    };
-    let server = MatrixMockServer::new().await;
-    let client = server.client_builder().build().await;
-    let room_id = room_id!("!calendar:example.org");
-    server.sync_joined_room(&client, room_id).await;
-    server
-        .mock_room_messages()
-        .ok(RoomMessagesResponseTemplate::default()
-            .events(vec![raw_timeline_event(calendar_event("$a", "raid"))]))
-        .mock_once()
-        .mount()
-        .await;
-    server
-        .mock_room_messages()
-        .ok(RoomMessagesResponseTemplate::default()
-            .events(vec![
-                raw_timeline_event(calendar_event("$b", "picnic")),
-                raw_timeline_event(json!({
-                    "type": "m.room.redaction", "event_id": "$r",
-                    "sender": "@ana:example.org", "origin_server_ts": 2,
-                    "room_id": "!calendar:example.org",
-                    "redacts": "$a", "content": { "redacts": "$a" }
-                })),
-                raw_timeline_event(calendar_event("$a", "raid")),
-            ])
-            .end_token("older"))
-        .mock_once()
-        .mount()
-        .await;
-
-    let (core, _events) = crate::test_support::signed_in_core(&server, client).await;
-    let session = core.signed_in().unwrap();
-
-    let first = session.calendar_entries(&room_id.to_owned()).await.unwrap();
-    assert_eq!(first.entries.len(), 1);
-    assert_eq!(first.entries[0].event_id, "$a");
-
-    let second = session.calendar_entries(&room_id.to_owned()).await.unwrap();
-    let ids: Vec<_> = second
-        .entries
-        .iter()
-        .map(|entry| entry.event_id.as_str())
-        .collect();
-    assert_eq!(ids, ["$b"]);
-}
-
-#[tokio::test]
-async fn a_synced_calendar_entry_tells_the_page_to_reload() {
-    let server = MatrixMockServer::new().await;
-    let client = server.client_builder().build().await;
-    let (core, mut events) = Core::new("test", Box::new(MemorySessionStore::default()));
-    crate::test_support::sign_in(&core, &server, client.clone()).await;
-    let session = core.signed_in().unwrap();
-    session.watch_calendars();
-
-    let room_id = room_id!("!calendar:example.org");
-    let state = |event: serde_json::Value| ruma::serde::Raw::new(&event).unwrap().cast_unchecked();
-    server
-        .sync_room(
-            &client,
-            JoinedRoomBuilder::new(room_id)
-                .add_state_bulk([state(json!({
-                    "type": "m.room.create", "state_key": "", "event_id": "$create",
-                    "sender": "@ana:example.org", "origin_server_ts": 0,
-                    "content": { "room_version": "11", "type": "chat.commet.calendar" }
-                }))])
-                .add_timeline_event(
-                    ruma::serde::Raw::new(&calendar_event("$a", "raid"))
-                        .unwrap()
-                        .cast_unchecked::<ruma::events::AnySyncTimelineEvent>(),
-                ),
-        )
-        .await;
-
-    let changed = tokio::time::timeout(Duration::from_secs(1), async {
-        loop {
-            if let Some(CoreEvent::CalendarChanged { room_id }) = events.recv().await {
-                break room_id;
-            }
-        }
-    })
-    .await
-    .expect("a calendar change");
-    assert_eq!(changed, room_id);
 }
 
 #[tokio::test]
@@ -5904,216 +5703,6 @@ async fn an_ignore_change_resyncs_rooms_with_their_history_gap() {
     .await
     .unwrap();
     assert_eq!(event_ids(timeline.items().await), ["$h1", "$h2", "$new1"]);
-}
-
-#[tokio::test]
-async fn message_types_send_the_selected_profile() {
-    for (method_name, fields) in [
-        (
-            "create_poll",
-            json!({"question": "Lunch?", "answers": ["Soup", "Pasta"], "undisclosed": false, "max_selections": 1}),
-        ),
-        ("vote_poll", json!({"event_id": "$poll", "answers": ["0"]})),
-        ("end_poll", json!({"event_id": "$poll"})),
-        (
-            "send_location",
-            json!({"body": "here", "geo_uri": "geo:48,2"}),
-        ),
-        ("send_gesture", json!({"gesture": "hug", "target": null})),
-        (
-            "send_raw_event",
-            json!({"event_type": "m.room.message", "content": {"msgtype": "m.text", "body": "hello"}}),
-        ),
-        ("react", json!({"event_id": "$target", "key": "👍"})),
-    ] {
-        let server = MatrixMockServer::new().await;
-        let client = server.client_builder().build().await;
-        let room_id = room_id!("!profile:example.org");
-        let factory = EventFactory::new()
-            .room(room_id)
-            .sender(user_id!("@ana:example.org"));
-        server
-            .sync_room(
-                &client,
-                JoinedRoomBuilder::new(room_id).add_timeline_event(
-                    factory.text_msg("original").event_id(event_id!("$target")),
-                ),
-            )
-            .await;
-        server.mock_room_state_encryption().plain().mount().await;
-        Mock::given(method("PUT"))
-            .and(path_regex(r"^/_matrix/client/v3/rooms/.*/send/"))
-            .respond_with(ResponseTemplate::new(200).set_body_json(json!({"event_id": "$sent"})))
-            .mount(server.server())
-            .await;
-        let core = core_for(&server, client).await;
-        core.run(SubscribeParams {
-            room_id: room_id.to_owned(),
-            focus: TimelineFocusView::Live,
-            hidden_events: false,
-        })
-        .await
-        .unwrap();
-        let mut params = fields;
-        params["room_id"] = json!(room_id);
-        params["persona"] = json!({
-            "id": "kris", "display_name": "Kris", "avatar_url": "mxc://example.org/kris",
-            "pronouns": [{"summary": "they/them", "language": "en"}],
-            "color_on_light": null, "color_on_dark": null, "has_fallback": true,
-        });
-        core.call(&format!("messages.{method_name}"), &params.to_string())
-            .await
-            .unwrap();
-        let sent = tokio::time::timeout(Duration::from_secs(3), async {
-            loop {
-                for request in server
-                    .server()
-                    .received_requests()
-                    .await
-                    .unwrap_or_default()
-                {
-                    if request.url.path().contains("/send/") {
-                        return request.body_json::<serde_json::Value>().unwrap();
-                    }
-                }
-                tokio::time::sleep(Duration::from_millis(20)).await;
-            }
-        })
-        .await
-        .expect("message sent");
-        let profile = &sent[crate::personas::PER_MESSAGE_PROFILE];
-        assert_eq!(profile["id"], "kris", "{method_name}: {sent}");
-        assert_eq!(profile["displayname"], "Kris", "{method_name}: {sent}");
-        assert_eq!(
-            profile["avatar_url"], "mxc://example.org/kris",
-            "{method_name}: {sent}"
-        );
-        assert_ne!(profile["has_fallback"], true, "{method_name}: {sent}");
-    }
-}
-
-#[tokio::test]
-async fn notification_replies_resolve_room_and_account_profiles() {
-    for (association, expected) in [
-        (json!({"profileId": "room"}), Some("Room profile")),
-        (
-            json!({"profileId": "room", "validUntil": 1}),
-            Some("Account profile"),
-        ),
-        (serde_json::Value::Null, Some("Account profile")),
-        (json!(false), None),
-    ] {
-        let server = MatrixMockServer::new().await;
-        let client = server.client_builder().build().await;
-        let room_id = room_id!("!profile:example.org");
-        server.sync_joined_room(&client, room_id).await;
-        let documents = [
-            (
-                "fyi.cisnt.permessageprofile.roomassociation",
-                json!({"associations": {room_id.as_str(): association}}),
-            ),
-            (
-                "fyi.cisnt.permessageprofile.globalassociation",
-                json!({"association": {"profileId": "account"}}),
-            ),
-            (
-                "fi.mau.msc4461.per_message_profiles.v3",
-                json!({"profiles": [
-                    {"id": "room", "displayname": "Room profile"},
-                    {"id": "account", "displayname": "Account profile"},
-                ]}),
-            ),
-        ];
-        server
-            .mock_sync()
-            .ok_and_run(&client, |builder| {
-                for (event_type, content) in &documents {
-                    builder.add_custom_global_account_data(
-                        json!({"type": event_type, "content": content}),
-                    );
-                }
-            })
-            .await;
-        for (event_type, content) in documents {
-            Mock::given(method("GET"))
-                .and(path_regex(format!(
-                    "/account_data/{}$",
-                    event_type.replace('.', "\\.")
-                )))
-                .respond_with(ResponseTemplate::new(200).set_body_json(content))
-                .mount(server.server())
-                .await;
-        }
-        let (_, profile) = crate::personas::notification_reply(&client, room_id, "hi")
-            .await
-            .unwrap();
-        let stored = crate::personas::stored_reply_profile(&client, room_id)
-            .await
-            .unwrap();
-        for profile in [profile, stored] {
-            assert_eq!(
-                profile
-                    .as_ref()
-                    .and_then(|profile| profile.display_name.as_deref()),
-                expected
-            );
-        }
-    }
-}
-
-#[tokio::test]
-async fn a_notification_reply_follows_a_profile_shorthand_when_proxying_is_on() {
-    for (proxying, body, expected_text, expected_profile) in [
-        (true, "k: hi", "hi", "Kris"),
-        (true, "hello", "hello", "Account profile"),
-        (false, "k: hi", "k: hi", "Account profile"),
-    ] {
-        let server = MatrixMockServer::new().await;
-        let client = server.client_builder().build().await;
-        let room_id = room_id!("!profile:example.org");
-        server.sync_joined_room(&client, room_id).await;
-        for (event_type, content) in [
-            (
-                "fyi.cisnt.permessageprofile.roomassociation",
-                json!({"associations": {}}),
-            ),
-            (
-                "fyi.cisnt.permessageprofile.globalassociation",
-                json!({"association": {"profileId": "account"}}),
-            ),
-            (
-                "fi.mau.msc4461.per_message_profiles.v3",
-                json!({"profiles": [
-                    {"id": "account", "displayname": "Account profile"},
-                    {"id": "kris", "displayname": "Kris", "triggers": [{"prefix": "k:"}]},
-                ]}),
-            ),
-            (
-                "moe.sable.next.settings",
-                json!({"settings": {"personaProxying": proxying}}),
-            ),
-        ] {
-            Mock::given(method("GET"))
-                .and(path_regex(format!(
-                    "/account_data/{}$",
-                    event_type.replace('.', "\\.")
-                )))
-                .respond_with(ResponseTemplate::new(200).set_body_json(content))
-                .mount(server.server())
-                .await;
-        }
-
-        let (text, profile) = crate::personas::notification_reply(&client, room_id, body)
-            .await
-            .unwrap();
-
-        assert_eq!(text, expected_text, "{body}");
-        assert_eq!(
-            profile.and_then(|profile| profile.display_name),
-            Some(expected_profile.to_owned()),
-            "{body}"
-        );
-    }
 }
 
 #[tokio::test]

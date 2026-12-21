@@ -6,7 +6,6 @@
   import ImageIcon from 'phosphor-svelte/lib/ImageIcon';
   import ChartBarIcon from 'phosphor-svelte/lib/ChartBarIcon';
   import ClockIcon from 'phosphor-svelte/lib/ClockIcon';
-  import MapPinIcon from 'phosphor-svelte/lib/MapPinIcon';
   import MicrophoneIcon from 'phosphor-svelte/lib/MicrophoneIcon';
   import PaperclipIcon from 'phosphor-svelte/lib/PaperclipIcon';
   import PlusIcon from 'phosphor-svelte/lib/PlusIcon';
@@ -19,22 +18,17 @@
   import { SwipeMenu } from '#lib/ui/swipe-menu.svelte.js';
   import { overlayLayer } from '#lib/ui/overlay-layer.js';
   import { collisionPadding } from '#lib/ui/titlebar-inset.svelte.js';
-  import type { Component, Snippet } from 'svelte';
-
-  import RecentMediaStrip from './RecentMediaStrip.svelte';
+  import type { Component } from 'svelte';
 
   interface Props {
     desktop: boolean;
     disabled?: boolean;
     onPick: (accept: string) => void;
     onCapture?: (accept: string) => void;
-    onFiles?: (files: File[]) => void;
     onPoll?: () => void;
-    onLocation?: () => void;
     onSchedule?: () => void;
     onVoice?: () => void;
     onBeforeOpen?: () => void;
-    extras?: Partial<Record<'persona', Snippet<[onReorder: () => void]>>>;
   }
 
   let {
@@ -42,13 +36,10 @@
     disabled = false,
     onPick,
     onCapture,
-    onFiles,
     onPoll,
-    onLocation,
     onSchedule,
     onVoice,
     onBeforeOpen,
-    extras = undefined,
   }: Props = $props();
   let open = $state(false);
   let menuOpen = $state(false);
@@ -103,13 +94,6 @@
       });
     if (onPoll)
       list.push({ id: 'poll', label: i18n.t('composer.poll'), icon: ChartBarIcon, run: onPoll });
-    if (onLocation)
-      list.push({
-        id: 'location',
-        label: i18n.t('composer.location'),
-        icon: MapPinIcon,
-        run: onLocation,
-      });
     if (onSchedule)
       list.push({
         id: 'schedule',
@@ -141,11 +125,6 @@
   </button>
 {/snippet}
 
-{#if extras}
-  {#each Object.entries(extras) as [id, extra] (id)}
-    {@render extra(() => {})}
-  {/each}
-{/if}
 {#if desktop}
   <DropdownMenu.Root dir={currentDirection()} bind:open={menuOpen}>
     <Tooltip label={i18n.t('composer.insert')}>
@@ -205,12 +184,6 @@
             {i18n.t('composer.poll')}
           </DropdownMenu.Item>
         {/if}
-        {#if onLocation}
-          <DropdownMenu.Item class="menu-item" onclick={onLocation}>
-            <MapPinIcon />
-            {i18n.t('composer.location')}
-          </DropdownMenu.Item>
-        {/if}
         {#if onSchedule}
           <DropdownMenu.Item class="menu-item" onclick={onSchedule}>
             <ClockIcon />
@@ -264,14 +237,6 @@
     closeLabel={i18n.t('composer.closeInsert')}
   >
     <div class="door-sheet">
-      {#if onFiles}
-        <RecentMediaStrip
-          onFile={(file) => {
-            open = false;
-            onFiles([file]);
-          }}
-        />
-      {/if}
       <div class="door-actions scrollbar-hidden" data-sheet-no-drag>
         {#each actions as entry (entry.id)}
           {@render action(entry)}

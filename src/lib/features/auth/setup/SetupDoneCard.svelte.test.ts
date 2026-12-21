@@ -7,7 +7,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 vi.mock('#lib/core/context.js');
 const present = vi.hoisted(() => ({
-  permissionState: vi.fn(() => Promise.resolve('granted' as string)),
+  permissionState: vi.fn((): string => 'granted'),
 }));
 vi.mock('#lib/features/notifications/present.js', () => present);
 
@@ -57,7 +57,7 @@ afterEach(() => {
 
 test('says where the device ended up, including what was skipped', async () => {
   setEncryption('unverified', 'disabled');
-  present.permissionState.mockResolvedValueOnce('denied');
+  present.permissionState.mockReturnValueOnce('denied').mockReturnValueOnce('denied');
   await setup();
 
   expect(lines()).toEqual([

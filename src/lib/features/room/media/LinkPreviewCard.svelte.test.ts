@@ -382,23 +382,6 @@ test('a preview carrying a title stays a card even with an image', async () => {
   expect(link).not.toHaveClass('link-preview-link');
 });
 
-test('uses a site-specific presentation for a recognised URL', () => {
-  preferences.urlPreviews = true;
-  render(LinkPreviewCard, {
-    url: 'https://youtu.be/MTn_bhTVr2U',
-    encrypted: false,
-    bundled: preview({
-      url: 'https://youtu.be/MTn_bhTVr2U',
-      title: 'A video',
-      site_name: 'YouTube',
-    }),
-  });
-
-  expect(screen.getByRole('link', { name: /A video/ }).parentElement).toHaveClass(
-    'youtube-preview'
-  );
-});
-
 test('a preview keeps its text but drops its picture where media previews are off (MSC4278)', async () => {
   preferences.urlPreviews = true;
   mediaPreviewSettings.global = { media_previews: 'off' };

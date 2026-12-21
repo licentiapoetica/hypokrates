@@ -117,7 +117,7 @@ if (command === 'wasm-opt') {
   }
 );
 
-test('release WASM and debug symbols are reproducible', async () => {
+test('release WASM is optimised, nameless and reproducible', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'sable-wasm-symbols-'));
   const bin = join(directory, 'bin');
   const output = join(directory, 'wasm');
@@ -140,7 +140,6 @@ if (command === 'rustc') console.log('/rust');
 if (command === 'cargo' && args[0] === 'metadata') console.log(JSON.stringify({target_directory: process.cwd()}));
 if (command === 'wasm-bindgen') {
  if (args[0] === '--version') {console.log('wasm-bindgen 0.2.100'); process.exit(0);}
- if (args.includes('--remove-name-section')) throw new Error('names stripped before splitting');
  const out = args[args.indexOf('--out-dir') + 1];
  const name = args[args.indexOf('--out-name') + 1];
  fs.mkdirSync(out, {recursive:true});
@@ -175,7 +174,6 @@ if (command === 'wasm-opt') {
           SABLE_WASM_OUTPUT: output,
           SABLE_WASM_NAMES: '0',
           CALLS: log,
-          SENTRY_CONFIG_DIR: join(directory, 'sentry'),
         },
         stdio: ['ignore', 'ignore', 'pipe'],
         encoding: 'utf8',
@@ -185,17 +183,7 @@ if (command === 'wasm-opt') {
     const modules = ['sable_wasm', 'sable_model', 'sable_search_worker'];
     for (const name of modules) {
       const shipped = new WebAssembly.Module(await readFile(join(output, `${name}_bg.wasm`)));
-      const debug = new WebAssembly.Module(
-        await readFile(join(output, 'debug', `${name}_bg.debug.wasm`))
-      );
       assert.equal(typeof new WebAssembly.Instance(shipped).exports.run, 'function');
-      assert.equal(typeof new WebAssembly.Instance(debug).exports.run, 'function');
-      assert.equal(WebAssembly.Module.customSections(shipped, 'name').length, 0);
-      assert.equal(WebAssembly.Module.customSections(debug, 'name').length, 1);
-      assert.equal(WebAssembly.Module.customSections(shipped, 'external_debug_info').length, 1);
-      const ids = WebAssembly.Module.customSections(shipped, 'build_id');
-      assert.equal(ids.length, 1);
-      assert.deepEqual(ids, WebAssembly.Module.customSections(debug, 'build_id'));
     }
     const calls = (await readFile(log, 'utf8'))
       .trim()
@@ -205,20 +193,8 @@ if (command === 'wasm-opt') {
       (call) => call.command === 'wasm-opt' && call.args.includes('--output')
     );
     assert.equal(optimizations.length, modules.length);
-    assert.ok(optimizations.every((call) => call.args.includes('-g')));
-    const { default: image } = await import(join(output, 'sable_wasm_build_id.js'));
-    const shipped = new WebAssembly.Module(await readFile(join(output, 'sable_wasm_bg.wasm')));
-    const codeId = Buffer.from(WebAssembly.Module.customSections(shipped, 'build_id')[0]).toString(
-      'hex'
-    );
-    assert.equal(image.code_id, codeId);
-    assert.equal(image.debug_id, `${codeId.slice(0, 32)}0`);
-
-    const artifacts = modules.flatMap((name) => [
-      `${name}_bg.wasm`,
-      `debug/${name}_bg.debug.wasm`,
-      `${name}_build_id.js`,
-    ]);
+    assert.ok(optimizations.every((call) => !call.args.includes('-g')));
+    const artifacts = modules.map((name) => `${name}_bg.wasm`);
     artifacts.push('sable_wasm_version.js');
     const readArtifacts = () => Promise.all(artifacts.map((name) => readFile(join(output, name))));
     const expected = await readArtifacts();

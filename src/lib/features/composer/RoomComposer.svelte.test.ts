@@ -41,7 +41,6 @@ import {
 import { ComposerEditor } from './editor/composer-editor';
 import { composerSchema } from './editor/schema';
 import { textDoc } from './editor/serialize';
-import { testPersona } from '#lib/personas/persona.js';
 import Harness from './RoomComposerHarness.test.svelte';
 
 afterEach(() => {
@@ -55,7 +54,7 @@ afterEach(() => {
   setPreference('composerForm', 'tall');
   setPreference('formattingToolbar', false);
   setPreference('composerFormatButton', true);
-  setPreference('composerButtonOrder', ['gif', 'sticker', 'emoticon', 'persona', 'format']);
+  setPreference('composerButtonOrder', ['sticker', 'emoticon', 'format']);
   setPreference('richTextComposer', true);
   setPreference('sendAttachmentAsCaption', true);
   setPreference('sendAttachmentsAsGallery', true);
@@ -176,7 +175,6 @@ interface ComposerProps {
     formatted: string | null,
     mentions: { user_ids: string[]; room: boolean }
   ) => Promise<unknown>;
-  onSendGif?: () => Promise<void>;
   onSendBotCommand?: (
     roomId: string,
     bot: string,
@@ -279,58 +277,6 @@ test('the editor mounts as a labelled combobox surface', async () => {
   const editable = document.querySelector('[role="combobox"]');
   expect(editable?.getAttribute('aria-label')).toBe('Send a message…');
   expect(editable?.getAttribute('contenteditable')).toBe('true');
-});
-
-test.each([
-  { prefix: 'k: ', suffix: null, before: 'hello', after: 'k: hello' },
-  { prefix: null, suffix: '-k', before: 'hello-', after: 'hello-k' },
-])('completing a shorthand previews its profile without another edit: $after', async (trigger) => {
-  vi.useFakeTimers();
-  setPreference('personaProxying', true);
-  const mount = vi.spyOn(ComposerEditor.prototype, 'mount');
-  const client = Object.assign(core(), { onProfileChanged: () => () => {} });
-  vi.spyOn(client.rpc.personas, 'list').mockResolvedValue({
-    personas: [
-      {
-        ...testPersona,
-        triggers: [
-          {
-            prefix: trigger.prefix,
-            suffix: trigger.suffix,
-            keep_trigger: false,
-            alternate_avatar_id: null,
-          },
-        ],
-      },
-    ],
-    account: null,
-    rooms: {},
-    account_rooms: [],
-    disabled_rooms: [],
-  });
-  try {
-    setup({ roomId: '!room:example.org' }, client);
-    await flushed();
-    const editor = mount.mock.contexts[0] as ComposerEditor;
-    mount.mockRestore();
-    await vi.advanceTimersByTimeAsync(300);
-
-    editor.setText(trigger.before);
-    await flushed();
-    expect(screen.getByRole('button', { name: 'Send as' })).toBeInTheDocument();
-    editor.setText(trigger.after);
-    await flushed();
-    expect(screen.getByRole('button', { name: 'Sending as Kris' })).toBeInTheDocument();
-
-    editor.setText(trigger.before);
-    await flushed();
-    expect(screen.getByRole('button', { name: 'Send as' })).toBeInTheDocument();
-  } finally {
-    mount.mockRestore();
-    setPreference('personaProxying', false);
-    cleanup();
-    vi.useRealTimers();
-  }
 });
 
 test('the emoji board shortcut works while the composer is not focused', async () => {
@@ -2035,7 +1981,7 @@ test('a press beside the text focuses the editor, and one on a button does not',
 });
 
 test('the format button follows the configured button order', async () => {
-  setPreference('composerButtonOrder', ['format', 'emoticon', 'gif', 'sticker', 'persona']);
+  setPreference('composerButtonOrder', ['format', 'emoticon', 'sticker']);
   setup({ roomId: '!room:example.org' });
   await flushed();
 
@@ -3000,24 +2946,6 @@ test.each([false, true])('the command list stays closed while editing (%s)', asy
   await flushed();
   if (editing) expect(screen.queryByRole('listbox')).toBeNull();
   else expect(await screen.findByRole('listbox')).toBeTruthy();
-});
-
-test('the GIF shortcut does nothing when GIF search is unavailable', async () => {
-  setup({ roomId: '!room:example.org', onSendGif: vi.fn(async () => {}) });
-  await flushed();
-  pressInEditor({ key: 'g', ctrlKey: true });
-  await flushed();
-  expect(screen.queryByPlaceholderText('Search GIFs')).toBeNull();
-});
-
-test('/gif reports that GIF search is unavailable', async () => {
-  const onSend = vi.fn(() => Promise.resolve({ kind: 'gifSearch' as const, query: 'cats' }));
-  draftText('/gif cats');
-  setup({ roomId: '!room:example.org', onSend, onSendGif: vi.fn(async () => {}) });
-  await flushed();
-  submit();
-  expect(await screen.findByText('GIF search is not available.')).toBeInTheDocument();
-  expect(screen.queryByPlaceholderText('Search GIFs')).toBeNull();
 });
 
 test('a bot command is sent as a message when bot commands are turned off', async () => {

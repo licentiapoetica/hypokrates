@@ -4,7 +4,6 @@ import type {
   PresenceView,
   ProfilePropagationView,
 } from '#src/generated/protocol';
-import type { GifProviderSetting } from '#lib/gif/providers.js';
 import type { MemberSort } from '#lib/rooms/member-listing.js';
 import type { RoomSort, SpaceSort } from '#lib/rooms/room-sort.js';
 import { SYSTEM_TIME_ZONE, timeZoneValues } from '#lib/ui/time-zones.js';
@@ -13,7 +12,6 @@ import {
   customTitleBarDefault,
   hardwareVideoEncodeDefault,
 } from '#lib/platform/window-decorations.js';
-import { isNativeMobile } from '#lib/platform/os.js';
 import type { BadgeNotificationMode } from '#lib/rooms/unread.js';
 
 export type { BadgeNotificationMode };
@@ -35,9 +33,6 @@ export type MessagePreviews = 'off' | 'direct' | 'rooms' | 'all';
 export type SearchIndexLimit = '128' | '256' | '512' | '1024' | '2048' | '4096';
 export const STREAMER_NOTIFICATIONS = ['hide', 'suppress'] as const;
 export type StreamerNotifications = (typeof STREAMER_NOTIFICATIONS)[number];
-export const APP_LOCK_GRACE = ['immediate', '1m', '5m', '15m'] as const;
-export type AppLockGrace = (typeof APP_LOCK_GRACE)[number];
-export type PersonaPickerSortOrder = 'manual' | 'alphabetical-asc' | 'alphabetical-desc' | 'recent';
 
 export const SEARCH_INDEX_LIMITS: readonly SearchIndexLimit[] = [
   '128',
@@ -71,7 +66,6 @@ export type NameColorCorrection = 'strong' | 'weak' | 'off';
 export type PronounPillLimit = '1' | '2' | '3' | 'all';
 export type PronounPillLength = '12' | '16' | '24' | 'all';
 export type ReadReceiptPlacement = 'message' | 'room';
-export type PersonaSelectionScope = 'account' | 'space' | 'room' | 'picker';
 export type ReplyPreviewStyle = 'connected' | 'compact' | 'expanded';
 export type CaptionPosition = 'above' | 'below' | 'inline' | 'hidden';
 export type UsernameClick = 'mention' | 'profile';
@@ -144,12 +138,8 @@ export type CallVideoBitrate = (typeof CALL_VIDEO_BITRATES)[number];
 export type CallVideoCodec = (typeof CALL_VIDEO_CODECS)[number];
 export type ComposerForm = 'short' | 'adaptive' | 'tall';
 export type EnterKey = 'adaptive' | 'newline' | 'send';
-export const COMPOSER_ACTIONS = ['gif', 'sticker', 'emoticon', 'persona', 'format'] as const;
+export const COMPOSER_ACTIONS = ['sticker', 'emoticon', 'format'] as const;
 export type ComposerAction = (typeof COMPOSER_ACTIONS)[number];
-export const DEARROW_THUMBNAIL_FALLBACKS = ['random', 'original', 'youtube_autogen'] as const;
-export type DearrowThumbnailFallback = (typeof DEARROW_THUMBNAIL_FALLBACKS)[number];
-export const YOUTUBE_THUMBNAIL_POSITIONS = ['start', 'middle', 'end'] as const;
-export type YoutubeThumbnailPosition = (typeof YOUTUBE_THUMBNAIL_POSITIONS)[number];
 
 export const COMPOSER_SEPARATOR_MAX = 9;
 export type ComposerSeparatorId = `separator:${number}`;
@@ -213,22 +203,16 @@ export function withComposerSeparatorCount(
   while (insertAt > 0 && !isComposerSeparator(result[insertAt - 1])) insertAt--;
   if (insertAt === 0) {
     insertAt = result.length;
-    while (
-      insertAt > 0 &&
-      (result[insertAt - 1] === 'persona' || result[insertAt - 1] === 'format')
-    )
-      insertAt -= 1;
+    while (insertAt > 0 && result[insertAt - 1] === 'format') insertAt -= 1;
   }
   result.splice(insertAt, 0, ...added);
   return result;
 }
 
 export const COMPOSER_BUTTONS = [
-  'gif',
   'sticker',
   'emoticon',
   'separator:0',
-  'persona',
   'format',
 ] as const satisfies readonly ComposerButton[];
 
@@ -355,7 +339,6 @@ const SETTINGS = {
   searchBaseEvents: choice(SEARCH_BASE_EVENTS, '20000'),
   searchMaxEvents: choice(SEARCH_MAX_EVENTS, '50000'),
   searchCrawler: toggle(true),
-  searchUnmeteredOnly: toggle(true, { device: true }),
   searchSharing: toggle(true, { device: true }),
   serverSearch: toggle(true, { perAccount: true }),
   showHome: toggle(false, { account: true }),
@@ -368,9 +351,7 @@ const SETTINGS = {
   uniformIcons: toggle(false, { account: true }),
   tintRoomIcons: toggle(false, { account: true }),
   showBridgeBadges: toggle(true, { account: true }),
-  showSpaceEvents: toggle(true, { account: true }),
   showActiveThreadsInSidebar: toggle(true, { account: true }),
-  showAlertZoo: toggle(false),
 
   clockFormat: choice<ClockFormat>(['system', '12', '24'], 'system', { account: true }),
   dateFormat: choice<DateFormat>(['auto', 'dmy', 'mdy', 'ymd'], 'auto', { account: true }),
@@ -455,7 +436,6 @@ const SETTINGS = {
   composerAutocapitalize: toggle(true, { account: true, device: true }),
   emoticonToEmoji: toggle(false, { account: true }),
   keepEmojiSheetOpen: toggle(true, { account: true }),
-  composerGifButton: toggle(true, { account: true }),
   composerStickerButton: toggle(true, { account: true }),
   composerEmoteButton: toggle(true, { account: true }),
   composerVoiceButton: toggle(true, { account: true }),
@@ -472,25 +452,6 @@ const SETTINGS = {
   }),
   matrixLinkCustom: text('', { account: true }),
 
-  personaPicker: toggle(true, { account: true }),
-  personaPickerSortOrder: choice<PersonaPickerSortOrder>(
-    ['manual', 'alphabetical-asc', 'alphabetical-desc', 'recent'],
-    'recent',
-    { account: true }
-  ),
-  personaPickerLeftSide: toggle(false, { account: true }),
-  personaPickerShowAccountWhenDeselected: toggle(true, { account: true }),
-  personaProxying: toggle(false, { account: true }),
-  personaSelectionScope: choice<PersonaSelectionScope>(
-    ['account', 'space', 'room', 'picker'],
-    'picker',
-    { account: true }
-  ),
-  personaKeepAfterShorthand: toggle(false, { account: true }),
-  personaFallback: toggle(true, { account: true }),
-  personaGrid: toggle(true, { account: true }),
-  personaAlternateAvatar: toggle(false, { account: true }),
-
   sendTypingNotifications: toggle(true, { account: true, perAccount: true }),
   sendReadReceipts: toggle(true, { account: true, perAccount: true }),
   sendPresence: toggle(true, { account: true, perAccount: true }),
@@ -501,8 +462,6 @@ const SETTINGS = {
     device: true,
   }),
   streamerMuteSounds: toggle(true, { device: true }),
-  appLock: toggle(false, { device: true }),
-  appLockGrace: choice<AppLockGrace>(APP_LOCK_GRACE, 'immediate', { device: true }),
   blurMedia: toggle(false, { account: true }),
   blurAvatars: toggle(false, { account: true }),
   blurEmotes: toggle(false, { account: true }),
@@ -518,24 +477,15 @@ const SETTINGS = {
   autoplayGifs: toggle(true, { account: true }),
   pauseAnimationsWhenInactive: toggle(false, { account: true }),
   autoplayStickers: toggle(true, { account: true }),
-  gifProvider: choice<GifProviderSetting>(['default', 'klipy', 'tenor', 'giphy'], 'default'),
-  reuploadGifs: toggle(false, { account: true }),
   urlPreviews: toggle(false, { account: true, perAccount: true }),
   themeFileCards: toggle(true, { account: true }),
   compactEmbeds: toggle(false, { account: true }),
   encryptedUrlPreviews: toggle(false, { perAccount: true }),
   clientEmbeds: toggle(false),
   encryptedClientEmbeds: toggle(false),
-  youtubeEmbeds: toggle(false),
-  useDearrow: toggle(false),
-  dearrowThumbnailFallback: choice(DEARROW_THUMBNAIL_FALLBACKS, 'youtube_autogen'),
-  youtubeThumbnailPosition: choice(YOUTUBE_THUMBNAIL_POSITIONS, 'middle'),
-  tiktokEmbeds: toggle(false),
-  instagramEmbeds: toggle(false),
 
   systemNotifications: toggle(true, { device: true }),
-  inAppBanners: toggle(isNativeMobile(), { device: true }),
-  syncOnPush: toggle(false, { device: true }),
+  inAppBanners: toggle(false, { device: true }),
   badgeDefaultDirect: choice<BadgeNotificationMode>(['all', 'mentions', 'quiet'], 'all', {
     account: true,
   }),
@@ -586,8 +536,6 @@ const SETTINGS = {
   pushGatewayUrl: text('', { device: true }),
   pushVapidKey: text('', { device: true }),
   pushAppId: text('', { device: true }),
-  /** Empty falls back to `unifiedPushEmbeddedServerUrl` in `config.json`. */
-  pushEmbeddedServerUrl: text('', { device: true }),
 
   soundsNotificationVolume: range(0, 2.0, 1, { device: true }),
   soundsCameraOnVolume: range(0, 2.0, 1, { device: true }),
@@ -603,11 +551,6 @@ const SETTINGS = {
   soundsCallReactionVolume: range(0, 2.0, 1, { device: true }),
   soundsIncomingCallVolume: range(0, 2.0, 1, { device: true }),
   soundsOutgoingCallVolume: range(0, 2.0, 1, { device: true }),
-
-  errorReporting: toggle(false, { device: true }),
-  sessionReplay: toggle(false, { device: true }),
-  /** Distinguishes a declined prompt from one that was never shown. */
-  telemetryAsked: toggle(false, { device: true }),
 
   autoUpdateCheck: toggle(true, { device: true }),
   closeToTray: toggle(false, { device: true }),
@@ -633,8 +576,6 @@ const SETTINGS = {
   ),
 
   developerTools: toggle(false, { device: true }),
-  callStatsOverlay: toggle(false),
-  callDebugOverlay: toggle(true),
   showHiddenEvents: toggle(false),
   hiddenEventsHeaderToggle: toggle(false),
   hiddenEventEdits: toggle(true),

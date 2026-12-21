@@ -51,30 +51,6 @@
         },
         "webPushAppID": {
           "type": "string"
-        },
-        "nativePushAppID": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "iosPushAppID": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "unifiedPushGatewayUrl": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "unifiedPushEmbeddedServerUrl": {
-          "type": [
-            "string",
-            "null"
-          ]
         }
       },
       "required": [
@@ -90,42 +66,6 @@
         "serviceUrl": {
           "type": "string",
           "pattern": "^https?://"
-        }
-      }
-    },
-    "geocoding": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "serviceUrl": {
-          "type": "string",
-          "pattern": "^https?://"
-        }
-      }
-    },
-    "gifs": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "provider": {
-          "enum": [
-            "klipy",
-            "tenor",
-            "giphy"
-          ],
-          "default": "tenor"
-        },
-        "proxyUrl": {
-          "type": "string"
-        },
-        "klipyApiKey": {
-          "type": "string"
-        },
-        "tenorApiKey": {
-          "type": "string"
-        },
-        "giphyApiKey": {
-          "type": "string"
         }
       }
     },
@@ -635,11 +575,6 @@
           "type": "boolean",
           "default": true
         },
-        "searchUnmeteredOnly": {
-          "title": "Only transfer search history on unmetered networks",
-          "type": "boolean",
-          "default": true
-        },
         "searchSharing": {
           "title": "Share the search index between devices",
           "type": "boolean",
@@ -700,20 +635,10 @@
           "type": "boolean",
           "default": true
         },
-        "showSpaceEvents": {
-          "title": "Show today’s events in spaces",
-          "type": "boolean",
-          "default": true
-        },
         "showActiveThreadsInSidebar": {
           "title": "Show recent threads in the sidebar",
           "type": "boolean",
           "default": true
-        },
-        "showAlertZoo": {
-          "title": "Show alert zoo",
-          "type": "boolean",
-          "default": false
         },
         "clockFormat": {
           "title": "Clock format",
@@ -1182,11 +1107,6 @@
           "type": "boolean",
           "default": true
         },
-        "composerGifButton": {
-          "title": "GIF button",
-          "type": "boolean",
-          "default": true
-        },
         "composerStickerButton": {
           "title": "Sticker button",
           "type": "boolean",
@@ -1207,10 +1127,8 @@
           "uniqueItems": true,
           "items": {
             "enum": [
-              "gif",
               "sticker",
               "emoticon",
-              "persona",
               "format",
               "separator:0",
               "separator:1",
@@ -1224,11 +1142,9 @@
             ]
           },
           "default": [
-            "gif",
             "sticker",
             "emoticon",
             "separator:0",
-            "persona",
             "format"
           ]
         },
@@ -1274,64 +1190,6 @@
           "type": "string",
           "default": ""
         },
-        "personaPicker": {
-          "title": "Show profile picker in the composer",
-          "type": "boolean",
-          "default": true
-        },
-        "personaPickerSortOrder": {
-          "title": "Profile picker sort order",
-          "enum": [
-            "manual",
-            "alphabetical-asc",
-            "alphabetical-desc",
-            "recent"
-          ],
-          "default": "recent"
-        },
-        "personaPickerLeftSide": {
-          "title": "Pin picker to left side of composer",
-          "type": "boolean",
-          "default": false
-        },
-        "personaPickerShowAccountWhenDeselected": {
-          "title": "Preview account avatar when deselected",
-          "type": "boolean",
-          "default": true
-        },
-        "personaProxying": {
-          "title": "Shorthand triggers",
-          "type": "boolean",
-          "default": false
-        },
-        "personaSelectionScope": {
-          "title": "Remember the selected profile",
-          "enum": [
-            "account",
-            "space",
-            "room",
-            "picker"
-          ],
-          "default": "picker"
-        },
-        "personaKeepAfterShorthand": {
-          "title": "Keep the profile selected after shorthand",
-          "type": "boolean",
-          "default": false
-        },
-        "personaFallback": {
-          "title": "Prefix messages with profile names for older clients",
-          "type": "boolean",
-          "default": true
-        },
-        "personaGrid": {
-          "type": "boolean",
-          "default": true
-        },
-        "personaAlternateAvatar": {
-          "type": "boolean",
-          "default": false
-        },
         "sendTypingNotifications": {
           "title": "Send typing notifications",
           "type": "boolean",
@@ -1374,21 +1232,6 @@
           "title": "Mute notification sounds",
           "type": "boolean",
           "default": true
-        },
-        "appLock": {
-          "title": "Lock the app",
-          "type": "boolean",
-          "default": false
-        },
-        "appLockGrace": {
-          "title": "Lock after",
-          "enum": [
-            "immediate",
-            "1m",
-            "5m",
-            "15m"
-          ],
-          "default": "immediate"
         },
         "blurMedia": {
           "title": "Blur media until hovered",
@@ -1442,21 +1285,6 @@
           "type": "boolean",
           "default": true
         },
-        "gifProvider": {
-          "title": "GIF search provider",
-          "enum": [
-            "default",
-            "klipy",
-            "tenor",
-            "giphy"
-          ],
-          "default": "default"
-        },
-        "reuploadGifs": {
-          "title": "Upload picked GIFs to your homeserver",
-          "type": "boolean",
-          "default": false
-        },
         "urlPreviews": {
           "title": "Server-side embeds",
           "type": "boolean",
@@ -1487,44 +1315,6 @@
           "type": "boolean",
           "default": false
         },
-        "youtubeEmbeds": {
-          "title": "Embed YouTube links",
-          "type": "boolean",
-          "default": false
-        },
-        "useDearrow": {
-          "title": "Use DeArrow titles and thumbnails",
-          "type": "boolean",
-          "default": false
-        },
-        "dearrowThumbnailFallback": {
-          "title": "Fallback thumbnail type",
-          "enum": [
-            "random",
-            "original",
-            "youtube_autogen"
-          ],
-          "default": "youtube_autogen"
-        },
-        "youtubeThumbnailPosition": {
-          "title": "Autogenerated thumbnail type",
-          "enum": [
-            "start",
-            "middle",
-            "end"
-          ],
-          "default": "middle"
-        },
-        "tiktokEmbeds": {
-          "title": "Embed TikTok links",
-          "type": "boolean",
-          "default": false
-        },
-        "instagramEmbeds": {
-          "title": "Embed Instagram links",
-          "type": "boolean",
-          "default": false
-        },
         "systemNotifications": {
           "title": "System alerts",
           "type": "boolean",
@@ -1532,11 +1322,6 @@
         },
         "inAppBanners": {
           "title": "In-app banners",
-          "type": "boolean",
-          "default": false
-        },
-        "syncOnPush": {
-          "title": "Sync on notification",
           "type": "boolean",
           "default": false
         },
@@ -1828,10 +1613,6 @@
           "type": "string",
           "default": ""
         },
-        "pushEmbeddedServerUrl": {
-          "type": "string",
-          "default": ""
-        },
         "soundsNotificationVolume": {
           "type": "number",
           "minimum": 0,
@@ -1915,20 +1696,6 @@
           "minimum": 0,
           "maximum": 2,
           "default": 1
-        },
-        "errorReporting": {
-          "title": "Error reports",
-          "type": "boolean",
-          "default": false
-        },
-        "sessionReplay": {
-          "title": "Session replay on errors",
-          "type": "boolean",
-          "default": false
-        },
-        "telemetryAsked": {
-          "type": "boolean",
-          "default": false
         },
         "autoUpdateCheck": {
           "type": "boolean",
@@ -2029,16 +1796,6 @@
           "title": "Enable developer tools",
           "type": "boolean",
           "default": false
-        },
-        "callStatsOverlay": {
-          "title": "Show screen share statistics in calls",
-          "type": "boolean",
-          "default": false
-        },
-        "callDebugOverlay": {
-          "title": "Show call debug information in calls",
-          "type": "boolean",
-          "default": true
         },
         "showHiddenEvents": {
           "title": "Show hidden events",
@@ -2436,11 +2193,6 @@
           "type": "boolean",
           "default": true
         },
-        "searchUnmeteredOnly": {
-          "title": "Only transfer search history on unmetered networks",
-          "type": "boolean",
-          "default": true
-        },
         "searchSharing": {
           "title": "Share the search index between devices",
           "type": "boolean",
@@ -2501,20 +2253,10 @@
           "type": "boolean",
           "default": true
         },
-        "showSpaceEvents": {
-          "title": "Show today’s events in spaces",
-          "type": "boolean",
-          "default": true
-        },
         "showActiveThreadsInSidebar": {
           "title": "Show recent threads in the sidebar",
           "type": "boolean",
           "default": true
-        },
-        "showAlertZoo": {
-          "title": "Show alert zoo",
-          "type": "boolean",
-          "default": false
         },
         "clockFormat": {
           "title": "Clock format",
@@ -2983,11 +2725,6 @@
           "type": "boolean",
           "default": true
         },
-        "composerGifButton": {
-          "title": "GIF button",
-          "type": "boolean",
-          "default": true
-        },
         "composerStickerButton": {
           "title": "Sticker button",
           "type": "boolean",
@@ -3008,10 +2745,8 @@
           "uniqueItems": true,
           "items": {
             "enum": [
-              "gif",
               "sticker",
               "emoticon",
-              "persona",
               "format",
               "separator:0",
               "separator:1",
@@ -3025,11 +2760,9 @@
             ]
           },
           "default": [
-            "gif",
             "sticker",
             "emoticon",
             "separator:0",
-            "persona",
             "format"
           ]
         },
@@ -3075,64 +2808,6 @@
           "type": "string",
           "default": ""
         },
-        "personaPicker": {
-          "title": "Show profile picker in the composer",
-          "type": "boolean",
-          "default": true
-        },
-        "personaPickerSortOrder": {
-          "title": "Profile picker sort order",
-          "enum": [
-            "manual",
-            "alphabetical-asc",
-            "alphabetical-desc",
-            "recent"
-          ],
-          "default": "recent"
-        },
-        "personaPickerLeftSide": {
-          "title": "Pin picker to left side of composer",
-          "type": "boolean",
-          "default": false
-        },
-        "personaPickerShowAccountWhenDeselected": {
-          "title": "Preview account avatar when deselected",
-          "type": "boolean",
-          "default": true
-        },
-        "personaProxying": {
-          "title": "Shorthand triggers",
-          "type": "boolean",
-          "default": false
-        },
-        "personaSelectionScope": {
-          "title": "Remember the selected profile",
-          "enum": [
-            "account",
-            "space",
-            "room",
-            "picker"
-          ],
-          "default": "picker"
-        },
-        "personaKeepAfterShorthand": {
-          "title": "Keep the profile selected after shorthand",
-          "type": "boolean",
-          "default": false
-        },
-        "personaFallback": {
-          "title": "Prefix messages with profile names for older clients",
-          "type": "boolean",
-          "default": true
-        },
-        "personaGrid": {
-          "type": "boolean",
-          "default": true
-        },
-        "personaAlternateAvatar": {
-          "type": "boolean",
-          "default": false
-        },
         "sendTypingNotifications": {
           "title": "Send typing notifications",
           "type": "boolean",
@@ -3175,21 +2850,6 @@
           "title": "Mute notification sounds",
           "type": "boolean",
           "default": true
-        },
-        "appLock": {
-          "title": "Lock the app",
-          "type": "boolean",
-          "default": false
-        },
-        "appLockGrace": {
-          "title": "Lock after",
-          "enum": [
-            "immediate",
-            "1m",
-            "5m",
-            "15m"
-          ],
-          "default": "immediate"
         },
         "blurMedia": {
           "title": "Blur media until hovered",
@@ -3243,21 +2903,6 @@
           "type": "boolean",
           "default": true
         },
-        "gifProvider": {
-          "title": "GIF search provider",
-          "enum": [
-            "default",
-            "klipy",
-            "tenor",
-            "giphy"
-          ],
-          "default": "default"
-        },
-        "reuploadGifs": {
-          "title": "Upload picked GIFs to your homeserver",
-          "type": "boolean",
-          "default": false
-        },
         "urlPreviews": {
           "title": "Server-side embeds",
           "type": "boolean",
@@ -3288,44 +2933,6 @@
           "type": "boolean",
           "default": false
         },
-        "youtubeEmbeds": {
-          "title": "Embed YouTube links",
-          "type": "boolean",
-          "default": false
-        },
-        "useDearrow": {
-          "title": "Use DeArrow titles and thumbnails",
-          "type": "boolean",
-          "default": false
-        },
-        "dearrowThumbnailFallback": {
-          "title": "Fallback thumbnail type",
-          "enum": [
-            "random",
-            "original",
-            "youtube_autogen"
-          ],
-          "default": "youtube_autogen"
-        },
-        "youtubeThumbnailPosition": {
-          "title": "Autogenerated thumbnail type",
-          "enum": [
-            "start",
-            "middle",
-            "end"
-          ],
-          "default": "middle"
-        },
-        "tiktokEmbeds": {
-          "title": "Embed TikTok links",
-          "type": "boolean",
-          "default": false
-        },
-        "instagramEmbeds": {
-          "title": "Embed Instagram links",
-          "type": "boolean",
-          "default": false
-        },
         "systemNotifications": {
           "title": "System alerts",
           "type": "boolean",
@@ -3333,11 +2940,6 @@
         },
         "inAppBanners": {
           "title": "In-app banners",
-          "type": "boolean",
-          "default": false
-        },
-        "syncOnPush": {
-          "title": "Sync on notification",
           "type": "boolean",
           "default": false
         },
@@ -3629,10 +3231,6 @@
           "type": "string",
           "default": ""
         },
-        "pushEmbeddedServerUrl": {
-          "type": "string",
-          "default": ""
-        },
         "soundsNotificationVolume": {
           "type": "number",
           "minimum": 0,
@@ -3716,20 +3314,6 @@
           "minimum": 0,
           "maximum": 2,
           "default": 1
-        },
-        "errorReporting": {
-          "title": "Error reports",
-          "type": "boolean",
-          "default": false
-        },
-        "sessionReplay": {
-          "title": "Session replay on errors",
-          "type": "boolean",
-          "default": false
-        },
-        "telemetryAsked": {
-          "type": "boolean",
-          "default": false
         },
         "autoUpdateCheck": {
           "type": "boolean",
@@ -3830,16 +3414,6 @@
           "title": "Enable developer tools",
           "type": "boolean",
           "default": false
-        },
-        "callStatsOverlay": {
-          "title": "Show screen share statistics in calls",
-          "type": "boolean",
-          "default": false
-        },
-        "callDebugOverlay": {
-          "title": "Show call debug information in calls",
-          "type": "boolean",
-          "default": true
         },
         "showHiddenEvents": {
           "title": "Show hidden events",

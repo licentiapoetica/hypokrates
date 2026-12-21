@@ -1,7 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-vi.mock('@sentry/sveltekit', () => ({}));
-
 import type { CallSession } from './call-session.svelte.js';
 import { collectCallSnapshot } from './call-snapshot';
 import { idleTransportState } from './call-transport';
@@ -28,7 +26,6 @@ const session = {
     self: { identity: 'alice:DEVICEAAAA', local: true, connectionQuality: 'poor' },
     participants: [{ identity: 'bob:DEVICEBBBB', backendId: 'sfu.example.org' }],
     error: 'could not reach wss://sfu.example.org',
-    errorCode: 'sfu.example.org refused',
     disconnectReason: 'JOIN_FAILURE',
     unreachableBackends: ['sfu.example.org'],
   },
@@ -46,7 +43,6 @@ test('a call snapshot carries counts and allowlisted codes, never who or where',
   expect(snapshot).toMatchObject({
     attemptId: 'attempt-1',
     failure: 'setup-failed',
-    errorCode: 'unknown',
     disconnectReason: 'JOIN_FAILURE',
     members: 1,
     participants: 1,

@@ -30,21 +30,6 @@ function layer(surface: Element): number {
   return Number(getComputedStyle(surface).zIndex);
 }
 
-test('mobile: a dialog raised from settings takes the top', async () => {
-  await page.viewport(412, 915);
-  const screen = await render(SettingsPanelHarness, { section: 'personas', shallow: true });
-
-  await userEvent.click(screen.getByRole('button', { name: 'New profile' }));
-
-  await expect.poll(() => document.querySelectorAll('.dialog-content-settings').length).toBe(2);
-  const [settings, editor] = document.querySelectorAll('.dialog-content-settings');
-  expect(layer(editor)).toBeGreaterThan(layer(settings));
-  const name = editor.querySelector<HTMLInputElement>('input[name="persona-name"]');
-  if (!name) throw new Error('the persona editor has no name field');
-  await userEvent.fill(name, 'Nadia');
-  expect(name.value).toBe('Nadia');
-});
-
 test('a menu opened inside a dialog takes the top', async () => {
   await page.viewport(1280, 900);
   const screen = await render(SettingsPanelHarness, { section: 'language', shallow: true });

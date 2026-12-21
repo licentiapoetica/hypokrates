@@ -32,9 +32,6 @@ pub enum GestureView {
 #[cfg_attr(feature = "typegen", derive(specta::Type))]
 #[serde(tag = "command", rename_all = "snake_case")]
 pub enum SlashInvocation {
-    GifSearch {
-        query: String,
-    },
     Gesture {
         gesture: GestureView,
         target: Option<String>,
@@ -122,36 +119,6 @@ pub enum SlashInvocation {
         remove_allow: Vec<String>,
         remove_deny: Vec<String>,
     },
-    AddWidget {
-        url: String,
-        name: String,
-    },
-    Location {
-        #[cfg_attr(feature = "typegen", specta(type = specta_typescript::Number))]
-        latitude: f64,
-        #[cfg_attr(feature = "typegen", specta(type = specta_typescript::Number))]
-        longitude: f64,
-    },
-    ShareMyLocation,
-    AddPersona {
-        id: String,
-        name: Option<String>,
-        avatar: Option<String>,
-    },
-    RemovePersona {
-        id: String,
-    },
-    UsePersona {
-        id: String,
-        valid_until: Option<f64>,
-    },
-    ResetPersona,
-    DisableRoomPersonas,
-    PersonaProxy {
-        id: String,
-        prefix: Option<String>,
-        suffix: Option<String>,
-    },
     RawMessage {
         #[cfg_attr(feature = "typegen", specta(type = std::collections::HashMap<String, specta_typescript::Unknown>))]
         content: Map<String, Value>,
@@ -203,8 +170,7 @@ pub enum SlashParse {
     },
 }
 
-pub const SLASH_COMMANDS: [&str; 53] = [
-    "gif",
+pub const SLASH_COMMANDS: [&str; 45] = [
     "hug",
     "cuddle",
     "wave",
@@ -240,18 +206,11 @@ pub const SLASH_COMMANDS: [&str; 53] = [
     "markasroom",
     "discardsession",
     "acl",
-    "addwidget",
     "html",
     "rainbow",
     "rainbowme",
-    "location",
-    "sharemylocation",
     "myroomnick",
     "myroomavatar",
-    "addpmp",
-    "delpmp",
-    "usepmp",
-    "pmpproxy",
     "rawmsg",
     "raw",
     "rawacc",
@@ -550,10 +509,6 @@ fn bulk_redact(args: &str, now_ms: f64) -> Option<SlashInvocation> {
     })
 }
 
-fn finite_number(value: &str) -> Option<f64> {
-    value.parse::<f64>().ok().filter(|value| value.is_finite())
-}
-
 fn gesture(gesture: GestureView, args: &str) -> Option<SlashInvocation> {
     let target = trim(args);
     if !target.is_empty() && !is_user_id(target) {
@@ -621,57 +576,6 @@ fn text_argument(args: &str) -> Option<String> {
     non_empty(trim(args))
 }
 
-fn add_persona(args: &str) -> Option<SlashInvocation> {
-    let parts = words(args);
-    let (&id, pairs) = parts.split_first()?;
-    if id == "index" {
-        return None;
-    }
-    let mut name = None;
-    let mut avatar = None;
-    for pair in pairs {
-        let Some((key, value)) = pair.split_once('=').filter(|(key, _)| !key.is_empty()) else {
-            continue;
-        };
-        match key {
-            "name" => name = Some(value.to_owned()),
-            "avatar" => avatar = Some(value.to_owned()),
-            _ => {}
-        }
-    }
-    Some(SlashInvocation::AddPersona {
-        id: id.to_owned(),
-        name,
-        avatar,
-    })
-}
-
-fn use_persona(args: &str) -> Option<SlashInvocation> {
-    match words(args).as_slice() {
-        ["reset"] | ["reset", _] => Some(SlashInvocation::ResetPersona),
-        ["off"] | ["off", _] => Some(SlashInvocation::DisableRoomPersonas),
-        [id] => Some(SlashInvocation::UsePersona {
-            id: (*id).to_owned(),
-            valid_until: None,
-        }),
-        [id, until] => Some(SlashInvocation::UsePersona {
-            id: (*id).to_owned(),
-            valid_until: Some(finite_number(until)?),
-        }),
-        _ => None,
-    }
-}
-
-fn persona_proxy(args: &str) -> Option<SlashInvocation> {
-    let [id, proxy] = words(args).try_into().ok()?;
-    let (prefix, suffix) = proxy.split_once("text")?;
-    Some(SlashInvocation::PersonaProxy {
-        id: id.to_owned(),
-        prefix: non_empty(prefix),
-        suffix: non_empty(suffix),
-    })
-}
-
 fn acl(args: &str) -> Option<SlashInvocation> {
     let flags = flag_values(args);
     let allow = flag(&flags, "a").unwrap_or_default();
@@ -703,25 +607,6 @@ fn address(args: &str, knock: bool, link_host: Option<&str>) -> Option<SlashInvo
             address: target.address,
             via: target.via,
         }
-    })
-}
-
-fn location(args: &str) -> Option<SlashInvocation> {
-    let [latitude, longitude] = words(args).try_into().ok()?;
-    let latitude = finite_number(latitude).filter(|value| (-90.0..=90.0).contains(value))?;
-    let longitude = finite_number(longitude).filter(|value| (-180.0..=180.0).contains(value))?;
-    Some(SlashInvocation::Location {
-        latitude,
-        longitude,
-    })
-}
-
-fn add_widget(args: &str) -> Option<SlashInvocation> {
-    let parts = words(args);
-    let (&url, name) = parts.split_first()?;
-    Some(SlashInvocation::AddWidget {
-        url: url.to_owned(),
-        name: non_empty(&name.join(" ")).unwrap_or_else(|| "Widget".to_owned()),
     })
 }
 
@@ -772,9 +657,6 @@ fn invocation(
 ) -> Option<SlashInvocation> {
     use SlashInvocation as I;
     match name {
-        "gif" => Some(I::GifSearch {
-            query: trim(args).to_owned(),
-        }),
         "hug" => gesture(GestureView::Hug, args),
         "cuddle" => gesture(GestureView::Cuddle, args),
         "wave" => gesture(GestureView::Wave, args),
@@ -824,19 +706,10 @@ fn invocation(
         "converttoroom" | "markasroom" => no_arguments(args, I::ConvertToRoom),
         "discardsession" => no_arguments(args, I::DiscardSession),
         "acl" => acl(args),
-        "addwidget" => add_widget(args),
         "html" => text_argument(args).map(|html| I::Html { html }),
         "rainbow" => rainbow(name, MessageKind::Text, args, formatted),
         "rainbowme" => rainbow(name, MessageKind::Emote, args, formatted),
-        "location" => location(args),
-        "sharemylocation" => no_arguments(args, I::ShareMyLocation),
         "myroomnick" | "myroomavatar" => member_profile(name, args),
-        "addpmp" => add_persona(args),
-        "delpmp" => text_argument(args)
-            .filter(|id| id != "index")
-            .map(|id| I::RemovePersona { id }),
-        "usepmp" => use_persona(args),
-        "pmpproxy" => persona_proxy(args),
         "rawmsg" => json_object(trim(args)).map(|content| I::RawMessage { content }),
         "raw" => raw_event(args),
         "rawacc" => raw_account_data(args),
@@ -1162,34 +1035,7 @@ mod tests {
     }
 
     #[test]
-    fn personas_and_locations() {
-        assert_eq!(
-            invoked("/addpmp ada name=Ada avatar=mxc://x/y name=Lovelace"),
-            SlashInvocation::AddPersona {
-                id: "ada".to_owned(),
-                name: Some("Lovelace".to_owned()),
-                avatar: Some("mxc://x/y".to_owned()),
-            }
-        );
-        assert!(is_usage("/addpmp index"));
-        assert_eq!(invoked("/usepmp reset 5"), SlashInvocation::ResetPersona);
-        assert!(is_usage("/usepmp ada soon"));
-        assert_eq!(
-            invoked("/pmpproxy ada [text]"),
-            SlashInvocation::PersonaProxy {
-                id: "ada".to_owned(),
-                prefix: Some("[".to_owned()),
-                suffix: Some("]".to_owned()),
-            }
-        );
-        assert!(is_usage("/location 91 0"));
-        assert_eq!(
-            invoked("/location 48.85 2.35"),
-            SlashInvocation::Location {
-                latitude: 48.85,
-                longitude: 2.35
-            }
-        );
+    fn a_room_avatar_must_be_a_matrix_address() {
         assert!(is_usage("/myroomavatar https://x/y"));
     }
 }

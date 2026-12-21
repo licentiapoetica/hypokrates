@@ -2,9 +2,7 @@ import BugIcon from 'phosphor-svelte/lib/BugIcon';
 import CodeIcon from 'phosphor-svelte/lib/CodeIcon';
 import DotsThreeIcon from 'phosphor-svelte/lib/DotsThreeIcon';
 import EyeIcon from 'phosphor-svelte/lib/EyeIcon';
-import MonitorIcon from 'phosphor-svelte/lib/MonitorIcon';
 import PencilSimpleIcon from 'phosphor-svelte/lib/PencilSimpleIcon';
-import PhoneIcon from 'phosphor-svelte/lib/PhoneIcon';
 import SmileyIcon from 'phosphor-svelte/lib/SmileyIcon';
 import TrashIcon from 'phosphor-svelte/lib/TrashIcon';
 import type { SettingsCategory } from '../registry';
@@ -32,7 +30,6 @@ export const developerCategory: SettingsCategory = {
       tab: 'notifications',
     },
     { id: 'developer-debug-logs', name: 'settings.developerLogsTitle', tab: 'logs' },
-    { id: 'developer-sentry', name: 'settings.developerSentryTitle', tab: 'logs' },
   ],
   items: [
     {
@@ -55,22 +52,6 @@ export const developerCategory: SettingsCategory = {
         { value: 'default', label: 'settings.coreLogLevelDefault' },
         { value: 'debug', label: 'settings.coreLogLevelDebug' },
       ],
-    },
-    {
-      key: 'callStatsOverlay',
-      section: 'developer-options',
-      icon: MonitorIcon,
-      name: 'settings.callStatsOverlay',
-      type: 'boolean',
-      gatedBy: 'developerTools',
-    },
-    {
-      key: 'callDebugOverlay',
-      section: 'developer-options',
-      icon: PhoneIcon,
-      name: 'settings.callDebugOverlay',
-      type: 'boolean',
-      gatedBy: 'developerTools',
     },
     {
       key: 'showHiddenEvents',
@@ -125,14 +106,6 @@ export const developerCategory: SettingsCategory = {
       section: 'developer-options',
       icon: TranslateIcon,
       name: 'settings.showTranslationStrings',
-      type: 'boolean',
-      gatedBy: 'developerTools',
-    },
-    {
-      key: 'showAlertZoo',
-      section: 'developer-options',
-      icon: CodeIcon,
-      name: 'settings.showAlertZoo',
       type: 'boolean',
       gatedBy: 'developerTools',
     },

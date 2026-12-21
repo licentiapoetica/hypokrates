@@ -91,7 +91,7 @@
               preview.image_width <= preview.image_height))
   );
   let mediaHidden = $derived(roomMedia?.hidden ?? false);
-  let Presentation = $derived(preview && findLinkPresentation(url, preview));
+  let Presentation = $derived(preview && findLinkPresentation(preview));
   let videoPlayback = $derived.by(() => {
     if (!gif) return null;
     return preferences.autoplayGifs

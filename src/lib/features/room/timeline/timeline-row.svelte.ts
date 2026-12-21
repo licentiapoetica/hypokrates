@@ -13,7 +13,6 @@ import { LongPress, touchContextMenu } from '#lib/ui/long-press.svelte.js';
 import { DoubleTap } from '#lib/ui/double-tap.js';
 import { hapticFeedback } from '#lib/platform/haptics.js';
 import { isEditableTarget } from '#lib/ui/shortcuts/binding.js';
-import { usePersonaStore } from '#lib/personas/personas.svelte.js';
 import { preferences } from '#lib/settings/preferences.svelte.js';
 import { type MessageSwipeAction, type TimelineLayout } from '#lib/settings/definitions.js';
 import { useBookmarks } from '#lib/rooms/bookmarks.svelte.js';
@@ -144,7 +143,6 @@ export class TimelineRow {
       },
       {
         core: this.core,
-        personaStore: usePersonaStore(),
         pinnedEvents: usePinnedEvents(),
         bookmarks: this.#bookmarks,
         dialogs: this.dialogs,

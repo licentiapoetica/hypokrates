@@ -1,7 +1,6 @@
 <script lang="ts">
   import PageTitle from '#lib/ui/primitives/PageTitle.svelte';
   import { copyText } from '#lib/platform/clipboard.js';
-  import * as Sentry from '@sentry/sveltekit';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
@@ -16,7 +15,6 @@
   import TextArea from '#lib/ui/primitives/TextArea.svelte';
 
   let details = $state('');
-  let detailsSent = $state(false);
   let copied = $state(false);
   let confirmingReset = $state(false);
   let recovering = $state(false);
@@ -32,8 +30,7 @@
 
   const core = coreClient();
 
-  let crash = $derived(page.error?.stack !== undefined || page.error?.eventId !== undefined);
-  let eventId = $derived(page.error?.eventId);
+  let crash = $derived(page.error?.stack !== undefined);
 
   function reloadApp(): void {
     void goto(resolve('/(app)/rooms'));
@@ -86,16 +83,6 @@
       [details.trim(), '```', error.stack ?? error.message, '```'].filter(Boolean).join('\n')
     );
   }
-
-  function sendDetails(): void {
-    if (eventId === undefined || details.trim() === '') return;
-    Sentry.captureFeedback({
-      message: details.trim(),
-      name: 'Crash report follow-up',
-      associatedEventId: eventId,
-    });
-    detailsSent = true;
-  }
 </script>
 
 <PageTitle title={String(page.status)} />
@@ -107,23 +94,16 @@
 
     {#if crash}
       <p class="crash-note">
-        {eventId === undefined ? i18n.t('errors.crashUnreported') : i18n.t('errors.crashReported')}
+        {i18n.t('errors.crashUnreported')}
       </p>
 
-      {#if detailsSent}
-        <p class="crash-note">{i18n.t('errors.detailsThanks')}</p>
-      {:else}
+      {#if reportTarget()}
         <TextArea
           bind:value={details}
           rows={3}
           aria-label={i18n.t('errors.detailsLabel')}
           placeholder={i18n.t('errors.detailsPlaceholder')}
         />
-        {#if eventId !== undefined}
-          <Button size="medium" disabled={details.trim() === ''} onclick={sendDetails}>
-            {i18n.t('errors.sendDetails')}
-          </Button>
-        {/if}
       {/if}
 
       <div class="actions">

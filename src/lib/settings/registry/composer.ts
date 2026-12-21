@@ -1,7 +1,6 @@
 import BellIcon from 'phosphor-svelte/lib/BellIcon';
 import ChecksIcon from 'phosphor-svelte/lib/ChecksIcon';
 import CodeIcon from 'phosphor-svelte/lib/CodeIcon';
-import GifIcon from 'phosphor-svelte/lib/GifIcon';
 import KeyReturnIcon from 'phosphor-svelte/lib/KeyReturnIcon';
 import LinkSimpleIcon from 'phosphor-svelte/lib/LinkSimpleIcon';
 import MapPinIcon from 'phosphor-svelte/lib/MapPinIcon';
@@ -230,14 +229,6 @@ export const composerCategory: SettingsCategory = {
       section: 'composer-buttons',
       icon: TextAaIcon,
       name: 'settings.composerFormatButton',
-      type: 'boolean',
-      panel: 'composer-buttons',
-    },
-    {
-      key: 'composerGifButton',
-      section: 'composer-buttons',
-      icon: GifIcon,
-      name: 'settings.composerGifButton',
       type: 'boolean',
       panel: 'composer-buttons',
     },

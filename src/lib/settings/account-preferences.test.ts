@@ -61,14 +61,13 @@ test('account policy ignores unsupported and invalid preferences', async () => {
   const settings = await loadWith();
   settings.applyAccountPreferences(
     { quickCss: 'body { display: none }', theme: 'invalid' },
-    { pushGatewayUrl: 'https://push.example.org', urlPreviews: 'yes', errorReporting: true }
+    { pushGatewayUrl: 'https://push.example.org', urlPreviews: 'yes' }
   );
   expect(settings.preferences.quickCss).toBe('');
   expect(settings.preferences.theme).toBe('system');
   expect(settings.preferences.pushGatewayUrl).toBe('');
   expect(settings.isLockedPreference('pushGatewayUrl')).toBe(false);
   expect(settings.isLockedPreference('urlPreviews')).toBe(false);
-  expect(settings.isLockedPreference('errorReporting')).toBe(false);
 });
 
 test('account defaults apply the clock format', async () => {

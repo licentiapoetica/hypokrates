@@ -11,7 +11,6 @@
   import SignOutIcon from 'phosphor-svelte/lib/SignOutIcon';
   import TrayIcon from 'phosphor-svelte/lib/TrayIcon';
   import YarnIcon from 'phosphor-svelte/lib/YarnIcon';
-  import GridFourIcon from 'phosphor-svelte/lib/GridFourIcon';
   import ImagesIcon from 'phosphor-svelte/lib/ImagesIcon';
   import PhoneIcon from 'phosphor-svelte/lib/PhoneIcon';
   import PushPinIcon from 'phosphor-svelte/lib/PushPinIcon';
@@ -49,7 +48,6 @@
     onNotifications?: () => void;
     onPins?: () => void;
     pinsUnread?: number;
-    onWidgets?: () => void;
     onRules?: () => void;
     onReport: () => void;
     onLeave: () => void;
@@ -73,7 +71,6 @@
     onNotifications,
     onPins,
     pinsUnread = 0,
-    onWidgets,
     onRules,
     onReport,
     onLeave,
@@ -171,12 +168,6 @@
           {#if pinsUnread > 0}
             <span class="menu-count">{pinsUnread}</span>
           {/if}
-        </ActionMenuItem>
-      {/if}
-      {#if onWidgets}
-        <ActionMenuItem onSelect={onWidgets}>
-          <GridFourIcon />
-          {i18n.t('widgets.label')}
         </ActionMenuItem>
       {/if}
       {#if onAttachments}

@@ -12,7 +12,6 @@ import type {
   CallEncryptionKey,
   CallParticipant,
   CallTransport,
-  CallTransportCapabilities,
   CallTransportState,
 } from './call-transport';
 import {
@@ -20,13 +19,10 @@ import {
   idleTransportState,
   ignoreError,
   ScreenAudioError,
-  NativeCallFailure,
   TransportDisconnectError,
 } from './call-transport';
 import { acquireCallOwner, type CallOwnerLease } from './call-owner';
 import type { LivekitTransport } from './livekit-transport';
-import { createNativeTransport } from './native-transport';
-import { hasNativeCalls, nativeCallOwnsAudio, setNativeCallAudio } from '#lib/platform/calls.js';
 import { LocalNetworkBlockedError, withLocalNetworkAccess } from '#lib/platform/local-network.js';
 import { commandErrorCode } from './command-error';
 import { CallTelemetry } from './call-telemetry';
@@ -36,8 +32,8 @@ import { participantKeys } from './participant-keys';
 import { preferences, setPreference } from '#lib/settings/preferences.svelte.js';
 import { type CallInputMode } from '#lib/settings/definitions.js';
 import { DEVICE_PREFERENCE } from './devices';
-import type { CallBackendGrant, CallRemoteVideoOverlay, CallVideoOverlay } from './call-transport';
-import { playReactionClip, playSound, releaseNotificationAudio } from '../notifications/sound';
+import type { CallBackendGrant } from './call-transport';
+import { playReactionClip, playSound } from '../notifications/sound';
 import { REACTION_ACTIVE_TIME_MS, reactionSound } from './call-reactions';
 import { CustomReactions } from './custom-reactions.svelte';
 
@@ -151,7 +147,6 @@ export class CallSession {
   layout = $state.raw<CallPin>({ pinned: null, gridForced: false });
   participantsCollapsed = $state(false);
   watchedScreenShareIds = $state.raw<string[]>([]);
-  views = $state(0);
   deviceError = $state<CallDeviceError | null>(null);
   deviceErrorName: string | null = null;
   listenOnly = $state(false);
@@ -199,7 +194,6 @@ export class CallSession {
     | { revision: number; publisherId: string; backends: CallBackendGrant[] }
     | undefined;
   #transportConnection: CallTransportState['connection'] | undefined;
-  #transportErrorCode: string | undefined;
   #teardownPromise: Promise<void> | undefined;
   #attemptGeneration = 0;
   #backendEnded = false;
@@ -216,7 +210,6 @@ export class CallSession {
   readonly reactions = new SvelteMap<string, string>();
   #reactionTimers = new SvelteMap<string, ReturnType<typeof setTimeout>>();
   readonly customReactions: CustomReactions;
-  #inputsListed = $state(false);
 
   constructor(client: CoreClient, deps: CallSessionDeps = {}) {
     this.#client = client;
@@ -248,48 +241,8 @@ export class CallSession {
     return this.#media?.capabilities.screenShare !== undefined;
   }
 
-  get sharesDeviceAudio(): boolean {
-    return this.#media?.capabilities.screenShare?.deviceAudio === true;
-  }
-
-  get localVideo(): CallVideoOverlay | undefined {
-    return this.#media?.capabilities.localVideo;
-  }
-
-  get remoteVideo(): CallRemoteVideoOverlay | undefined {
-    return this.#media?.capabilities.remoteVideo;
-  }
-
-  get audioRoutes(): CallTransportCapabilities['audioRoutes'] {
-    return this.#media?.capabilities.audioRoutes;
-  }
-
-  get audioInputs(): CallTransportCapabilities['audioInputs'] {
-    return this.#inputsListed ? this.#media?.capabilities.audioInputs : undefined;
-  }
-
-  async selectAudioRoute(routeId: string): Promise<void> {
-    await this.#media?.capabilities.audioRoutes?.select(routeId);
-  }
-
-  get canSwitchCamera(): boolean {
-    return this.#media?.capabilities.camera !== undefined;
-  }
-
-  readonly pictureInPicture = $derived(
-    this.lifecycle === 'active' &&
-      this.views > 0 &&
-      this.transport.participants.some(
-        (participant) =>
-          cameraVisible(participant) ||
-          (screenShareVisible(participant) &&
-            this.watchedScreenShareIds.includes(participant.screenShare?.id ?? ''))
-      )
-  );
-
-  async setPictureInPicture(enabled: boolean): Promise<void> {
-    await this.#media?.capabilities.pictureInPicture?.setEnabled(enabled).catch(ignoreError);
-  }
+  /** How many call views are on screen. */
+  views = $state(0);
 
   readonly voiceStates = $derived.by(() => {
     const { self, participants } = this.transport;
@@ -341,14 +294,9 @@ export class CallSession {
     this.layout = { pinned: null, gridForced: false };
     this.participantsCollapsed = false;
     this.watchedScreenShareIds = [];
-    this.#inputsListed = false;
     this.clearDeviceError();
     const attempt = ++this.#attemptGeneration;
-    const telemetry = new CallTelemetry({
-      'call.microphone_requested': media.microphone,
-      'call.camera_requested': media.camera,
-      'call.native_expected': hasNativeCalls(),
-    });
+    const telemetry = new CallTelemetry();
     this.#telemetry = telemetry;
     this.roomId = roomId;
     this.lifecycle = 'joining';
@@ -385,7 +333,6 @@ export class CallSession {
         telemetry.terminal('call.encryption.unsupported', new Error('e2ee-unsupported'));
         await this.#teardown();
         this.#fail('e2ee-unsupported');
-        telemetry.finish('failed');
         return;
       }
 
@@ -394,21 +341,9 @@ export class CallSession {
         async (): Promise<{ transport: CallTransport; kind: CallDebug['transport'] }> => {
           const injected = this.#deps.createTransport?.(grant.encrypt_media);
           if (injected) {
-            const kind = isLivekit(injected)
-              ? 'livekit-web'
-              : grant.backends.length
-                ? 'livekit-multi'
-                : 'native';
+            const kind = isLivekit(injected) ? 'livekit-web' : 'livekit-multi';
             return { transport: injected, kind };
           }
-          const native = await createNativeTransport(
-            String(grant.session),
-            grant.identity,
-            this.#deps.roomName?.(roomId) ?? roomId,
-            telemetry,
-            grant.encrypt_media
-          );
-          if (native) return { transport: native, kind: 'native' };
           if (grant.backends.length) {
             const multi = await import('./multi-sfu-transport');
             return {
@@ -432,14 +367,6 @@ export class CallSession {
       }
       this.#media = transport;
       this.#livekit = isLivekit(transport) ? transport : undefined;
-      setNativeCallAudio(transportKind === 'native');
-      if (nativeCallOwnsAudio()) releaseNotificationAudio();
-      if (hasNativeCalls() && transportKind !== 'native') {
-        telemetry.degraded('call.native.skipped', new Error('native-transport-skipped'), {
-          'call.mode': grant.mode,
-          'call.transport': transportKind,
-        });
-      }
       recordCallDebug({
         requested: preferences.callMode,
         mode: grant.mode,
@@ -473,15 +400,6 @@ export class CallSession {
           this.#transportConnection = state.connection;
           telemetry.event('call.transport.state', { 'call.connection': state.connection });
         }
-        if (state.errorCode !== this.#transportErrorCode) {
-          this.#transportErrorCode = state.errorCode;
-          if (state.errorCode !== undefined) {
-            telemetry.degraded('call.native.error', new NativeCallFailure(state.errorCode), {
-              'call.connection': state.connection,
-              'call.microphone_effective': state.microphoneEnabled,
-            });
-          }
-        }
         if (state.connection === 'disconnected' && this.lifecycle === 'active') {
           telemetry.terminal(
             'call.transport.disconnected',
@@ -489,10 +407,7 @@ export class CallSession {
           );
           this.lifecycle = 'leaving';
           void this.#teardown().then(() => {
-            if (this.lifecycle === 'leaving') {
-              this.#fail('setup-failed');
-              telemetry.finish('failed');
-            }
+            if (this.lifecycle === 'leaving') this.#fail('setup-failed');
           });
         }
       });
@@ -568,17 +483,12 @@ export class CallSession {
         if (attempt !== this.#attemptGeneration) return;
       }
       this.connectedAt = Date.now();
-      void transport.capabilities.audioInputs?.list().then((inputs) => {
-        if (attempt === this.#attemptGeneration) this.#inputsListed = inputs.length > 0;
-      }, ignoreError);
       this.#cue('call_join');
-      telemetry.finish('connected');
     } catch (error) {
       if (attempt !== this.#attemptGeneration) return;
       telemetry.terminal('call.join', error);
       await this.#teardown();
       this.#fail(this.#classify(error));
-      telemetry.finish('failed');
     }
   }
 
@@ -587,7 +497,6 @@ export class CallSession {
     ++this.#attemptGeneration;
     this.lifecycle = 'leaving';
     await this.#teardown();
-    this.#telemetry?.finish('cancelled');
     this.#settle();
   }
 
@@ -799,10 +708,6 @@ export class CallSession {
     });
   }
 
-  async switchCamera(): Promise<void> {
-    await this.#device('camera', () => this.#media?.capabilities.camera?.switch());
-  }
-
   async setCameraEnabled(enabled: boolean): Promise<void> {
     await this.#device('camera', () => this.#media?.setCameraEnabled(enabled));
     this.#cue(enabled ? 'camera_on' : 'camera_off');
@@ -814,7 +719,7 @@ export class CallSession {
       this.#cue('screenshare_stop');
       return;
     }
-    if (screenAudioSupported() || this.sharesDeviceAudio) this.choosingScreenAudio = true;
+    if (screenAudioSupported()) this.choosingScreenAudio = true;
     else await this.#shareScreen(undefined);
   }
 
@@ -881,10 +786,7 @@ export class CallSession {
       this.#backendEnded = true;
       this.lifecycle = 'leaving';
       void this.#teardown().then(() => {
-        if (this.lifecycle === 'leaving') {
-          this.#fail('setup-failed');
-          this.#telemetry?.finish('failed');
-        }
+        if (this.lifecycle === 'leaving') this.#fail('setup-failed');
       });
       return;
     }
@@ -896,7 +798,6 @@ export class CallSession {
       this.lifecycle = 'leaving';
       void this.#teardown().then(() => {
         if (this.lifecycle !== 'leaving') return;
-        this.#telemetry?.finish('ended');
         this.#settle();
       });
       return;
@@ -1092,7 +993,6 @@ export class CallSession {
     } catch (error) {
       this.#telemetry?.failure('call.transport.disconnect', error);
     }
-    setNativeCallAudio(false);
 
     const session = this.#session;
     if (session !== undefined && !this.#backendEnded) {
@@ -1136,7 +1036,6 @@ export class CallSession {
     this.#connected = false;
     this.#backendEnded = false;
     this.#transportConnection = undefined;
-    this.#transportErrorCode = undefined;
     this.members = [];
     this.transport = idleTransportState();
     this.deafened = false;

@@ -179,95 +179,6 @@ async fn an_expired_background_closes_the_stores_under_a_running_sync() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn switching_to_an_account_a_push_is_using_shares_its_client() {
-    let accounts = two_accounts().await;
-    let core = &accounts.core;
-    let store = std::path::Path::new(&core.store_id).to_owned();
-    let push = settled(crate::notifications::restore_push_client(
-        &store,
-        "@second:example.org",
-        "second-device",
-    ))
-    .await
-    .expect("the push borrows the idle account");
-
-    switch(core, "second").await;
-    drop(push);
-    settle(core).await;
-    assert!(core.clients.contains("second"));
-    switch(core, "first").await;
-    settled(accounts.core.shutdown()).await;
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn a_lent_client_stays_until_its_last_push_is_done() {
-    let accounts = two_accounts().await;
-    let core = &accounts.core;
-    let store = std::path::Path::new(&core.store_id).to_owned();
-    let lend = || {
-        Box::pin(crate::notifications::restore_push_client(
-            &store,
-            "@second:example.org",
-            "second-device",
-        ))
-    };
-    let first = settled(lend()).await.unwrap();
-    let second = settled(lend()).await.unwrap();
-
-    drop(first);
-    settle(core).await;
-    assert!(core.clients.contains("second"));
-    drop(second);
-    settle(core).await;
-    assert!(!core.clients.contains("second"));
-    settled(accounts.core.shutdown()).await;
-}
-
-async fn settle(core: &Arc<Core>) {
-    settled(core.supervise("test settle", |_, _| Box::pin(async {})))
-        .await
-        .unwrap();
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn switching_while_pushes_arrive_for_both_accounts_finishes() {
-    let accounts = two_accounts().await;
-    let core = &accounts.core;
-    core.activity.close_stores_when_suspended();
-    let store = std::path::Path::new(&core.store_id).to_owned();
-    let pushes = tokio::spawn({
-        let store = store.clone();
-        async move {
-            for round in 0..20 {
-                let (user, device) = if round % 2 == 0 {
-                    ("@second:example.org", "second-device")
-                } else {
-                    ("@first:example.org", "first-device")
-                };
-                let push = Box::pin(crate::notifications::restore_push_client(
-                    &store, user, device,
-                ))
-                .await;
-                tokio::time::sleep(Duration::from_millis(20)).await;
-                drop(push);
-            }
-        }
-    });
-    for (round, account_id) in ["second", "first", "second", "first", "second"]
-        .into_iter()
-        .enumerate()
-    {
-        if round % 2 == 0 {
-            settled(core.update_app_active(false)).await;
-            settled(core.update_app_active(true)).await;
-        }
-        switch(core, account_id).await;
-    }
-    settled(pushes).await.unwrap();
-    settled(accounts.core.shutdown()).await;
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn logging_out_again_with_no_session_keeps_the_other_accounts() {
     let accounts = two_accounts().await;
     let core = &accounts.core;
@@ -321,33 +232,10 @@ async fn tokens_that_never_left_the_registry_are_moved_when_the_account_opens() 
     settled(core.shutdown()).await;
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn a_logout_waits_for_a_push_before_it_changes_anything() {
-    let accounts = two_accounts().await;
-    let core = &accounts.core;
-    let store = std::path::Path::new(&core.store_id).to_owned();
-    let push = settled(Box::pin(crate::notifications::restore_push_client(
-        &store,
-        "@first:example.org",
-        "first-device",
-    )))
-    .await
-    .unwrap();
-    let logout = tokio::spawn({
-        let core = core.clone();
-        async move { core.logout().await }
-    });
-    tokio::time::sleep(Duration::from_millis(300)).await;
-
-    assert!(!logout.is_finished());
-    assert_eq!(core.active_session_info().unwrap().account_id, "first");
-    assert_eq!(core.accounts().await.unwrap().accounts.len(), 2);
-
-    drop(push);
-    settled(logout).await.unwrap().unwrap();
-    assert!(core.signed_in().is_err());
-    assert_eq!(core.accounts().await.unwrap().accounts.len(), 1);
-    settled(core.shutdown()).await;
+async fn settle(core: &Arc<Core>) {
+    settled(core.supervise("test settle", |_, _| Box::pin(async {})))
+        .await
+        .unwrap();
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

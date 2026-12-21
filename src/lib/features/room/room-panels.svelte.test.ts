@@ -36,11 +36,11 @@ test('only one panel is open at a time', () => {
   panels.toggleSearch();
   expect(panels.threadRootId).toBeNull();
   expect(panels.searchOpen).toBe(true);
-  panels.toggleWidgets();
+  panels.toggleAttachments();
   expect(panels.searchOpen).toBe(false);
-  expect(panels.widgetsOpen).toBe(true);
+  expect(panels.attachmentsOpen).toBe(true);
   expect(panels.toggleMembers(true)).toBe(true);
-  expect(panels.widgetsOpen).toBe(false);
+  expect(panels.attachmentsOpen).toBe(false);
   panels.toggleThreads(false);
   expect(panels.desktopMembersOpen).toBe(false);
   expect(panels.threadsOpen).toBe(true);
@@ -52,9 +52,9 @@ test('only one panel is open at a time', () => {
 
 test('toggling the open panel closes it', () => {
   const panels = new RoomPanels();
-  panels.toggleWidgets();
-  panels.toggleWidgets();
-  expect(panels.widgetsOpen).toBe(false);
+  panels.toggleAttachments();
+  panels.toggleAttachments();
+  expect(panels.attachmentsOpen).toBe(false);
   expect(panels.toggleMembers(false)).toBe(true);
   expect(panels.toggleMembers(false)).toBe(false);
 });
@@ -98,7 +98,7 @@ test('replacing one panel with another is a swap, opening or closing one is not'
   panels.toggleThreads(false);
   panels.openThread('$root');
   expect(panels.swapped).toBe(true);
-  panels.toggleWidgets();
+  panels.toggleAttachments();
   expect(panels.swapped).toBe(true);
 });
 
@@ -194,10 +194,5 @@ test('the desktop threads panel stays open across rooms and reloads until it is 
   next.toggleMembers(true);
   next.reset(true);
   expect(next.desktopMembersOpen).toBe(true);
-
-  next.toggleThreads(true);
-  next.widgetsOpen = true;
-  next.reset(true);
-  expect(next.widgetsOpen).toBe(true);
   vi.unstubAllGlobals();
 });

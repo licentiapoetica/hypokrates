@@ -1,15 +1,9 @@
 import { createContext } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 
-import type { MemberView, PersonaView, Rpc, TimelineItemView } from '#src/generated/protocol';
-import { formattedForEditing } from '#lib/composer/composer-context.js';
-import { editMessage } from '#lib/core/api/messages.svelte.js';
-import { personaSpaces } from '#lib/features/composer/persona-spaces.js';
-import { outgoingPersona } from '#lib/personas/outgoing-persona.js';
-import { projectPersona, senderDisplayName } from '#lib/personas/persona.js';
-import type { PersonaStore } from '#lib/personas/personas.svelte.js';
+import type { MemberView, Rpc, TimelineItemView } from '#src/generated/protocol';
+import { senderDisplayName } from '#lib/personas/persona.js';
 import type { Bookmarks } from '#lib/rooms/bookmarks.svelte.js';
-import type { RoomList } from '#lib/rooms/room-list.svelte.js';
 
 import { findMember } from '../members/members.js';
 import { canRedact } from '../timeline/timeline-format.js';
@@ -184,8 +178,6 @@ export function formatCopiedMessages(
 
 export async function forwardToRooms(
   rpc: Pick<Rpc, 'messages'>,
-  personaStore: PersonaStore,
-  roomList: RoomList,
   params: {
     roomId: string;
     eventId: string;
@@ -195,17 +187,12 @@ export async function forwardToRooms(
 ): Promise<void> {
   let firstError: Error | null = null;
   for (const toRoomId of params.toRoomIds) {
-    const persona = $state.snapshot(
-      outgoingPersona(personaStore, toRoomId, personaSpaces(roomList, toRoomId, undefined).order)
-        .persona
-    );
     try {
       await rpc.messages.forward({
         room_id: params.roomId,
         event_id: params.eventId,
         to_room_id: toRoomId,
         include_metadata: params.includeMetadata,
-        persona,
       });
     } catch (error: unknown) {
       firstError ??= error instanceof Error ? error : new Error(String(error));
@@ -214,56 +201,13 @@ export async function forwardToRooms(
   if (firstError !== null) throw firstError;
 }
 
-export async function reproxyEvent(
-  rpc: Rpc,
-  params: {
-    roomId: string;
-    item: TimelineItemView;
-    persona: PersonaView | null;
-    personaFallback: boolean;
-  }
-): Promise<void> {
-  const { roomId, item, persona, personaFallback } = params;
-  if (!item.event_id) return;
-  const { content } = item;
-  const media = isMediaCaptionContent(content);
-  if (content.kind === 'gallery' || content.kind === 'location') {
-    await rpc.messages.reprofile({
-      room_id: roomId,
-      event_id: item.event_id,
-      thread_root: item.thread_root ?? null,
-      persona: persona ? projectPersona(persona, false) : null,
-    });
-    return;
-  }
-  if (content.kind !== 'message' && !media) return;
-  const body = content.kind === 'message' ? content.body : (content.caption ?? '');
-  await editMessage(rpc, roomId, item.event_id, body, {
-    formatted: formattedForEditing(content.html),
-    kind: content.kind === 'message' ? content.msgtype : 'text',
-    media_caption: media,
-    thread_root: item.thread_root ?? null,
-    persona: persona ? projectPersona(persona, personaFallback && body !== '') : null,
-  });
-}
-
 export interface BatchCapabilities {
   copyable: TimelineItemView[];
   forwardable: TimelineItemView[];
   bookmarkable: TimelineItemView[];
   allBookmarked: boolean;
-  reproxyable: TimelineItemView[];
   reportable: TimelineItemView[];
   deletable: TimelineItemView[];
-}
-
-function isReproxyableContent(content: TimelineItemView['content']): boolean {
-  return (
-    content.kind === 'message' ||
-    content.kind === 'gallery' ||
-    content.kind === 'location' ||
-    isMediaCaptionContent(content)
-  );
 }
 
 export function batchCapabilities(
@@ -286,9 +230,6 @@ export function batchCapabilities(
     allBookmarked:
       inRoom.length > 0 &&
       inRoom.every((item) => context.bookmarks.has(context.roomId, item.event_id)),
-    reproxyable: context.canEdit
-      ? inRoom.filter((item) => item.is_own && isReproxyableContent(item.content))
-      : [],
     reportable: inRoom.filter((item) => !item.is_own),
     deletable: context.canDelete
       ? inRoom.filter((item) => canRedact(item, context.canRedactOwn, context.canRedactOthers))

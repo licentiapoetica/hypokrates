@@ -1,11 +1,9 @@
 import type { Component } from 'svelte';
 import CloudArrowUpIcon from 'phosphor-svelte/lib/CloudArrowUpIcon';
-import GifIcon from 'phosphor-svelte/lib/GifIcon';
 import GridFourIcon from 'phosphor-svelte/lib/GridFourIcon';
 import LockKeyIcon from 'phosphor-svelte/lib/LockKeyIcon';
 import PencilSimpleIcon from 'phosphor-svelte/lib/PencilSimpleIcon';
 import SmileyIcon from 'phosphor-svelte/lib/SmileyIcon';
-import UploadSimpleIcon from 'phosphor-svelte/lib/UploadSimpleIcon';
 import UsersIcon from 'phosphor-svelte/lib/UsersIcon';
 import type { ServerSupportView } from '#src/generated/protocol';
 import type { FreeTextPreference, Preferences, RangePreference } from './definitions';
@@ -19,7 +17,6 @@ import { languageCategory } from './registry/language';
 import { mediaCategory } from './registry/media';
 import { notificationsCategory } from './registry/notifications';
 import { settingsPanels } from './registry/panels';
-import { personasCategory } from './registry/personas';
 import { privacyCategory } from './registry/privacy';
 import { searchCategory } from './registry/search';
 import { sidebarCategory } from './registry/sidebar';
@@ -253,10 +250,7 @@ const categories: SettingsCategory[] = [
     id: SETTINGS_EMOTES_SECTION,
     name: 'settings.emotes',
     icon: SmileyIcon,
-    sections: [
-      { id: 'emoji-images', name: 'settings.groups.emojiImages' },
-      { id: 'gif-picker', name: 'settings.groups.gifPicker' },
-    ],
+    sections: [{ id: 'emoji-images', name: 'settings.groups.emojiImages' }],
     items: [
       {
         key: 'twitterEmoji',
@@ -279,27 +273,6 @@ const categories: SettingsCategory[] = [
           { value: 'never', label: 'common.never' },
         ],
       },
-      {
-        key: 'gifProvider',
-        section: 'gif-picker',
-        icon: GifIcon,
-        name: 'settings.gifProvider',
-        type: 'select',
-        options: [
-          { value: 'default', label: 'settings.gifProviderDefault' },
-          { value: 'klipy', label: 'settings.gifProviderKlipy' },
-          { value: 'tenor', label: 'settings.gifProviderTenor' },
-          { value: 'giphy', label: 'settings.gifProviderGiphy' },
-        ],
-      },
-      {
-        key: 'reuploadGifs',
-        section: 'gif-picker',
-        icon: UploadSimpleIcon,
-        name: 'settings.reuploadGifs',
-        description: 'settings.reuploadGifsHint',
-        type: 'boolean',
-      },
     ],
   },
   appearanceCategory,
@@ -313,7 +286,6 @@ const categories: SettingsCategory[] = [
   notificationsCategory,
   callsCategory,
   searchCategory,
-  personasCategory,
   ...desktopCategories,
   developerCategory,
 ];

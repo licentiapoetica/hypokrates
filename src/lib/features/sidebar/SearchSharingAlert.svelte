@@ -10,10 +10,7 @@
   import type { SearchSharingView } from '#src/generated/protocol';
   import { useCoreClient } from '#lib/core/context.ts';
   import { i18n } from '#lib/i18n.ts';
-  import { followSettingsLink } from '#lib/features/settings/settings-navigation.js';
-  import { isNativeMobile } from '#lib/platform/os.js';
   import { searchPeerPauseKey } from '#lib/search/search-peer-pause.js';
-  import { settingFocusId } from '#lib/settings/registry.js';
 
   export function priorityProvider() {
     const core = useCoreClient();
@@ -125,10 +122,6 @@
   const pause = $derived(
     sharing.state === 'idle' && sharing.outcome === 'failed' ? sharing.pause : null
   );
-
-  function openMeteredSetting(event: MouseEvent): void {
-    followSettingsLink(event, 'search', settingFocusId('searchUnmeteredOnly'), true);
-  }
 </script>
 
 <AlertBanner icon={priority.icon} tone={priority.level === 'warning' ? 'warning' : 'neutral'}>
@@ -184,11 +177,7 @@
         {i18n.t('common.dismiss')}
       </Button>
     {/if}
-    {#if pause === 'metered' && isNativeMobile()}
-      <Button variant="secondary" size="small" onclick={openMeteredSetting}>
-        {i18n.t('nav.settings')}
-      </Button>
-    {:else if sharing.state === 'idle' && sharing.outcome === 'failed' && !pause}
+    {#if sharing.state === 'idle' && sharing.outcome === 'failed' && !pause}
       <Button variant="secondary" size="small" onclick={retry}>
         {i18n.t('common.retry')}
       </Button>

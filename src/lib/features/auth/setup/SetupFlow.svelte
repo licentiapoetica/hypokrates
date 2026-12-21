@@ -14,7 +14,6 @@
   import SignOutWarningDialog from '#lib/features/sidebar/SignOutWarningDialog.svelte';
   import { pushOverride } from '#lib/notifications/push-config.js';
   import { i18n } from '#lib/i18n.js';
-  import { telemetryConsentPending } from '#lib/platform/telemetry.js';
   import { preferences } from '#lib/settings/preferences.svelte.js';
   import Spinner from '#lib/ui/primitives/Spinner.svelte';
   import { ProfileController, profileOnboardingMarker } from '../profile/profile-controller.svelte';
@@ -90,7 +89,6 @@
       accountFinished,
       permissionAskable,
       syncEnabled: preferences.settingsSync,
-      consentPending: telemetryConsentPending(),
     } satisfies SetupState;
   }
 
@@ -119,7 +117,7 @@
         console.warn('[sable setup] account progress unavailable', error);
         return [];
       }),
-      permissionState().then((state) => state === 'prompt'),
+      permissionState() === 'prompt',
     ]);
     const base = readSetupRecord({ getItem: readText }, key) ?? freshRecord(encryption);
     removeLocalValue(profileOnboardingMarker(userId));

@@ -1,4 +1,3 @@
-import type { NativeCallVideoEncoding } from '@sableclient/tauri-plugin-livekit-mobile';
 import type {
   ScreenShareCaptureOptions,
   TrackPublishOptions,
@@ -82,24 +81,4 @@ export function videoPublishOptions(
     options.screenShareEncoding = { maxBitrate, maxFramerate: Number(framerate) };
   }
   return options;
-}
-
-export function nativeVideoEncoding(
-  source: 'camera' | 'screen',
-  resolution: CallVideoResolution,
-  bitrate: CallVideoBitrate,
-  codec: CallVideoCodec,
-  simulcast: boolean,
-  encrypted: boolean,
-  framerate: CallScreenFramerate = 'auto'
-): NativeCallVideoEncoding {
-  const publish = videoPublishOptions(source, bitrate, 'vp8', simulcast, framerate);
-  const encoding = source === 'camera' ? publish.videoEncoding : publish.screenShareEncoding;
-  return {
-    ...videoResolution(resolution),
-    ...(encoding?.maxFramerate ? { frameRate: encoding.maxFramerate } : {}),
-    ...(encoding ? { maxBitrate: encoding.maxBitrate } : {}),
-    ...(codec === 'auto' ? {} : { codec: encrypted && codec === 'av1' ? 'h264' : codec }),
-    simulcast,
-  };
 }

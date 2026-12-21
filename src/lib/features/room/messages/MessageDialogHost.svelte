@@ -4,16 +4,12 @@
     ImageSourcePackView,
     MemberView,
     PerMessageProfileView,
-    PersonaView,
     TimelineItemView,
   } from '#src/generated/protocol';
 
   import { useCoreClient } from '#lib/core/context.js';
   import { i18n } from '#lib/i18n.js';
-  import { usePersonaStore } from '#lib/personas/personas.svelte.js';
   import { meowlnirFor } from '#lib/rooms/meowlnir-registry.svelte.js';
-  import { useRoomList } from '#lib/rooms/room-list.svelte.js';
-  import { preferences } from '#lib/settings/preferences.svelte.js';
   import { toasts } from '#lib/ui/toasts.svelte.js';
   import StealEmotesDialog from '#lib/features/emotes/StealEmotesDialog.svelte';
   import { emoteCandidates } from '#lib/features/emotes/steal-emotes.js';
@@ -21,12 +17,11 @@
   import MeowlnirBanDialog from '../members/MeowlnirBanDialog.svelte';
   import DeleteMessageDialog from './DeleteMessageDialog.svelte';
   import EditHistoryDialog from './EditHistoryDialog.svelte';
-  import { forwardToRooms, reproxyEvent } from './message-selection.svelte.js';
+  import { forwardToRooms } from './message-selection.svelte.js';
   import MessageActionSheet from './MessageActionSheet.svelte';
   import type { MessageDialogs, OpenMessageDialog } from './message-dialogs.svelte.js';
   import MessageForwardDialog from './MessageForwardDialog.svelte';
   import MessageReportDialog from './MessageReportDialog.svelte';
-  import MessageReproxyDialog from './MessageReproxyDialog.svelte';
   import MessageSourceDialog from './MessageSourceDialog.svelte';
   import type { MatrixLink } from '#lib/rooms/matrix-link.js';
   import ReactionSheet from './ReactionSheet.svelte';
@@ -80,8 +75,6 @@
   }: Props = $props();
 
   const core = useCoreClient();
-  const personaStore = usePersonaStore();
-  const roomList = useRoomList();
 
   function live(entry: OpenMessageDialog): TimelineItemView {
     return (entry.item.event_id && events.get(entry.item.event_id)) || entry.item;
@@ -107,22 +100,12 @@
 
   function forward(item: TimelineItemView, toRoomIds: string[], includeMetadata: boolean): void {
     if (!item.event_id) return;
-    void forwardToRooms(core.rpc, personaStore, roomList, {
+    void forwardToRooms(core.rpc, {
       roomId,
       eventId: item.event_id,
       toRoomIds,
       includeMetadata,
     }).catch(failed('forward'));
-  }
-
-  function reproxy(item: TimelineItemView, persona: PersonaView | null): void {
-    if (!item.event_id) return;
-    void reproxyEvent(core.rpc, {
-      roomId,
-      item,
-      persona: $state.snapshot(persona),
-      personaFallback: preferences.personaFallback,
-    }).catch(failed('reproxy'));
   }
 
   function replyToVersion(item: TimelineItemView, version: EditVersionView): void {
@@ -188,13 +171,6 @@
       bind:open={() => true, setOpen}
       metadataLocked={item.forwarded != null}
       onForward={(toRoomIds, includeMetadata) => forward(item, toRoomIds, includeMetadata)}
-    />
-  {:else if entry.kind === 'reproxy'}
-    <MessageReproxyDialog
-      bind:open={() => true, setOpen}
-      personas={personaStore.personas}
-      current={item.per_message_profile}
-      onChoose={(persona) => reproxy(item, persona)}
     />
   {:else if entry.kind === 'react'}
     <ReactionSheet

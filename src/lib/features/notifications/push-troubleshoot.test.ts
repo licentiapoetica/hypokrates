@@ -27,11 +27,8 @@ function deps(overrides: Partial<TroubleshootDeps> = {}): TroubleshootDeps {
   return {
     platform: 'web',
     webPushSupported: true,
-    permissionGranted: () => Promise.resolve(true),
+    permissionGranted: () => true,
     alertsEnabled: () => true,
-    nativeTransport: () => Promise.resolve(null),
-    ignoringBatteryOptimizations: () => Promise.resolve(true),
-    canScheduleExactAlarms: () => Promise.resolve(true),
     ownPushkey: () => Promise.resolve('key'),
     pushers: () => Promise.resolve([gatewayPusher]),
     pingGateway: () => Promise.resolve(true),
@@ -71,8 +68,6 @@ test('a working browser passes every check, the loopback included', async () => 
     permission: 'pass',
     alerts: 'pass',
     transport: 'pass',
-    background: 'skip',
-    alarms: 'skip',
     pusher: 'pass',
     gateway: 'pass',
     loopback: 'pass',
@@ -259,31 +254,6 @@ test('a diagnostic push that never lands fails once the wait runs out', async ()
   expect(waits).toBeGreaterThan(0);
 });
 
-test('an Android device reports its distributor', async () => {
-  const results = await run(
-    deps({
-      platform: 'android',
-      nativeTransport: () =>
-        Promise.resolve({ provider: 'unifiedpush', distributor: 'io.heckel.ntfy' }),
-    })
-  );
-
-  expect(results.transport?.params).toEqual({
-    provider: 'unifiedpush',
-    distributor: 'io.heckel.ntfy',
-  });
-});
-
-test('an iPhone without a push token says why instead of blaming the homeserver', async () => {
-  const results = await run(deps({ platform: 'ios', ownPushkey: () => Promise.resolve(null) }));
-
-  expect(results.transport).toMatchObject({
-    state: 'fail',
-    message: 'settings.troubleshootTransportAppleNoToken',
-  });
-  expect(results.pusher?.state).toBe('skip');
-});
-
 test('a missing pusher says why the last registration failed', async () => {
   const results = await run(
     deps({
@@ -298,141 +268,10 @@ test('a missing pusher says why the last registration failed', async () => {
   });
 });
 
-test('an iPhone with no token says what the system refused', async () => {
-  const results = await run(
-    deps({
-      platform: 'ios',
-      ownPushkey: () => Promise.resolve(null),
-      registrationFailure: () => ({ stage: 'platform', message: 'no aps-environment' }),
-    })
-  );
-
-  expect(results.transport?.state).toBe('fail');
-  expect(results.transport?.detail?.params).toEqual({ message: 'no aps-environment' });
-});
-
 test('a passing pusher carries no failure detail', async () => {
   const results = await run(
     deps({ registrationFailure: () => ({ stage: 'platform', message: 'stale' }) })
   );
 
   expect(results.pusher?.detail).toBeUndefined();
-});
-
-function android(provider: string, overrides: Partial<TroubleshootDeps> = {}): TroubleshootDeps {
-  return deps({
-    platform: 'android',
-    nativeTransport: () => Promise.resolve({ provider, distributor: provider }),
-    ...overrides,
-  });
-}
-
-test('the built-in connection warns when native push is available', async () => {
-  const results = await run(
-    android('embedded', {
-      nativeTransport: () =>
-        Promise.resolve({ provider: 'embedded', distributor: 'embedded', fcmAvailable: true }),
-    })
-  );
-
-  expect(results.transport).toMatchObject({
-    state: 'warn',
-    message: 'settings.troubleshootTransportEmbeddedFcmAvailable',
-  });
-});
-
-test.each([false, undefined])(
-  'the built-in connection passes when native push is unavailable (%s)',
-  async (fcmAvailable) => {
-    const results = await run(
-      android('embedded', {
-        nativeTransport: () =>
-          Promise.resolve({ provider: 'embedded', distributor: 'embedded', fcmAvailable }),
-      })
-    );
-
-    expect(results.transport?.state).toBe('pass');
-  }
-);
-
-test('native push passes even when it reports itself available', async () => {
-  const results = await run(
-    android('fcm', {
-      nativeTransport: () =>
-        Promise.resolve({ provider: 'fcm', distributor: 'fcm', fcmAvailable: true }),
-    })
-  );
-
-  expect(results.transport?.state).toBe('pass');
-});
-
-test('background activity passes when battery optimizations are ignored', async () => {
-  const results = await run(android('fcm'));
-
-  expect(results.background).toMatchObject({ state: 'pass' });
-  expect(results.background?.action).toBeUndefined();
-});
-
-test('the built-in connection fails without background activity and offers a fix', async () => {
-  const results = await run(
-    android('embedded', { ignoringBatteryOptimizations: () => Promise.resolve(false) })
-  );
-
-  expect(results.background).toMatchObject({
-    state: 'fail',
-    message: 'settings.troubleshootBackgroundRequired',
-    action: 'allowBackground',
-  });
-});
-
-test('other providers only warn without background activity', async () => {
-  const results = await run(
-    android('unifiedpush', { ignoringBatteryOptimizations: () => Promise.resolve(false) })
-  );
-
-  expect(results.background).toMatchObject({ state: 'warn', action: 'allowBackground' });
-});
-
-test('background and alarms are skipped off Android', async () => {
-  const results = await run(deps({ platform: 'ios', ownPushkey: () => Promise.resolve('key') }));
-
-  expect(results.background?.state).toBe('skip');
-  expect(results.alarms?.state).toBe('skip');
-});
-
-test('alarms are skipped unless the built-in connection is used', async () => {
-  const results = await run(
-    android('fcm', { canScheduleExactAlarms: () => Promise.resolve(false) })
-  );
-
-  expect(results.alarms).toMatchObject({
-    state: 'skip',
-    message: 'settings.troubleshootAlarmsEmbeddedOnly',
-  });
-});
-
-test('the built-in connection warns when exact alarms are denied', async () => {
-  const results = await run(
-    android('embedded', { canScheduleExactAlarms: () => Promise.resolve(false) })
-  );
-
-  expect(results.alarms).toMatchObject({ state: 'warn', action: 'allowAlarms' });
-});
-
-test('the built-in connection passes with exact alarms allowed', async () => {
-  const results = await run(android('embedded'));
-
-  expect(results.alarms?.state).toBe('pass');
-});
-
-test('an unreadable setting is skipped', async () => {
-  const results = await run(
-    android('embedded', {
-      ignoringBatteryOptimizations: () => Promise.resolve(null),
-      canScheduleExactAlarms: () => Promise.resolve(null),
-    })
-  );
-
-  expect(results.background?.state).toBe('skip');
-  expect(results.alarms?.state).toBe('skip');
 });

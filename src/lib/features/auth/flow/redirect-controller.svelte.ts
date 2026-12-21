@@ -16,7 +16,6 @@ import {
   isDesktopAuthClient,
   openSystemAuthUrl,
   startAuthLoopback,
-  startInAppAuthSession,
   type ExternalAuthWindow,
 } from '#lib/platform/external-auth.js';
 import { SvelteSet, SvelteURL } from 'svelte/reactivity';
@@ -125,11 +124,8 @@ export class RedirectController {
       const callbackUri = this.redirectUri(type);
       const authorizationUrl = await this.startLogin(type, id, intent, callbackUri);
       if (deliversDeepLinks()) {
-        const callbackUrl = await startInAppAuthSession(authorizationUrl, callbackUri);
-        if (callbackUrl === null) {
-          navigationStarted = true;
-          await reservedPopup.navigate(authorizationUrl, callbackUri);
-        } else await this.complete(callbackUrl);
+        navigationStarted = true;
+        await reservedPopup.navigate(authorizationUrl);
       } else {
         const popup = reservedPopup.window;
         if (!popup) return;
@@ -144,7 +140,7 @@ export class RedirectController {
           this.authChannels.delete(channel);
         };
         navigationStarted = true;
-        await reservedPopup.navigate(authorizationUrl, callbackUri);
+        await reservedPopup.navigate(authorizationUrl);
       }
     } catch (value) {
       navigationStarted = false;

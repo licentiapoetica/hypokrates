@@ -7,7 +7,7 @@ export type CallDebug = {
   reason: CallModeReason | undefined;
   stickyAvailable: boolean | undefined;
   peerModes: CallMode[];
-  transport: 'livekit-web' | 'livekit-multi' | 'native';
+  transport: 'livekit-web' | 'livekit-multi';
   backendCount: number;
   encrypted: boolean;
 };

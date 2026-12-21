@@ -6,7 +6,6 @@ import init, {
   setLogFilter,
   setLogHandler,
   setPanicHandler,
-  setSpanHandler,
 } from '#src/generated/wasm/sable_wasm.js';
 import { clearSession, loadSession, saveSession } from '#lib/platform/session-storage.js';
 import { installFirefoxFetchLimit } from './adaptive-fetch';
@@ -14,9 +13,6 @@ import { createCoreWorkerBoundary } from './core-worker-boundary';
 import { PerfStats } from './perf-stats';
 import { claimStore } from './store-ownership';
 import { installRequestDeadline } from './request-deadline';
-import type { WasmDebugImage } from './protocol';
-import wasmDebug from '#src/generated/wasm/sable_wasm_build_id.js';
-import wasmUrl from '#src/generated/wasm/sable_wasm_bg.wasm?url';
 import { sleep } from '#lib/sleep.js';
 
 declare const self: SharedWorkerGlobalScope;
@@ -31,10 +27,6 @@ let wasmMemory: WebAssembly.Memory | undefined;
 Reflect.set(self, '__sablePerf', () => perf.snapshot(wasmMemory));
 
 let started: SableCore | null = null;
-const wasm: WasmDebugImage | undefined = wasmDebug
-  ? { ...wasmDebug, type: 'wasm', code_file: new URL(wasmUrl, self.location.href).href }
-  : undefined;
-
 async function stopCore(): Promise<void> {
   if (!started) return;
   await Promise.race([started.shutdown(), sleep(SHUTDOWN_LIMIT_MS)]);
@@ -90,7 +82,7 @@ const boundary = createCoreWorkerBoundary(
 
 // A trap unwinds only its own call, so close the worker rather than keep re-entering a corrupted module; the next connect builds a fresh one.
 function crash(message: string, stack?: string): void {
-  boundary.handlePanic(message, stack, wasm);
+  boundary.handlePanic(message, stack);
   setTimeout(() => {
     self.close();
   }, 0);
@@ -123,7 +115,6 @@ function errorStack(error: unknown): string | undefined {
 
 void core.then((instance) => {
   setLogHandler(boundary.handleLog);
-  setSpanHandler(boundary.handleSpan);
   instance.subscribeEvents(boundary.handleEvent);
 });
 

@@ -2,7 +2,7 @@ import { attachmentBytes } from '../transport/attachment-bytes';
 import { transportFailure } from '../transport';
 import { createRpc } from '#src/generated/protocol';
 import type { RpcError, RpcResult, CoreEvent, SubscriptionId, Rpc } from '#src/generated/protocol';
-import type { WasmDebugImage, WorkerMessage, WorkerRequest } from './protocol';
+import type { WorkerMessage, WorkerRequest } from './protocol';
 import { TimelineEventRouter } from './timeline-event-router';
 import { readCoreLine } from '../lib/observability/wasm-log';
 
@@ -142,10 +142,10 @@ export function createCoreWorkerBoundary(
     }
   }
 
-  function handlePanic(message: string, stack?: string, wasm?: WasmDebugImage): void {
+  function handlePanic(message: string, stack?: string): void {
     panic ??= message;
     broadcast({
-      panic: { message, stack, wasm },
+      panic: { message, stack },
     });
   }
 
@@ -164,10 +164,6 @@ export function createCoreWorkerBoundary(
     broadcast({
       logs: dropped === 0 ? batch : [...batch, `+${dropped} core log lines dropped`],
     });
-  }
-
-  function handleSpan(name: string, startMs: number, durationMs: number): void {
-    broadcast({ span: { name, startMs, durationMs } });
   }
 
   function handleLog(text: string): void {
@@ -334,7 +330,6 @@ export function createCoreWorkerBoundary(
             formattedCaption,
             mentions,
             mentionsRoom,
-            persona,
             spoiler,
           } = request.attachment;
           await instance.sendAttachment(
@@ -350,7 +345,6 @@ export function createCoreWorkerBoundary(
               formatted_caption: formattedCaption,
               mentions,
               mentions_room: mentionsRoom,
-              persona,
               spoiler,
             }),
             attachmentBytes([{ bytes, thumbnail }])
@@ -369,7 +363,6 @@ export function createCoreWorkerBoundary(
             formattedCaption,
             mentions,
             mentionsRoom,
-            persona,
           } = request.gallery;
           await instance.sendGallery(
             JSON.stringify({
@@ -387,7 +380,6 @@ export function createCoreWorkerBoundary(
               formatted_caption: formattedCaption,
               mentions,
               mentions_room: mentionsRoom,
-              persona: persona ?? null,
             }),
             attachmentBytes(attachments)
           );
@@ -485,7 +477,6 @@ export function createCoreWorkerBoundary(
     connect,
     handleEvent,
     handleLog,
-    handleSpan,
     handlePanic,
     handleSuperseded,
   };

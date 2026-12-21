@@ -87,8 +87,6 @@ sable-sql = { path = "../sable-sql", version = "0.1.0", features = ["engine"] }
 aes-gcm = "0.11"
 p256 = { version = "0.14", default-features = false, features = ["alloc", "ecdh"] }
 reqwest = { version = "0.13", default-features = false, features = ["socks", "gzip"] }
-hyper-util = { version = "0.1", features = ["client-legacy", "client-proxy", "http1", "tokio"] }
-tower-service = "0.3"
 matrix-sdk = { workspace = true, features = ["bundled-sqlite", "automatic-room-key-forwarding"] }
 tempfile = { workspace = true }
 rusqlite = { version = "0.43.0", default-features = false, features = ["backup"] }
@@ -125,9 +123,6 @@ zbus-secret-service-keyring-store = { version = "1.0.1", features = ["rt-async-i
 secret-service = { version = "6.0.0", features = ["crypto-rust"] }
 oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "native_crypto"] }
 async-io = "2.6"
-
-[target.'cfg(target_os = "android")'.dependencies]
-webpki-roots = "1"
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 matrix_indexed_db_futures = { version = "0.7", features = ["typed-arrays", "version-change"] }

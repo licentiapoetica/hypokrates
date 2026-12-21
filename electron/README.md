@@ -18,11 +18,9 @@ using.
 
 `package.mjs` picks `electron-builder.stable.yml` or `electron-builder.nightly.yml`, both
 extending `electron-builder.yml`, from `SABLE_BUILD_FLAVOR`: only `stable` builds the stable
-package. Stable builds keep the Tauri identity (`io.github.licentiapoetica.hypokrates`) and its data directory;
-nightlies keep the Tauri nightly identity (`io.github.licentiapoetica.hypokrates.next.nightly`) and install alongside
+package. Stable builds use the identity (`io.github.licentiapoetica.hypokrates`) and its data directory;
+nightlies use (`io.github.licentiapoetica.hypokrates.next.nightly`) and install alongside
 stable as `Hypokrates Nightly`.
-On first launch the app copies the Tauri app's permission grants, telemetry consent and
-smooth-scrolling choice (`src/tauri-import.ts`).
 
 Sign-in opens the system browser and returns to a one-shot listener on `127.0.0.1`
 (RFC 8252 loopback redirect).

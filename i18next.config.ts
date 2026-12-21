@@ -15,8 +15,6 @@ export default defineConfig({
     removeUnusedKeys: false,
     preservePatterns: [
       // Keys selected at runtime or read from registries.
-      'calendar.people.*',
-      'calendar.rsvp.*',
       'call.debugModes.*',
       'call.debugReasons.*',
       'call.debugTransports.*',

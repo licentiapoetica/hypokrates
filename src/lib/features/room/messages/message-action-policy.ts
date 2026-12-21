@@ -43,7 +43,6 @@ export type MessageActionPolicy = {
   markUnread: boolean;
   reply: boolean;
   edit: boolean;
-  reproxy: boolean;
   redact: boolean;
   copyText: boolean;
   openThread: boolean;
@@ -117,14 +116,6 @@ export function messageActionPolicy({
     markUnread: canMarkUnread && eventId !== '',
     reply: canReply,
     edit: editable && canEdit && body !== null,
-    reproxy:
-      item.is_own &&
-      canEdit &&
-      eventId !== '' &&
-      (item.content.kind === 'message' ||
-        item.content.kind === 'gallery' ||
-        item.content.kind === 'location' ||
-        media !== null),
     redact: canDelete && canRedact(item, canRedactOwn, canRedactOthers),
     copyText: body !== null,
     openThread: canOpenThread && threadTarget !== null,

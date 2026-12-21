@@ -3,7 +3,6 @@ import MonitorIcon from 'phosphor-svelte/lib/MonitorIcon';
 import NetworkIcon from 'phosphor-svelte/lib/NetworkIcon';
 import PhoneIcon from 'phosphor-svelte/lib/PhoneIcon';
 import SpeakerHighIcon from 'phosphor-svelte/lib/SpeakerHighIcon';
-import { hasNativeCalls } from '#lib/platform/calls.js';
 import { isElectron } from '#lib/platform/electron.js';
 import {
   CALL_SCREEN_FRAMERATES,
@@ -54,9 +53,7 @@ export const callsCategory: SettingsCategory = {
       section: 'microphone',
       icon: MicrophoneIcon,
       name: 'settings.callInputMode',
-      description: hasNativeCalls()
-        ? 'settings.callInputModeHintTouch'
-        : 'settings.callInputModeHint',
+      description: 'settings.callInputModeHint',
       type: 'select',
       options: [
         { value: 'voice-activity', label: 'settings.callInputVoiceActivity' },
@@ -152,7 +149,6 @@ export const callsCategory: SettingsCategory = {
       description: 'settings.voiceIsolationHint',
       type: 'boolean',
       gatedBy: 'noiseSuppression',
-      supported: () => !hasNativeCalls(),
     },
     {
       key: 'incomingVoiceIsolation',
@@ -161,7 +157,6 @@ export const callsCategory: SettingsCategory = {
       name: 'settings.incomingVoiceIsolation',
       description: 'settings.incomingVoiceIsolationHint',
       type: 'boolean',
-      supported: () => !hasNativeCalls(),
     },
     {
       key: 'echoCancellation',

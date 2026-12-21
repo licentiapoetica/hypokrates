@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 
 import { render, screen } from '@testing-library/svelte';
-import { userEvent } from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import type { CoreEvent, SearchSharingView } from '#src/generated/protocol';
@@ -9,14 +8,8 @@ import type { CoreEvent, SearchSharingView } from '#src/generated/protocol';
 vi.mock('$app/state', () => import('#lib/test-support/app-state.js'));
 vi.mock('$app/navigation', () => import('#lib/test-support/app-navigation.js'));
 vi.mock('#lib/core/context.js');
-const platform = vi.hoisted(() => ({ nativeMobile: true }));
-vi.mock('#lib/platform/os.js', async (original) => ({
-  ...(await original<typeof import('#lib/platform/os.js')>()),
-  isNativeMobile: () => platform.nativeMobile,
-}));
 
 import { core } from '#lib/core/__mocks__/context.js';
-import { goto } from '$app/navigation';
 import Harness from './SearchSharingAlertHarness.test.svelte';
 
 const failed: SearchSharingView = {
@@ -34,30 +27,12 @@ const failed: SearchSharingView = {
   ],
 };
 
-afterEach(() => {
-  platform.nativeMobile = true;
-});
+afterEach(() => {});
 
 function emit(event: CoreEvent): void {
   const [listener] = core.subscribeEvents.mock.lastCall as unknown as [(event: CoreEvent) => void];
   listener(event);
 }
-
-test('a failed transfer paused on a metered network says why and offers the setting', async () => {
-  render(Harness);
-  emit({ type: 'search_sharing', sharing: { ...failed, pause: 'metered' } });
-
-  expect(
-    await screen.findByText(
-      'Paused on cellular or Low Data Mode. Turn off the unmetered network setting to copy anyway.'
-    )
-  ).toBeInTheDocument();
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Settings' }));
-  expect(goto).toHaveBeenCalledWith(
-    expect.stringContaining('settings/search?focus=search-unmetered-only'),
-    expect.anything()
-  );
-});
 
 test('a failed transfer on an allowed network keeps the generic failure', async () => {
   render(Harness);
@@ -76,8 +51,7 @@ test('a failed transfer paused while offline says so instead of offering a retry
   expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
 });
 
-test('a metered pause off mobile explains itself without a setting or a retry', async () => {
-  platform.nativeMobile = false;
+test('a metered pause explains itself without a setting or a retry', async () => {
   render(Harness);
   emit({ type: 'search_sharing', sharing: { ...failed, pause: 'metered' } });
 

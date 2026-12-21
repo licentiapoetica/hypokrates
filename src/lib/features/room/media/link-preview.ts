@@ -1,4 +1,3 @@
-import { gifFromUploadedMxc, type GifResult } from '#lib/gif/providers.js';
 import { appMime } from '#lib/mime.js';
 import { topicToHtml } from '#lib/model/model.js';
 import { parseMatrixLink } from '#lib/rooms/matrix-link.js';
@@ -29,10 +28,7 @@ export function isGifPreview(url: string, preview: UrlPreviewView | null): boole
   return preview?.video?.gif === true || preview?.image_mime === 'image/gif' || isGifHostUrl(url);
 }
 
-type PreviewGif = {
-  media: { source: string; filename: string; mime: string | null };
-  favorite: GifResult | undefined;
-};
+type PreviewGif = { source: string; filename: string; mime: string | null };
 
 function lastPathSegment(url: string): string {
   try {
@@ -52,26 +48,11 @@ export function previewGif(previews: readonly UrlPreviewView[]): PreviewGif | nu
     if (!isGifPreview(preview.url, preview)) continue;
     if (preview.video) {
       const { source, mime } = preview.video;
-      return {
-        media: { source, filename: previewFilename(preview.url, mime), mime },
-        favorite: undefined,
-      };
+      return { source, filename: previewFilename(preview.url, mime), mime };
     }
     if (preview.image) {
       const mime = preview.image_mime ?? imageMimeFromUrl(preview.url) ?? 'image/gif';
-      const filename = previewFilename(preview.url, mime);
-      return {
-        media: { source: preview.image, filename, mime },
-        favorite: gifFromUploadedMxc(
-          preview.image,
-          filename,
-          preview.image_width,
-          preview.image_height,
-          null,
-          mime,
-          true
-        ),
-      };
+      return { source: preview.image, filename: previewFilename(preview.url, mime), mime };
     }
   }
   return null;

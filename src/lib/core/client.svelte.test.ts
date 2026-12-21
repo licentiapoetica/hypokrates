@@ -9,7 +9,6 @@ import {
   removeAccountConfiguration,
   prepareLoginConfiguration,
 } from '#lib/deployment/deployment.js';
-import { reportSessionFailure } from '#lib/observability/session-telemetry.js';
 
 import type { AttachmentInfoView, CoreEvent, SessionInfo } from '#src/generated/protocol';
 import {
@@ -26,7 +25,6 @@ import { joinRoom } from './api/rooms.js';
 import { createCoreClient } from './client.svelte.js';
 import * as attachmentInfo from './attachment-info.js';
 
-vi.mock('#lib/observability/session-telemetry.js', () => ({ reportSessionFailure: vi.fn() }));
 vi.mock('#lib/deployment/deployment.js', async () => {
   const { EMPTY_RUNTIME_CONFIG } = await import('#lib/config/runtime-config.js');
   return {
@@ -41,16 +39,12 @@ vi.mock('#lib/deployment/deployment.js', async () => {
 const localNetwork = vi.hoisted(() => ({
   gated: false,
   denied: false,
-  requestAndroid: vi.fn(() => Promise.resolve(false)),
-  unasked: false,
 }));
 
 vi.mock('#lib/platform/local-network.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/platform/local-network.js')>()),
   browserGatesCoreNetwork: () => localNetwork.gated,
   localNetworkDenied: () => Promise.resolve(localNetwork.denied),
-  requestAndroidLocalNetwork: localNetwork.requestAndroid,
-  androidLocalNetworkUnasked: () => Promise.resolve(localNetwork.unasked),
 }));
 
 const session: SessionInfo = {
@@ -93,7 +87,7 @@ test('a locked account keeps its session and clears the lock after switching acc
   expect(fake.deleteAccountStore).not.toHaveBeenCalled();
 });
 
-test('a restore that takes longer than fifteen seconds is reported as a slow start', async () => {
+test('a restore that takes longer than fifteen seconds counts as a slow start', async () => {
   vi.useFakeTimers();
   try {
     const fake = fakeTransport({ 'session.restore': () => new Promise(() => {}) });
@@ -102,12 +96,10 @@ test('a restore that takes longer than fifteen seconds is reported as a slow sta
 
     await vi.advanceTimersByTimeAsync(14_999);
     expect(core.slowStart).toBe(false);
-    expect(reportSessionFailure).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(1);
     expect(core.slowStart).toBe(true);
     expect(core.status).toBe('starting');
-    expect(reportSessionFailure).toHaveBeenCalledWith('restore_slow');
   } finally {
     vi.useRealTimers();
   }
@@ -250,43 +242,6 @@ function fakeTransport(responses: Record<string, unknown> = {}) {
     },
   };
 }
-
-test.each([false, true])(
-  'GIF and location commands serialize silentReply=%s',
-  async (silentReply) => {
-    const fake = fakeTransport();
-    const core = createCoreClient(() => fake.transport);
-    await core.rpc.messages.sendGif({
-      room_id: '!room:example.org',
-      url: 'mxc://example.org/gif',
-      body: 'cat.gif',
-      width: null,
-      height: null,
-      mimetype: 'image/gif',
-      size: null,
-      in_reply_to: '$target',
-      silent_reply: silentReply,
-      thread_root: null,
-      persona: null,
-    });
-    expect(fake.call).toHaveBeenLastCalledWith(
-      'messages.send_gif',
-      expect.objectContaining({ in_reply_to: '$target', silent_reply: silentReply })
-    );
-    await core.rpc.messages.sendLocation({
-      room_id: '!room:example.org',
-      body: 'here',
-      geo_uri: 'geo:48,2',
-      in_reply_to: '$target',
-      silent_reply: silentReply,
-      thread_root: null,
-    });
-    expect(fake.call).toHaveBeenLastCalledWith(
-      'messages.send_location',
-      expect.objectContaining({ in_reply_to: '$target', silent_reply: silentReply })
-    );
-  }
-);
 
 test('a restore that returns a session leaves the client ready', async () => {
   const fake = fakeTransport({ 'session.restore': session, 'session.list_accounts': [session] });
@@ -708,7 +663,7 @@ test('sign-in requests carry the deployment device name', async () => {
 
   for (const method of ['auth.login', 'auth.complete_sso_login']) {
     expect(fake.called.find((call) => call.method === method)?.params).toMatchObject({
-      device_display_name: await deviceDisplayName(),
+      device_display_name: deviceDisplayName(),
     });
   }
   core.stop();
@@ -833,17 +788,6 @@ test('sending an attachment forwards its rich caption, mentions, reply, and thre
     mentions: { user_ids: ['@one:example.org'], room: true },
     inReplyTo: '$reply:example.org',
     threadRoot: '$thread:example.org',
-    persona: {
-      id: 'hatchy',
-      display_name: 'Hatchy',
-      avatar_url: null,
-      pronouns: [],
-      color_on_light: null,
-      color_on_dark: null,
-      has_fallback: false,
-      biography: null,
-      banner_url: null,
-    },
   });
 
   expect(sendAttachment).toHaveBeenCalledWith({
@@ -861,17 +805,6 @@ test('sending an attachment forwards its rich caption, mentions, reply, and thre
     info: null,
     thumbnail: null,
     threadRoot: '$thread:example.org',
-    persona: {
-      id: 'hatchy',
-      display_name: 'Hatchy',
-      avatar_url: null,
-      pronouns: [],
-      color_on_light: null,
-      color_on_dark: null,
-      has_fallback: false,
-      biography: null,
-      banner_url: null,
-    },
     spoiler: false,
   });
 });
@@ -994,7 +927,6 @@ test('scheduling an attachment uploads it before creating its delayed event', as
         gif: null,
       },
       spoiler: false,
-      persona: null,
       delay_ms: 28_000,
     },
   });
@@ -1064,17 +996,6 @@ test('an attachment is not uploaded when the homeserver cannot schedule it', asy
 });
 
 test('sending a gallery forwards shared metadata and every attachment', async () => {
-  const persona = {
-    id: 'kris',
-    display_name: 'Kris',
-    avatar_url: null,
-    pronouns: [],
-    color_on_light: null,
-    color_on_dark: null,
-    has_fallback: false,
-    biography: null,
-    banner_url: null,
-  };
   const fake = fakeTransport();
   const sendGallery = vi.fn<Transport['sendGallery']>();
   fake.transport.sendGallery = sendGallery;
@@ -1088,7 +1009,6 @@ test('sending a gallery forwards shared metadata and every attachment', async ()
     mentions: { user_ids: ['@one:example.org'], room: true },
     inReplyTo: '$reply',
     threadRoot: '$thread',
-    persona,
     spoilers: [true],
   });
 
@@ -1105,7 +1025,6 @@ test('sending a gallery forwards shared metadata and every attachment', async ()
     inReplyTo: '$reply',
     silentReply: false,
     threadRoot: '$thread',
-    persona,
   });
 });
 
@@ -1213,7 +1132,6 @@ async function startGated(fetch: () => Promise<unknown>, restored = lanSession) 
 afterEach(() => {
   localNetwork.gated = false;
   localNetwork.denied = false;
-  localNetwork.requestAndroid.mockClear();
   vi.unstubAllGlobals();
 });
 
@@ -1333,33 +1251,6 @@ test('a page probe from an earlier offline spell is not reused once the homeserv
 
   expect(core.localNetworkBlocked).toBeNull();
   vi.useRealTimers();
-});
-
-test('an offline native core offers Android local network access instead of asking outright', async () => {
-  vi.stubGlobal('navigator', { onLine: true });
-  localNetwork.unasked = true;
-  localNetwork.requestAndroid.mockClear();
-  const fake = fakeTransport({ 'session.restore': session, 'session.list_accounts': [session] });
-  const core = createCoreClient(() => fake.transport);
-  await core.start();
-
-  fake.emit({ type: 'sync_status', state: 'offline' });
-  await vi.waitFor(() => {
-    expect(core.localNetworkOffer).toBe('example.org');
-  });
-  expect(localNetwork.requestAndroid).not.toHaveBeenCalled();
-
-  await core.allowLocalNetwork();
-  expect(localNetwork.requestAndroid).toHaveBeenCalledOnce();
-  expect(core.localNetworkOffer).toBeNull();
-
-  fake.emit({ type: 'sync_status', state: 'offline' });
-  await vi.waitFor(() => {
-    expect(core.localNetworkOffer).toBe('example.org');
-  });
-  fake.emit({ type: 'sync_status', state: 'live' });
-  expect(core.localNetworkOffer).toBeNull();
-  localNetwork.unasked = false;
 });
 
 test('a cancellation for an unknown verification flow does not open the verification dialog', async () => {
@@ -2280,7 +2171,7 @@ test('login discovers configuration using the entered server and uses its device
   expect(prepareLoginConfiguration).toHaveBeenCalledWith('example.org');
   const calls = fake.call.mock.calls.filter(([method]) => method === 'auth.login');
   expect(calls.at(-1)?.[1]).toMatchObject({
-    device_display_name: await deviceDisplayName({
+    device_display_name: deviceDisplayName({
       ...EMPTY_RUNTIME_CONFIG,
       auth: { ...EMPTY_RUNTIME_CONFIG.auth, deviceDisplayName: 'Acme Chat' },
     }),

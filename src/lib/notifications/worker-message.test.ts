@@ -45,7 +45,7 @@ test('a push acknowledgement needs its token', () => {
 
 test('a push event needs its room, event and account', () => {
   const push = { type: 'sable:push-event', roomId: '!a:b', eventId: '$e', userId: '@me:b' };
-  expect(parseWorkerMessage(push)).toEqual({ ...push, serverUserId: null });
+  expect(parseWorkerMessage(push)).toEqual(push);
   expect(parseWorkerMessage({ ...push, eventId: undefined })).toBeNull();
 });
 
@@ -59,7 +59,6 @@ test('shared content keeps only real files', () => {
 test('shared content defaults to no text and no files', () => {
   expect(parseWorkerMessage({ type: 'sable:share' })).toEqual({
     type: 'sable:share',
-    serverUserId: null,
     text: '',
     files: [],
   });

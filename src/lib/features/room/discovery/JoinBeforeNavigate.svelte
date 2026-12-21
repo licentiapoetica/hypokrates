@@ -231,9 +231,6 @@
           <h1 class="join-title" class:failed>
             {title}
           </h1>
-          {#if preview?.room_kind === 'forum'}
-            <p class="join-kind">{i18n.t('forum.experimentalLabel')}</p>
-          {/if}
           {#if preview?.num_joined_members != null}
             <div class="join-members-icon">
               <UserIcon />
@@ -445,7 +442,6 @@
     display: grid;
     grid-template-areas:
       'avatar . title-icon . title'
-      'avatar . . . kind'
       'avatar . members-icon . members'
       'avatar . address-icon . address'
       'avatar . invite-icon . invite'
@@ -507,10 +503,6 @@
 
   .join-title.failed {
     word-break: break-all;
-  }
-
-  .join-kind {
-    grid-area: kind;
   }
 
   .join-members-icon {

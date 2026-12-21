@@ -12,7 +12,6 @@ pub mod binding;
 mod bookmarks;
 mod bot_commands;
 mod bridge_badges_view;
-mod calendar;
 mod calls;
 mod cosmetics;
 #[cfg(not(target_family = "wasm"))]
@@ -43,16 +42,14 @@ mod media_health;
 mod media_kind;
 mod member_look;
 mod member_view;
+mod message_profiles;
 mod messages;
-#[cfg(not(target_family = "wasm"))]
-pub mod network_proxy;
 pub mod nicknames;
 pub mod notifications;
 mod oauth_metadata;
 mod outgoing;
 mod pack_edits;
 mod password_reset;
-mod personas;
 mod pin_marker;
 mod pin_view;
 pub mod polls;
@@ -66,7 +63,6 @@ pub mod profiles;
 pub mod protocol;
 pub mod push_check;
 pub mod push_rules;
-mod push_sync;
 mod qr_login;
 mod reaction_history;
 mod reactions;
@@ -77,7 +73,6 @@ mod room_list_rows;
 mod room_rules;
 mod room_sections;
 mod room_settings;
-mod room_widgets;
 mod rooms;
 mod routing;
 mod rtc;
@@ -158,7 +153,7 @@ pub const USER_AGENT: &str = user_agent!("Web");
 )))]
 pub const USER_AGENT: &str = user_agent!("Linux");
 
-mod widgets;
+mod room_events;
 
 use std::{
     collections::HashMap,
@@ -184,10 +179,6 @@ use store::SessionStore;
 pub(crate) use tasks::Task;
 
 const TO_DEVICE_WORK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
-
-/// Lets pushes and pusher upkeep use the clients of the core that owns their store.
-#[cfg(not(target_family = "wasm"))]
-static CORES: parking_lot::Mutex<Vec<std::sync::Weak<Core>>> = parking_lot::Mutex::new(Vec::new());
 
 /// Owns every piece of Matrix state. A carrier only moves `Command`s in and
 /// `CoreEvent`s out.
@@ -283,10 +274,8 @@ pub(crate) struct SessionState {
     room_subscriptions: Arc<Mutex<std::collections::BTreeSet<OwnedRoomId>>>,
     warm_rooms: parking_lot::Mutex<std::collections::VecDeque<OwnedRoomId>>,
     /// Subscribed while a push holds the backgrounded sync for it.
-    pushed_room: parking_lot::Mutex<Option<OwnedRoomId>>,
     account_data_types: parking_lot::Mutex<std::collections::BTreeSet<String>>,
     pack_cache: parking_lot::Mutex<image_packs::PackCache>,
-    calendars: parking_lot::Mutex<HashMap<OwnedRoomId, calendar::RoomCalendar>>,
     push_rules: Mutex<Option<Arc<push_rules::PushRules>>>,
     timelines: parking_lot::Mutex<hashlink::LinkedHashMap<OwnedRoomId, CachedTimeline>>,
     thread_timelines: parking_lot::Mutex<hashlink::LruCache<ThreadKey, CachedTimeline>>,
@@ -304,7 +293,6 @@ pub(crate) struct SessionState {
     pending_identity_reset: parking_lot::Mutex<Option<verification::PendingIdentityReset>>,
     /// Until sync echoes the acceptance, the room would read as unaccepted.
     accepted_rules: parking_lot::Mutex<HashMap<OwnedRoomId, i64>>,
-    scalar_tokens: parking_lot::Mutex<HashMap<String, String>>,
     cosmetics_fetches: parking_lot::Mutex<HashMap<OwnedRoomId, Arc<Mutex<()>>>>,
     send_orders: parking_lot::Mutex<HashMap<OwnedRoomId, Arc<Mutex<()>>>>,
     key_backup_downloads: tokio::sync::Semaphore,
@@ -343,10 +331,8 @@ impl Default for SessionState {
             subscriptions: parking_lot::Mutex::new(HashMap::new()),
             room_subscriptions: Arc::new(Mutex::new(std::collections::BTreeSet::new())),
             warm_rooms: parking_lot::Mutex::new(std::collections::VecDeque::new()),
-            pushed_room: parking_lot::Mutex::new(None),
             account_data_types: parking_lot::Mutex::new(std::collections::BTreeSet::new()),
             pack_cache: parking_lot::Mutex::new(image_packs::PackCache::default()),
-            calendars: parking_lot::Mutex::new(HashMap::new()),
             push_rules: Mutex::new(None),
             timelines: parking_lot::Mutex::new(hashlink::LinkedHashMap::new()),
             thread_timelines: parking_lot::Mutex::new(hashlink::LruCache::new(
@@ -365,7 +351,6 @@ impl Default for SessionState {
             search_peers: search::SearchPeers::default(),
             pending_identity_reset: parking_lot::Mutex::new(None),
             accepted_rules: parking_lot::Mutex::new(HashMap::new()),
-            scalar_tokens: parking_lot::Mutex::new(HashMap::new()),
             cosmetics_fetches: parking_lot::Mutex::new(HashMap::new()),
             send_orders: parking_lot::Mutex::new(HashMap::new()),
             key_backup_downloads: tokio::sync::Semaphore::new(1),
@@ -487,26 +472,7 @@ impl Core {
             session_step: parking_lot::Mutex::new("idle"),
             supervisor: supervisor::Supervisor::new(),
         });
-        #[cfg(not(target_family = "wasm"))]
-        CORES.lock().push(Arc::downgrade(&core));
-        #[cfg(not(target_family = "wasm"))]
-        notifications::evict_push_cache(std::path::Path::new(&core.store_id));
         (core, rx)
-    }
-
-    /// The core of this process that owns the stores under `base_store`.
-    #[cfg(not(target_family = "wasm"))]
-    pub(crate) fn owning(base_store: &std::path::Path) -> Option<Arc<Self>> {
-        let wanted = std::fs::canonicalize(base_store).unwrap_or_else(|_| base_store.into());
-        let mut cores = CORES.lock();
-        cores.retain(|core| core.strong_count() > 0);
-        cores
-            .iter()
-            .filter_map(std::sync::Weak::upgrade)
-            .find(|core| {
-                let base = std::path::Path::new(&core.store_id);
-                std::fs::canonicalize(base).unwrap_or_else(|_| base.into()) == wanted
-            })
     }
 
     #[must_use]
@@ -544,14 +510,6 @@ impl Core {
     #[must_use]
     pub fn notifications_enabled(&self) -> bool {
         self.settings.notifications_enabled.load(Ordering::Relaxed)
-    }
-
-    /// The open app shows this alert as an in-app banner, so the OS must not post it too.
-    #[must_use]
-    pub fn shows_banner(&self, view: &protocol::NotificationView) -> bool {
-        self.settings.in_app_banners.load(Ordering::Relaxed)
-            && self.is_app_active()
-            && view.wants_banner()
     }
 
     /// No carrier means no UI, and syncing continues, so a drop is not an error.

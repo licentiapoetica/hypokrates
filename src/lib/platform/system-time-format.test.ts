@@ -4,10 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import { intlTimeFormat, resolveTimeFormat } from './system-time-format.svelte.js';
 
-vi.mock('@tauri-apps/api/core', () => ({ isTauri: () => false, invoke: vi.fn() }));
-
 afterEach(() => {
-  delete window.__sableAndroidTimeFormat;
   vi.resetModules();
 });
 
@@ -42,31 +39,4 @@ test('fills what the OS left out from its regional locale', () => {
 
 test('without the OS it uses the browser locale', () => {
   expect(resolveTimeFormat(null)).toEqual(intlTimeFormat());
-});
-
-test('reads the OS once asked and keeps the result', async () => {
-  window.__sableAndroidTimeFormat = { is24HourFormat: () => true, firstDayOfWeek: () => 1 };
-  const { refreshSystemTimeFormat, systemTimeFormat } =
-    await import('./system-time-format.svelte.js');
-
-  systemTimeFormat();
-  await refreshSystemTimeFormat();
-
-  expect(systemTimeFormat()).toEqual({ hour12: false, firstDay: 1 });
-});
-
-test('a failing OS read leaves the browser locale in place', async () => {
-  window.__sableAndroidTimeFormat = {
-    is24HourFormat: () => {
-      throw new Error('gone');
-    },
-    firstDayOfWeek: () => 1,
-  };
-  vi.spyOn(console, 'debug').mockImplementation(() => undefined);
-  const { refreshSystemTimeFormat, systemTimeFormat } =
-    await import('./system-time-format.svelte.js');
-
-  await refreshSystemTimeFormat();
-
-  expect(systemTimeFormat()).toEqual(intlTimeFormat());
 });

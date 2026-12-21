@@ -17,12 +17,10 @@ vi.mock('#lib/platform/external-auth.js', () => ({
   openSystemAuthUrl: vi.fn(() => Promise.resolve()),
   openExternalAuthWindow: vi.fn(() => browser),
   openExternalAuthUrl: vi.fn(() => Promise.resolve()),
-  startInAppAuthSession: vi.fn(() => Promise.resolve(null)),
 }));
 
 import {
   closeAuthLoopback,
-  startInAppAuthSession,
   openSystemAuthUrl,
   isDesktopAuthClient,
 } from '#lib/platform/external-auth.js';
@@ -40,71 +38,11 @@ const flows: LoginFlowsView = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(startInAppAuthSession).mockResolvedValue(null);
   vi.mocked(isDesktopAuthClient).mockReturnValue(true);
   vi.mocked(openSystemAuthUrl).mockResolvedValue(undefined);
 });
 
 describe('RedirectController', () => {
-  test.each(['login', 'register'] as const)(
-    'completes in-app %s without opening another browser',
-    async (intent) => {
-      vi.mocked(isDesktopAuthClient).mockReturnValue(false);
-      const callback =
-        'io.github.licentiapoetica.hypokrates.next:/login?code=example&state=example';
-      vi.mocked(startInAppAuthSession).mockResolvedValue(callback);
-      const completeOidcLogin = vi.fn().mockResolvedValue(undefined);
-      const onMarkLoggedIn = vi.fn();
-      const onMarkOnboardingPending = vi.fn();
-      const onNavigateLoginVerification = vi.fn().mockResolvedValue(undefined);
-      const onNavigateRegistrationRecovery = vi.fn().mockResolvedValue(undefined);
-      const controller = new RedirectController({
-        core: {
-          startOidcLogin: vi.fn().mockResolvedValue('https://auth.example.org/authorize'),
-          completeOidcLogin,
-          session: { user_id: '@test:example.org' },
-        } as never,
-        getHomeserver: () => 'matrix.example.org',
-        getValidationError: () => null,
-        validateHomeserver: vi.fn().mockResolvedValue(flows),
-        onMarkLoggedIn,
-        onMarkOnboardingPending,
-        onNavigateLoginVerification,
-        onNavigateRegistrationRecovery,
-      });
-      await controller.launch('oidc', undefined, intent);
-      expect(completeOidcLogin).toHaveBeenCalledExactlyOnceWith(callback);
-      expect(browser.navigate).not.toHaveBeenCalled();
-      expect(
-        intent === 'login' ? onNavigateLoginVerification : onNavigateRegistrationRecovery
-      ).toHaveBeenCalledOnce();
-      if (intent === 'login') expect(onMarkLoggedIn).toHaveBeenCalledOnce();
-      else expect(onMarkOnboardingPending).toHaveBeenCalledWith('@test:example.org');
-    }
-  );
-
-  test('does not open another browser after iOS cancellation', async () => {
-    vi.mocked(isDesktopAuthClient).mockReturnValue(false);
-    vi.mocked(startInAppAuthSession).mockRejectedValueOnce('user_cancelled');
-    const controller = new RedirectController({
-      core: {
-        startOidcLogin: vi.fn().mockResolvedValue('https://auth.example.org/authorize'),
-      } as never,
-      getHomeserver: () => 'matrix.example.org',
-      getValidationError: () => null,
-      validateHomeserver: vi.fn().mockResolvedValue(flows),
-      onMarkLoggedIn: vi.fn(),
-      onMarkOnboardingPending: vi.fn(),
-      onNavigateLoginVerification: vi.fn().mockResolvedValue(undefined),
-      onNavigateRegistrationRecovery: vi.fn().mockResolvedValue(undefined),
-    });
-    await controller.launch('oidc', undefined, 'login');
-    expect(controller.loginError).toBe('user_cancelled');
-    expect(browser.navigate).not.toHaveBeenCalled();
-    expect(controller.isLaunching).toBe(false);
-    expect(controller.systemBrowserUrl).toBeNull();
-  });
-
   test('starts only one provider login while a launch is pending', async () => {
     let resolveValidation: (value: LoginFlowsView) => void = () => {
       throw new Error('Validation was not started');
@@ -136,7 +74,7 @@ describe('RedirectController', () => {
   });
 });
 
-test('keeps the native popup until OAuth returns and then closes it', async () => {
+test('keeps the popup until OAuth returns and then closes it', async () => {
   vi.mocked(isDesktopAuthClient).mockReturnValue(false);
   const controller = new RedirectController({
     core: {
@@ -152,10 +90,7 @@ test('keeps the native popup until OAuth returns and then closes it', async () =
     onNavigateRegistrationRecovery: vi.fn().mockResolvedValue(undefined),
   });
   await controller.launch('oidc', undefined, 'login');
-  expect(browser.navigate).toHaveBeenCalledWith(
-    'https://auth.example.org/authorize',
-    expect.stringContaining(':/login')
-  );
+  expect(browser.navigate).toHaveBeenCalledExactlyOnceWith('https://auth.example.org/authorize');
   expect(browser.close).not.toHaveBeenCalled();
   await controller.complete(
     'io.github.licentiapoetica.hypokrates.next:/login?code=example&state=example'

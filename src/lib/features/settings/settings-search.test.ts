@@ -180,8 +180,6 @@ describe('custom panel search', () => {
     ['reset identity', 'devices', 'encryption-heading'],
     ['backup', 'devices', 'key-backup-heading'],
     ['import', 'devices', 'room-keys-import'],
-    ['PluralKit', 'personas', 'settings-personas-pluralkit'],
-    ['restore', 'personas', 'settings-personas-backup'],
     ['font', 'appearance', 'font-family'],
   ])('finds %s in %s', async (query, categoryId, focusId) => {
     const { settingsCategories } = await import('#lib/settings/registry.js');

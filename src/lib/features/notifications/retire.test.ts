@@ -2,21 +2,11 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({
-  dismissRead: vi.fn().mockResolvedValue(undefined),
-}));
-
-vi.mock('#lib/platform/native-notifications.js', () => ({
-  dismissNativeRoomNotifications: vi.fn().mockResolvedValue(undefined),
-  dismissNativeReadRoomNotifications: mocks.dismissRead,
-}));
-
 import { type ListedLatest, retireReadAlerts } from './retire';
 import { roomTag } from './tag';
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  mocks.dismissRead.mockClear();
 });
 
 function readRooms(...roomIds: string[]): Map<string, ListedLatest> {
@@ -51,9 +41,6 @@ test('closes the alerts of read rooms and nothing else', async () => {
   expect(read.close).toHaveBeenCalledOnce();
   expect(unread.close).not.toHaveBeenCalled();
   expect(otherAccount.close).not.toHaveBeenCalled();
-  expect(mocks.dismissRead).toHaveBeenCalledExactlyOnceWith('@me:example.org', [
-    '!read:example.org',
-  ]);
 });
 
 test('closes every message banner posted for a read room', async () => {
@@ -71,24 +58,6 @@ test('closes every message banner posted for a read room', async () => {
   expect(second.close).toHaveBeenCalledOnce();
   expect(unread.close).not.toHaveBeenCalled();
   expect(otherAccount.close).not.toHaveBeenCalled();
-});
-
-test('a browser that cannot list notifications still retires native alerts', async () => {
-  vi.stubGlobal('navigator', {
-    serviceWorker: { getRegistration: () => Promise.resolve({}) },
-  });
-
-  await retireReadAlerts('@me:example.org', readRooms('!read:example.org'));
-
-  expect(mocks.dismissRead).toHaveBeenCalledOnce();
-});
-
-test('asks nothing of the platform when no room is read', async () => {
-  presented();
-
-  await retireReadAlerts('@me:example.org', new Map());
-
-  expect(mocks.dismissRead).not.toHaveBeenCalled();
 });
 
 test('reading a room retires messages while keeping its active call banner', async () => {

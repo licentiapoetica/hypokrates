@@ -17,7 +17,7 @@
   import { previewableLinks } from '../media/link-preview.js';
   import FormattedBody from './FormattedBody.svelte';
   import EmoteCard from './EmoteCard.svelte';
-  import LinkEmbed from '../media/embeds/LinkEmbed.svelte';
+  import LinkPreviewCard from '../media/LinkPreviewCard.svelte';
   import TimelineGallery from '../timeline/TimelineGallery.svelte';
   import { galleryItemId } from '#lib/ui/media/media-items.js';
   import {
@@ -275,11 +275,11 @@
 {/if}
 {#if item.content.kind === 'gallery' && item.bundled_link_previews.length > 0}
   {#each item.bundled_link_previews as preview (preview.url)}
-    <LinkEmbed url={preview.url} bundled={preview} {encrypted} />
+    <LinkPreviewCard url={preview.url} bundled={preview} {encrypted} />
   {/each}
 {:else}
   {#each previewLinks as url (url)}
-    <LinkEmbed {url} {encrypted} />
+    <LinkPreviewCard {url} {encrypted} />
   {/each}
 {/if}
 

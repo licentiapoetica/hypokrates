@@ -495,11 +495,6 @@ body {
   --shadow-dialog: var(--shadow-e400);
 }
 
-:root[data-tauri-os='android'] {
-  --safe-bottom: var(--safe-area-inset-bottom);
-  --keyboard-overlap: 0px;
-}
-
 :root[data-client-decorations='desktop'],
 :root[data-client-decorations='mac'],
 :root[data-client-decorations='web'] {

@@ -1,7 +1,6 @@
 import { callDebug } from './call-debug.svelte.js';
 import type { CallSession } from './call-session.svelte.js';
 import { averageBitrate, readVideoStats } from './call-stats';
-import { safeCallCode } from './call-telemetry';
 import { listCallDevices, supportsDeviceSelection } from './devices';
 
 const BITRATE_SAMPLE_MS = 500;
@@ -99,7 +98,6 @@ export async function collectCallSnapshot(session: CallSession) {
     steps: session.telemetry?.timeline ?? [],
     connection: transport.connection,
     disconnectReason: transport.disconnectReason,
-    errorCode: transport.errorCode === undefined ? undefined : safeCallCode(transport.errorCode),
     mediaReady: session.mediaReady,
     encrypted: session.encryptsMedia,
     listenOnly: session.listenOnly,

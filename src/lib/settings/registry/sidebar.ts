@@ -1,5 +1,4 @@
 import BridgeIcon from 'phosphor-svelte/lib/BridgeIcon';
-import CalendarBlankIcon from 'phosphor-svelte/lib/CalendarBlankIcon';
 import ChatTextIcon from 'phosphor-svelte/lib/ChatTextIcon';
 import ChatsCircleIcon from 'phosphor-svelte/lib/ChatsCircleIcon';
 import ClockIcon from 'phosphor-svelte/lib/ClockIcon';
@@ -89,13 +88,6 @@ export const sidebarCategory: SettingsCategory = {
         { value: 'fixed', label: 'settings.bannerFitFixed' },
         { value: 'image', label: 'settings.bannerFitImage' },
       ],
-    },
-    {
-      key: 'showSpaceEvents',
-      section: 'sidebar',
-      icon: CalendarBlankIcon,
-      name: 'settings.showSpaceEvents',
-      type: 'boolean',
     },
     {
       key: 'showActiveThreadsInSidebar',

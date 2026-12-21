@@ -28,8 +28,6 @@ minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - '@sableclient/*'
   - electron@45.0.0
-  - '@tauri-apps/plugin-dialog@2.9.0'
-  - '@tauri-apps/plugin-fs@2.8.0'
   - prosemirror-markdown@1.14.2
 overrides:
   # One editor view for the plugins too.

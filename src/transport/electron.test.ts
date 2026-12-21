@@ -10,11 +10,6 @@ vi.mock('#lib/platform/session-storage.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/platform/session-storage.js')>()),
   resetWebStorage,
 }));
-vi.mock('@sentry/sveltekit', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@sentry/sveltekit')>()),
-  captureException: vi.fn(),
-  captureMessage: vi.fn(),
-}));
 
 class FakeWindow extends EventTarget {
   location = { origin: 'sable-app://app', search: '' };

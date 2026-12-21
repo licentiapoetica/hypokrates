@@ -3,14 +3,13 @@ use sable_model::text::visible_name;
 use crate::api::account::ReportUserParams;
 use crate::api::messages::EditParams;
 use crate::api::rooms::ReportParams;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use futures_util::future::join_all;
 use matrix_sdk::deserialized_responses::TimelineEvent;
 use matrix_sdk::media::{MediaFormat, MediaRequestParameters};
+use matrix_sdk::room::MessagesOptions;
 use matrix_sdk::room::edit::EditedContent;
-use matrix_sdk::room::{IncludeRelations, MessagesOptions, RelationsOptions};
-use matrix_sdk::ruma::api::Direction;
 use matrix_sdk::ruma::api::client::reporting::report_user;
 use matrix_sdk::ruma::api::client::room::get_room_event;
 use matrix_sdk::ruma::api::client::room::{report_content, report_room};
@@ -39,7 +38,6 @@ use crate::link_previews::BUNDLED_LINK_PREVIEWS;
 use crate::link_previews::LEGACY_BUNDLED_LINK_PREVIEWS;
 use crate::matrix_html::{display_html, strip_profile_fallback_body, strip_profile_fallback_html};
 use crate::outgoing::message_content;
-use crate::personas::PER_MESSAGE_PROFILE;
 use crate::protocol::{
     EditVersionView, MessageKind, PerMessageProfileView, RpcCode, RpcError, TimelineItemView,
     UnredactedEventView,
@@ -183,27 +181,6 @@ pub(crate) fn previews_removed_edit(
     replacement_edit(event_id, event, |new_content| {
         for field in [BUNDLED_LINK_PREVIEWS, LEGACY_BUNDLED_LINK_PREVIEWS] {
             new_content.insert(field.to_owned(), serde_json::Value::Array(Vec::new()));
-        }
-    })
-}
-
-pub(crate) fn reprofiled_edit(
-    event_id: &EventId,
-    event: &serde_json::Value,
-    persona: Option<&PerMessageProfileView>,
-) -> Option<serde_json::Value> {
-    replacement_edit(event_id, event, |new_content| {
-        new_content.remove(PER_MESSAGE_PROFILE);
-        new_content.remove("m.per_message_profile");
-        if let Some(persona) = persona {
-            let mut content = serde_json::Value::Object(std::mem::take(new_content));
-            crate::personas::stamp_profile(
-                &mut content,
-                &crate::personas::without_fallback(persona),
-            );
-            if let serde_json::Value::Object(object) = content {
-                *new_content = object;
-            }
         }
     })
 }
@@ -401,23 +378,6 @@ impl SignedIn {
         .await
     }
 
-    pub(crate) async fn reprofile_message(
-        &self,
-        room_id: &OwnedRoomId,
-        event_id: &OwnedEventId,
-        thread_root: Option<&OwnedEventId>,
-        persona: Option<&PerMessageProfileView>,
-    ) -> Result<(), RpcError> {
-        Box::pin(self.replace_own_message(
-            room_id,
-            event_id,
-            thread_root,
-            "reprofile_message",
-            |event| reprofiled_edit(event_id, event, persona),
-        ))
-        .await
-    }
-
     async fn replace_own_message(
         &self,
         room_id: &OwnedRoomId,
@@ -479,62 +439,6 @@ impl SignedIn {
                 .redact(edit_id.to_owned(), reason)
                 .await
                 .or_failed(self.core(), "redact")?;
-        }
-        Ok(())
-    }
-
-    pub(crate) async fn delete_thread(
-        &self,
-        room_id: &OwnedRoomId,
-        root_event_id: &OwnedEventId,
-        reason: Option<&str>,
-    ) -> Result<(), RpcError> {
-        let room = self.room(room_id)?;
-        let mut event_ids = vec![root_event_id.clone()];
-        let mut seen = HashSet::from([root_event_id.clone()]);
-        let mut from = None;
-
-        loop {
-            let relations = room
-                .relations(
-                    root_event_id.clone(),
-                    RelationsOptions {
-                        from,
-                        dir: Direction::Backward,
-                        limit: Some(UInt::from(100u16)),
-                        include_relations: IncludeRelations::RelationsOfType(RelationType::Thread),
-                        recurse: false,
-                    },
-                )
-                .await
-                .or_failed(self.core(), "delete_thread")?;
-
-            for event in relations.chunk {
-                let Ok(raw) = serde_json::from_str::<RawEventHead>(event.raw().json().get()) else {
-                    continue;
-                };
-                if raw.redacted() {
-                    continue;
-                }
-                let Some(event_id) = raw.event_id.as_deref() else {
-                    continue;
-                };
-                let event_id = EventId::parse(event_id).or_failed(self.core(), "delete_thread")?;
-                if seen.insert(event_id.clone()) {
-                    event_ids.push(event_id);
-                }
-            }
-
-            let Some(next) = relations.next_batch_token else {
-                break;
-            };
-            from = Some(next);
-        }
-
-        for event_id in event_ids {
-            room.redact(&event_id, reason, None)
-                .await
-                .or_failed(self.core(), "delete_thread")?;
         }
         Ok(())
     }
@@ -949,7 +853,6 @@ impl SignedIn {
         room_id: &OwnedRoomId,
         event_id: &OwnedEventId,
         to_room_id: &OwnedRoomId,
-        persona: Option<&PerMessageProfileView>,
         include_metadata: bool,
     ) -> Result<(), RpcError> {
         let source = self.room(room_id)?;
@@ -1035,20 +938,13 @@ impl SignedIn {
             });
         let prior = prior_forward(&source_content);
         let route = forward_route(&source, &origin, prior.as_ref()).await;
-        let mut content = serde_json::Value::Object(forward_content_for_event(
+        let content = serde_json::Value::Object(forward_content_for_event(
             source_content,
             origin,
             event_type,
             route.as_ref(),
             sender_name.as_deref(),
         ));
-
-        if let Some(profile) = persona {
-            crate::personas::stamp_profile(
-                &mut content,
-                &crate::personas::without_fallback(profile),
-            );
-        }
 
         target
             .send_raw(event_type, content)
@@ -1497,7 +1393,7 @@ fn forward_content_for_event(
         "m.relates_to",
         "m.mentions",
         "m.new_content",
-        PER_MESSAGE_PROFILE,
+        crate::message_profiles::PER_MESSAGE_PROFILE,
         "m.per_message_profile",
         FORWARDED,
         FAMEDLY_FORWARDED,

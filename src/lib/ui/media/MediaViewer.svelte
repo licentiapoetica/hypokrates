@@ -28,9 +28,8 @@
     SWIPE_THRESHOLD,
     VELOCITY_THRESHOLD,
   } from '#lib/ui/swipe-gesture.js';
-  import { sharesNatively, supportsPhotoLibrary } from '#lib/platform/files.js';
+  import { sharesNatively } from '#lib/platform/files.js';
   import { isElectron } from '#lib/platform/electron.js';
-  import { setSystemBarsHidden } from '#lib/platform/system-bars.js';
   import ActionMenu from '#lib/ui/primitives/ActionMenu.svelte';
   import ActionMenuItem from '#lib/ui/primitives/ActionMenuItem.svelte';
   import ActionMenuSeparator from '#lib/ui/primitives/ActionMenuSeparator.svelte';
@@ -52,8 +51,6 @@
   import type { MediaItem } from './media-viewer-types';
   import CaretLeftIcon from 'phosphor-svelte/lib/CaretLeftIcon';
   import CaretRightIcon from 'phosphor-svelte/lib/CaretRightIcon';
-  import ImagesIcon from 'phosphor-svelte/lib/ImagesIcon';
-  import FileArrowDownIcon from 'phosphor-svelte/lib/FileArrowDownIcon';
   import ArrowClockwiseIcon from 'phosphor-svelte/lib/ArrowClockwiseIcon';
   import ChatCenteredTextIcon from 'phosphor-svelte/lib/ChatCenteredTextIcon';
   import DotsThreeIcon from 'phosphor-svelte/lib/DotsThreeIcon';
@@ -126,7 +123,6 @@
       )
     );
   });
-  let canSaveToPhotos = $state(false);
   let stageEl: HTMLElement | null = $state(null);
   let imageEl: HTMLImageElement | null = $state(null);
   let dragging = $state(false);
@@ -164,13 +160,11 @@
   let isImage = $derived(item?.kind === 'image' || item?.kind === 'sticker');
   let isPdf = $derived(item?.kind === 'file');
   let downloadLabel = $derived(
-    mediaActions.savesToPhotos
-      ? i18n.t('viewer.saveToPhotos')
-      : item?.kind === 'video'
-        ? i18n.t('viewer.downloadVideo')
-        : item?.kind === 'audio'
-          ? i18n.t('viewer.downloadAudio')
-          : i18n.t('viewer.downloadImage')
+    item?.kind === 'video'
+      ? i18n.t('viewer.downloadVideo')
+      : item?.kind === 'audio'
+        ? i18n.t('viewer.downloadAudio')
+        : i18n.t('viewer.downloadImage')
   );
 
   function clampCurrentPan(next: Vector2): Vector2 {
@@ -193,30 +187,12 @@
   });
 
   $effect(() => {
-    if (!chromeHidden) return;
-    setSystemBarsHidden(true);
-    return () => {
-      setSystemBarsHidden(false);
-    };
-  });
-
-  $effect(() => {
     return resource.load(source, mime);
   });
 
   onDestroy(() => {
     resource.dispose();
     clearTimeout(tapTimer);
-  });
-
-  $effect(() => {
-    let active = true;
-    void supportsPhotoLibrary().then((supported) => {
-      if (active) canSaveToPhotos = supported;
-    });
-    return () => {
-      active = false;
-    };
   });
 
   function previous(): void {
@@ -713,9 +689,7 @@
                 label={i18n.t('common.share')}
                 size="medium"
                 variant="ghost"
-                onclick={(event) => {
-                  void mediaActions.share(event.currentTarget, nativeShare);
-                }}
+                onclick={() => void mediaActions.share(nativeShare)}
               >
                 <ShareNetworkIcon />
               </IconButton>
@@ -733,11 +707,11 @@
               label={downloadLabel}
               size="medium"
               variant="ghost"
-              onclick={() => void mediaActions.save()}
+              onclick={() => void mediaActions.download()}
             >
               <DownloadSimpleIcon />
             </IconButton>
-            {#if isImage || isPdf || onJump || (canSaveToPhotos && item?.kind === 'video')}
+            {#if isImage || isPdf || onJump}
               <ActionMenu label={i18n.t('timeline.moreActions')}>
                 {#snippet trigger({ props })}
                   <IconButton
@@ -749,17 +723,6 @@
                     <DotsThreeIcon />
                   </IconButton>
                 {/snippet}
-                {#if canSaveToPhotos && (isImage || item?.kind === 'video')}
-                  <ActionMenuItem onSelect={() => void mediaActions.download()}>
-                    <FileArrowDownIcon />
-                    {i18n.t('viewer.saveToFiles')}
-                  </ActionMenuItem>
-                  <ActionMenuItem onSelect={() => void mediaActions.saveToPhotos()}>
-                    <ImagesIcon />
-                    {i18n.t('viewer.saveToPhotos')}
-                  </ActionMenuItem>
-                  <ActionMenuSeparator />
-                {/if}
                 {#if isImage}
                   <ActionMenuItem onSelect={() => void mediaActions.copyImage()}>
                     <CopyIcon />
@@ -909,7 +872,7 @@
                   <CopyIcon />
                   {i18n.t('viewer.copyImage')}
                 </ActionMenuItem>
-                <ActionMenuItem onSelect={() => void mediaActions.save()}>
+                <ActionMenuItem onSelect={() => void mediaActions.download()}>
                   <DownloadSimpleIcon />
                   {downloadLabel}
                 </ActionMenuItem>

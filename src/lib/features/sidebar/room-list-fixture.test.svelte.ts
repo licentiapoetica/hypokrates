@@ -25,7 +25,6 @@ export function streamedRoomList() {
       favourites: [],
       rooms: rooms.map((room) => room.room_id),
       subspaces: [],
-      calendars: [],
       invites: [],
       unread: { unread: 0, notifying: 0, highlight: 0, marked: false },
       unread_rooms: [],

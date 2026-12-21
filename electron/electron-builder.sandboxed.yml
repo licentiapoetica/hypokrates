@@ -16,5 +16,3 @@ mac:
   hardenedRuntime: true
   entitlements: entitlements.sandboxed.plist
   entitlementsInherit: entitlements.sandboxed.inherit.plist
-  extendInfo:
-    NSLocationUsageDescription: Hypokrates uses your location when you choose to share it in a message.

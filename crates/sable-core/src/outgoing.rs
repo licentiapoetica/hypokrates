@@ -3,14 +3,13 @@ use crate::protocol::{
 };
 use matrix_sdk::room::reply::{EnforceThread, Reply as SdkReply, ReplyError};
 use matrix_sdk::ruma::OwnedUserId;
-use matrix_sdk::ruma::events::location::LocationContent;
 use matrix_sdk::ruma::events::relation::{Reply, Thread};
 use matrix_sdk::ruma::events::room::ImageInfo;
 use matrix_sdk::ruma::events::room::message::{
-    AddMentions, ImageMessageEventContent, LocationMessageEventContent, MessageType, Relation,
-    ReplyWithinThread, RoomMessageEventContent, RoomMessageEventContentWithoutRelation,
+    AddMentions, Relation, ReplyWithinThread, RoomMessageEventContent,
+    RoomMessageEventContentWithoutRelation,
 };
-use matrix_sdk::ruma::{OwnedEventId, OwnedMxcUri, OwnedRoomId};
+use matrix_sdk::ruma::{OwnedEventId, OwnedRoomId};
 
 use crate::SignedIn;
 use crate::messages::outgoing_mentions;
@@ -193,24 +192,6 @@ pub(crate) fn message_content(
     content.add_mentions(outgoing_mentions(mentions, room))
 }
 
-pub(crate) fn gif_content(
-    body: String,
-    url: OwnedMxcUri,
-    info: ImageInfo,
-) -> RoomMessageEventContent {
-    RoomMessageEventContent::new(MessageType::Image(
-        ImageMessageEventContent::plain(body, url).info(Box::new(info)),
-    ))
-    .add_mentions(outgoing_mentions(Vec::new(), false))
-}
-
-pub(crate) fn location_content(body: String, geo_uri: String) -> RoomMessageEventContent {
-    let mut location = LocationMessageEventContent::new(body, geo_uri.clone());
-    location.location = Some(LocationContent::new(geo_uri));
-    RoomMessageEventContent::new(MessageType::Location(location))
-        .add_mentions(outgoing_mentions(Vec::new(), false))
-}
-
 pub(crate) const IMAGE_SOURCE_PACKS: &str = "com.beeper.msc4459.image_source_packs";
 
 pub(crate) fn extra_content<const N: usize>(
@@ -233,15 +214,8 @@ pub(crate) fn forum_title_value(title: Option<String>) -> Option<serde_json::Val
         .map(serde_json::Value::String)
 }
 
-pub(crate) fn message_extra_content(
-    persona: Option<&crate::protocol::PerMessageProfileView>,
-) -> Option<serde_json::Map<String, serde_json::Value>> {
-    extra_content(
-        persona.map(|profile| {
-            crate::personas::profile_extra_content(&crate::personas::without_fallback(profile))
-        }),
-        [("m.mentions", Some(empty_mentions()))],
-    )
+pub(crate) fn message_extra_content() -> Option<serde_json::Map<String, serde_json::Value>> {
+    extra_content(None, [("m.mentions", Some(empty_mentions()))])
 }
 
 pub(crate) fn empty_mentions() -> serde_json::Value {
@@ -309,11 +283,9 @@ mod tests {
     use matrix_sdk::room::edit::EditedContent;
 
     use crate::messages::edit_content;
-    use crate::outgoing::{
-        OutgoingReply, ReplyRelation, gif_content, location_content, message_content,
-    };
+    use crate::outgoing::{OutgoingReply, ReplyRelation, message_content};
     use crate::protocol::MessageKind;
-    use crate::view;
+
     use matrix_sdk::ruma::events::relation::{Reply, Thread};
     use matrix_sdk::ruma::events::room::message::{AddMentions, Relation};
     use matrix_sdk::ruma::owned_user_id;
@@ -428,26 +400,9 @@ mod tests {
     }
 
     #[test]
-    fn gifs_and_locations_without_mentions_send_an_empty_m_mentions() {
-        let gif = gif_content(
-            "dancing".to_owned(),
-            ruma::OwnedMxcUri::from("mxc://example.org/gif"),
-            super::ImageInfo::new(),
-        );
-        let location = location_content("here".to_owned(), "geo:48.8584,2.2945".to_owned());
-
-        for content in [gif, location] {
-            assert_eq!(
-                serde_json::to_value(content).unwrap()["m.mentions"],
-                serde_json::json!({})
-            );
-        }
-    }
-
-    #[test]
     fn polls_receive_an_empty_m_mentions_extra_field() {
         assert_eq!(
-            message_extra_content(None).unwrap()["m.mentions"],
+            message_extra_content().unwrap()["m.mentions"],
             serde_json::json!({})
         );
     }
@@ -477,13 +432,6 @@ mod tests {
                 .contains(&owned_user_id!("@one:example.org"))
         );
         assert!(!mentions.room);
-    }
-
-    #[test]
-    fn a_geo_uri_is_checked_before_it_is_sent() {
-        assert!(view::geo_coordinates("geo:48.8584,2.2945").is_some());
-        assert!(view::geo_coordinates("48.8584,2.2945").is_none());
-        assert!(view::geo_coordinates("geo:91,0").is_none());
     }
 
     #[test]

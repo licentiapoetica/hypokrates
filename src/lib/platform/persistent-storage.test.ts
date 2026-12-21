@@ -1,7 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-vi.mock('@tauri-apps/api/core', () => ({ isTauri: vi.fn(() => false) }));
-
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.resetModules();

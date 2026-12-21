@@ -19,12 +19,6 @@ pub fn set_proxy(url: String) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// Clients built from now on use `url`, those already built keep theirs.
-#[cfg(not(target_family = "wasm"))]
-pub(crate) fn replace_proxy(url: Option<String>) {
-    *PROXY.write() = url;
-}
-
 #[cfg(not(target_family = "wasm"))]
 fn with_proxy(builder: ClientBuilder) -> ClientBuilder {
     let proxy = PROXY.read().as_deref().map(reqwest::Proxy::all);
@@ -50,7 +44,7 @@ pub(crate) fn install_crypto_provider() {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 }
 
-#[cfg(all(not(target_os = "android"), not(target_family = "wasm")))]
+#[cfg(not(target_family = "wasm"))]
 #[must_use = "returns the configured builder"]
 pub fn apply(builder: ClientBuilder) -> ClientBuilder {
     with_proxy(builder.user_agent(crate::USER_AGENT))
@@ -60,16 +54,6 @@ pub fn apply(builder: ClientBuilder) -> ClientBuilder {
 #[must_use = "returns the configured builder"]
 pub const fn apply(builder: ClientBuilder) -> ClientBuilder {
     builder
-}
-
-#[cfg(target_os = "android")]
-#[must_use = "returns the configured builder"]
-pub fn apply(builder: ClientBuilder) -> ClientBuilder {
-    let builder = with_proxy(builder.user_agent(crate::USER_AGENT));
-    let Some(config) = client_config() else {
-        return builder;
-    };
-    builder.tls_backend_preconfigured(config)
 }
 
 #[cfg(not(target_family = "wasm"))]
@@ -92,19 +76,4 @@ pub(crate) fn apply_sdk(builder: matrix_sdk::ClientBuilder) -> matrix_sdk::Clien
 #[cfg(target_family = "wasm")]
 pub(crate) const fn apply_sdk(builder: matrix_sdk::ClientBuilder) -> matrix_sdk::ClientBuilder {
     builder
-}
-
-#[cfg(target_os = "android")]
-fn client_config() -> Option<rustls::ClientConfig> {
-    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-    let roots = rustls::RootCertStore {
-        roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
-    };
-    let mut config = rustls::ClientConfig::builder_with_provider(provider)
-        .with_safe_default_protocol_versions()
-        .ok()?
-        .with_root_certificates(roots)
-        .with_no_client_auth();
-    config.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
-    Some(config)
 }

@@ -2,14 +2,11 @@
 
 import { render, screen } from '@testing-library/svelte';
 import { afterEach, expect, test, vi } from 'vitest';
-import { isTauri } from '@tauri-apps/api/core';
 
 import type { HomeserverSoftwareView } from '#src/generated/protocol';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 vi.mock('#lib/core/context.js');
-vi.mock('@tauri-apps/api/core', () => ({ isTauri: vi.fn(() => false) }));
-vi.mock('@tauri-apps/plugin-os', () => ({ type: () => 'ios' }));
 const desktopDataDir = vi.hoisted(() => vi.fn(() => Promise.resolve<string | null>(null)));
 vi.mock('#lib/platform/data-dir.js', () => ({ desktopDataDir }));
 
@@ -23,7 +20,6 @@ import AboutSettings from './AboutSettings.svelte';
 const account = configuration.account;
 
 afterEach(() => {
-  vi.mocked(isTauri).mockReturnValue(false);
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   configuration.account = account;

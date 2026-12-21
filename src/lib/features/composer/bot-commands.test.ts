@@ -12,7 +12,7 @@ import {
 vi.mock('#lib/platform/diagnostics.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/platform/diagnostics.js')>()),
   describePlatform: () => Promise.resolve('macOS 15'),
-  issuePlatform: () => Promise.resolve('macOS'),
+  issuePlatform: () => 'macOS',
 }));
 
 const BOT = '@bot:example.org';

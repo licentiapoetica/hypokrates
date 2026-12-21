@@ -19,14 +19,6 @@ vi.mock('#lib/rooms/room-list.svelte.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/rooms/room-list.svelte.js')>()),
   useRoomList: () => ({ rooms: [], roomSpaces: () => null }),
 }));
-vi.mock('#lib/personas/personas.svelte.js', () => ({
-  usePersonaStore: () => ({
-    personas: [],
-    load: () => Promise.resolve(),
-    associationFor: () => undefined,
-    selectionFor: () => null,
-  }),
-}));
 vi.mock('../messages/event-items.svelte.js', () => ({
   useEventItems: () => ({ get: () => undefined }),
 }));

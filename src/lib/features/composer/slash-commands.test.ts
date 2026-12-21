@@ -2,14 +2,10 @@
 
 import { expect, onTestFinished, test, vi } from 'vitest';
 
-import { CoreError } from '#src/transport';
-
 import type {
   FieldEdit,
   MemberLookEdit,
   MemberView,
-  PersonaCatalogView,
-  PersonaView,
   RoomPreviewView,
   RpcParams,
   InviteHistoryView,
@@ -19,7 +15,6 @@ import type {
 
 import { parseSlash, runSlash, slashCommandNames, type SlashContext } from './slash-commands';
 
-import { testPersona } from '#lib/personas/persona.ts';
 import { preferences } from '#lib/settings/preferences.svelte.js';
 import { memberView } from '#lib/test-support/room-views.js';
 
@@ -38,7 +33,6 @@ function fakeCommands() {
     ignoreUser: vi.fn(() => Promise.resolve(null)),
     unignoreUser: vi.fn(() => Promise.resolve(null)),
     setDirect: vi.fn(() => Promise.resolve(null)),
-    sendLocation: vi.fn(() => Promise.resolve(null)),
     sendRawEvent: vi.fn(() => Promise.resolve('$created')),
     setMemberLook: vi.fn((..._args: unknown[]) => Promise.resolve()),
     setPronouns: vi.fn((..._args: unknown[]) => Promise.resolve()),
@@ -63,21 +57,6 @@ function fakeRpc() {
       setTopic: vi.fn(() => Promise.resolve(null)),
       sendEvent: vi.fn((..._args: unknown[]) => Promise.resolve('$created')),
       updateServerAcl: vi.fn((..._args: unknown[]) => Promise.resolve(null)),
-      addWidget: vi.fn((..._args: unknown[]) => Promise.resolve('widget')),
-    },
-    personas: {
-      list: vi.fn(() =>
-        Promise.resolve({
-          personas: [],
-          account: null,
-          rooms: {},
-          account_rooms: [],
-          disabled_rooms: [],
-        } as PersonaCatalogView)
-      ),
-      save: vi.fn((..._args: unknown[]) => Promise.resolve<PersonaView[]>([])),
-      remove: vi.fn((..._args: unknown[]) => Promise.resolve<PersonaView[]>([])),
-      disableRoom: vi.fn((..._args: unknown[]) => Promise.resolve(null)),
     },
   };
 }
@@ -96,8 +75,7 @@ function look(fields: Partial<MemberLookEdit>): MemberLookEdit {
 
 function context(
   commands: ReturnType<typeof fakeCommands>,
-  rpc: ReturnType<typeof fakeRpc> = fakeRpc(),
-  personas: SlashContext['personas'] = { select: vi.fn().mockResolvedValue(undefined) }
+  rpc: ReturnType<typeof fakeRpc> = fakeRpc()
 ): SlashContext {
   const { joinRoom, knockRoom, previewRoom, leaveRoom, inviteUser, createDm } = commands;
   const { roomMembers, kickUser, banUser, unbanUser, setMemberLook, setPronouns } = commands;
@@ -105,7 +83,6 @@ function context(
     roomId: '!room:example.org',
     userId: '@me:example.org',
     developerTools: true,
-    personas,
     e2eePolicy: () => Promise.resolve({ defaultEncrypted: true, forceDisabled: false }),
     rpc: {
       ...rpc,
@@ -224,13 +201,6 @@ test('a formatted body whose command name is buried is dropped rather than mangl
   const commands = { ...context(fakeCommands()), formatted: '<strong>/me</strong> waves' };
 
   await expect(runSlash('/me waves', commands)).resolves.toMatchObject({ formatted: null });
-});
-
-test('/gif returns a picker action instead of sending text', async () => {
-  await expect(runSlash('/gif cats', context(fakeCommands()))).resolves.toEqual({
-    kind: 'gifSearch',
-    query: 'cats',
-  });
 });
 
 test.each(['hug', 'cuddle', 'wave', 'poke', 'headpat'] as const)(
@@ -649,54 +619,6 @@ test('/acl hands the flags to the core', async () => {
   });
 });
 
-test('/addwidget names the widget after the rest of the line', async () => {
-  const rpc = fakeRpc();
-
-  await runSlash('/addwidget https://widget.example/app Room Widget', context(fakeCommands(), rpc));
-
-  expect(rpc.room_state.addWidget).toHaveBeenCalledWith({
-    room_id: '!room:example.org',
-    name: 'Room Widget',
-    url: 'https://widget.example/app',
-  });
-});
-
-test('/addwidget shows its usage for a url the core refuses', async () => {
-  const rpc = fakeRpc();
-  rpc.room_state.addWidget.mockRejectedValueOnce(new CoreError({ code: 'invalid_url' }));
-
-  await expect(
-    runSlash('/addwidget javascript:alert(1)', context(fakeCommands(), rpc))
-  ).rejects.toMatchObject({ key: 'composer.slash.addwidget.usage' });
-});
-
-test('/pmpproxy appends a persona trigger', async () => {
-  const rpc = fakeRpc();
-  const persona = {
-    ...testPersona,
-    id: 'alt',
-    display_name: 'Alt',
-  } satisfies PersonaView;
-  rpc.personas.list.mockResolvedValueOnce({
-    personas: [persona],
-    account: null,
-    rooms: {},
-    account_rooms: [],
-    disabled_rooms: [],
-  });
-
-  await runSlash('/pmpproxy alt ✨:text', context(fakeCommands(), rpc));
-
-  expect(rpc.personas.save).toHaveBeenCalledWith({
-    persona: expect.objectContaining({
-      id: 'alt',
-      triggers: [{ prefix: '✨:', suffix: null, keep_trigger: false, alternate_avatar_id: null }],
-    }) as unknown,
-    base_persona: persona,
-    previous_id: 'alt',
-  });
-});
-
 test('/html sends the markup and a stripped plain-text body', async () => {
   const outcome = await runSlash(
     '/html <b>bold</b><br>and <a href="https://example.org">a link</a>',
@@ -759,33 +681,6 @@ test('/rainbowme is an emote', async () => {
   expect(outcome).toMatchObject({ msgtype: 'emote', body: 'waves' });
 });
 
-test('/location sends the coordinates it parsed', async () => {
-  const commands = fakeCommands();
-
-  await runSlash('/location 48.8584 2.2945', context(commands));
-
-  expect(commands.sendLocation).toHaveBeenCalledWith({
-    room_id: '!room:example.org',
-    body: '48.8584,2.2945',
-    geo_uri: 'geo:48.8584,2.2945',
-    in_reply_to: null,
-    silent_reply: false,
-    thread_root: null,
-  });
-});
-
-test.each(['/location 91 0', '/location 1', '/location 1 2 3', '/location a b'])(
-  '%s does not send',
-  async (input) => {
-    const commands = fakeCommands();
-
-    await expect(runSlash(input, context(commands))).rejects.toMatchObject({
-      key: 'composer.slash.location.usage',
-    });
-    expect(commands.sendLocation).not.toHaveBeenCalled();
-  }
-);
-
 test('/myroomnick sets the room display name', async () => {
   const commands = fakeCommands();
 
@@ -820,62 +715,6 @@ test('a per-room profile command needs to know who we are', async () => {
   await expect(
     runSlash('/myroomnick Marie', { ...context(commands), userId: null })
   ).rejects.toMatchObject({ key: 'composer.slash.myroomnick.usage' });
-});
-
-test('/addpmp creates a profile from its named fields', async () => {
-  const rpc = fakeRpc();
-
-  await runSlash('/addpmp alt name=Alt avatar=mxc://example.org/a', context(fakeCommands(), rpc));
-
-  expect(rpc.personas.save).toHaveBeenCalledWith({
-    persona: expect.objectContaining({
-      id: 'alt',
-      display_name: 'Alt',
-      avatar_url: 'mxc://example.org/a',
-    }) as unknown,
-    base_persona: expect.objectContaining({ id: 'alt' }) as unknown,
-    previous_id: null,
-  });
-});
-
-test('/addpmp refuses the reserved id and a non-mxc avatar', async () => {
-  const rpc = fakeRpc();
-
-  for (const input of ['/addpmp index', '/addpmp alt avatar=https://example.org/a']) {
-    await expect(runSlash(input, context(fakeCommands(), rpc))).rejects.toMatchObject({
-      key: 'composer.slash.addpmp.usage',
-    });
-  }
-  expect(rpc.personas.save).not.toHaveBeenCalled();
-});
-
-test('/delpmp removes by id but never the index', async () => {
-  const rpc = fakeRpc();
-
-  await runSlash('/delpmp alt', context(fakeCommands(), rpc));
-  expect(rpc.personas.remove).toHaveBeenCalledWith({ id: 'alt' });
-
-  await expect(runSlash('/delpmp index', context(fakeCommands(), rpc))).rejects.toMatchObject({
-    key: 'composer.slash.delpmp.usage',
-  });
-});
-
-test('/usepmp latches a profile and resets it', async () => {
-  const commands = fakeCommands();
-  const rpc = fakeRpc();
-  const personas = { select: vi.fn().mockResolvedValue(undefined) };
-
-  await runSlash('/usepmp alt', context(commands, rpc, personas));
-  expect(personas.select).toHaveBeenCalledWith('!room:example.org', 'alt', null);
-
-  await runSlash('/usepmp alt 1700000000000', context(commands, rpc, personas));
-  expect(personas.select).toHaveBeenLastCalledWith('!room:example.org', 'alt', 1_700_000_000_000);
-
-  await runSlash('/usepmp reset', context(commands, rpc, personas));
-  expect(personas.select).toHaveBeenLastCalledWith('!room:example.org', null);
-
-  await runSlash('/usepmp off', context(commands, rpc, personas));
-  expect(rpc.personas.disableRoom).toHaveBeenCalledWith({ room_id: '!room:example.org' });
 });
 
 function member(userId: string, membership: MemberView['membership'] = 'join'): MemberView {

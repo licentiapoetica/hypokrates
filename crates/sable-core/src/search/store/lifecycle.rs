@@ -1,7 +1,7 @@
 use matrix_sdk::ruma::{OwnedEventId, OwnedUserId, RoomId, UserId};
 use sable_sql::statement;
 
-use super::{Result, RoomTx, Store, text};
+use super::{Result, Store, text};
 
 impl Store {
     pub(in crate::search) async fn newest_event(
@@ -77,54 +77,5 @@ impl Store {
 impl Store {
     pub(in crate::search) async fn forget_removals(&self, room_id: &RoomId) -> Result<()> {
         self.remove_meta(&removals_key(room_id)).await
-    }
-}
-
-/// The newest version of a calendar event the room has seen, by its uid.
-#[derive(serde::Serialize, serde::Deserialize)]
-struct CalendarVersion {
-    event_id: OwnedEventId,
-    ts: u64,
-}
-
-impl RoomTx<'_> {
-    /// Records `event_id` as the current version of calendar event `uid` and
-    /// returns the version it replaces, or `None` when a newer one is known.
-    pub(in crate::search) async fn replace_calendar_version(
-        &mut self,
-        uid: &str,
-        event_id: &OwnedEventId,
-        ts: u64,
-    ) -> Result<Option<Option<OwnedEventId>>> {
-        let key = format!("calendar:{}:{uid}", self.room);
-        let rows = self
-            .read(statement!(
-                "SELECT value FROM meta WHERE key = ?1",
-                key.as_str()
-            ))
-            .await?;
-        let known: Option<CalendarVersion> = rows
-            .first()
-            .and_then(|row| row.first()?.as_blob())
-            .and_then(|bytes| serde_json::from_slice(bytes).ok());
-        if known.as_ref().is_some_and(|known| known.ts > ts) {
-            return Ok(None);
-        }
-        let json = serde_json::to_vec(&CalendarVersion {
-            event_id: event_id.clone(),
-            ts,
-        })
-        .map_err(|error| super::SqlError(error.to_string()))?;
-        self.queue(statement!(
-            "INSERT INTO meta (key, value) VALUES (?1, ?2)
-             ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-            key,
-            json
-        ));
-        Ok(Some(
-            known
-                .map(|known| known.event_id)
-                .filter(|known| known != event_id),
-        ))
     }
 }

@@ -48,14 +48,7 @@ import { forgetAccountStorage } from './account-storage';
 import { clearRoomTimelines } from '#lib/rooms/timeline.svelte.js';
 import { MemberPreviews } from '#lib/rooms/member-previews.svelte.js';
 import { clearRecentSearches } from '#lib/search/recent-searches.svelte.js';
-import { reportCoreFailure } from '#lib/observability/core-failure.js';
-import { reportSessionFailure } from '#lib/observability/session-telemetry.js';
 import {
-  browserGatesCoreNetwork,
-  probeFromPage,
-  requestAndroidLocalNetwork,
-  androidLocalNetworkUnasked,
-  declineAndroidLocalNetwork,
   localNetworkDenied,
   isLocalNetworkHost,
   LocalNetworkBlockedError,
@@ -111,7 +104,7 @@ function homeserverUrl(homeserver: string): URL {
 
 async function grantLocalNetworkAccess(baseUrl: string): Promise<boolean> {
   try {
-    await probeFromPage(new URL('_matrix/client/versions', homeserverUrl(baseUrl)), {
+    await fetch(new URL('_matrix/client/versions', homeserverUrl(baseUrl)), {
       mode: 'cors',
     });
     return true;
@@ -125,7 +118,6 @@ async function grantLocalNetworkAccess(baseUrl: string): Promise<boolean> {
 
 async function blameLocalNetwork(error: unknown, homeserver: string): Promise<never> {
   if (
-    browserGatesCoreNetwork() &&
     error instanceof CoreError &&
     error.detail.code === 'unavailable' &&
     (await grantLocalNetworkAccess(homeserver))
@@ -232,8 +224,6 @@ export class CoreClient {
   qrGrantSupported = $state(false);
   unresponsive = $state(false);
   localNetworkBlocked = $state<string | null>(null);
-  /** The homeserver an Android user can let Hypokrates look for on the local network. */
-  localNetworkOffer = $state<string | null>(null);
   accountRevision = $state(0);
 
   private transport: Transport | null = null;
@@ -361,7 +351,7 @@ export class CoreClient {
           homeserver: resolvedHomeserver,
           identifier,
           password,
-          device_display_name: await deviceDisplayName(await prepareLoginConfiguration(homeserver)),
+          device_display_name: deviceDisplayName(await prepareLoginConfiguration(homeserver)),
         })
         .catch((error: unknown) => blameLocalNetwork(error, resolvedHomeserver));
 
@@ -455,7 +445,7 @@ export class CoreClient {
         password,
         registration_email: registrationEmail,
         registration_token: registrationToken,
-        device_display_name: await deviceDisplayName(await prepareLoginConfiguration(homeserver)),
+        device_display_name: deviceDisplayName(await prepareLoginConfiguration(homeserver)),
       });
       if (result.state === 'complete') {
         await this.finishAuthentication(result.user_id);
@@ -601,7 +591,7 @@ export class CoreClient {
       const config = server ? await prepareLoginConfiguration(server) : loginConfiguration();
       const userId = await this.#rpcOn(transport).auth.completeSsoLogin({
         callback_url: callbackUrl,
-        device_display_name: await deviceDisplayName(config),
+        device_display_name: deviceDisplayName(config),
       });
 
       if (generation !== this.generation || transport !== this.transport) return;
@@ -931,20 +921,14 @@ export class CoreClient {
   async switchAccount(accountId: string): Promise<void> {
     const generation = this.generation;
     const transport = this.ensureTransport();
-    const slow = setTimeout(() => {
-      reportSessionFailure('switch_slow');
-    }, SLOW_START_MS);
     let session: CoreSession;
     try {
       session = await this.#rpcOn(transport).session.switchAccount({
         account_id: accountId,
       });
     } catch (error) {
-      reportSessionFailure('switch', error);
       if (isCoreError(error, 'not_logged_in')) await this.refreshAccounts();
       throw error;
-    } finally {
-      clearTimeout(slow);
     }
     if (generation !== this.generation || transport !== this.transport) return;
     await this.refreshAccounts();
@@ -1153,7 +1137,6 @@ export class CoreClient {
     this.searchCoverageUnavailable = false;
     this.cancelLocalNetworkClear();
     this.localNetworkBlocked = null;
-    this.localNetworkOffer = null;
     this.reachableOfflineSpells = [];
     this.pageProbe = null;
   }
@@ -1199,7 +1182,7 @@ export class CoreClient {
       void this.primeOAuthMetadata();
       void this.primeQrGrantSupport();
       void this.primeOwnProfile(session.user_id);
-      if (browserGatesCoreNetwork()) void grantLocalNetworkAccess(session.homeserver);
+      void grantLocalNetworkAccess(session.homeserver);
     }
     if (changed && broadcast) this.accountChannel?.postMessage(null);
   }
@@ -1229,7 +1212,6 @@ export class CoreClient {
     const slow = setTimeout(() => {
       if (generation !== this.generation || this.status !== 'starting') return;
       this.slowStart = true;
-      reportSessionFailure('restore_slow');
     }, SLOW_START_MS);
 
     try {
@@ -1260,7 +1242,6 @@ export class CoreClient {
       if (generation !== this.generation) return;
 
       console.debug('[sable core] restore failed', error);
-      reportSessionFailure('restore', error);
       if (error instanceof CoreError) {
         try {
           await this.refreshAccounts();
@@ -1406,7 +1387,6 @@ export class CoreClient {
     }
     if (status.state !== 'offline') {
       this.offlineSpell += 1;
-      this.localNetworkOffer = null;
       if (this.localNetworkBlocked !== null) {
         this.localNetworkClearTimer ??= setTimeout(() => {
           this.localNetworkClearTimer = null;
@@ -1416,17 +1396,7 @@ export class CoreClient {
       return;
     }
     this.cancelLocalNetworkClear();
-    if (browserGatesCoreNetwork()) void this.checkLocalNetwork();
-    else if (navigator.onLine) void this.offerLocalNetwork();
-  }
-
-  private async offerLocalNetwork(): Promise<void> {
-    const session = this.session;
-    if (!session) return;
-    const revision = this.accountRevision;
-    if (!(await androidLocalNetworkUnasked())) return;
-    if (revision !== this.accountRevision || this.sync?.state !== 'offline') return;
-    this.localNetworkOffer = homeserverUrl(session.homeserver).hostname;
+    void this.checkLocalNetwork();
   }
 
   async retrySync(): Promise<void> {
@@ -1435,16 +1405,6 @@ export class CoreClient {
     } catch (error) {
       console.debug('[sable core] sync retry failed', error);
     }
-  }
-
-  async allowLocalNetwork(): Promise<void> {
-    this.localNetworkOffer = null;
-    await requestAndroidLocalNetwork();
-  }
-
-  declineLocalNetwork(): void {
-    this.localNetworkOffer = null;
-    declineAndroidLocalNetwork();
   }
 
   private async checkLocalNetwork(): Promise<void> {
@@ -1537,10 +1497,8 @@ export class CoreClient {
         invalidatePacks(this.rpc);
         return;
       case 'failure':
-        reportCoreFailure(event);
         return;
       case 'session_ended': {
-        reportSessionFailure('session_ended', undefined, event.reason);
         const reopened = event.reason === 'lifecycle_failed' ? this.session?.account_id : undefined;
         if (reopened === undefined)
           this.reauthenticationAccountId = this.session?.account_id ?? null;
@@ -1577,9 +1535,8 @@ export class CoreClient {
       await this.refreshAccounts();
       if (generation !== this.generation) return;
       if (!(await this.switchToFallback(first))) this.status = 'signed-out';
-    } catch (error) {
+    } catch {
       if (generation !== this.generation) return;
-      reportSessionFailure('restore_fallback', error);
       this.restoreFailed = true;
       this.status = 'error';
       this.cleanupTransport();

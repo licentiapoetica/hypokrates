@@ -5,17 +5,13 @@ import type {
   UrlPreviewView,
 } from '#src/generated/protocol';
 import type { CoreClient } from '#lib/core/client.svelte.js';
-import type { PersonaStore } from '#lib/personas/personas.svelte.js';
 import type { CursorAnchor } from '#lib/ui/cursor-anchor.js';
 import { t } from '#lib/i18n.js';
 import { toasts } from '#lib/ui/toasts.svelte.js';
-import { saveBytes, saveVideoToPhotos } from '#lib/platform/files.js';
+import { saveBytes } from '#lib/platform/files.js';
 import { confirmSaved, reportSave } from '#lib/ui/download.js';
 import { whenSlow } from '#lib/ui/slow-feedback.js';
-import { favoriteGifs, isFavorite, toggleFavorite } from '#lib/gif/favorites.svelte.js';
-import { isNativeMobile, isAndroid } from '#lib/platform/os.js';
 import { preferences } from '#lib/settings/preferences.svelte.js';
-import { gifFromProxiedMxc, gifFromUploadedMxc } from '#lib/gif/providers.js';
 import { downloadCandidates, emoteCandidates } from '#lib/features/emotes/steal-emotes.js';
 import { previewGif } from '../media/link-preview.js';
 import { pinErrorMessage, type PinnedEvents } from '../timeline/pinned-events.svelte.js';
@@ -62,7 +58,6 @@ interface MessageActionContext extends MessageCallbacks {
 
 interface MessageActionDeps {
   core: CoreClient;
-  personaStore: Pick<PersonaStore, 'load'>;
   pinnedEvents: Pick<PinnedEvents, 'has' | 'toggle'>;
   bookmarks: Pick<Bookmarks, 'has' | 'toggle'>;
   dialogs: Pick<MessageDialogs, 'open'>;
@@ -99,7 +94,7 @@ export class MessageActionExecutor {
       onOpenThread,
       onCopyLink,
     } = this.context();
-    const { core, personaStore, pinnedEvents, bookmarks, dialogs, isDirect } = this.deps;
+    const { core, pinnedEvents, bookmarks, dialogs, isDirect } = this.deps;
     const stealable = emoteCandidates(item.content);
     const pinned = pinnedEvents.has(item.event_id);
     const bookmarked = bookmarks.has(roomId, item.event_id);
@@ -135,26 +130,6 @@ export class MessageActionExecutor {
     });
     const removableReason = policy.removeRedactionReason;
     const linkGif = policy.media === null ? previewGif(linkPreviews) : null;
-    const gif =
-      item.content.kind === 'image'
-        ? (gifFromProxiedMxc(
-            item.content.source,
-            item.content.filename,
-            item.content.width,
-            item.content.height,
-            item.content.size,
-            item.content.mime
-          ) ??
-          gifFromUploadedMxc(
-            item.content.source,
-            item.content.filename,
-            item.content.width,
-            item.content.height,
-            item.content.size,
-            item.content.mime,
-            item.content.animated
-          ))
-        : linkGif?.favorite;
     const downloadMedia = async (media: {
       source: string;
       filename: string;
@@ -181,36 +156,6 @@ export class MessageActionExecutor {
       } catch (error) {
         console.warn('[sable timeline] media download failed', error);
         toasts.error(t('errors.actionFailed'));
-      }
-    };
-
-    const saveVideoToLibrary = async (): Promise<void> => {
-      if (!policy.media || this.savingSource !== null) return;
-      this.savingSource = policy.media.source;
-      const settled = whenSlow(() => {
-        this.savingSlow = true;
-      });
-      try {
-        const bytes = await core.media.fetchMedia(policy.media.source, 0, 0);
-        const url = URL.createObjectURL(new Blob([bytes], { type: policy.media.mime ?? '' }));
-        try {
-          const outcome = await saveVideoToPhotos(
-            url,
-            policy.media.filename || 'video',
-            policy.media.mime ?? undefined
-          );
-          if (outcome === 'saved') toasts.info(t('viewer.saved'));
-          if (outcome === 'failed') toasts.error(t('errors.actionFailed'));
-        } finally {
-          URL.revokeObjectURL(url);
-        }
-      } catch (error) {
-        console.warn('[sable timeline] save to photos failed', error);
-        toasts.error(t('errors.actionFailed'));
-      } finally {
-        settled();
-        this.savingSource = null;
-        this.savingSlow = false;
       }
     };
 
@@ -390,12 +335,6 @@ export class MessageActionExecutor {
             onEdit?.(policy.editId, policy.body, policy.html, policy.mediaCaption);
           }
         : undefined,
-      onReproxy: policy.reproxy
-        ? () => {
-            void personaStore.load();
-            dialogs.open(item, { kind: 'reproxy' });
-          }
-        : undefined,
       onDelete: policy.redact
         ? () => {
             dialogs.open(item, { kind: 'delete', target: policy.eventId });
@@ -438,18 +377,8 @@ export class MessageActionExecutor {
             if (policy.media) void downloadMedia(policy.media);
           }
         : linkGif
-          ? () => void downloadMedia(linkGif.media)
+          ? () => void downloadMedia(linkGif)
           : undefined,
-      onSaveToPhotos:
-        item.content.kind === 'video' && isNativeMobile() && !isAndroid()
-          ? () => void saveVideoToLibrary()
-          : undefined,
-      gifFavorited: gif !== undefined && isFavorite(favoriteGifs(), gif),
-      onFavoriteGif: gif
-        ? () => {
-            toggleFavorite(gif);
-          }
-        : undefined,
       stealCount: policy.stealCount,
       onStealEmotes: policy.stealEmotes
         ? () => {

@@ -70,7 +70,6 @@
     "share": "o esun e ni",
     "viewSource": "lukin tawa tan ilo",
     "stopTest": "pini e ni",
-    "sortManual": "nasin pali",
     "yesterday": "tenpo suno pini",
     "startingSable": "ilo li kama open…",
     "never": "ken ala",
@@ -147,14 +146,8 @@
     "joinVoice": "kama tawa tomo kalama",
     "muteParticipant": "o len kalama e {{name}}",
     "screenAudioSilent": "kalama li weka",
-    "statsHardware": "{{name}} (ilo hardware)",
-    "statsSoftware": "{{name}} (ilo software)",
     "debugReason": "lon tan",
     "screenAudioSystem": "ilo ale"
-  },
-  "personas": {
-    "pickerOffGlobal": "ala",
-    "sortNameRecentlyUsed": "tenpo poka"
   },
   "composer": {
     "colorRemove": "o weka e kule",

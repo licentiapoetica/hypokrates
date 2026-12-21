@@ -13,7 +13,6 @@ use std::collections::HashSet;
 use sable_model::bot_commands::{
     self, ArgumentDrafts, BotCommand, BotCommandDescription, LiteralValue,
 };
-use sable_model::calendar::{self, CalendarItem, CalendarRsvpView, EventDraft};
 use sable_model::emote_picker::{self, EmoteRecentsInput};
 use sable_model::markdown::{self, ComposerPill};
 use sable_model::notifications::{self, NotificationModeView, PushNotification};
@@ -30,7 +29,6 @@ use sable_model::spaces::{
 use sable_model::{
     event_preview, matrix_link, mfm, search_query, settings_merge, shortcodes, slash,
 };
-use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use wasm_bindgen::prelude::*;
 
@@ -70,17 +68,6 @@ pub fn search_operators() -> Result<String, JsError> {
 #[must_use]
 pub fn visible_name(name: &str) -> Option<String> {
     sable_model::text::visible_name(name).map(str::to_owned)
-}
-
-#[wasm_bindgen(js_name = proxyBody)]
-#[must_use]
-pub fn proxy_body(
-    prefix: Option<String>,
-    suffix: Option<String>,
-    keep_trigger: bool,
-    body: &str,
-) -> Option<String> {
-    sable_model::proxy::proxy_body(prefix.as_deref(), suffix.as_deref(), keep_trigger, body)
 }
 
 #[wasm_bindgen(js_name = imageIsAnimated)]
@@ -356,69 +343,6 @@ pub fn parse_zoned_datetime(value: &str) -> Result<String, JsError> {
 #[must_use]
 pub fn unix_seconds_of(datetime: &str) -> Option<String> {
     mfm::unix_seconds_of(datetime)
-}
-
-#[derive(Deserialize)]
-struct CalendarEntry {
-    event_id: String,
-    sender: String,
-    event: serde_json::Value,
-}
-
-#[wasm_bindgen(js_name = readCalendarEntries)]
-pub fn read_calendar_entries(entries: &str) -> Result<String, JsError> {
-    let items: Vec<CalendarItem> = decode::<Vec<CalendarEntry>>(entries)?
-        .iter()
-        .filter_map(|entry| calendar::read_entry(&entry.event_id, &entry.sender, &entry.event))
-        .collect();
-    json(&items)
-}
-
-#[wasm_bindgen(js_name = calendarWallTimes)]
-pub fn calendar_wall_times(item: &str, before: &str) -> Result<String, JsError> {
-    json(&calendar::wall_times(
-        &decode::<CalendarItem>(item)?,
-        before,
-    ))
-}
-
-#[wasm_bindgen(js_name = tallyRsvps)]
-pub fn tally_rsvps(
-    rsvps: &str,
-    uid: &str,
-    recurrence_id: Option<String>,
-    user_id: Option<String>,
-) -> Result<String, JsError> {
-    json(&calendar::tally_rsvps(
-        &decode::<Vec<CalendarRsvpView>>(rsvps)?,
-        uid,
-        recurrence_id.as_deref(),
-        user_id.as_deref(),
-    ))
-}
-
-#[wasm_bindgen(js_name = buildCalendarEvent)]
-pub fn build_calendar_event(
-    draft: &str,
-    base: &str,
-    uid: &str,
-    now_ms: f64,
-    time_zone: &str,
-) -> Result<String, JsError> {
-    let draft = decode::<EventDraft>(draft)?;
-    let base = decode::<Option<serde_json::Map<String, serde_json::Value>>>(base)?;
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "Date.now() is a whole number of milliseconds"
-    )]
-    let now_ms = now_ms as i64;
-    json(&calendar::build_event(
-        &draft,
-        base.as_ref(),
-        uid,
-        now_ms,
-        time_zone,
-    ))
 }
 
 #[wasm_bindgen(js_name = lobbyAction)]

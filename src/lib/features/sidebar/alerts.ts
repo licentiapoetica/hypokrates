@@ -7,7 +7,6 @@ import * as SearchIndexTransferAlert from '#lib/features/sidebar/SearchSharingAl
 import type { IconComponentProps } from 'phosphor-svelte';
 import { createContext, type Component } from 'svelte';
 import * as TasksAlert from './TasksAlert.svelte';
-import * as ZooAlert from './ZooAlert.svelte';
 
 export type PriorityLevel = 'task' | 'update' | 'warning' | 'security' | 'critical';
 
@@ -38,7 +37,6 @@ type BannerModule<S> = {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const ALERT_MODULES: BannerModule<any>[] = [
-  ZooAlert,
   StreamerModeAlert,
   UnverifiedDeviceAlert,
   RecoveryIncompleteAlert,

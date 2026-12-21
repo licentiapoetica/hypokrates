@@ -11,17 +11,17 @@ import { preferences, setPreference } from '#lib/settings/preferences.svelte.js'
 import ComposerButtons from './ComposerButtons.svelte';
 
 afterEach(() => {
-  setPreference('personaPicker', true);
+  setPreference('composerStickerButton', true);
 });
 
-test('toggles the profile picker button with the other composer buttons', async () => {
+test('toggles a composer button with the other composer buttons', async () => {
   const user = userEvent.setup();
   render(ComposerButtons);
 
-  const chip = screen.getByRole('button', { name: 'personas.picker' });
+  const chip = screen.getByRole('button', { name: 'settings.composerStickerButton' });
   expect(chip.getAttribute('aria-pressed')).toBe('true');
 
   await user.click(chip);
 
-  expect(preferences.personaPicker).toBe(false);
+  expect(preferences.composerStickerButton).toBe(false);
 });

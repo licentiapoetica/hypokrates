@@ -1,16 +1,7 @@
 import type { CoreEvent } from '#src/generated/protocol';
 import type { CoreClient } from '#lib/core/client.svelte.js';
-import type { SystemCallAction } from '#lib/platform/calls.js';
-import {
-  endSystemCall,
-  listenSystemCallActions,
-  reportIncomingSystemCall,
-  systemCallKey,
-} from '#lib/platform/calls.js';
-import { isAndroid } from '#lib/platform/os.js';
 import { preferences } from '#lib/settings/preferences.svelte.js';
-import { type NotificationSound } from '../notifications/sound';
-import { playSound } from '../notifications/sound';
+import { playSound, type NotificationSound } from '../notifications/sound';
 
 export type IncomingCall = {
   roomId: string;
@@ -23,8 +14,6 @@ export type IncomingCall = {
   expiresAtMs: number;
 };
 
-export type SystemAnswer = { uuid: string; callId: string; roomId: string; hasVideo: boolean };
-
 export class IncomingCalls {
   calls = $state.raw<IncomingCall[]>([]);
 
@@ -32,54 +21,28 @@ export class IncomingCalls {
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- timers, never rendered from
   readonly #timers = new Map<string, ReturnType<typeof setTimeout>>();
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- never rendered from
-  readonly #system = new Set<string>();
-  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- never rendered from
-  readonly #reporting = new Set<string>();
-  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- never rendered from
-  readonly #uuids = new Map<string, { uuid: string; answered: boolean }>();
-  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- never rendered from
   readonly #finished = new Set<string>();
-  readonly #onSystemAnswer: (answer: SystemAnswer) => void;
   #ringtone: Promise<NotificationSound> | undefined;
   #unsubscribe: (() => void) | undefined;
-  #stopSystemActions: (() => void) | undefined;
-  #started = false;
 
-  constructor(client: CoreClient, onSystemAnswer: (answer: SystemAnswer) => void = () => {}) {
+  constructor(client: CoreClient) {
     this.#client = client;
-    this.#onSystemAnswer = onSystemAnswer;
   }
 
   start(): () => void {
-    this.#started = true;
     this.#unsubscribe = this.#client.subscribeEvents((event) => {
       this.#onEvent(event);
     });
-    let stopped = false;
-    void listenSystemCallActions((action) => {
-      this.#onSystemAction(action);
-    }).then((stop) => {
-      if (stopped || !this.#started) stop();
-      else this.#stopSystemActions = stop;
-    });
     return () => {
-      stopped = true;
       this.stop();
     };
   }
 
   stop(): void {
-    this.#started = false;
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;
-    this.#stopSystemActions?.();
-    this.#stopSystemActions = undefined;
     for (const timer of this.#timers.values()) clearTimeout(timer);
     this.#timers.clear();
-    for (const callId of this.#system) void endSystemCall(this.#systemKey(callId));
-    this.#system.clear();
-    this.#reporting.clear();
-    this.#uuids.clear();
     this.#finished.clear();
     this.calls = [];
     this.#syncRingtone();
@@ -135,74 +98,6 @@ export class IncomingCalls {
         this.#drop(call.notificationEventId);
       }, remaining)
     );
-    if (call.ring || preferences.ringForGroupCalls) void this.#raiseSystemCall(call);
-    this.#syncRingtone();
-  }
-
-  #systemKey(notificationEventId: string): string {
-    return systemCallKey(notificationEventId, this.#uuids.get(notificationEventId)?.uuid ?? '');
-  }
-
-  #onSystemAction(action: SystemCallAction): void {
-    if (!this.#started || (action.action !== 'answer' && action.action !== 'end')) return;
-    const call = this.calls.find(
-      (entry) =>
-        this.#systemKey(entry.notificationEventId) === action.uuid ||
-        entry.notificationEventId === action.notificationEventId
-    );
-    const notificationEventId = call?.notificationEventId ?? action.notificationEventId;
-    if (
-      this.#finished.has(action.uuid) ||
-      (notificationEventId !== undefined && this.#finished.has(notificationEventId))
-    ) {
-      return;
-    }
-    const roomId = call?.roomId ?? action.roomId;
-    if (!roomId) return;
-    if (action.action === 'answer') {
-      const callId = systemCallKey(notificationEventId ?? action.uuid, action.uuid);
-      const reported = call && this.#uuids.get(call.notificationEventId);
-      if (reported) reported.answered = true;
-      this.#finished.add(action.uuid);
-      if (notificationEventId !== undefined) {
-        this.#system.delete(notificationEventId);
-        this.#drop(notificationEventId);
-      }
-      this.#onSystemAnswer({
-        uuid: action.uuid,
-        callId,
-        roomId,
-        hasVideo: call?.hasVideo ?? action.hasVideo ?? false,
-      });
-    } else if (notificationEventId !== undefined) {
-      this.#system.delete(notificationEventId);
-      void this.decline({ roomId, notificationEventId });
-      this.#finished.add(action.uuid);
-    }
-  }
-
-  async #raiseSystemCall(call: IncomingCall): Promise<void> {
-    this.#reporting.add(call.notificationEventId);
-    const uuid = crypto.randomUUID();
-    const reported = { uuid, answered: false };
-    this.#uuids.set(call.notificationEventId, reported);
-    const taken = await reportIncomingSystemCall({
-      callId: call.notificationEventId,
-      uuid,
-      callerName: call.senderName ?? call.roomName ?? call.sender,
-      hasVideo: call.hasVideo,
-      roomId: call.roomId,
-    });
-    this.#reporting.delete(call.notificationEventId);
-    if (!taken || reported.answered) {
-      this.#syncRingtone();
-      return;
-    }
-    if (!this.calls.some((c) => c.notificationEventId === call.notificationEventId)) {
-      void endSystemCall(systemCallKey(call.notificationEventId, uuid));
-      return;
-    }
-    this.#system.add(call.notificationEventId);
     this.#syncRingtone();
   }
 
@@ -213,25 +108,14 @@ export class IncomingCalls {
       clearTimeout(timer);
       this.#timers.delete(notificationEventId);
     }
-    if (this.#system.delete(notificationEventId)) {
-      void endSystemCall(this.#systemKey(notificationEventId));
-    }
-    this.#uuids.delete(notificationEventId);
     this.calls = this.calls.filter((call) => call.notificationEventId !== notificationEventId);
     this.#syncRingtone();
   }
 
   #syncRingtone(): void {
     const shouldRing =
-      // Web Audio bypasses Android's ringer mode.
-      !isAndroid() &&
       preferences.incomingCallSound &&
-      this.calls.some(
-        (call) =>
-          (call.ring || preferences.ringForGroupCalls) &&
-          !this.#system.has(call.notificationEventId) &&
-          !this.#reporting.has(call.notificationEventId)
-      );
+      this.calls.some((call) => call.ring || preferences.ringForGroupCalls);
     if (shouldRing && !this.#ringtone) {
       const ringtone = playSound('incoming_call', { loop: true });
       this.#ringtone = ringtone;

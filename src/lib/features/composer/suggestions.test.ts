@@ -168,9 +168,9 @@ test('slash commands are filtered by their name', () => {
   ]);
 });
 
-test('a bare slash lists the GIF command', () => {
+test('a bare slash lists the commands', () => {
   const ids = suggestionsFor(commandQuery(''), [], [], []).map((item) => item.id);
-  expect(ids).toContain('gif');
+  expect(ids).toContain('shrug');
 });
 
 test('developer commands are offered only with developer tools on', () => {

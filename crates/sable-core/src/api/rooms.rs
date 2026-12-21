@@ -25,7 +25,6 @@ use matrix_sdk::ruma::{
 use serde::{Deserialize, Serialize};
 
 use super::{Handler, SessionHandler};
-use crate::calendar::CALENDAR_ROOM_TYPE;
 use crate::media::is_not_found;
 use crate::search::MAX_SEARCH_RESULTS;
 use crate::room_settings::StateEventOut;
@@ -35,7 +34,7 @@ use crate::protocol::{RpcError, CreateJoinRuleView, InviteHistoryView, ShareHist
 use crate::view::FORUM_ROOM_TYPE;
 use crate::{Core, ResultExt, power_levels, view, SignedIn};
 
-const WIDGETS_EVENT_TYPE: &str = "im.vector.modular.widgets";
+const CALENDAR_ROOM_TYPE: &str = "chat.commet.calendar";
 const POLICY_ROOM_TYPE: &str = "m.policy";
 const POLICY_ROOM_TYPE_UNSTABLE: &str = "support.feline.policy.lists.msc.v1";
 
@@ -142,14 +141,13 @@ impl SessionHandler for OpenParams {
 
     async fn run(self, session: &SignedIn) -> Result<RoomOpenView, RpcError> {
         let room_id = self.room_id;
-        let (access, power_level_tags, widgets, pinned_event_ids) = futures_util::join!(
+        let (access, power_level_tags, pinned_event_ids) = futures_util::join!(
             session.room_access(&room_id),
             session.room_state_event_content(
                 room_id.clone(),
                 power_levels::TAGS_EVENT.to_owned(),
                 String::new(),
             ),
-            session.room_state_events(&room_id, WIDGETS_EVENT_TYPE),
             session.pinned_events(&room_id),
         );
         if pinned_event_ids.as_ref().is_ok_and(|ids| !ids.is_empty()) {
@@ -171,10 +169,6 @@ impl SessionHandler for OpenParams {
                     })
                     .as_ref(),
             ),
-            widgets: widgets.unwrap_or_else(|error| {
-                tracing::warn!(?error, "widgets unavailable");
-                Vec::new()
-            }),
             pinned_event_ids: pinned_event_ids.unwrap_or_else(|error| {
                 tracing::warn!(?error, "pinned events unavailable");
                 Vec::new()
@@ -609,12 +603,6 @@ impl SessionHandler for CreateParams {
             .create_room(request)
             .await
             .or_failed(session.core(), "create_room")?;
-
-        if matches!(self.kind, RoomKind::Calendar)
-            && let Err(error) = session.calendar_id(&room).await
-        {
-            tracing::warn!(?error, "calendar setup failed");
-        }
 
         if let Some(space_id) = self.parent_space {
             session.add_to_space(&space_id, room.room_id(), None).await?;

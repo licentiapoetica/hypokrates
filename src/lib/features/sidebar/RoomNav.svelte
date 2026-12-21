@@ -51,7 +51,6 @@
   import RoomInviteDialog from '#lib/features/room/RoomInviteDialog.svelte';
   import RoomSettingsDialog from '#lib/features/room/settings/RoomSettingsDialog.svelte';
   import { goToPage } from '#lib/features/room/room-navigation.js';
-  import SpaceEvents from '#lib/features/calendar/SpaceEvents.svelte';
 
   import type { CallVoiceState } from '#lib/features/call/call-session.svelte.js';
   import CallVolumePopover from '#lib/features/call/CallVolumePopover.svelte';
@@ -374,7 +373,6 @@
       section === 'home' ? HOME_SECTION : activeSpaceId
     );
   });
-  let calendarRooms = $derived(listedRooms(navSection?.calendars));
   let subspaces = $derived(
     activeSpaceId === null
       ? []
@@ -755,11 +753,7 @@
         .map((line) => ({ ...line, kind: 'through' as const }))}
       {#each sidebarThreads as thread, index (thread.id)}
         {@const name = thread.title || i18n.t('timeline.thread')}
-        {@const threadHref =
-          href +
-          '?thread=' +
-          encodeURIComponent(thread.id) +
-          (room?.room_kind === 'calendar' ? '&timeline=events' : '')}
+        {@const threadHref = href + '?thread=' + encodeURIComponent(thread.id)}
         {@const isSelected = active && linkedThread === thread.id}
         {@const threadTarget = { roomId: item.roomId, thread }}
         <div class="room-row-wrap thread-row">
@@ -897,14 +891,6 @@
 
   <div class="room-nav-content" {@attach rowWindow.scroller}>
     <RoomNavActions {pathname} {activeSpace} {collapsed} {onNavigate} />
-
-    {#if !collapsed && activeSpace && preferences.showSpaceEvents && calendarRooms.length > 0}
-      <SpaceEvents
-        spaceId={roomPathParam(activeSpace, roomList.rooms)}
-        rooms={calendarRooms}
-        {onNavigate}
-      />
-    {/if}
 
     <RoomInvites {collapsed} {invites} />
 

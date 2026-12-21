@@ -14,10 +14,6 @@ const mocks = vi.hoisted(() => ({
   faviconUrl: vi.fn<() => string | null>(() => null),
 }));
 
-vi.mock('@tauri-apps/api/core', () => ({ isTauri: () => false }));
-vi.mock('#lib/platform/native-notifications.js', () => ({
-  watchNativePushMessages: mocks.watchNativePushMessages,
-}));
 vi.mock('./retire', () => ({
   retireRoomAlerts: mocks.retire,
   retireReadAlerts: mocks.retireRead,
@@ -213,40 +209,6 @@ test('leaving a room clears the core-side gate', () => {
   expect(mocks.setReadRoom).toHaveBeenLastCalledWith({ room_id: null });
 });
 
-test('an Android push for the room being read is immediately retired', () => {
-  const notifications = center();
-  notifications.readRoom('!room:example.org');
-  mocks.retire.mockClear();
-
-  const handler = mocks.watchNativePushMessages.mock.calls[0]?.[0] as
-    | ((message: { message: string }) => void)
-    | undefined;
-  handler?.({ message: JSON.stringify({ notification: { room_id: '!room:example.org' } }) });
-
-  expect(mocks.retire).toHaveBeenCalledExactlyOnceWith('@me:example.org', ['!room:example.org']);
-});
-
-test("a read push for another account retires that account's alert and not the reader's", () => {
-  const notifications = center();
-  notifications.readRoom('!room:example.org');
-  mocks.retire.mockClear();
-
-  const handler = mocks.watchNativePushMessages.mock.calls[0]?.[0] as
-    | ((message: { message: string }) => void)
-    | undefined;
-  handler?.({
-    message: JSON.stringify({
-      notification: {
-        room_id: '!room:example.org',
-        user_id: '@other:example.org',
-        counts: { unread: 0 },
-      },
-    }),
-  });
-
-  expect(mocks.retire).toHaveBeenCalledExactlyOnceWith('@other:example.org', ['!room:example.org']);
-});
-
 function readThrough(eventId: string): RoomListItemView {
   return { ...room(0), latest_event: { event_id: eventId } } as RoomListItemView;
 }
@@ -262,29 +224,6 @@ function push(eventId: string): void {
   });
 }
 
-test('an Android push for a message already read on another device is retired', () => {
-  const notifications = center();
-  notifications.retireRead([readThrough('$new')]);
-  mocks.retire.mockClear();
-
-  push('$new');
-
-  expect(mocks.retire).toHaveBeenCalledExactlyOnceWith('@me:example.org', ['!room:example.org']);
-});
-
-test('an Android push that outruns its read message is retired once the message syncs', () => {
-  const notifications = center();
-  notifications.retireRead([readThrough('$old')]);
-  mocks.retire.mockClear();
-
-  push('$new');
-  notifications.retireRead([readThrough('$old')]);
-  expect(mocks.retire).not.toHaveBeenCalled();
-
-  notifications.retireRead([readThrough('$new')]);
-  expect(mocks.retire).toHaveBeenCalledExactlyOnceWith('@me:example.org', ['!room:example.org']);
-});
-
 test('an Android push for an unread message stands until the room is read', () => {
   const notifications = center();
   notifications.retireRead([readThrough('$old')]);
@@ -296,23 +235,6 @@ test('an Android push for an unread message stands until the room is read', () =
 
   notifications.retireRead([readThrough('$new')]);
   expect(mocks.retire).toHaveBeenCalledExactlyOnceWith('@me:example.org', ['!room:example.org']);
-});
-
-test('a native MSC4174 validation push without native handling is acknowledged without an alert', async () => {
-  center();
-  const handler = mocks.watchNativePushMessages.mock.calls[0]?.[0] as
-    | ((message: { message: string }) => void)
-    | undefined;
-
-  handler?.({ message: JSON.stringify({ app_id: 'moe.sable.webpush', ack_token: 'token' }) });
-
-  await vi.waitFor(() => {
-    expect(mocks.ackWebPusher).toHaveBeenCalledWith({
-      app_id: 'moe.sable.webpush',
-      ack_token: 'token',
-    });
-  });
-  expect(mocks.retire).not.toHaveBeenCalled();
 });
 
 test('native activation work is not acknowledged a second time by JavaScript', () => {

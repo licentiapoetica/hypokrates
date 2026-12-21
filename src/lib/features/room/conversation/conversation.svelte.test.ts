@@ -6,7 +6,6 @@ import type { TimelineItemView, UrlPreviewView } from '#src/generated/protocol';
 import { previewWhitelistEntry } from '#lib/features/room/media/link-preview.js';
 
 import type { CoreClient } from '#lib/core/client.svelte.js';
-import type { PersonaStore } from '#lib/personas/personas.svelte.js';
 import type { RoomTimeline } from '#lib/rooms/timeline.svelte.js';
 
 import { clearDrafts, writeEdit } from '#lib/composer/composer-drafts.svelte.js';
@@ -16,7 +15,6 @@ import { composerSchema } from '#lib/features/composer/editor/schema.js';
 import { SlashError } from '#lib/features/composer/slash-commands.js';
 import { parseJoinAddress } from '#lib/rooms/join-address.js';
 import { findOrJoinState } from '#lib/ui/find-or-join-state.svelte.js';
-import * as runtime from '#lib/config/runtime-config.js';
 
 import * as messagesApi from '#lib/core/api/messages.svelte.js';
 
@@ -24,20 +22,13 @@ import { Conversation } from './conversation.svelte';
 
 vi.mock('#lib/core/api/messages.svelte.js', () => ({ sendMessage: vi.fn(), editMessage: vi.fn() }));
 import { withRowFields } from '#lib/features/room/timeline/row-fixtures.js';
-import { testPersona } from '#lib/personas/persona.ts';
 
 const ROOM = '!room:example.org';
 
 afterEach(() => {
   vi.restoreAllMocks();
   clearDrafts();
-  for (const key of [
-    'personaProxying',
-    'reuploadGifs',
-    'sedEdits',
-    'inlineEditing',
-    'encryptedUrlPreviews',
-  ] as const) {
+  for (const key of ['sedEdits', 'inlineEditing', 'encryptedUrlPreviews'] as const) {
     setPreference(key, false);
   }
 });
@@ -56,7 +47,6 @@ function item(eventId: string, sender: string): TimelineItemView {
 function setup(
   items: TimelineItemView[],
   userId: string,
-  store: Partial<PersonaStore> = {},
   beforeSend?: () => Promise<void>,
   threadRoot: string | null = null,
   canRedactOwn?: () => boolean,
@@ -68,8 +58,6 @@ function setup(
   vi.mocked(messagesApi.editMessage).mockImplementation((_rpc, ...args) => editMessage(...args));
   const sendAttachment = vi.fn(() => Promise.resolve());
   const sendGallery = vi.fn(() => Promise.resolve());
-  const sendGif = vi.fn(() => Promise.resolve());
-  const sendLocation = vi.fn(() => Promise.resolve());
   const createPoll = vi.fn(() => Promise.resolve());
   const votePoll = vi.fn(() => Promise.resolve());
   const endPoll = vi.fn(() => Promise.resolve());
@@ -89,8 +77,6 @@ function setup(
     },
     rpc: {
       messages: {
-        sendGif,
-        sendLocation,
         createPoll,
         votePoll,
         endPoll,
@@ -106,20 +92,6 @@ function setup(
       account: {},
     },
   } as unknown as CoreClient;
-  const stub = {
-    personas: [],
-    selectionFor: () => null,
-    disabledIn: () => false,
-    select: () => Promise.resolve(),
-    save: () => Promise.resolve(),
-    ready: () => Promise.resolve(),
-    ...store,
-  };
-  const personas = {
-    ...stub,
-    associationFor: (id: string) =>
-      stub.disabledIn(id) ? false : (stub.selectionFor(id) ?? undefined),
-  } as unknown as PersonaStore;
   const timeline = { items, aggregations: [], subscriptionId: 7 } as unknown as RoomTimeline;
 
   return {
@@ -127,8 +99,6 @@ function setup(
     editMessage,
     sendAttachment,
     sendGallery,
-    sendGif,
-    sendLocation,
     createPoll,
     votePoll,
     endPoll,
@@ -143,7 +113,6 @@ function setup(
     timeline,
     conversation: new Conversation({
       core,
-      personas,
       timeline,
       roomId: () => ROOM,
       beforeSend,
@@ -159,7 +128,6 @@ test('quick reactions resume live before choosing the latest message', async () 
   const fixture = setup(
     [item('$old', '@ana:example.org')],
     '@kris:example.org',
-    {},
     () => live.promise
   );
   const reacting = fixture.conversation.quickReact(ROOM, '😂');
@@ -192,7 +160,6 @@ test('quick reactions resume live before choosing the latest message', async () 
     shortcode: null,
     thread_root: null,
     subscription: 7,
-    persona: null,
   });
   expect(fixture.sendMessage).not.toHaveBeenCalled();
 });
@@ -253,7 +220,6 @@ test.each(['message', 'image', 'sticker', 'unable_to_decrypt'] as const)(
       shortcode: null,
       thread_root: null,
       subscription: 7,
-      persona: null,
     });
   }
 );
@@ -263,7 +229,6 @@ test('quick reactions in a thread target its latest message and preserve the sou
   const fixture = setup(
     [item('$root', '@ana:example.org'), item('$reply', '@kris:example.org')],
     '@kris:example.org',
-    {},
     undefined,
     '$root'
   );
@@ -276,7 +241,6 @@ test('quick reactions in a thread target its latest message and preserve the sou
     shortcode: null,
     thread_root: '$root',
     subscription: 7,
-    persona: null,
   });
 });
 
@@ -297,7 +261,6 @@ test('toggling an existing custom quick reaction omits its source pack', async (
     shortcode: null,
     thread_root: null,
     subscription: 7,
-    persona: null,
   });
 });
 
@@ -306,7 +269,7 @@ test('removing your own reaction is skipped without permission to redact it', as
     ...item('$latest', '@ana:example.org'),
     reactions: [{ key: '😂', senders: ['@kris:example.org'] }],
   };
-  const fixture = setup([mine], '@kris:example.org', {}, undefined, null, () => false);
+  const fixture = setup([mine], '@kris:example.org', undefined, null, () => false);
   fixture.conversation.toggleReaction('$latest', '😂');
   await fixture.conversation.quickReact(ROOM, '😂');
   expect(fixture.toggleReaction).not.toHaveBeenCalled();
@@ -328,7 +291,6 @@ test.each(['message', 'attachment'] as const)(
     const { conversation, sendMessage, sendAttachment } = setup(
       [],
       '@kris:example.org',
-      {},
       beforeSend
     );
     const sending =
@@ -349,7 +311,6 @@ test('a failed switch keeps the reply and prevents sending', async () => {
   const { conversation, sendMessage } = setup(
     [item('$one', '@ana:example.org')],
     '@kris:example.org',
-    {},
     beforeSend
   );
   conversation.reply('$one');
@@ -410,7 +371,7 @@ test('a thread keeps its own pending reply', () => {
   const items = [item('$one:example.org', '@ana:example.org')];
   setup(items, '@kris:example.org').conversation.reply('$one:example.org');
 
-  expect(setup(items, '@kris:example.org', {}, undefined, '$root').conversation.context).toBeNull();
+  expect(setup(items, '@kris:example.org', undefined, '$root').conversation.context).toBeNull();
 });
 
 test('a sent reply is not restored', async () => {
@@ -474,13 +435,9 @@ test.each([
 ] as const)(
   'media replies preserve silentReply=%s and threadRoot=%s',
   async (silentReply, threadRoot) => {
-    vi.spyOn(runtime, 'runtimeConfig').mockResolvedValue(
-      runtime.parseRuntimeConfig({ gifs: { proxyUrl: 'gifs.example' } })
-    );
     const fixture = setup(
       [item('$one:example.org', '@ana:example.org')],
       '@kris:example.org',
-      {},
       undefined,
       threadRoot
     );
@@ -491,7 +448,7 @@ test.each([
       ? mentions
       : { ...mentions, user_ids: [...mentions.user_ids, '@ana:example.org'] };
 
-    for (const kind of ['attachment', 'gallery', 'gif', 'location'] as const) {
+    for (const kind of ['attachment', 'gallery'] as const) {
       conversation.reply('$one:example.org');
       if (silentReply) conversation.toggleSilentReply();
       if (kind === 'attachment') {
@@ -506,7 +463,7 @@ test.each([
             threadRoot,
           })
         );
-      } else if (kind === 'gallery') {
+      } else {
         await conversation.sendGallery(ROOM, [file, file], { mentions });
         expect(fixture.sendGallery).toHaveBeenLastCalledWith(
           ROOM,
@@ -518,90 +475,11 @@ test.each([
             threadRoot,
           })
         );
-      } else if (kind === 'gif') {
-        await conversation.sendGif(ROOM, {
-          id: 'cat',
-          title: 'cat',
-          mediaUrl: 'https://media.tenor.com/abc123/cat.gif',
-          previewUrl: 'https://media.tenor.com/abc123/cat-tiny.gif',
-          width: 320,
-          height: 240,
-          size: 1000,
-          mimetype: 'image/gif',
-        });
-        expect(fixture.sendGif.mock.lastCall).toEqual([
-          {
-            room_id: ROOM,
-            url: expect.any(String) as string,
-            body: 'cat.gif',
-            width: 320,
-            height: 240,
-            mimetype: 'image/gif',
-            size: 1000,
-            in_reply_to: '$one:example.org',
-            silent_reply: silentReply,
-            thread_root: threadRoot,
-            persona: null,
-          },
-        ]);
-      } else {
-        await conversation.sendLocation(ROOM, 'here', 'geo:48,2');
-        expect(fixture.sendLocation).toHaveBeenLastCalledWith({
-          room_id: ROOM,
-          body: 'here',
-          geo_uri: 'geo:48,2',
-          persona: null,
-          in_reply_to: '$one:example.org',
-          silent_reply: silentReply,
-          thread_root: threadRoot,
-        });
       }
       expect(conversation.context).toBeNull();
     }
   }
 );
-
-test('a picked GIF is uploaded instead of linked when reuploading is on', async () => {
-  setPreference('reuploadGifs', true);
-  vi.spyOn(runtime, 'runtimeConfig').mockResolvedValue(
-    runtime.parseRuntimeConfig({
-      gifs: { proxyUrl: 'gifs.example' },
-      embeds: { serviceUrl: 'https://embeds.test' },
-    })
-  );
-  const fetched = vi
-    .spyOn(globalThis, 'fetch')
-    .mockResolvedValue(new Response(new Uint8Array([71, 73, 70])));
-  const fixture = setup([], '@kris:example.org');
-  const gif = {
-    id: 'cat',
-    title: 'cat',
-    mediaUrl: 'https://media.tenor.com/abc123/cat.gif',
-    previewUrl: 'https://media.tenor.com/abc123/cat-tiny.gif',
-    width: 320,
-    height: 240,
-    size: 1000,
-    mimetype: 'image/gif',
-  };
-
-  await fixture.conversation.sendGif(ROOM, gif);
-  const [url, init] = fetched.mock.lastCall ?? [];
-  expect(url).toBe(
-    'https://embeds.test/_soliditas/gifs/media?url=https%3A%2F%2Fmedia.tenor.com%2Fabc123%2Fcat.gif'
-  );
-  expect(init?.signal).toBeInstanceOf(AbortSignal);
-  expect(fixture.sendGif).not.toHaveBeenCalled();
-  const [, file] = fixture.sendAttachment.mock.lastCall as unknown as [string, File];
-  expect([file.name, file.type, file.size]).toEqual(['cat.gif', 'image/gif', 3]);
-
-  await fixture.conversation.sendGif(ROOM, { ...gif, mediaUrl: 'mxc://example.org/already' });
-  expect(fixture.sendGif).toHaveBeenCalledTimes(1);
-
-  await expect(
-    fixture.conversation.sendGif(ROOM, { ...gif, mediaUrl: 'https://evil.example/cat.gif' })
-  ).rejects.toThrow();
-  expect(fetched).not.toHaveBeenCalledWith('https://evil.example/cat.gif', expect.anything());
-});
 
 test('a reply to a persona message names the persona', () => {
   const target = withRowFields({
@@ -864,7 +742,7 @@ test('keeps an edited message kind and persona when returning to live drops its 
     },
     per_message_profile: { display_name: 'Ghost', avatar_url: null },
   } as TimelineItemView);
-  const fixture = setup([original], '@kris:example.org', {}, () => {
+  const fixture = setup([original], '@kris:example.org', () => {
     fixture.timeline.items = [];
     return Promise.resolve();
   });
@@ -895,7 +773,6 @@ test('editing a message shown from outside the timeline keeps its title, kind an
   const { conversation, editMessage } = setup(
     [],
     '@kris:example.org',
-    {},
     undefined,
     null,
     undefined,
@@ -948,84 +825,6 @@ test('an empty caption edit keeps the attachment', async () => {
   );
 });
 
-function proxying() {
-  setPreference('personaProxying', true);
-  return setup([], '@kris:example.org', {
-    personas: [
-      {
-        ...testPersona,
-        id: 'kris',
-        display_name: 'Kris',
-        triggers: [{ prefix: 'k:', suffix: null, keep_trigger: false, alternate_avatar_id: null }],
-      },
-    ],
-  });
-}
-
-test.each([
-  ['k:hello', 'k:<em>hello</em>'],
-  ['k: hello ', 'k: <em>hello</em> '],
-])('attachment captions apply persona triggers in %j', async (caption, formattedCaption) => {
-  const { conversation, sendAttachment } = proxying();
-  const file = new File(['picture'], 'picture.png', { type: 'image/png' });
-  await conversation.sendAttachment(ROOM, file, { caption, formattedCaption });
-  expect(sendAttachment.mock.lastCall).toMatchObject([
-    ROOM,
-    file,
-    {
-      caption: 'hello',
-      formattedCaption: '<em>hello</em>',
-      persona: { id: 'kris' },
-    },
-  ]);
-});
-
-test('messages trim whitespace after removing persona triggers', async () => {
-  const { conversation, sendMessage } = proxying();
-  await conversation.sendMessage(ROOM, 'k: hello ', 'k: <em>hello</em> ');
-  expect(sendMessage.mock.lastCall).toMatchObject([
-    ROOM,
-    'hello',
-    {
-      formatted: '<em>hello</em>',
-      persona: { id: 'kris' },
-    },
-  ]);
-});
-
-test('messages containing only a persona trigger and whitespace are not sent', async () => {
-  const { conversation, sendMessage } = proxying();
-  await conversation.sendMessage(ROOM, 'k: \t\n ');
-  expect(sendMessage).not.toHaveBeenCalled();
-});
-
-test('personas off in a room ignore the selection and proxy triggers', async () => {
-  setPreference('personaProxying', true);
-  const kris = {
-    ...testPersona,
-    id: 'kris',
-    display_name: 'Kris',
-    triggers: [{ prefix: 'k:', suffix: null, keep_trigger: false, alternate_avatar_id: null }],
-  };
-  const select = vi.fn(() => Promise.resolve());
-  const { conversation, sendMessage } = setup([], '@kris:example.org', {
-    personas: [kris],
-    selectionFor: (roomId) =>
-      roomId === null ? { persona_id: 'kris', valid_until: null, alternate_avatar_id: null } : null,
-    disabledIn: (roomId) => roomId === ROOM,
-    select,
-  });
-
-  await conversation.sendMessage(ROOM, 'k:!help');
-
-  expect(sendMessage).toHaveBeenCalledWith(
-    ROOM,
-    'k:!help',
-    expect.objectContaining({ persona: null })
-  );
-  expect(select).not.toHaveBeenCalled();
-});
-
 function rescheduling(
   scheduleMessage: () => Promise<unknown> = () => Promise.resolve('$new'),
   cancelScheduledMessage: () => Promise<unknown> = () => Promise.resolve()
@@ -1045,12 +844,6 @@ function rescheduling(
   } as unknown as CoreClient;
   const conversation = new Conversation({
     core,
-    personas: {
-      personas: [],
-      ready: () => Promise.resolve(),
-      selectionFor: () => null,
-      associationFor: () => undefined,
-    } as unknown as PersonaStore,
     timeline: { items: [] } as unknown as RoomTimeline,
     roomId: () => ROOM,
   });
@@ -1120,7 +913,6 @@ test('a reply the SDK has not filled asks the core for its details once', async 
   const timeline = { items: [reply, filled], subscriptionId: 7 } as unknown as RoomTimeline;
   const conversation = new Conversation({
     core,
-    personas: {} as PersonaStore,
     timeline,
     roomId: () => ROOM,
   });
@@ -1253,51 +1045,6 @@ test('does not fetch previews for URLs absent from the body', async () => {
   await fixture.conversation.sendMessage(ROOM, 'a b', LINKS);
   expect(fixture.urlPreview).not.toHaveBeenCalled();
 });
-
-test.each([false, true])(
-  'message types respect the selected PMP with room disabled=%s',
-  async (disabled) => {
-    const persona = testPersona;
-    const h = setup([], '@kris:example.org', {
-      personas: [persona],
-      selectionFor: () => ({ persona_id: 'kris', valid_until: null, alternate_avatar_id: null }),
-      disabledIn: () => disabled,
-    });
-    const profile: unknown = disabled
-      ? null
-      : expect.objectContaining({ id: 'kris', display_name: 'Kris' });
-    await h.conversation.createPoll(ROOM, 'Lunch?', ['Soup', 'Pasta'], false);
-    expect(h.createPoll).toHaveBeenCalledWith(expect.objectContaining({ persona: profile }));
-    h.conversation.votePoll('$poll', ['0']);
-    expect(h.votePoll).toHaveBeenCalledWith(expect.objectContaining({ persona: profile }));
-    h.conversation.endPoll('$poll');
-    expect(h.endPoll).toHaveBeenCalledWith(expect.objectContaining({ persona: profile }));
-    await h.conversation.sendLocation(ROOM, 'here', 'geo:48,2');
-    expect(h.sendLocation).toHaveBeenCalledWith(expect.objectContaining({ persona: profile }));
-    await h.conversation.sendSticker(ROOM, 'mxc://example.org/sticker', 'wave');
-    expect(h.sendSticker).toHaveBeenCalledWith(expect.objectContaining({ persona: profile }));
-    const image = new File(['image'], 'one.png', { type: 'image/png' });
-    await h.conversation.sendGallery(ROOM, [image, image]);
-    expect(h.sendGallery).toHaveBeenCalledWith(
-      ROOM,
-      [image, image],
-      expect.objectContaining({ persona: profile })
-    );
-    await h.conversation.sendBotCommand(ROOM, '@bot:example.org', '!help', {
-      command: 'help',
-      arguments: {},
-    });
-    expect(h.sendMessage).toHaveBeenCalledWith(
-      ROOM,
-      '!help',
-      expect.objectContaining({ persona: profile })
-    );
-    await h.conversation.sendMessage(ROOM, '/hug');
-    expect(h.sendGesture).toHaveBeenCalledWith(expect.objectContaining({ persona: profile }));
-    await h.conversation.schedule(ROOM, 'later', null, Date.now() + 60_000);
-    expect(h.schedule).toHaveBeenCalledWith(expect.objectContaining({ persona: profile }));
-  }
-);
 
 test('a sent edit leaves the composer before the server answers', async () => {
   const fixture = setup([item('$mine', '@kris:example.org')], '@kris:example.org');

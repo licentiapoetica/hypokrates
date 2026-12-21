@@ -19,12 +19,10 @@ function translate(key: string): string {
 
 async function loadSettings() {
   vi.resetModules();
-  // Telemetry and desktop settings are only registered where they apply.
-  vi.stubEnv('VITE_SENTRY_DSN', 'https://key@example.org/1');
+  // Desktop settings are only registered where they apply.
   vi.stubGlobal('sableElectron', {});
   const { preferenceSpecs } = await import('#lib/settings/definitions.js');
   const { settingsCategories } = await import('#lib/settings/registry.js');
-  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   const placement = new Map<string, { category: string; label: string }>();
   for (const category of settingsCategories)
@@ -198,23 +196,11 @@ function configSchema(settings: Settings): Schema {
             pushNotifyUrl: { type: 'string' },
             vapidPublicKey: { type: 'string' },
             webPushAppID: { type: 'string' },
-            nativePushAppID: { type: ['string', 'null'] },
-            iosPushAppID: { type: ['string', 'null'] },
-            unifiedPushGatewayUrl: { type: ['string', 'null'] },
-            unifiedPushEmbeddedServerUrl: { type: ['string', 'null'] },
           },
           ['pushNotifyUrl', 'vapidPublicKey', 'webPushAppID']
         )
       ),
       embeds: strict({ serviceUrl: httpUrl }),
-      geocoding: strict({ serviceUrl: httpUrl }),
-      gifs: strict({
-        provider: { enum: ['klipy', 'tenor', 'giphy'], default: 'tenor' },
-        proxyUrl: { type: 'string' },
-        klipyApiKey: { type: 'string' },
-        tenorApiKey: { type: 'string' },
-        giphyApiKey: { type: 'string' },
-      }),
       calls: strict({ livekitServiceUrl: { type: 'string' } }),
       codeHighlight: strict({
         grammarsUrl: nullable({ ...httpUrl, default: 'https://cdn.jsdelivr.net/npm' }),

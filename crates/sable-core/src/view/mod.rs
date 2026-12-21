@@ -26,8 +26,6 @@ pub use item::{
     Highlights, KnownHighlights, LocalContent, aggregation_item, latest_edit_id, timeline_item,
 };
 pub use member::{member_event_view, member_view, room_permissions, room_power_levels};
-#[cfg(not(target_family = "wasm"))]
-pub(crate) use room::room_avatar_url;
 pub(crate) use room::{
     DIRECT_PARTNER_EVENT, apply_avatar_override, chosen_partner, direct_peer_name, is_one_to_one,
 };
@@ -38,7 +36,6 @@ pub use search::prime_display_names;
 pub(crate) use space::space_children;
 pub use space::{hierarchy_child_edges, listing_spaces, restricted_parents, space_hierarchy_room};
 
-pub(crate) use content::geo_coordinates;
 pub(crate) use diff::apply_diff;
 pub(crate) use forward::{FAMEDLY_FORWARDED, FORWARDED, SABLE_FORWARDED};
 pub(crate) use media::{
@@ -47,7 +44,6 @@ pub(crate) use media::{
 };
 pub(crate) use member::clamp_power_level;
 pub(crate) use profile::{authored_body, per_message_profile};
-pub(crate) use raw::ObjectOnly;
 pub(crate) use room::{enrich_rooms, latest_items, refresh_media_previews};
 pub(crate) use search::search_hit_view;
 pub(crate) use state::{

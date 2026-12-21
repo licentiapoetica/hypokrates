@@ -22,7 +22,6 @@
   import { HOME_SECTION, rememberLastRoom, restoredRoomPath } from '#lib/rooms/last-room.js';
   import { provideSpaceSidebar, SpaceSidebar } from '#lib/spaces/sidebar-layout.svelte.js';
   import { OpenRoomSearch, provideOpenRoomSearch } from '#lib/features/room/room-panels.svelte.js';
-  import { PersonaStore, providePersonaStore } from '#lib/personas/personas.svelte.js';
   import { Bookmarks, provideBookmarks } from '#lib/rooms/bookmarks.svelte.js';
   import {
     provideThreadSidebar,
@@ -40,7 +39,6 @@
     backToRoomList,
     contextSearchPath,
     createRoomPath,
-    revealRoomListOnBack,
     trackRouteFocus,
   } from '#lib/features/room/room-navigation.js';
   import { MESSAGE_SEARCH_FIELD_ID } from '#lib/features/search/message-search.svelte.js';
@@ -67,21 +65,11 @@
   import { readText, writeText } from '#lib/platform/local-json.js';
   import { watchSearchPeers } from '#lib/search/search-peer.js';
   import { runtimeConfig } from '#lib/config/runtime-config.js';
-  import {
-    alertsNatively,
-    forgetLeftNativeConversations,
-    setNativeNotificationPolicy,
-    watchNativePushTokens,
-    watchNativeNotificationActions,
-    watchNativeNotificationClicks,
-    type NativeNotificationTarget,
-  } from '#lib/platform/native-notifications.js';
   import { deliversWebPush } from '#lib/platform/notifications.js';
   import { hostsServiceWorker } from '#lib/platform/service-worker.js';
   import { followExternalLink } from '#lib/platform/external-links.js';
   import { windowActivity } from '#lib/platform/window-activity.js';
   import { watchNetworkConditions } from '#lib/platform/network-conditions.js';
-  import { isNativeMobile } from '#lib/platform/os.js';
   import { setUnreadBadge } from '#lib/platform/badge.js';
   import { holdDisplayAwake } from '#lib/platform/display-awake.js';
   import { setShellMenu, watchShellActions } from '#lib/platform/shell-actions.js';
@@ -93,9 +81,7 @@
   import idleFavicon from '#lib/assets/favicon.png';
   import unreadFavicon from '#lib/assets/res/svg/unread.svg';
   import highlightFavicon from '#lib/assets/res/svg/highlight.svg';
-  import { setKeepScreenOn, startSystemBarSync } from '#lib/platform/system-bars.js';
-  import { installAndroidBack } from '#lib/platform/android-back.js';
-  import { preferences, readReceiptIsPrivate } from '#lib/settings/preferences.svelte.js';
+  import { preferences } from '#lib/settings/preferences.svelte.js';
   import { accountSync } from '#lib/settings/account-sync.svelte.js';
   import { selectSettingsAccount } from '#lib/settings/account-settings.js';
   import {
@@ -103,44 +89,29 @@
     settingsDocument,
     workspaceDocument,
   } from '#lib/settings/sync-documents.js';
-  import {
-    registerNativePush,
-    retryNativePushNow,
-    unregisterNativePush,
-  } from '#lib/features/notifications/native-push.js';
   import { pushOverride } from '#lib/notifications/push-config.js';
   import { parseWorkerMessage } from '#lib/notifications/worker-message.js';
-  import { unregisterVoipPusher } from '#lib/features/notifications/voip-push.js';
   import {
-    callNotificationAction,
-    inviteNotificationAction,
-    NativeNotificationOpener,
-    type NativeNotificationOpen,
+    NotificationOpener,
+    type NotificationOpen,
+    type NotificationTarget,
     selectNotificationAccount,
-    performNotificationAction,
-  } from '#lib/features/notifications/native-actions.js';
+  } from '#lib/features/notifications/notification-opener.js';
   import { trackNotificationOpening } from '#lib/features/notifications/notification-opening.svelte.js';
   import {
     NotificationCenter,
     provideNotificationCenter,
   } from '#lib/features/notifications/notifications.svelte.js';
   import IncomingCallDialog from '#lib/features/call/IncomingCallDialog.svelte';
-  import {
-    IncomingCalls,
-    type IncomingCall,
-    type SystemAnswer,
-  } from '#lib/features/call/incoming-calls.svelte.js';
+  import { IncomingCalls, type IncomingCall } from '#lib/features/call/incoming-calls.svelte.js';
   import { CallSession, provideCallSession } from '#lib/features/call/call-session.svelte.js';
   import { redact } from '#lib/privacy/redact.js';
   import { streamerMode, watchCaptureApps } from '#lib/privacy/streamer-mode.svelte.js';
-  import { SystemCalls } from '#lib/features/call/system-calls.svelte.js';
   import {
     effectiveVolume,
     screenVolumeKey,
   } from '#lib/features/call/participant-volumes.svelte.js';
   import {
-    boundServerIdentity,
-    currentServerUser,
     forgetPushSessions,
     PUSH_ACTIVATION_TTL_MS,
     putPushContentPolicy,
@@ -160,7 +131,7 @@
   import InAppBanners from '#lib/features/notifications/InAppBanners.svelte';
   import { toasts } from '#lib/ui/toasts.svelte.js';
   import ShareTargetSheet from '#lib/features/share/ShareTargetSheet.svelte';
-  import { ShareInbox, watchSharedContent } from '#lib/features/share/share-inbox.svelte.js';
+  import { ShareInbox } from '#lib/features/share/share-inbox.svelte.js';
   import ShortcutsHelpDialog from '#lib/ui/shortcuts/ShortcutsHelpDialog.svelte';
   import { cycleRegion, focusRegion } from '#lib/ui/shortcuts/focus-regions.js';
   import { registerGlobalShortcuts } from '#lib/ui/shortcuts/global-shortcuts.js';
@@ -174,7 +145,6 @@
   import { roomAtOffset, visibleRoomSection } from '#lib/features/sidebar/visible-rooms.svelte.js';
   import { playSound, type NotificationSound } from '#lib/features/notifications/sound.js';
   import MediaViewerHost from '#lib/ui/media/MediaViewerHost.svelte';
-  import ZooAlertControls from '#lib/features/sidebar/ZooAlertControls.svelte';
 
   interface Props {
     children: Snippet;
@@ -182,7 +152,7 @@
 
   let { children }: Props = $props();
   const core = useCoreClient();
-  const notificationOpener = new NativeNotificationOpener(core);
+  const notificationOpener = new NotificationOpener(core);
   onDestroy(() => notificationOpener.cancel());
   let stopSearchPeers: (() => void) | null = null;
   let searchPeerKey: string | null = null;
@@ -202,7 +172,6 @@
   provideSpaceSidebar(spaceSidebar);
   const openRoomSearch = new OpenRoomSearch();
   provideOpenRoomSearch(openRoomSearch);
-  providePersonaStore(new PersonaStore(core));
   const bookmarks = new Bookmarks(core.rpc.account);
   provideBookmarks(bookmarks);
   provideRecentReactions(new RecentReactions(core));
@@ -232,15 +201,7 @@
   });
   $effect(() => {
     if (!callSession.active) return;
-    setKeepScreenOn(true);
-    const releaseDisplay = holdDisplayAwake();
-    return () => {
-      setKeepScreenOn(false);
-      releaseDisplay();
-    };
-  });
-  $effect(() => {
-    void callSession.setPictureInPicture(callSession.pictureInPicture);
+    return holdDisplayAwake();
   });
   $effect(() => {
     const inputMode = preferences.callInputMode;
@@ -273,20 +234,7 @@
         })
     )
   );
-  const systemCalls = new SystemCalls(callSession);
-  systemCalls.track();
-  const incomingCalls = new IncomingCalls(core, (answer) => void joinSystemAnswer(answer));
-
-  async function joinSystemAnswer({ uuid, callId, roomId, hasVideo }: SystemAnswer): Promise<void> {
-    // eslint-disable-next-line svelte/no-navigation-without-resolve -- roomSectionPath() resolves the route itself
-    void goto(roomSectionPath(roomList.rooms, roomId));
-    await systemCalls.answer(uuid, callId, roomId, () =>
-      callSession.switchTo(roomId, {
-        microphone: !preferences.callMicrophoneMuted,
-        camera: hasVideo,
-      })
-    );
-  }
+  const incomingCalls = new IncomingCalls(core);
 
   let callUserIds = $derived(
     new Map(callSession.members.map((member) => [member.identity, member.user_id]))
@@ -559,22 +507,6 @@
     setFavicon(FAVICONS[state]);
   });
 
-  $effect(() => {
-    // The bars only matter once the shell paints under them; the observer then
-    // re-samples on navigation, overlays and theme swaps by itself.
-    if (core.status !== 'ready') return;
-    return startSystemBarSync();
-  });
-
-  $effect(() =>
-    installAndroidBack({
-      pathname: () => page.url.pathname,
-      homePath: resolve('/(app)/rooms'),
-      goHome: () => void goto(resolve('/(app)/rooms'), { replace: true }),
-      goUp: revealRoomListOnBack,
-    })
-  );
-
   const onClick = (event: MouseEvent): void => {
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -607,26 +539,10 @@
         encrypted_content: preferences.notificationEncryptedContent,
         sounds: playsSounds,
         notify_once: preferences.notifyOnce,
-        in_app_banners: preferences.inAppBanners,
       })
       .catch((error: unknown) => {
         console.warn('[sable notifications] notification settings not applied', error);
       });
-
-    void setNativeNotificationPolicy({
-      enabled: alertsEnabled,
-      content: showsContent,
-      encryptedContent: showsContent && preferences.notificationEncryptedContent,
-      sounds: playsSounds,
-      notifyOnce: preferences.notifyOnce,
-      clearOnRead: preferences.clearNotificationsOnRead,
-      privateReceipts: readReceiptIsPrivate(),
-      quietWhenActiveElsewhere,
-      inAppBanners: preferences.inAppBanners,
-      syncOnPush: preferences.syncOnPush,
-    }).catch((error: unknown) => {
-      console.debug('[sable notifications] native content policy not applied', error);
-    });
 
     void putPushContentPolicy({
       content: showsContent,
@@ -657,7 +573,6 @@
       disk_budget_mb: Number(preferences.searchIndexLimit),
       crawler: preferences.searchCrawler,
       sharing,
-      unmetered_only: preferences.searchUnmeteredOnly,
       server_search: preferences.serverSearch,
       tuning: {
         crawl_pause_ms: Number(preferences.searchCrawlPause) * 1000,
@@ -707,7 +622,7 @@
   });
 
   $effect(() => {
-    if (core.status !== 'ready' || isNativeMobile()) return;
+    if (core.status !== 'ready') return;
     return watchNetworkConditions((conditions) => {
       void core.rpc.session.setNetworkConditions(conditions).catch((error: unknown) => {
         console.debug('[sable network] network conditions not applied', error);
@@ -772,62 +687,6 @@
   });
 
   const pushDeviceName = $derived(pusherDisplayName(core));
-
-  $effect(() => {
-    void core.accountRevision;
-    void pushDeviceName;
-    void preferences.richPushPayloads;
-    void preferences.pushEmbeddedServerUrl;
-    if (core.status !== 'ready') return;
-    void unregisterVoipPusher(core);
-
-    if (!preferences.systemNotifications) {
-      void unregisterNativePush().catch((error: unknown) => {
-        console.debug('[sable notifications] native push not unregistered', error);
-      });
-      return;
-    }
-
-    void registerNativePush(pushOverride(), core.session, core.accounts).catch((error: unknown) => {
-      console.debug('[sable notifications] native push not registered', error);
-    });
-  });
-
-  $effect(() => {
-    if (windowActivity.visible && core.status === 'ready' && preferences.systemNotifications) {
-      void retryNativePushNow();
-    }
-  });
-
-  $effect(() => {
-    if (core.status !== 'ready' || !preferences.systemNotifications) return;
-    return onPermissionGranted(() => void retryNativePushNow());
-  });
-
-  onMount(() => {
-    let disposed = false;
-    let stop: (() => void) | undefined;
-    void watchNativePushTokens(() => {
-      if (core.status === 'ready' && preferences.systemNotifications) {
-        void registerNativePush(pushOverride(), core.session, core.accounts).catch(
-          (error: unknown) => {
-            console.debug('[sable notifications] rotated token not registered', error);
-          }
-        );
-      }
-    })
-      .then((unlisten) => {
-        if (disposed) unlisten();
-        else stop = unlisten;
-      })
-      .catch((error: unknown) => {
-        console.debug('[sable notifications] push token listener not attached', error);
-      });
-    return () => {
-      disposed = true;
-      stop?.();
-    };
-  });
 
   $effect(() => {
     if (core.status === 'ready') void keepStorage();
@@ -982,41 +841,16 @@
   });
 
   $effect(() => {
-    const stop = watchSharedContent(shareInbox);
-    if (!('serviceWorker' in navigator)) return stop;
+    if (!('serviceWorker' in navigator)) return;
 
     const off = on(navigator.serviceWorker, 'message', (event) => {
       const workerMessage = event as MessageEvent;
       const message = parseWorkerMessage(workerMessage.data);
-      if (message?.type === 'sable:server-user') {
-        workerMessage.ports[0]?.postMessage(boundServerIdentity());
-      } else if (
-        message?.type === 'sable:share' &&
-        (!import.meta.env.VITE_SABLE_SERVER_URL ||
-          (message.serverUserId && message.serverUserId === boundServerIdentity()))
-      ) {
-        if (!import.meta.env.VITE_SABLE_SERVER_URL) {
-          shareInbox.accept(message.text, message.files);
-        } else {
-          void currentServerUser()
-            .then((identity) => {
-              if (identity === message.serverUserId && identity === boundServerIdentity()) {
-                shareInbox.accept(message.text, message.files);
-              }
-            })
-            .catch((error: unknown) => {
-              console.warn('[sable share] shared content could not be verified', error);
-              toasts.error(i18n.t('errors.actionFailed'));
-            });
-        }
-      }
+      if (message?.type === 'sable:share') shareInbox.accept(message.text, message.files);
     });
     navigator.serviceWorker.controller?.postMessage({ type: 'sable:share-take' });
 
-    return () => {
-      off();
-      stop();
-    };
+    return off;
   });
 
   const roomNames = new RoomNameWriter();
@@ -1100,19 +934,6 @@
     if (roomList.ready) spaceNotifications.apply(roomList);
   });
 
-  const LEFT_CONVERSATIONS_SETTLE_MS = 2_000;
-
-  $effect(() => {
-    void roomList.rooms;
-    if (!roomList.ready) return;
-    const timer = setTimeout(() => {
-      forgetLeftNativeConversations().catch((error: unknown) => {
-        console.debug('[sable notifications] left conversations not forgotten', error);
-      });
-    }, LEFT_CONVERSATIONS_SETTLE_MS);
-    return () => clearTimeout(timer);
-  });
-
   const NOTIFIED_ROOM_WAIT_MS = 10_000;
   const PRESENCE_SETTLE_MS = 2_000;
   const DEVICE_ACTIVITY_INTERVAL_MS = 60_000;
@@ -1131,8 +952,8 @@
   });
 
   async function openFromNotification(
-    target: NativeNotificationTarget,
-    open: NativeNotificationOpen
+    target: NotificationTarget,
+    open: NotificationOpen
   ): Promise<void> {
     const opening = await trackNotificationOpening(notificationOpener.open(target, open));
     if (opening === 'unknown_account') toasts.error(i18n.t('nav.notificationAccountMissing'));
@@ -1177,50 +998,6 @@
   $effect(() => {
     if (core.status !== 'ready') return;
     notifications.readRoom(active ? openRoomId : null);
-  });
-
-  $effect(() => {
-    if (core.status !== 'ready' || !alertsNatively()) return;
-
-    const controller = new AbortController();
-
-    for (const watching of [
-      watchNativeNotificationActions((action) => {
-        const invite = inviteNotificationAction(action);
-        if (invite !== null) {
-          void answerInvite(action.userId, action.roomId, invite).catch((error: unknown) => {
-            console.debug('[sable notifications] invite not answered', error);
-          });
-          return;
-        }
-        const call = callNotificationAction(action);
-        if (call !== null) {
-          void openFromNotification(action, (roomId, eventId) => {
-            answerFromNotification(roomId, eventId, call);
-          }).catch((error: unknown) => {
-            console.debug('[sable notifications] call not answered', error);
-          });
-          return;
-        }
-        void performNotificationAction(core, action).catch((error: unknown) => {
-          console.debug('[sable notifications] action not performed', error);
-        });
-      }, controller.signal),
-      watchNativeNotificationClicks((target) => {
-        void openFromNotification(target, openNotification).catch((error: unknown) => {
-          console.warn('[sable notifications] notification not opened', error);
-        });
-      }, controller.signal),
-    ]) {
-      void watching.catch((error: unknown) => {
-        console.debug('[sable notifications] native listeners not attached', error);
-      });
-    }
-
-    return () => {
-      controller.abort();
-      notificationOpener.cancel();
-    };
   });
 
   const gotoWithComposerFocus = trackRouteFocus();
@@ -1443,16 +1220,6 @@
           />
         {/each}
       {/await}
-    {:else if callSession.mediaReady}
-      {#await import('#lib/features/call/NativeCallAudio.svelte') then { default: NativeCallAudio }}
-        <NativeCallAudio
-          participants={callSession.transport.participants}
-          deafened={callSession.deafened}
-          volumeOf={callVolumeOf}
-          setVolume={(identity, volume, screen) =>
-            callSession.setParticipantVolume(identity, volume, screen)}
-        />
-      {/await}
     {/if}
     {#if screenSharePick}
       {@const pick = screenSharePick}
@@ -1482,7 +1249,6 @@
     {#if callSession.choosingScreenAudio}
       {#await import('#lib/features/call/ScreenShareAudioDialog.svelte') then { default: ScreenShareAudioDialog }}
         <ScreenShareAudioDialog
-          device={callSession.sharesDeviceAudio}
           onShare={(choice) => void callSession.shareScreenWith(choice)}
           onCancel={() => {
             callSession.choosingScreenAudio = false;
@@ -1509,9 +1275,6 @@
     <ShareTargetSheet inbox={shareInbox} />
     <ToastRegion dismissLabel={i18n.t('common.dismiss')} />
     <InAppBanners />
-    {#if preferences.showAlertZoo}
-      <ZooAlertControls />
-    {/if}
   {/key}
 {:else if core.status === 'error'}
   <main class="app-status" aria-labelledby="app-status-title">

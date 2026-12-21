@@ -25,21 +25,11 @@
 
   let { askDefault, onComplete, saving = $bindable(false) }: Props = $props();
   const core = useCoreClient();
-  let permission = $state<Awaited<ReturnType<typeof permissionState>> | null>(null);
+  let permission = $state(permissionState());
   let groupMode = $state<GroupMode>('all');
   let groupModeChanged = false;
   let error = $state<string | null>(null);
   const contentId = $props.id();
-
-  $effect(() => {
-    let alive = true;
-    void permissionState().then((state) => {
-      if (alive) permission = state;
-    });
-    return () => {
-      alive = false;
-    };
-  });
 
   $effect(() => {
     if (!askDefault) return;

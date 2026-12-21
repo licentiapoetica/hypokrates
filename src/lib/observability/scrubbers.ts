@@ -1,5 +1,3 @@
-// No Sentry imports, so these stay testable without the init side effects.
-
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '0.0.0.0', '[::1]', 'tauri.localhost']);
 
 const appLocation = Reflect.get(globalThis, 'location') as { origin: string } | undefined;

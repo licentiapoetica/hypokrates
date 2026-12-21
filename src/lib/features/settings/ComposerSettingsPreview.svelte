@@ -3,7 +3,6 @@
   import MicrophoneIcon from 'phosphor-svelte/lib/MicrophoneIcon';
   import PaperPlaneIcon from 'phosphor-svelte/lib/PaperPlaneTiltIcon';
   import TextAaIcon from 'phosphor-svelte/lib/TextAaIcon';
-  import UserSwitchIcon from 'phosphor-svelte/lib/UserSwitchIcon';
   import { onMount, tick } from 'svelte';
 
   import ComposerBoard from '#lib/features/composer/ComposerBoard.svelte';
@@ -111,33 +110,8 @@
             event.preventDefault();
           }}
         >
-          {#snippet personaButton(onReorder: () => void)}
-            <Tooltip label={i18n.t('settings.composerButtonOrderDragHintNone')}>
-              {#snippet trigger({ props })}
-                <IconButton
-                  {...props}
-                  variant="ghost"
-                  size="small"
-                  class="composer-format selection-open"
-                  aria-keyshortcuts="ArrowLeft ArrowRight"
-                  onclick={onReorder}
-                  label={i18n.t('personas.picker')}
-                >
-                  <UserSwitchIcon />
-                </IconButton>
-              {/snippet}
-            </Tooltip>
-          {/snippet}
           <div class="composer-before">
-            <ComposerDoor
-              {desktop}
-              disabled
-              onPick={() => {}}
-              extras={{
-                ...(preferences.personaPicker &&
-                  preferences.personaPickerLeftSide && { persona: personaButton }),
-              }}
-            />
+            <ComposerDoor {desktop} disabled onPick={() => {}} />
           </div>
           <div class="composer-field">
             <ComposerEditorView {editor} {showPlaceholder} {placeholder} />
@@ -186,12 +160,9 @@
               {desktop}
               disabled
               reorderable
-              ignoreGifAvailability
               onPick={() => {}}
               onPickUnicode={() => {}}
               extras={{
-                ...(preferences.personaPicker &&
-                  !preferences.personaPickerLeftSide && { persona: personaButton }),
                 ...(preferences.composerFormatButton && { format: formatButton }),
               }}
             />

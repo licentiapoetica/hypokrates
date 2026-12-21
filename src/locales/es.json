@@ -28,7 +28,6 @@
     "menuNotifications": "Notificaciones",
     "createSpaceTitle": "Crear un espacio",
     "createSubspaceTitle": "Crear un subespacio",
-    "createKindCalendar": "Calendario",
     "createEncryptionHint": "No se puede desactivar más tarde.",
     "createJoinRuleLabel": "Quién puede unirse",
     "pinDenied": "No tienes permiso para fijar mensajes en esta sala.",
@@ -179,15 +178,6 @@
     "findCommunityTitle": "Encontrar una comunidad",
     "nextStepsTitle": "¿Qué te gustaría hacer?",
     "startRoomTitle": "Crear una sala"
-  },
-  "personas": {
-    "removeConfirm": "¿Eliminar este perfil? Los mensajes ya enviados mantienen el nombre e imagen con los que fueron enviados.",
-    "add": "Nuevo perfil",
-    "pronouns": "Pronombres",
-    "remove": "Eliminar {{name}}",
-    "edit": "Editar {{name}}",
-    "title": "Perfiles Por Mensaje",
-    "removeTitle": "¿Eliminar {{name}}?"
   },
   "presence": {
     "online": "En línea"

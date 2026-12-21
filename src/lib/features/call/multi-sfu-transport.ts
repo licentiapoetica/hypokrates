@@ -172,7 +172,7 @@ export function createMultiSfuTransport(
         return;
       }
     } catch (error) {
-      telemetry?.failure('call.backend.connect', error, telemetryAttributes);
+      telemetry?.failure('call.backend.connect', error);
       if (backend.id === publisherId) throw error;
       forget();
       await transport.disconnect();

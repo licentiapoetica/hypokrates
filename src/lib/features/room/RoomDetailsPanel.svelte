@@ -32,13 +32,11 @@
   import MagnifyingGlassIcon from 'phosphor-svelte/lib/MagnifyingGlassIcon';
   import ThreadList from './conversation/ThreadList.svelte';
   import RoomNotifications from './RoomNotifications.svelte';
-  import WidgetList from '../widgets/WidgetList.svelte';
   import type { MembershipFilter } from '#lib/rooms/member-listing.ts';
   import MemberListControls from './members/MemberListControls.svelte';
   import RoomNotificationsControls from './RoomNotificationsControls.svelte';
   import RoomPinList from './RoomPinList.svelte';
   import RoomDetailsMenu from './RoomDetailsMenu.svelte';
-  import WidgetView from '../widgets/WidgetView.svelte';
 
   interface Props {
     panels: RoomPanels;
@@ -93,9 +91,6 @@
   let notificationQuery = $state('');
   let notificationFilter = $state<'all' | 'mentions'>('all');
 
-  let ownMember = $derived(
-    memberLoader.members.find((member) => member.user_id === core.session?.user_id) ?? null
-  );
   let drawerMembers = $derived(memberLoader.roomId === room.room_id ? memberLoader.members : []);
   let membersLoading = $derived(memberLoader.roomId !== room.room_id || memberLoader.loading);
 
@@ -106,11 +101,6 @@
   let topicExpanded = $state(false);
   let actionMenuOpen = $state(false);
   let tab = $state('members');
-  let activeWidgetId = $state<string | null>(null);
-  let activeWidget = $derived(
-    roomSession.widgets.find((widget) => widget.id === activeWidgetId) ?? null
-  );
-
   function jump(eventId: string): void {
     open = false;
     onJump(eventId);
@@ -187,31 +177,6 @@
 
 {#snippet links()}
   <RoomLinkAttachments roomId={room.room_id} members={drawerMembers} onJump={jump} />
-{/snippet}
-
-{#snippet widgets()}
-  {#if activeWidget && ownMember}
-    <WidgetView
-      widget={activeWidget}
-      vars={{
-        roomId: room.room_id,
-        userId: ownMember.user_id,
-        displayName: ownMember.display_name ?? '',
-        avatarUrl: ownMember.avatar_url ?? '',
-      }}
-      onClose={() => {
-        activeWidgetId = null;
-      }}
-    />
-  {:else}
-    <WidgetList
-      roomId={room.room_id}
-      widgets={roomSession.widgets}
-      onOpen={(id) => {
-        activeWidgetId = id;
-      }}
-    />
-  {/if}
 {/snippet}
 
 <DialogFrame bind:open variant="drawer" label={room.display_name}>
@@ -364,11 +329,6 @@
               label: i18n.t('room.detailsLinksTitle'),
               value: 'links',
               body: links,
-            },
-            {
-              label: i18n.t('room.detailsWidgetsTitle'),
-              value: 'widgets',
-              body: widgets,
             },
           ]}
         />

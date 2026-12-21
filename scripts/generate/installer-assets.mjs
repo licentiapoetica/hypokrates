@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { PNG } from 'pngjs';
 
 const root = join(import.meta.dirname, '../..');
-const outDir = join(root, 'src-tauri', 'icons', 'installer');
-const iconPath = join(root, 'src-tauri', 'icons', 'icon.png');
+const outDir = join(root, 'electron', 'icons', 'installer');
+const iconPath = join(root, 'electron', 'icons', 'icon.png');
 
 const BG = [0x07, 0x08, 0x0c, 255];
 const ACCENT = [0xe8, 0xeb, 0xf2, 255];

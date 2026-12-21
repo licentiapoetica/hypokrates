@@ -1,6 +1,3 @@
-import { invoke, isTauri } from '@tauri-apps/api/core';
-import { platform } from '@tauri-apps/plugin-os';
-
 import { electronBridge } from './electron';
 
 export function isDesktopAuthClient(): boolean {
@@ -28,55 +25,17 @@ export async function closeAuthLoopback(): Promise<void> {
 
 export interface ExternalAuthWindow {
   window?: Window;
-  navigate: (url: string, callbackUri?: string) => Promise<boolean>;
+  navigate: (url: string) => Promise<void>;
   close: () => void | Promise<void>;
 }
 
-export function openExternalAuthWindow(
-  name: string,
-  { sheet = false }: { sheet?: boolean } = {}
-): ExternalAuthWindow | null {
+export function openExternalAuthWindow(name: string): ExternalAuthWindow | null {
   if (electronBridge()) {
     return {
-      navigate: (url) => openSystemAuthUrl(url).then(() => false),
+      navigate: openSystemAuthUrl,
       close: () => {},
     };
   }
-  if (isTauri()) {
-    let closed = false;
-    let closing: Promise<void> | undefined;
-    let opening: Promise<boolean> = Promise.resolve(false);
-    let closeBrowser: (() => Promise<void>) | undefined;
-    return {
-      navigate: (url, callbackUri) => {
-        opening = (async () => {
-          if (closed) return false;
-          closeBrowser = () => invoke('close_in_app_auth_window', { id: name });
-          const opened = await invoke<boolean | null>('open_in_app_auth_url', {
-            id: name,
-            url,
-            callbackUri,
-            sheet,
-          });
-          return opened === true;
-        })();
-        return opening;
-      },
-      close: () => {
-        if (closed) return closing;
-        closed = true;
-        // Wait for Tauri presentation.
-        closing = opening
-          .catch(() => {})
-          .then(() => closeBrowser?.())
-          .catch((error: unknown) => {
-            console.warn('[sable auth] browser close failed', error);
-          });
-        return closing;
-      },
-    };
-  }
-
   const popup = window.open('about:blank', name, 'popup,width=520,height=720');
   if (!popup) return null;
 
@@ -84,8 +43,7 @@ export function openExternalAuthWindow(
     window: popup,
     navigate: (url) => {
       popup.location.replace(url);
-
-      return Promise.resolve(false);
+      return Promise.resolve();
     },
     close: () => {
       popup.close();
@@ -102,18 +60,4 @@ export async function openExternalAuthUrl(url: string): Promise<void> {
     await browser.close();
     throw error;
   }
-}
-
-export async function startInAppAuthSession(
-  authUrl: string,
-  callbackUri: string
-): Promise<string | null> {
-  if (!isTauri()) return null;
-  if (platform() !== 'ios') return null;
-
-  return invoke<string>('plugin:auth-session|start', {
-    authUrl,
-    callbackUrlScheme: new URL(callbackUri).protocol.slice(0, -1),
-    ephemeral: false,
-  });
 }

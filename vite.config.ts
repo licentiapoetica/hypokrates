@@ -1,4 +1,3 @@
-import { sentrySvelteKit } from '@sentry/sveltekit/vite';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
@@ -11,10 +10,6 @@ import { emojiDataPlugin } from './scripts/build/emoji-data-plugin.mjs';
 import { writeCspHeaders } from './scripts/build/csp.mjs';
 
 const wasmOutput = process.env.SABLE_WASM_OUTPUT ?? 'src/generated/wasm';
-const serverMode = Boolean(process.env.VITE_SABLE_SERVER_URL);
-const nativeMobile =
-  process.env.NODE_ENV === 'production' &&
-  ['android', 'ios'].includes(process.env.TAURI_ENV_PLATFORM ?? '');
 const staticAdapter = adapter({ assets: 'dist', pages: 'dist', fallback: '404.html' });
 
 export default defineConfig({
@@ -22,23 +17,13 @@ export default defineConfig({
     __SABLE_STABLE__: JSON.stringify(process.env.SABLE_BUILD_FLAVOR === 'stable'),
   },
   build: {
-    target: process.env.TAURI_ENV_PLATFORM === 'ios' ? 'safari15.4' : undefined,
-    cssTarget: process.env.TAURI_ENV_PLATFORM === 'ios' ? 'safari15.4' : undefined,
-    sourcemap:
-      process.env.SABLE_FOSS === '1'
-        ? false
-        : process.env.VITE_SENTRY_ENVIRONMENT === 'production'
-          ? 'hidden'
-          : true,
+    sourcemap: false,
   },
   optimizeDeps: {
     exclude: ['phosphor-svelte'],
   },
   resolve: {
     alias: {
-      '#src/transport/create': resolve(
-        nativeMobile ? 'src/transport/create.native.ts' : 'src/transport/create.ts'
-      ),
       '#src/generated/wasm': resolve(wasmOutput),
     },
   },
@@ -53,7 +38,6 @@ export default defineConfig({
     },
   },
   server: {
-    // Keep the frontend endpoint aligned with src-tauri/tauri.conf.json.
     port: 3000,
     strictPort: true,
     watch: {
@@ -69,17 +53,9 @@ export default defineConfig({
   },
   plugins: [
     emojiDataPlugin(),
-    sentrySvelteKit({
-      // The plugin detects the adapter from `svelte.config.js`, which this
-      // project does not have, and does not know `adapter-static` either.
-      adapter: 'other',
-      autoUploadSourceMaps: false,
-      release: { name: process.env.VITE_APP_VERSION },
-    }),
     svelteDevtools(),
     sveltekit({
-      csp: serverMode ? { mode: 'hash' } : undefined,
-      // Defaults to the build time, which breaks reproducible APKs.
+      // Defaults to the build time, which breaks reproducible builds.
       version: { name: process.env.VITE_APP_VERSION },
       preprocess: vitePreprocess(),
       compilerOptions: {
@@ -107,10 +83,10 @@ export default defineConfig({
         ...staticAdapter,
         async adapt(builder) {
           await staticAdapter.adapt(builder);
-          const config = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8')) as {
-            app: { security: { csp: Record<string, string> } };
-          };
-          await writeCspHeaders('dist', config.app.security.csp);
+          await writeCspHeaders(
+            'dist',
+            JSON.parse(readFileSync('csp.json', 'utf8')) as Record<string, string>
+          );
         },
       },
     }),

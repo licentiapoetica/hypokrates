@@ -1,7 +1,7 @@
 <script lang="ts">
   import { i18n } from '#lib/i18n.js';
   import { externalLinkRequest } from '#lib/platform/external-link-request.svelte.js';
-  import { openAppLink, openWebLink } from '#lib/platform/external-links.js';
+  import { openAppLink } from '#lib/platform/external-links.js';
   import { isWebProtocol } from '#lib/platform/link-schemes.js';
   import { trustDomain } from '#lib/platform/trusted-domains.js';
   import { preferences, setPreference } from '#lib/settings/preferences.svelte.js';
@@ -23,7 +23,11 @@
     if (href === null) return;
     if (remember)
       setPreference('trustedLinkDomains', trustDomain(preferences.trustedLinkDomains, host));
-    void (isWeb ? openWebLink(href) : openAppLink(href)).catch((error: unknown) => {
+    if (isWeb) {
+      window.open(href, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    void openAppLink(href).catch((error: unknown) => {
       console.warn('[sable links] app link unavailable', href, error);
     });
   }

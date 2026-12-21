@@ -1,10 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, expect, test, vi } from 'vitest';
-import { isTauri } from '@tauri-apps/api/core';
 import { blockEdgeNavigation } from './edge-navigation';
-
-vi.mock('@tauri-apps/api/core', () => ({ isTauri: vi.fn() }));
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15';
 
@@ -22,7 +19,6 @@ function touchAt(target: Element, pageX: number): Event {
 }
 
 function browserOn(userAgent: string): void {
-  vi.mocked(isTauri).mockReturnValue(false);
   vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
   vi.spyOn(navigator, 'maxTouchPoints', 'get').mockReturnValue(5);
 }
@@ -52,7 +48,7 @@ test('a control at the edge still takes its tap', async () => {
   stop();
 });
 
-test('the native app and other browsers are left alone', async () => {
+test('other browsers are left alone', async () => {
   const text = document.createElement('p');
   document.body.append(text);
 
@@ -61,11 +57,4 @@ test('the native app and other browsers are left alone', async () => {
   await Promise.resolve();
   expect(touchAt(text, 5).defaultPrevented).toBe(false);
   android();
-
-  browserOn(IPHONE);
-  vi.mocked(isTauri).mockReturnValue(true);
-  const native = blockEdgeNavigation();
-  await Promise.resolve();
-  expect(touchAt(text, 5).defaultPrevented).toBe(false);
-  native();
 });

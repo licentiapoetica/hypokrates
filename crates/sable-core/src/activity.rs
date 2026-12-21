@@ -40,7 +40,6 @@ pub(crate) struct Activity {
     background_expired: watch::Sender<bool>,
     /// Held for reading by short store reads, so closing the stores waits for them to finish.
     stores: RwLock<()>,
-    pub(crate) push_sync: crate::push_sync::PushSyncHold,
 }
 
 impl Activity {
@@ -60,7 +59,6 @@ impl Activity {
             stores_open: watch::Sender::new(true),
             background_expired: watch::Sender::new(false),
             stores: RwLock::new(()),
-            push_sync: crate::push_sync::PushSyncHold::default(),
         }
     }
 
@@ -510,27 +508,26 @@ impl Core {
             None => false,
         };
         let present = active || in_call;
-        let should_sync = present || self.activity.push_sync.held();
         #[cfg(not(target_family = "wasm"))]
         if self.activity.closes_stores()
-            && should_sync
+            && present
             && self.activity.sync_suspended()
             && !self.reopen_stores(supervised).await
         {
             self.retry_reopening_stores(active, revision);
             return;
         }
-        self.activity.suspend_sync(supervised, !should_sync);
+        self.activity.suspend_sync(supervised, !present);
         let Some(signed_in) = signed_in else {
             // A login or registration still in progress holds open stores of its own.
             #[cfg(not(target_family = "wasm"))]
-            if !should_sync && self.activity.closes_stores() {
+            if !present && self.activity.closes_stores() {
                 self.close_stores(supervised).await;
             }
             return;
         };
         let sync_service = signed_in.sync_service();
-        if should_sync {
+        if present {
             if present {
                 signed_in
                     .set_sync_presence(signed_in.cached_sync_presence().await)

@@ -1,11 +1,5 @@
 import type { NotificationView, PreviewEmote } from '#src/generated/protocol';
 
-import {
-  alertsNatively,
-  nativeNotificationPermission,
-  type NotificationGrant,
-  requestNativeNotificationPermission,
-} from '#lib/platform/native-notifications.js';
 import { appName } from '#lib/deployment/brand.js';
 import { streamerMode } from '#lib/privacy/streamer-mode.svelte.js';
 import { presentsInApp } from '#lib/platform/notifications.js';
@@ -39,18 +33,16 @@ export async function requestPermission(): Promise<NotificationPermission> {
   return Notification.requestPermission();
 }
 
-export async function permissionGranted(): Promise<boolean> {
-  if (presentsInApp()) return permission() === 'granted';
-  return (await nativeNotificationPermission()) === 'granted';
+export function permissionGranted(): boolean {
+  return permission() === 'granted';
 }
 
-export async function permissionState(): Promise<NotificationGrant | 'unsupported'> {
-  if (presentsInApp()) {
-    const current = permission();
-    return current === 'default' ? 'prompt' : current;
-  }
-  if (!alertsNatively()) return 'unsupported';
-  return nativeNotificationPermission();
+export type NotificationGrant = 'granted' | 'denied' | 'prompt';
+
+export function permissionState(): NotificationGrant | 'unsupported' {
+  if (!presentsInApp()) return 'unsupported';
+  const current = permission();
+  return current === 'default' ? 'prompt' : current;
 }
 
 const grantListeners = new Set<() => void>();
@@ -63,9 +55,7 @@ export function onPermissionGranted(listener: () => void): () => void {
 }
 
 export async function grantPermission(): Promise<boolean> {
-  const granted = presentsInApp()
-    ? (await requestPermission()) === 'granted'
-    : (await requestNativeNotificationPermission()) === 'granted';
+  const granted = (await requestPermission()) === 'granted';
   if (granted) for (const listener of grantListeners) listener();
   return granted;
 }

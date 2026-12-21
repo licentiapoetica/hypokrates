@@ -13,7 +13,7 @@ use matrix_sdk::ruma::events::room::member::{MembershipState, OriginalSyncRoomMe
 use matrix_sdk::ruma::events::room::redaction::SyncRoomRedactionEvent;
 use matrix_sdk::ruma::events::typing::SyncTypingEvent;
 use matrix_sdk::ruma::events::{
-    AnyGlobalAccountDataEvent, AnyRoomAccountDataEvent, AnyStrippedStateEvent, AnySyncTimelineEvent,
+    AnyGlobalAccountDataEvent, AnyStrippedStateEvent, AnySyncTimelineEvent,
 };
 use matrix_sdk::ruma::push::Action;
 use matrix_sdk::ruma::serde::Raw;
@@ -259,29 +259,11 @@ impl SignedIn {
                         let event_type = event.event_type().to_string();
                         crate::dehydrated_device::on_account_data(&client, &event).await;
                         core.remember_account_data_type(event_type.clone()).await;
-                        if crate::personas::is_persona_event(&event_type) {
-                            core.core().emit(CoreEvent::PersonasChanged);
-                        }
                         if event_type == crate::account_documents::THREAD_SIDEBAR_EVENT {
                             core.signal_thread_sidebar(ThreadSidebarSignal::Document);
                         }
                         core.core()
                             .emit(CoreEvent::AccountDataChanged { event_type });
-                    }
-                }
-            }
-        });
-
-        self.on_event({
-            let core = self.clone();
-            move |raw: Raw<AnyRoomAccountDataEvent>| {
-                let core = core.clone();
-                async move {
-                    if core.is_current()
-                        && raw.get_field::<String>("type").ok().flatten().as_deref()
-                            == Some(crate::personas::CATALOG_V3)
-                    {
-                        core.core().emit(CoreEvent::PersonasChanged);
                     }
                 }
             }

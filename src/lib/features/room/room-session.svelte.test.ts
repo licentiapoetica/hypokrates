@@ -1,10 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { SvelteMap } from 'svelte/reactivity';
-import type {
-  RoomOpenView,
-  RoomPermissionsView,
-  RoomStateEventView,
-} from '#src/generated/protocol';
+import type { RoomOpenView, RoomPermissionsView } from '#src/generated/protocol';
 import { RoomSession } from './room-session.svelte.js';
 import { FOUNDER_POWER_LEVEL } from './settings/power-level-tags';
 
@@ -42,7 +38,6 @@ function opened(eventId: string): RoomOpenView {
       notifications_room: 50,
     },
     power_level_tags: {},
-    widgets: [],
     pinned_event_ids: [eventId],
     predecessor: null,
   };
@@ -55,9 +50,6 @@ function fixture() {
     memberListThreshold: vi.fn((..._args: unknown[]): Promise<number | null> =>
       Promise.resolve(null)
     ),
-    events: vi.fn((..._args: unknown[]): Promise<RoomStateEventView[]> => Promise.resolve([])),
-    addWidget: vi.fn((..._args: unknown[]) => Promise.resolve('new')),
-    removeWidget: vi.fn((..._args: unknown[]) => Promise.resolve(null)),
   };
   const members = {
     powerLevels: vi.fn(() => Promise.resolve(opened('$new').power_levels)),
@@ -170,30 +162,6 @@ test('disposing a room discards its pending requests', async () => {
   expect(pins.set).not.toHaveBeenCalled();
 });
 
-test('widget removal cannot populate the next room with the previous room widgets', async () => {
-  const { roomState, session } = fixture();
-  const widgets = deferred<RoomStateEventView[]>();
-  roomState.events.mockReturnValueOnce(widgets.promise);
-  session.sync('!old', false, 0);
-  await settle();
-  const removal = session.details.removeWidget('widget');
-  await settle();
-  session.sync('!new', false, 0);
-  await settle();
-  widgets.resolve([
-    {
-      state_key: 'old',
-      content: { type: 'm.custom', url: 'https://example.org/widget' },
-    },
-  ]);
-  await removal;
-  expect(roomState.removeWidget).toHaveBeenCalledWith({
-    room_id: '!old',
-    widget_id: 'widget',
-  });
-  expect(session.widgets).toEqual([]);
-});
-
 test('a tombstoned room resolves its archive message without a replacement room', async () => {
   const { roomState, session } = fixture();
   roomState.event.mockResolvedValueOnce({ body: 'This room has been archived.' });
@@ -241,25 +209,4 @@ test('a member list revision keeps the current setting until the new one lands',
   next.resolve(100);
   await settle();
   expect(session.alwaysListedFrom).toBe(100);
-});
-
-test('adding a widget goes through the core and reloads the list', async () => {
-  const { roomState, session } = fixture();
-  roomState.events.mockResolvedValueOnce([
-    {
-      state_key: 'new',
-      content: { type: 'm.custom', url: 'https://example.org/widget' },
-    },
-  ]);
-  session.sync('!room', false, 0);
-  await settle();
-
-  await session.details.addWidget('Doom', 'https://example.org/widget');
-
-  expect(roomState.addWidget).toHaveBeenCalledWith({
-    room_id: '!room',
-    name: 'Doom',
-    url: 'https://example.org/widget',
-  });
-  expect(session.widgets).toHaveLength(1);
 });

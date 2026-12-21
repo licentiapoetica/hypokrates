@@ -11,8 +11,6 @@
     RecentUse,
   } from '#src/generated/protocol';
   import { useCoreClient } from '#lib/core/context.js';
-  import GifGrid from '#lib/gif/GifGrid.svelte';
-  import type { GifProviderSetting, GifResult, GifsConfig } from '#lib/gif/providers.js';
   import { i18n } from '#lib/i18n.js';
   import { shouldReduceMotion } from '#lib/ui/motion.js';
   import { isPackChange, loadPacks } from '#lib/emoji/load-packs.js';
@@ -56,10 +54,8 @@
     /** A reaction key cannot be a sticker. */
     stickers?: boolean;
     reactions?: boolean;
-    gifs?: { config: GifsConfig; serviceUrl: string; providerSetting: GifProviderSetting } | null;
     onPick: (image: PackImageView, usage: ImageUsageView, keepOpen: boolean) => void;
     onPickUnicode?: (emoji: string, keepOpen: boolean) => void;
-    onPickGif?: (gif: GifResult) => void;
   }
 
   let {
@@ -72,10 +68,8 @@
     unicodeOnly = false,
     stickers = true,
     reactions = false,
-    gifs = null,
     onPick,
     onPickUnicode,
-    onPickGif,
   }: Props = $props();
   const core = useCoreClient();
   const history = useRecentReactions(core);
@@ -172,8 +166,7 @@
     };
   });
 
-  let gifTab = $derived(tab === 'gif');
-  let cellSize = $derived(tab === 'sticker' ? 72 : tab === 'emoticon' ? 48 : 32);
+  let cellSize = $derived(tab === 'sticker' ? 72 : 48);
 
   let boardStyle = $derived.by(() => {
     const size = resizable ? readBoardSize() : null;
@@ -181,15 +174,13 @@
   });
 
   let sections = $derived.by(() => {
-    if (gifTab) return [];
-    const usage = tab as ImageUsageView;
     const needle = shortcodeSearchKey(query.trim());
     return packs
       .map((pack) => ({
         pack,
         images: pack.images.filter(
           (image) =>
-            image.usage.includes(usage) &&
+            image.usage.includes(tab) &&
             (needle === '' || shortcodeSearchKey(image.shortcode).includes(needle))
         ),
       }))
@@ -212,7 +203,7 @@
   let emojiTab = $derived(unicode && tab === 'emoticon');
 
   let recents = $derived(
-    searching || gifTab
+    searching
       ? { images: [], cells: [] }
       : emoteRecents({
           recent,
@@ -586,7 +577,7 @@
   }
 
   function searchKeydown(event: KeyboardEvent): void {
-    if (gifTab || isComposingKey(event)) return;
+    if (isComposingKey(event)) return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
       if (event.key === 'Enter') submitQuery(event);
       return;
@@ -703,7 +694,7 @@
     />
   {/if}
   <div class="board-head">
-    {#if stickers || gifs}
+    {#if stickers}
       <div class="tabs" role="group" aria-label={i18n.t('composer.emotesAndStickers')}>
         <button
           type="button"
@@ -715,38 +706,24 @@
         >
           {i18n.t('composer.emoticons')}
         </button>
-        {#if stickers}
-          <button
-            type="button"
-            class="choice"
-            aria-pressed={tab === 'sticker'}
-            onclick={() => {
-              tab = 'sticker';
-            }}
-          >
-            {i18n.t('composer.stickers')}
-          </button>
-        {/if}
-        {#if gifs}
-          <button
-            type="button"
-            class="choice"
-            aria-pressed={gifTab}
-            onclick={() => {
-              tab = 'gif';
-            }}
-          >
-            {i18n.t('composer.gifs')}
-          </button>
-        {/if}
+        <button
+          type="button"
+          class="choice"
+          aria-pressed={tab === 'sticker'}
+          onclick={() => {
+            tab = 'sticker';
+          }}
+        >
+          {i18n.t('composer.stickers')}
+        </button>
       </div>
     {/if}
     <TextInput
       class="board-search"
       type="search"
       bind:value={query}
-      placeholder={gifTab ? i18n.t('composer.searchGifs') : i18n.t('composer.searchPacks')}
-      aria-label={gifTab ? i18n.t('composer.searchGifs') : i18n.t('composer.searchPacks')}
+      placeholder={i18n.t('composer.searchPacks')}
+      aria-label={i18n.t('composer.searchPacks')}
       onkeydown={searchKeydown}
       onfocus={() => {
         searchFocused = true;
@@ -757,22 +734,12 @@
       {@attach focusSearch}
     />
     <span class="screen-reader-only" role="status">{enterTarget}</span>
-    {#if !gifTab && sections.length > 0}
+    {#if sections.length > 0}
       <p class="pack-visibility">{i18n.t('composer.packMediaVisibility')}</p>
     {/if}
   </div>
 
-  {#if gifs && gifTab}
-    <GifGrid
-      config={gifs.config}
-      serviceUrl={gifs.serviceUrl}
-      providerSetting={gifs.providerSetting}
-      {query}
-      onPick={(gif: GifResult) => {
-        onPickGif?.(gif);
-      }}
-    />
-  {:else if loading}
+  {#if loading}
     <div class="board-note"><Spinner label={i18n.t('a11y.loading')} /></div>
   {:else if failed}
     <div class="board-note">{i18n.t('composer.packsFailed')}</div>

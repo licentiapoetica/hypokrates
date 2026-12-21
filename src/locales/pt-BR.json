@@ -53,7 +53,6 @@
     "cancel": "Cancelar",
     "thisRoom": "Esta sala",
     "stateEventRejected": "O evento de estado foi rejeitado.",
-    "loadingMap": "Carregando mapa…",
     "markAsRead": "Marcar como lido",
     "readReceipts": "Confirmações de leitura",
     "remove": "Remover",
@@ -72,7 +71,6 @@
     "undo": "Desfazer",
     "verify": "Verificar",
     "voiceRoom": "Sala de voz",
-    "mapLoadFailed": "Não foi possível carregar o mapa.",
     "yesterday": "Ontem",
     "unsavedChangesNotice": "Você tem alterações não salvas.",
     "tryAgain": "Tente novamente",
@@ -187,8 +185,6 @@
     "createAliasPlaceholder": "geral",
     "createAliasInvalidColon": "Um endereço não pode conter \":\".",
     "inviteSendFailed": "O convite não foi enviado.",
-    "createKindForum": "Fórum",
-    "createKindCalendar": "Calendário",
     "createJoinRuleLabel": "Quem pode entrar",
     "createAccessPrivate": "Privado",
     "createAccessPrivateHint": "Apenas pessoas que você convidar podem entrar.",
@@ -259,30 +255,19 @@
       "headpat": {
         "usage": "/headpat [@usuário:servidor]"
       }
-    },
-    "gifSearchFailed": "Não foi possível procurar por GIFs."
+    }
   },
   "errors": {
     "coreUnresponsive": "{{appName}} não está respondendo."
   },
-  "personas": {
-    "pronouns": "Pronomes"
-  },
   "call": {
     "outputDevices": "Escolher alto-falante"
-  },
-  "calendar": {
-    "viewAgenda": "Agenda",
-    "emptyPast": "Sem eventos passados."
   },
   "shortcuts": {
     "nextRoom": "Próxima sala"
   },
   "emotes": {
     "packAttribution": "Atribuição"
-  },
-  "widgets": {
-    "capabilitySensitive": "Sensível, desligado por padrão"
   },
   "a11y": {
     "loading": "Carregando"

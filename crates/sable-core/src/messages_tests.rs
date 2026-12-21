@@ -367,50 +367,6 @@ fn forwarding_a_legacy_forward_keeps_its_origin_and_fills_the_content() {
 }
 
 #[test]
-fn reprofiling_a_gallery_replaces_its_profile_without_a_name_prefix() {
-    let gallery = json!({
-        "type": "m.room.message",
-        "content": { "msgtype": "dev.mscxxxx.gallery", "body": "trip", "itemtypes": [] },
-    });
-    let persona = crate::protocol::PerMessageProfileView {
-        id: Some("p".to_owned()),
-        display_name: Some("Kris".to_owned()),
-        avatar_url: None,
-        pronouns: Vec::new(),
-        color_on_light: None,
-        color_on_dark: None,
-        has_fallback: true,
-        biography: None,
-        banner_url: None,
-    };
-    let edit = super::reprofiled_edit(event_id!("$event"), &gallery, Some(&persona)).unwrap();
-
-    let new_content = &edit["m.new_content"];
-    assert_eq!(new_content["body"], "trip");
-    assert!(new_content.get("formatted_body").is_none());
-    assert_eq!(
-        new_content[crate::personas::PER_MESSAGE_PROFILE]["displayname"],
-        "Kris"
-    );
-    assert_eq!(
-        edit["m.relates_to"],
-        json!({ "rel_type": "m.replace", "event_id": "$event" })
-    );
-
-    let cleared = super::reprofiled_edit(
-        event_id!("$event"),
-        &json!({ "type": "m.room.message", "content": edit }),
-        None,
-    )
-    .unwrap();
-    assert!(
-        cleared["m.new_content"]
-            .get(crate::personas::PER_MESSAGE_PROFILE)
-            .is_none()
-    );
-}
-
-#[test]
 fn removing_previews_edits_the_latest_version_with_an_empty_list() {
     let original = json!({
         "type": "m.room.message",
@@ -803,7 +759,7 @@ async fn forwarded_links_never_reveal_the_rooms_we_are_in() {
 
         let (source, event) = (source.to_owned(), event_id!("$message").to_owned());
         session
-            .forward_message(&source, &event, &source, None, true)
+            .forward_message(&source, &event, &source, true)
             .await
             .unwrap();
 
@@ -970,7 +926,6 @@ async fn forwarding_uses_latest_valid_edit_even_when_relations_are_unordered() {
             &source.to_owned(),
             &event_id!("$original").to_owned(),
             &target.to_owned(),
-            None,
             true,
         )
         .await
@@ -1018,24 +973,18 @@ async fn forwarding_uses_the_forwarders_selected_profile() {
         .await;
     let core = core(&server, client).await;
     let session = core.signed_in().unwrap();
-    let persona =
-        serde_json::from_value(json!({ "display_name": "Bob", "has_fallback": true })).unwrap();
     session
         .forward_message(
             &source.to_owned(),
             &event_id!("$original").to_owned(),
             &target.to_owned(),
-            Some(&persona),
             true,
         )
         .await
         .unwrap();
 
     let content = sent_message(&server).await;
-    assert_eq!(
-        content["com.beeper.per_message_profile"],
-        json!({ "displayname": "Bob" })
-    );
+    assert!(content.get("com.beeper.per_message_profile").is_none());
     assert!(content.get("m.per_message_profile").is_none());
     assert_eq!(
         content["org.matrix.msc4553.forwarded"]["content"],
@@ -1095,7 +1044,6 @@ async fn forwarding_without_metadata_keeps_only_required_content() {
             &source.to_owned(),
             &event_id!("$original").to_owned(),
             &target.to_owned(),
-            None,
             false,
         )
         .await
@@ -1165,7 +1113,6 @@ async fn forwarding_from_a_public_room_names_the_room() {
             &source.to_owned(),
             &event_id!("$original").to_owned(),
             &target.to_owned(),
-            None,
             true,
         )
         .await
@@ -1223,7 +1170,6 @@ async fn an_edit_of_a_forward_is_ignored_when_forwarding_it() {
             &source.to_owned(),
             &event_id!("$forward").to_owned(),
             &target.to_owned(),
-            None,
             false,
         )
         .await
@@ -1678,7 +1624,6 @@ async fn forwarding_media_from_a_private_room_keeps_the_attachment() {
             &source.to_owned(),
             &event_id!("$video").to_owned(),
             &target.to_owned(),
-            None,
             true,
         )
         .await
@@ -1802,7 +1747,6 @@ async fn forwarding_encrypted_media_to_an_unencrypted_room_sends_a_plain_copy() 
             &source.to_owned(),
             &event_id!("$image").to_owned(),
             &target.to_owned(),
-            None,
             true,
         )
         .await

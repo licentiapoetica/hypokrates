@@ -11,7 +11,7 @@ import SmileyIcon from 'phosphor-svelte/lib/SmileyIcon';
 import type { ImageUsageView } from '#src/generated/protocol';
 import type { EmojiGroupId } from '#lib/emoji/emoji.js';
 
-export type BoardTab = ImageUsageView | 'gif';
+export type BoardTab = ImageUsageView;
 
 export const emojiGroupIcons: Record<EmojiGroupId, Component> = {
   people: SmileyIcon,

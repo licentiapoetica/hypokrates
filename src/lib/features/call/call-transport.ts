@@ -40,8 +40,6 @@ export type CallTransportState = {
   cameraEnabled: boolean;
   screenShareEnabled: boolean;
   error?: string;
-  /** A native transport's failure code, such as `permission_denied` or `media_failed`. */
-  errorCode?: string;
   disconnectReason?: string;
   unreachableBackends?: string[];
 };
@@ -60,50 +58,9 @@ export type CallTransportConnectOptions = {
 export type CallBackendGrant = CallBackendView;
 export type CallTransportRoom = { backendId: string; room: import('livekit-client').Room };
 
-export type CallAudioRoute = {
-  id: string;
-  name: string;
-  type: string;
-  current: boolean;
-};
-
-export type CallVideoClip = { x: number; y: number; width: number; height: number };
-
-export type CallVideoRect = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  devicePixelRatio: number;
-  clip?: CallVideoClip;
-};
-
-export type CallVideoOverlay = {
-  place: (rect: CallVideoRect) => Promise<void>;
-  clear: () => Promise<void>;
-};
-
-export type CallRemoteVideoOverlay = {
-  place: (rect: CallVideoRect & { identity: string; trackId: string }) => Promise<void>;
-  clear: (trackId: string) => Promise<void>;
-};
-
 export type CallTransportCapabilities = {
-  camera?: { switch: () => Promise<void> };
-  localVideo?: CallVideoOverlay;
-  remoteVideo?: CallRemoteVideoOverlay;
-  audioRoutes?: {
-    list: () => Promise<CallAudioRoute[]>;
-    select: (routeId: string) => Promise<void>;
-  };
-  audioInputs?: {
-    list: () => Promise<CallAudioRoute[]>;
-    select: (inputId: string) => Promise<void>;
-  };
-  pictureInPicture?: { setEnabled: (enabled: boolean) => Promise<void> };
   screenShare?: {
     setEnabled: (enabled: boolean, audio?: ScreenAudioChoice) => Promise<void>;
-    deviceAudio?: boolean;
   };
 };
 
@@ -152,12 +109,5 @@ export class TransportDisconnectError extends Error {
   constructor(readonly reason: string) {
     super(`transport-disconnected: ${reason}`);
     this.name = 'TransportDisconnectError';
-  }
-}
-
-export class NativeCallFailure extends Error {
-  constructor(readonly code: string) {
-    super(`native-call-failed: ${code}`);
-    this.name = 'NativeCallFailure';
   }
 }

@@ -1,16 +1,8 @@
-import { invoke } from '@tauri-apps/api/core';
 import { on } from 'svelte/events';
 import { createSubscriber } from 'svelte/reactivity';
 
 import { electronBridge } from './electron.js';
-import { isIos } from './os.js';
 import type { NativeTimeFormat } from './time-format-types.js';
-
-declare global {
-  interface Window {
-    __sableAndroidTimeFormat?: { is24HourFormat(): boolean; firstDayOfWeek(): number };
-  }
-}
 
 interface SystemTimeFormat {
   hour12: boolean;
@@ -56,12 +48,7 @@ export function resolveTimeFormat(native: NativeTimeFormat | null): SystemTimeFo
 }
 
 async function nativeTimeFormat(): Promise<NativeTimeFormat | null> {
-  const android = window.__sableAndroidTimeFormat;
-  if (android) return { hour12: !android.is24HourFormat(), firstDay: android.firstDayOfWeek() };
-  const electron = electronBridge();
-  if (electron) return electron.systemTimeFormat();
-  if (isIos()) return invoke<NativeTimeFormat>('system_time_format');
-  return null;
+  return (await electronBridge()?.systemTimeFormat()) ?? null;
 }
 
 let format = $state<SystemTimeFormat>(intlTimeFormat());

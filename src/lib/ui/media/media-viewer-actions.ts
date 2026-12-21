@@ -1,11 +1,5 @@
-import {
-  saveImageToPhotos,
-  saveVideoToPhotos,
-  shareFile,
-  type SaveOutcome,
-} from '#lib/platform/files.js';
+import { shareFile } from '#lib/platform/files.js';
 import { ClipboardFocusLost, copyImage } from '#lib/platform/clipboard.js';
-import { isAndroid, isNativeMobile } from '#lib/platform/os.js';
 import { downloadUrl } from '#lib/ui/download.js';
 import { toasts } from '#lib/ui/toasts.svelte.js';
 
@@ -22,8 +16,6 @@ interface MediaActionMessages {
   copied: string;
   copyFailed: string;
   copyInterrupted: string;
-  saved: string;
-  saveFailed: string;
 }
 
 export class MediaViewerActions {
@@ -32,26 +24,12 @@ export class MediaViewerActions {
     private readonly messages: () => MediaActionMessages
   ) {}
 
-  get savesToPhotos(): boolean {
-    const { item } = this.target();
-    return (
-      isNativeMobile() &&
-      !isAndroid() &&
-      (item?.kind === 'image' || item?.kind === 'sticker' || item?.kind === 'video')
-    );
-  }
-
-  async save(): Promise<void> {
-    if (this.savesToPhotos) await this.saveToPhotos();
-    else await this.download();
-  }
-
-  async share(anchor: HTMLElement, nativeShare: boolean): Promise<void> {
+  async share(nativeShare: boolean): Promise<void> {
     const { url, item, fileName } = this.target();
     if (!url || !item) return;
     const name = fileName || 'image';
     if (nativeShare) {
-      await shareFile(url, name, item.mime ?? undefined, anchor.getBoundingClientRect());
+      await shareFile(url, name);
       return;
     }
     try {
@@ -93,16 +71,6 @@ export class MediaViewerActions {
     await downloadUrl(url, fileName || 'image');
   }
 
-  async saveToPhotos(): Promise<void> {
-    const { url, item, fileName } = this.target();
-    if (!url || !item) return;
-    this.#reportSave(
-      item.kind === 'video'
-        ? await saveVideoToPhotos(url, fileName || 'video', item.mime ?? undefined)
-        : await saveImageToPhotos(url, fileName || 'image', item.mime ?? undefined)
-    );
-  }
-
   async #pngBlob(blob: Blob): Promise<Blob> {
     if (blob.type === 'image/png') return blob;
     const bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' });
@@ -117,10 +85,5 @@ export class MediaViewerActions {
         else reject(new Error('encode failed'));
       }, 'image/png');
     });
-  }
-
-  #reportSave(outcome: SaveOutcome): void {
-    if (outcome === 'saved') toasts.info(this.messages().saved);
-    if (outcome === 'failed') toasts.error(this.messages().saveFailed);
   }
 }

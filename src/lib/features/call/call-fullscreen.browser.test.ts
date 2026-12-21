@@ -9,15 +9,14 @@ vi.mock('#lib/platform/overlay-back.svelte.js', async (importOriginal) => ({
 }));
 
 import type { CallSession } from './call-session.svelte.js';
-import { idleTransportState, type CallVideoRect } from './call-transport';
+import { idleTransportState } from './call-transport';
 import CallViewHarness from './CallViewHarness.test.svelte';
 
 afterEach(() => vi.restoreAllMocks());
 
-test('both fullscreen controls resize native video', async () => {
+test('both fullscreen controls fill the screen', async () => {
   await page.viewport(390, 844);
   const request = vi.spyOn(HTMLElement.prototype, 'requestFullscreen');
-  const place = vi.fn((_rect: CallVideoRect) => Promise.resolve());
   const session = {
     lifecycle: 'active',
     mediaReady: true,
@@ -33,8 +32,6 @@ test('both fullscreen controls resize native video', async () => {
     reactions: new Map(),
     customReactions: { list: [], load: async () => {} },
     ownReactionActive: false,
-    canSwitchCamera: false,
-    remoteVideo: { place, clear: vi.fn(() => Promise.resolve()) },
     rooms: [],
     members: [],
     transport: {
@@ -78,15 +75,6 @@ test('both fullscreen controls resize native video', async () => {
           width,
           height,
         });
-      await expect
-        .poll(() => {
-          const rect = slot.getBoundingClientRect();
-          const last = place.mock.calls.at(-1)?.[0];
-          return (
-            last && Math.abs(last.width - rect.width) < 1 && Math.abs(last.height - rect.height) < 1
-          );
-        })
-        .toBe(true);
       expect(slot.clientWidth).toBeGreaterThan(0);
       expect(slot.clientHeight).toBeGreaterThan(0);
       expect(document.fullscreenElement).toBeNull();

@@ -43,9 +43,6 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  vi.doUnmock('#lib/platform/os.js');
-  vi.doUnmock('#lib/platform/calls.js');
-  vi.doUnmock('#lib/platform/native-notifications.js');
   vi.doUnmock('./custom-chime-store');
   globalThis.AudioContext = nativeAudioContext;
   globalThis.fetch = nativeFetch;
@@ -84,82 +81,6 @@ test('loads the sound again after a failed fetch', async () => {
 
   expect(fetch).toHaveBeenCalledTimes(2);
   expect(start).toHaveBeenCalledOnce();
-});
-
-test('plays through the native notification stream on Android', async () => {
-  const playNativeChime = vi.fn<(volume: number) => Promise<void>>().mockResolvedValue(undefined);
-  vi.resetModules();
-  vi.doMock('#lib/platform/os.js', () => ({ isAndroid: () => true, isNativeMobile: () => true }));
-  vi.doMock('#lib/platform/native-notifications.js', () => ({ playNativeChime }));
-  const { preferences } = await import('#lib/settings/preferences.svelte.js');
-  preferences.soundsNotificationVolume = 0.5;
-  ({ playNotificationSound } = await import('./sound'));
-
-  await playNotificationSound('notification');
-
-  expect(playNativeChime).toHaveBeenCalledWith(0.5);
-  expect(fetch).not.toHaveBeenCalled();
-});
-
-test('plays the system chime on iOS', async () => {
-  const playIosChime = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-  let inCall = false;
-  vi.resetModules();
-  vi.doMock('#lib/platform/os.js', () => ({
-    isAndroid: () => false,
-    isIos: () => true,
-    isNativeMobile: () => true,
-  }));
-  vi.doMock('#lib/platform/calls.js', () => ({ nativeCallOwnsAudio: () => inCall }));
-  vi.doMock('#lib/platform/native-notifications.js', () => ({ playIosChime }));
-  const { preferences } = await import('#lib/settings/preferences.svelte.js');
-  ({ playNotificationSound } = await import('./sound'));
-
-  await playNotificationSound('notification');
-  inCall = true;
-  await playNotificationSound('notification');
-  inCall = false;
-  preferences.soundsNotificationVolume = 0;
-  await playNotificationSound('notification');
-
-  expect(playIosChime).toHaveBeenCalledOnce();
-  expect(fetch).not.toHaveBeenCalled();
-});
-
-test('stays silent while a native iOS call owns the audio session', async () => {
-  vi.resetModules();
-  vi.doMock('#lib/platform/calls.js', () => ({ nativeCallOwnsAudio: () => true }));
-  const created = vi.fn();
-  globalThis.AudioContext = class extends MockAudioContext {
-    constructor() {
-      super();
-      created();
-    }
-  } as unknown as typeof AudioContext;
-  const sound = await import('./sound');
-
-  (await sound.playSound('mic_on')).stop();
-  await sound.playNotificationSound('notification');
-
-  expect(created).not.toHaveBeenCalled();
-  expect(start).not.toHaveBeenCalled();
-});
-
-test('releasing the audio closes the shared context', async () => {
-  const contexts: MockAudioContext[] = [];
-  globalThis.AudioContext = class extends MockAudioContext {
-    constructor() {
-      super();
-      contexts.push(this);
-    }
-  } as unknown as typeof AudioContext;
-  const { playSound, releaseNotificationAudio } = await import('./sound');
-  await playSound('call_join');
-
-  releaseNotificationAudio();
-
-  expect(contexts).toHaveLength(1);
-  expect(contexts[0]?.close).toHaveBeenCalledOnce();
 });
 
 test('plays nothing when the message sound is none', async () => {

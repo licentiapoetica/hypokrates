@@ -3,7 +3,6 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { browserCsp } from '../scripts/build/csp.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -52,9 +51,7 @@ if (process.platform === 'linux') {
   if (existsSync(prebuild)) copyFileSync(prebuild, join(out, `venmic-${process.arch}.node`));
 }
 
-const { csp } = JSON.parse(readFileSync(join(root, 'src-tauri/tauri.conf.json'), 'utf8')).app
-  .security;
-const policy = browserCsp(csp);
+const policy = JSON.parse(readFileSync(join(root, 'csp.json'), 'utf8'));
 
 await build({
   entryPoints: {
@@ -77,11 +74,6 @@ await build({
     ),
     'process.env.VITE_UPDATE_FEED': JSON.stringify(process.env.VITE_UPDATE_FEED ?? ''),
     __SABLE_APP_VERSION__: JSON.stringify(appVersion),
-    __SABLE_SENTRY__: JSON.stringify({
-      dsn: process.env.VITE_SENTRY_DSN,
-      environment: process.env.VITE_SENTRY_ENVIRONMENT,
-      release: process.env.VITE_APP_VERSION,
-    }),
   },
   sourcemap: true,
 });

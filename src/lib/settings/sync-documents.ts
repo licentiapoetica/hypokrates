@@ -1,12 +1,5 @@
 import { adoptDraftDocuments, draftDocuments } from '#lib/composer/composer-drafts.svelte.js';
 import {
-  adoptFavorites,
-  adoptRecentGifs,
-  favoriteGifs,
-  parseFavorites,
-  recentGifs,
-} from '#lib/gif/favorites.svelte.js';
-import {
   adoptRoomIconOverrides,
   parseRoomIconOverrides,
   roomIconOverrides,
@@ -98,8 +91,6 @@ export function workspaceDocument(
         v: DOCUMENT_VERSION,
         // For older builds. Left out until loaded, so the account's copy is carried over.
         ...(stickers.loaded && { recentStickers: stickers.current.map(({ key }) => key) }),
-        favoriteGifs: favoriteGifs(),
-        recentGifs: recentGifs(),
         roomIcons: roomIconOverrides(),
         openFolders: [...sidebar.openFolders],
         ungroupedFavourites: ungroupedFavourites(),
@@ -115,8 +106,6 @@ export function workspaceDocument(
       if (body === null) {
         return (
           stickers.current.length === 0 &&
-          favoriteGifs().length === 0 &&
-          recentGifs().length === 0 &&
           Object.keys(roomIconOverrides()).length === 0 &&
           sidebar.openFolders.size === 0 &&
           ungroupedFavourites().length === 0 &&
@@ -130,8 +119,6 @@ export function workspaceDocument(
       // a missing field comes from a build that does not write it, so the local value stays
       const has = (field: string): boolean => field in body;
       if (has('recentStickers')) stickers.follow(parseShortcodes(body.recentStickers));
-      if (has('favoriteGifs')) adoptFavorites(parseFavorites(body.favoriteGifs));
-      if (has('recentGifs')) adoptRecentGifs(parseFavorites(body.recentGifs));
       if (has('roomIcons')) adoptRoomIconOverrides(parseRoomIconOverrides(body.roomIcons));
       if (has('openFolders')) sidebar.adoptOpenFolders(stringList(body.openFolders));
       if (has('ungroupedFavourites')) {

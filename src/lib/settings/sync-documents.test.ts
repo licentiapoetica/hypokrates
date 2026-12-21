@@ -8,12 +8,6 @@ import {
   readDraft,
   writeDraft,
 } from '#lib/composer/composer-drafts.svelte.js';
-import {
-  adoptFavorites,
-  adoptRecentGifs,
-  favoriteGifs,
-  recentGifs,
-} from '#lib/gif/favorites.svelte.js';
 import { adoptRoomIconOverrides, roomIconOverrides } from '#lib/rooms/room-appearance.svelte.js';
 import { adoptBridgedSpaces, bridgedSpaces } from '#lib/rooms/bridged-spaces.svelte.js';
 import {
@@ -30,17 +24,6 @@ import { draftsDocumentFor, settingsDocument, workspaceDocument } from './sync-d
 
 const draftsDocument = draftsDocumentFor('');
 
-const gif = {
-  id: 'abc',
-  title: 'a cat',
-  mediaUrl: 'https://media.tenor.com/abc/cat.gif',
-  previewUrl: 'https://media.tenor.com/abc/tiny.gif',
-  width: 320,
-  height: 240,
-  size: 1000,
-  mimetype: 'image/gif',
-};
-
 const stickers = {
   current: [] as RecentUse[],
   loaded: true,
@@ -51,8 +34,6 @@ function reset(): void {
   stickers.current = [];
   stickers.loaded = true;
   stickers.follow.mockClear();
-  adoptFavorites([]);
-  adoptRecentGifs([]);
   adoptRoomIconOverrides([]);
   adoptQuietRooms([]);
   adoptShownRooms([]);
@@ -70,8 +51,6 @@ describe('the workspace document', () => {
     const document = workspaceDocument(sidebar, stickers);
 
     stickers.current = [{ key: 'party', uses: 4, total: 4 }];
-    adoptFavorites([gif]);
-    adoptRecentGifs([gif]);
     adoptRoomIconOverrides([['!room:example.org', 'never']]);
     adoptQuietRooms(['!space:example.org']);
     adoptShownRooms(['!shown:example.org']);
@@ -85,25 +64,11 @@ describe('the workspace document', () => {
 
     expect(content).not.toHaveProperty('recentEmotes');
     expect(stickers.follow).toHaveBeenCalledWith(['party']);
-    expect(favoriteGifs()).toEqual([gif]);
-    expect(recentGifs()).toEqual([gif]);
     expect(roomIconOverrides()).toEqual({ '!room:example.org': 'never' });
     expect(quietRooms()).toEqual(['!space:example.org']);
     expect(shownRooms()).toEqual(['!shown:example.org']);
     expect(bridgedSpaces()).toEqual(['!bridged:example.org']);
     expect([...sidebar.openFolders]).toEqual(['folder-1']);
-  });
-
-  it('drops a favourite pointing off a provider CDN', () => {
-    const document = workspaceDocument(new SpaceSidebar(), stickers);
-
-    expect(
-      document.adopt({
-        v: 1,
-        favoriteGifs: [{ ...gif, mediaUrl: 'https://evil.example/cat.gif' }, gif],
-      })
-    ).toBe(true);
-    expect(favoriteGifs()).toEqual([gif]);
   });
 
   it('keeps what it holds for a field an older build left out', () => {
@@ -143,7 +108,7 @@ describe('the workspace document', () => {
     expect(document.adopt(null)).toBe(false);
 
     stickers.current = [];
-    adoptRecentGifs([gif]);
+    adoptQuietRooms(['!space:example.org']);
     expect(document.adopt(null)).toBe(false);
   });
 });

@@ -65,14 +65,12 @@ macro_rules! domains {
 domains! {
     account,
     auth,
-    calendar,
     calls,
     encryption,
     members,
     messages,
     notifications,
     packs,
-    personas,
     push,
     room_state,
     rooms,
@@ -82,7 +80,6 @@ domains! {
     spaces,
     tasks,
     timeline,
-    widgets,
 }
 
 /// Raw JSON relayed as is; `unknown` in TypeScript.

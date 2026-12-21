@@ -179,7 +179,6 @@ test('batchCapabilities filters eligible items by permissions, ownership, and bo
   expect(caps.copyable.map((i) => i.event_id)).toEqual(['$own', '$other']);
   expect(caps.forwardable.map((i) => i.event_id)).toEqual(['$own', '$other', '$img']);
   expect(caps.allBookmarked).toBe(false);
-  expect(caps.reproxyable.map((i) => i.event_id)).toEqual(['$own']);
   expect(caps.reportable.map((i) => i.event_id)).toEqual(['$other', '$img']);
   expect(caps.deletable.map((i) => i.event_id)).toEqual(['$own']);
 });

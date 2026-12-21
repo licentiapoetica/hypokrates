@@ -1,36 +1,15 @@
-import { invoke, isTauri } from '@tauri-apps/api/core';
-import { listen } from '@tauri-apps/api/event';
-
 import { electronBridge } from './electron';
 
 export function deliversDeepLinks(): boolean {
-  return isTauri() || electronBridge() !== undefined;
+  return electronBridge() !== undefined;
 }
 
-export async function subscribeDeepLinks(onUrls: (urls: string[]) => void): Promise<() => void> {
-  const electron = electronBridge();
-  if (electron) return electron.onDeepLinks(onUrls);
-  if (!isTauri()) return () => {};
-
-  try {
-    return await listen<string[]>('deep-link://new-url', (event) => {
-      onUrls(event.payload);
-    });
-  } catch {
-    return () => {};
-  }
+export function subscribeDeepLinks(onUrls: (urls: string[]) => void): Promise<() => void> {
+  return Promise.resolve(electronBridge()?.onDeepLinks(onUrls) ?? (() => {}));
 }
 
 async function launchDeepLinks(): Promise<string[]> {
-  const electron = electronBridge();
-  if (electron) return electron.takeDeepLinks();
-  if (!isTauri()) return [];
-
-  try {
-    return (await invoke<string[] | null>('plugin:deep-link|get_current')) ?? [];
-  } catch {
-    return [];
-  }
+  return (await electronBridge()?.takeDeepLinks()) ?? [];
 }
 
 let launchLinks: Promise<string[]> | undefined;

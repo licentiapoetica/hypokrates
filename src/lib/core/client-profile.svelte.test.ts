@@ -8,9 +8,6 @@ import type { Transport } from '#src/transport';
 
 import { createCoreClient } from './client.svelte.js';
 
-vi.mock('#lib/observability/session-telemetry.js', () => ({ reportSessionFailure: vi.fn() }));
-vi.mock('@sentry/sveltekit', () => ({}));
-
 function fakeTransport() {
   const listeners = new Set<(event: CoreEvent) => void>();
   const call = vi.fn((method: string): Promise<unknown> =>

@@ -8,7 +8,7 @@ import { deviceDisplayName, oauthClientName, registrationEnabled } from './polic
 
 const build = vi.hoisted(() => ({ nightly: false }));
 vi.mock('#lib/platform/build-channel.js', () => ({ isNightlyBuild: () => build.nightly }));
-vi.mock('#lib/platform/diagnostics.js', () => ({ deviceLabel: () => Promise.resolve('Android') }));
+vi.mock('#lib/platform/diagnostics.js', () => ({ devicePlatformLabel: () => 'Android' }));
 
 afterEach(() => {
   build.nightly = false;
@@ -23,19 +23,19 @@ const acme = parseRuntimeConfig({
   auth: { disableRegistration: true },
 });
 
-test('an unbranded deployment is Hypokrates and links nowhere', async () => {
+test('an unbranded deployment is Hypokrates and links nowhere', () => {
   expect(appName(sable)).toBe('Hypokrates');
   expect(pageTitle('Settings', sable)).toBe('Settings - Hypokrates');
   expect(pageTitle('', sable)).toBe('Hypokrates');
-  await expect(deviceDisplayName(sable)).resolves.toBe('Hypokrates on Android');
+  expect(deviceDisplayName(sable)).toBe('Hypokrates on Android');
   expect(privacyUrl(sable)).toBeNull();
   expect(registrationEnabled(sable)).toBe(true);
 });
 
-test('a branded deployment names itself everywhere', async () => {
+test('a branded deployment names itself everywhere', () => {
   expect(pageTitle('Settings', acme)).toBe('Settings - Acme');
   expect(pageTitle('Acme', acme)).toBe('Acme');
-  await expect(deviceDisplayName(acme)).resolves.toBe('Acme on Android');
+  expect(deviceDisplayName(acme)).toBe('Acme on Android');
   expect(oauthClientName(acme)).toBe('Acme');
   expect(privacyUrl(acme)).toBe('https://acme.example/privacy');
   expect(registrationEnabled(acme)).toBe(false);
@@ -62,8 +62,8 @@ test('a problem is reported in the support room, else at the bug report link, el
   });
 });
 
-test('a nightly build says so in the device name', async () => {
+test('a nightly build says so in the device name', () => {
   build.nightly = true;
-  await expect(deviceDisplayName(sable)).resolves.toBe('Hypokrates (Nightly) on Android');
+  expect(deviceDisplayName(sable)).toBe('Hypokrates (Nightly) on Android');
   expect(oauthClientName(sable)).toBe('Hypokrates (Nightly)');
 });

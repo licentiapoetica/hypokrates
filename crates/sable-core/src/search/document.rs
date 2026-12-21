@@ -500,21 +500,6 @@ pub(super) fn extensible_text_document(raw: &serde_json::Value) -> Option<Docume
     plain_document(raw, body)
 }
 
-/// A calendar event, with the uid that its later updates share.
-pub(super) fn calendar_document(raw: &serde_json::Value) -> Option<(Document, String)> {
-    let item = sable_model::calendar::read_entry(
-        raw.get("event_id")?.as_str()?,
-        raw.get("sender")?.as_str()?,
-        raw.get("content")?,
-    )?;
-    let body = [item.title, item.description, item.location]
-        .into_iter()
-        .filter(|line| !line.is_empty())
-        .collect::<Vec<_>>()
-        .join("\n");
-    Some((plain_document(raw, body)?, item.uid))
-}
-
 fn plain_document(raw: &serde_json::Value, body: String) -> Option<Document> {
     Some(Document {
         event_id: raw
@@ -826,22 +811,6 @@ mod tests {
             super::extensible_text_document(&raw).unwrap().body,
             "hello extensible"
         );
-    }
-
-    #[test]
-    fn a_calendar_events_title_description_and_place_are_searchable() {
-        let raw = json!({
-            "type": "chat.commet.calendar_events", "event_id": "$c", "sender": "@a:localhost",
-            "origin_server_ts": 9,
-            "content": {
-                "uid": "u1", "start": "2030-01-01T10:00", "title": "Sprint review",
-                "description": "Demo day", "locations": { "l": { "name": "Room 4" } }
-            }
-        });
-        let (document, uid) = super::calendar_document(&raw).unwrap();
-        assert_eq!(uid, "u1");
-        assert!(document.body.contains("Sprint review"));
-        assert!(document.body.contains("Demo day"));
     }
 
     fn message(content: &serde_json::Value) -> super::Document {

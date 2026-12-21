@@ -3,7 +3,6 @@ use matrix_sdk::ruma::{
     OwnedDeviceId, OwnedEventId, OwnedMxcUri, OwnedRoomAliasId, OwnedRoomId, OwnedServerName,
     OwnedUserId,
 };
-pub use sable_model::calendar::{CalendarRsvpView, RsvpStatusView};
 pub use sable_model::emote_picker::{
     ImageSourcePackView, ImageUsageView, PackImageInfoView, PackImageView,
 };
@@ -38,8 +37,6 @@ pub struct Outgoing {
     pub mentions: Vec<OwnedUserId>,
     #[serde(default)]
     pub mentions_room: bool,
-    #[serde(default)]
-    pub persona: Option<PerMessageProfileView>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -420,29 +417,8 @@ pub enum CoreEvent {
         event_type: String,
     },
 
-    PersonasChanged,
-
     SpaceSidebarChanged {
         items: Vec<SidebarItemView>,
-    },
-
-    /// A calendar entry, an answer or a redaction arrived in a calendar room.
-    RoomWidgetsChanged {
-        #[cfg_attr(feature = "typegen", specta(type = String))]
-        room_id: OwnedRoomId,
-    },
-    WidgetRoomEvent {
-        #[cfg_attr(feature = "typegen", specta(type = specta_typescript::Unknown))]
-        event: serde_json::Value,
-    },
-    WidgetToDevice {
-        #[cfg_attr(feature = "typegen", specta(type = specta_typescript::Unknown))]
-        event: serde_json::Value,
-        encrypted: bool,
-    },
-    CalendarChanged {
-        #[cfg_attr(feature = "typegen", specta(type = String))]
-        room_id: OwnedRoomId,
     },
 
     RoomCosmeticsChanged {
@@ -1233,8 +1209,6 @@ pub struct RoomSectionView {
     pub rooms: Vec<OwnedRoomId>,
     pub subspaces: Vec<SpaceTreeNodeView>,
     #[cfg_attr(feature = "typegen", specta(type = Vec<String>))]
-    pub calendars: Vec<OwnedRoomId>,
-    #[cfg_attr(feature = "typegen", specta(type = Vec<String>))]
     pub invites: Vec<OwnedRoomId>,
     pub unread: RoomUnreadView,
     #[cfg_attr(feature = "typegen", specta(type = Vec<String>))]
@@ -1941,7 +1915,6 @@ pub struct RoomOpenView {
     pub power_levels: RoomPowerLevelsView,
     #[cfg_attr(feature = "typegen", specta(type = std::collections::BTreeMap<String, PowerLevelTagView>))]
     pub power_level_tags: PowerLevelTagsView,
-    pub widgets: Vec<RoomStateEventView>,
     #[cfg_attr(feature = "typegen", specta(type = Vec<String>))]
     pub pinned_event_ids: Vec<OwnedEventId>,
     pub predecessor: Option<PredecessorRoomView>,
@@ -2114,79 +2087,6 @@ pub struct PerMessageProfileView {
     pub biography: Option<String>,
     /// A profile banner for this PMP (overrides extended profile)
     pub banner_url: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct PersonaView {
-    pub id: String,
-    pub display_name: String,
-    pub avatar_url: Option<String>,
-    #[serde(default)]
-    pub pronouns: Vec<PronounView>,
-    pub color_on_light: Option<String>,
-    pub color_on_dark: Option<String>,
-    #[serde(default)]
-    pub triggers: Vec<PersonaTriggerView>,
-    pub pluralkit: Option<PluralkitImportView>,
-    #[cfg_attr(feature = "typegen", specta(type = Option<specta_typescript::Number>))]
-    pub last_used: Option<u64>,
-    pub alternate_avatars: Option<Vec<PersonaAlternateAvatarView>>,
-    pub biography: Option<String>,
-    pub banner_url: Option<String>,
-    pub sort_flags: Option<PersonaSortFlagsView>,
-}
-
-/// Left as a struct so we can add more things, eg tags in the future.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct PersonaSortFlagsView {
-    pub hidden: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct PersonaAlternateAvatarView {
-    pub id: String,
-    pub avatar_url: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct PersonaTriggerView {
-    pub prefix: Option<String>,
-    pub suffix: Option<String>,
-    #[serde(default)]
-    pub keep_trigger: bool,
-    pub alternate_avatar_id: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct PluralkitImportView {
-    pub id: String,
-    pub uuid: Option<String>,
-    pub avatar_url: Option<String>,
-    pub description: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct PersonaSelectionView {
-    pub persona_id: String,
-    pub alternate_avatar_id: Option<String>,
-    #[cfg_attr(feature = "typegen", specta(type = Option<specta_typescript::Number>))]
-    pub valid_until: Option<u64>,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct PersonaCatalogView {
-    pub personas: Vec<PersonaView>,
-    pub account: Option<PersonaSelectionView>,
-    pub rooms: std::collections::BTreeMap<String, PersonaSelectionView>,
-    pub account_rooms: Vec<String>,
-    pub disabled_rooms: Vec<String>,
 }
 
 /// The SDK loads the body lazily, so it is absent for an event we have never
@@ -2709,13 +2609,6 @@ pub struct RelationsView {
     pub prev_batch: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct TermsPolicyView {
-    pub url: String,
-    pub name: String,
-}
-
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(feature = "typegen", derive(specta::Type))]
 pub struct OpenIdTokenView {
@@ -2988,13 +2881,6 @@ pub struct NotificationView {
     pub noisy: Option<bool>,
 }
 
-impl NotificationView {
-    #[must_use]
-    pub const fn wants_banner(&self) -> bool {
-        self.event_id.is_some() && (self.mention || self.is_direct)
-    }
-}
-
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(feature = "typegen", derive(specta::Type))]
 pub struct PushEventView {
@@ -3220,25 +3106,6 @@ pub struct InviteTriageView {
 pub struct StatusView {
     pub text: String,
     pub emoji: Option<String>,
-}
-
-/// One `JSCalendar` event from a `chat.commet.calendar_events` room event.
-#[derive(Debug, Clone, Serialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct CalendarEntryView {
-    pub event_id: String,
-    pub sender: String,
-    #[cfg_attr(feature = "typegen", specta(type = specta_typescript::Number))]
-    pub timestamp: u64,
-    #[cfg_attr(feature = "typegen", specta(type = specta_typescript::Unknown))]
-    pub event: serde_json::Value,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct CalendarView {
-    pub entries: Vec<CalendarEntryView>,
-    pub rsvps: Vec<CalendarRsvpView>,
 }
 
 /// Bridge hints from a video's `info`: the `fi.mau.*` flags mautrix sets on gifs.

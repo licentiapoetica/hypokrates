@@ -28,9 +28,6 @@
   import RoomComposerArea from './RoomComposerArea.svelte';
   import InlineEdit from './conversation/InlineEdit.svelte';
   import { Conversation } from './conversation/conversation.svelte.js';
-  import { donateSentMessage } from '#lib/features/share/donate-sent-message.js';
-  import { personaSpaces } from '#lib/features/composer/persona-spaces.js';
-  import { usePersonaStore } from '#lib/personas/personas.svelte.js';
   import { i18n } from '#lib/i18n.js';
   import { afterOverlayPops, holdOverlayBack } from '#lib/platform/overlay-back.svelte.js';
   import {
@@ -120,7 +117,6 @@
   const memberProfile = new MemberProfile(core);
   onDestroy(() => memberProfile.close());
   trackRoomEntry();
-  const personas = usePersonaStore();
   const roomList = useRoomList();
   const joinRequests = useJoinRequests(core, roomList);
   const presenceStore = usePresenceStore();
@@ -146,10 +142,8 @@
   let dmPresence = $derived(dmPeers.length === 1 ? presenceStore.get(dmPeers[0]) : null);
   const conversation = new Conversation({
     core,
-    personas,
     timeline,
     roomId: () => resolvedRoomId,
-    spaceIds: (id) => personaSpaces(roomList, id, page.params.spaceId).order,
     encrypted: () => resolvedRoom?.encrypted ?? null,
     publicRoom: () => resolvedRoom?.join_rule === 'public',
     canRedactOwn: () => roomSession.permissions?.can_redact_own ?? true,
@@ -157,7 +151,6 @@
       preferences.jumpToLatestOnSend
         ? (timelineList?.resumeLive() ?? resumeLive())
         : Promise.resolve(),
-    afterSend: (id) => donateSentMessage(core, roomList.byId(id)),
   });
   let settingsOpen = $state(false);
   let topicOpen = $state(false);
@@ -580,14 +573,6 @@
     if (userId) void discoverMeowlnirRooms(core, userId, roomList.rooms);
   });
 
-  let canManageWidgets = $derived(
-    canSendState(
-      roomSession.powerLevels,
-      roomSession.permissions?.own_power_level ?? 0,
-      'im.vector.modular.widgets'
-    )
-  );
-
   // The SDK loads a replied-to event lazily, so a reply preview stays blank
   // until it is asked for.
   $effect(() => {
@@ -653,26 +638,11 @@
     panels.toggleMembers(desktop);
   }
 
-  $effect(() => {
-    const activeRoomId = resolvedRoomId;
-    return core.subscribeEvents((event) => {
-      if (event.type === 'room_widgets_changed' && event.room_id === activeRoomId) {
-        roomSession.details.refreshWidgets().catch((error: unknown) => {
-          console.debug('[sable room] widgets unavailable', error);
-        });
-      }
-    });
-  });
-
   const unreadMentions = new RoomUnreadMentions(
     core,
     () => resolvedRoomId,
     () => resolvedRoom?.highlight
   );
-
-  function toggleWidgets(): void {
-    panels.toggleWidgets();
-  }
 
   function closeProfile(): void {
     memberProfile.close();
@@ -1016,8 +986,6 @@
       {voiceView}
       direct={resolvedRoom?.is_direct ?? false}
       {desktop}
-      widgetCount={roomSession.widgets.length}
-      {canManageWidgets}
       threadsUnread={threads.activity.size}
       threadsOnly={phone}
     />
@@ -1081,9 +1049,6 @@
           : undefined}
         onPins={phone ? () => (pinsOpen = true) : undefined}
         pinsUnread={roomPins.unread}
-        onWidgets={phone && (roomSession.widgets.length > 0 || canManageWidgets)
-          ? toggleWidgets
-          : undefined}
         onRules={rules.view ? () => (rules.open = true) : undefined}
         onReport={() => (reportOpen = true)}
         onLeave={() => (leaveOpen = true)}
@@ -1176,7 +1141,6 @@
     {threads}
     {memberLoader}
     {roomSession}
-    {canManageWidgets}
     onOpenThread={openThread}
     onJump={jumpToEvent}
     onMatrixLink={handleMatrixLink}
@@ -1258,10 +1222,6 @@
 </main>
 
 <style>
-  :global(.widgets-button) {
-    position: relative;
-  }
-
   .room-view {
     --ghost-hover: var(--surface-container-hover);
     --ghost-active: var(--surface-container-active);

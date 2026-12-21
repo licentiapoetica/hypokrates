@@ -1,17 +1,21 @@
 # Hypokrates
 
 A Matrix client, forked from Sable at `28ec33ccb` (2026-12-20). SvelteKit frontend, Rust core.
+The Android and iOS apps, the self-hosted server mode, Sentry, widgets and integrations, calendar
+and forum views, per-message profile sending, GIF search, social embeds, location sharing and maps
+were removed on purpose. Forum and calendar rooms open as normal rooms, and profiles that bridges put
+on incoming messages still show.
 The internal `sable` names (crates, `sable-app:`, `sable:*` messages, CSS hooks) were kept on purpose.
 
 ## Layout
 
 - `src/`: the frontend. Features are in `src/lib/features/`, shared UI in `src/lib/ui/`.
-- `src/transport/`: how the UI reaches the core: a WASM worker on the web, or Tauri, Electron or a server.
+- `src/transport/`: how the UI reaches the core: a WASM worker on the web, or the native core in Electron.
 - `crates/sable-core`: sync, encryption, timeline and everything else that touches the Matrix SDK.
 - `crates/sable-model`: pure logic with no I/O. The page also calls it synchronously, as WASM.
-- `electron/`: the desktop app. `src-tauri/` and `plugins/`: the Android and iOS apps.
+- `electron/`: the desktop app.
 - `vendor/`: bundled forks, including the Matrix Rust SDK. Sources and revisions are in `CREDITS.md`.
-- `docs/`: `TESTING.md`, `session-lifecycle.md`, `theming.md`, `ios-notifications.md` and more.
+- `docs/`: `TESTING.md`, `session-lifecycle.md`, `theming.md` and more.
 
 ## Commands
 
@@ -46,11 +50,11 @@ The internal `sable` names (crates, `sable-app:`, `sable:*` messages, CSS hooks)
 - **Don't rename `moe.sable.*` data keys**, such as `moe.sable.app.bio` or `moe.sable.next.settings`,
   or `gay.fomx.biography`. They are stored in accounts and shared with other clients, so renaming
   them loses users' data. The app's own ID is `io.github.licentiapoetica.hypokrates`.
-- **The app ID is in many places**: the Tauri and Electron configs, Kotlin packages, JNI function
-  names, OAuth redirects, link schemes and escaped regexes. Change them together.
+- **The app ID is in many places**: the Electron configs, packaging, OAuth redirects, link schemes
+  and escaped regexes. Change them together.
 - **No default may contact upstream's servers.** Optional services stay off until configured.
 - **Pronouns stay.** Supporter features, animal identity, and pride and flag icons were removed
-  on purpose. Don't bring them back when porting upstream code.
+  on purpose. Don't bring them or the removed features above back when porting upstream code.
 - Rust warnings are errors and Clippy pedantic is on. `#[allow]` is denied; use `#[expect]` with a reason.
 - UI text goes in `src/locales/en.json`, not in components.
 - Don't change lockfile versions as a side effect. Files in `vendor/` can match `.gitignore`,
@@ -60,12 +64,11 @@ The internal `sable` names (crates, `sable-app:`, `sable:*` messages, CSS hooks)
 
 ## Optional services
 
-| Feature                               | Setting                                                                        |
-| ------------------------------------- | ------------------------------------------------------------------------------ |
-| Push, GIFs, link previews, map search | `static/config.json`: `pushNotificationDetails`, `gifs`, `embeds`, `geocoding` |
-| Desktop updates                       | `VITE_UPDATE_FEED` at build time, no trailing slash                            |
-| Theme browser                         | `VITE_THEME_CATALOG` at build time, with a trailing slash                      |
-| Error reports (Sentry)                | `VITE_SENTRY_DSN` at build time                                                |
+| Feature             | Setting                                                   |
+| ------------------- | --------------------------------------------------------- |
+| Push, link previews | `static/config.json`: `pushNotificationDetails`, `embeds` |
+| Desktop updates     | `VITE_UPDATE_FEED` at build time, no trailing slash       |
+| Theme browser       | `VITE_THEME_CATALOG` at build time, with a trailing slash |
 
 ## Known test failures
 

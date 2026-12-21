@@ -783,34 +783,6 @@ async fn test_an_extensible_text_message_is_indexed_from_the_ingest_path() {
 }
 
 #[async_test]
-async fn test_a_newer_calendar_version_replaces_the_older_document_and_a_redaction_removes_it() {
-    let fixture = Fixture::new().await;
-    let calendar = |id: &str, ts: u64, title: &str| {
-        json!({
-            "type": "chat.commet.calendar_events", "event_id": id, "sender": KRIS,
-            "origin_server_ts": ts,
-            "content": { "uid": "u1", "start": "2030-01-01T10:00", "title": title }
-        })
-    };
-    fixture
-        .crawled(vec![calendar("$v1", 1_000, "Sprint review")])
-        .await;
-    assert_eq!(fixture.found("sprint"), ["$v1"]);
-
-    fixture.crawled(vec![calendar("$v2", 2_000, "Retro")]).await;
-    assert_eq!(fixture.found("retro"), ["$v2"]);
-    fixture.assert_none("sprint");
-
-    fixture
-        .crawled(vec![calendar("$v0", 500, "Planning")])
-        .await;
-    fixture.assert_none("planning");
-
-    fixture.crawled(vec![redaction("$r", "$v2", 3_000)]).await;
-    fixture.assert_none("retro");
-}
-
-#[async_test]
 async fn test_a_stable_poll_edit_replaces_the_question_and_answers() {
     let fixture = Fixture::new().await;
     let content = |question: &str, answer: &str| {

@@ -95,7 +95,7 @@ describe('CoreError', () => {
     [{ code: 'failed', log_id: 'e3', report }],
     [{ code: 'denied', report }],
     [{ code: 'denied' }],
-  ] as const)('keeps a failed command off the levels Sentry captures', (detail) => {
+  ] as const)('keeps a failed command off the error levels', (detail) => {
     const output = captureConsole();
 
     commandFailed(detail, 'members.kick');

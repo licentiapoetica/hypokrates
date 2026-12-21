@@ -56,7 +56,6 @@ export interface ElectronBridge {
   onWindowMaximized(callback: (maximized: boolean) => void): () => void;
   onWindowHiddenToTray(callback: () => void): () => void;
   applySettings(settings: ElectronSettings): void;
-  setTelemetryConsent(enabled: boolean): void;
   takeDeepLinks(): Promise<string[]>;
   openAuthInSystemBrowser(url: string): Promise<void>;
   startAuthLoopback(): Promise<string>;

@@ -1,6 +1,3 @@
-import { invoke, isTauri } from '@tauri-apps/api/core';
-import { platform } from '@tauri-apps/plugin-os';
-
 import { isElectron } from './electron.js';
 
 export interface DiagnosticsSystemInfo {
@@ -10,20 +7,11 @@ export interface DiagnosticsSystemInfo {
   userAgent: string;
 }
 
-export async function collectSystemInfo(): Promise<DiagnosticsSystemInfo> {
-  if (!isTauri()) {
-    return { appVersion: '', platform: 'web', osVersion: '', userAgent: navigator.userAgent };
-  }
-
-  const [{ type, version }, { getVersion }] = await Promise.all([
-    import('@tauri-apps/plugin-os'),
-    import('@tauri-apps/api/app'),
-  ]);
-
+export function collectSystemInfo(): DiagnosticsSystemInfo {
   return {
-    appVersion: await getVersion().catch(() => ''),
-    platform: type(),
-    osVersion: version(),
+    appVersion: import.meta.env.VITE_APP_VERSION ?? '',
+    platform: isElectron() ? 'desktop' : 'web',
+    osVersion: '',
     userAgent: navigator.userAgent,
   };
 }
@@ -85,10 +73,6 @@ export function webPlatformLabel(userAgent: string, architecture: string | undef
 }
 
 export async function describePlatform(): Promise<string> {
-  if (isTauri()) {
-    const { arch, platform, version } = await import('@tauri-apps/plugin-os');
-    return `${platform()} ${version()} (${arch()})`;
-  }
   return webPlatformLabel(navigator.userAgent, await webArchitecture());
 }
 
@@ -100,41 +84,11 @@ export function issueEnvironment(platform: string, homeserver = ''): string {
   return lines.join('\n');
 }
 
-const ISSUE_PLATFORMS: Record<string, string> = {
-  linux: 'Linux',
-  windows: 'Windows',
-  macos: 'macOS',
-  ios: 'iOS',
-  android: 'Android',
-};
-
-export function issuePlatformOption(nativePlatform: string | undefined): string {
-  return nativePlatform === undefined ? 'Web' : (ISSUE_PLATFORMS[nativePlatform] ?? '');
-}
-
 export function devicePlatformLabel(): string {
-  if (isTauri()) {
-    const native = platform();
-    return ISSUE_PLATFORMS[native] ?? native;
-  }
   if (isElectron()) return webOsName(navigator.userAgent) ?? 'Desktop';
   return webDeviceLabel(navigator.userAgent);
 }
 
-async function deviceModel(): Promise<string | null> {
-  if (!isTauri() || (platform() !== 'android' && platform() !== 'ios')) return null;
-  return invoke<string | null>('device_model').catch(() => null);
-}
-
-export async function deviceLabel(): Promise<string> {
-  const label = devicePlatformLabel();
-  const model = await deviceModel();
-  return model ? `${model} (${label})` : label;
-}
-
-export async function issuePlatform(): Promise<string> {
-  if (isElectron()) return devicePlatformLabel();
-  if (!isTauri()) return issuePlatformOption(undefined);
-  const { platform } = await import('@tauri-apps/plugin-os');
-  return issuePlatformOption(platform());
+export function issuePlatform(): string {
+  return isElectron() ? devicePlatformLabel() : 'Web';
 }

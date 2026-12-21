@@ -11,7 +11,6 @@ import {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  delete document.documentElement.dataset.tauriOs;
   document.documentElement.style.removeProperty('--keyboard-height');
 });
 
@@ -46,14 +45,6 @@ test.each([-30, 30])('vertical touch scrolling dismisses the keyboard (%i)', asy
   expect(document.activeElement).not.toBe(field);
   expect(field.value).toBe('Unsent draft');
   expect(event.defaultPrevented).toBe(false);
-});
-
-test('scrolling on Android keeps the keyboard up', async () => {
-  document.documentElement.dataset.tauriOs = 'android';
-  const { field, touch } = await scrollKeyboardHarness();
-  touch('touchstart');
-  touch('touchmove', 2, 30);
-  expect(document.activeElement).toBe(field);
 });
 
 test('taps, small movements, and horizontal swipes preserve composer focus', async () => {
@@ -119,33 +110,11 @@ test('blocked touch scrolling preserves composer focus', async () => {
   expect(field).toBe(document.activeElement);
 });
 
-test('Android viewport changes preserve the native keyboard inset', async () => {
-  vi.useFakeTimers();
-  const viewport = Object.assign(new EventTarget(), { height: 800, offsetTop: 0 });
-  vi.stubGlobal('visualViewport', viewport);
-  vi.stubGlobal('innerHeight', 800);
-  document.documentElement.dataset.tauriOs = 'android';
-  document.documentElement.style.setProperty('--keyboard-height', '300px');
-  const stop = trackKeyboardInset();
-  try {
-    expect(document.documentElement.style.getPropertyValue('--keyboard-height')).toBe('300px');
-    viewport.height = 780;
-    viewport.dispatchEvent(new Event('resize'));
-    viewport.dispatchEvent(new Event('scroll'));
-    await vi.runAllTimersAsync();
-    expect(document.documentElement.style.getPropertyValue('--keyboard-height')).toBe('300px');
-  } finally {
-    stop();
-  }
-  expect(document.documentElement.style.getPropertyValue('--keyboard-height')).toBe('300px');
-});
-
 test('iOS viewport changes update the keyboard inset for fixed surfaces', async () => {
   vi.useFakeTimers();
   const viewport = Object.assign(new EventTarget(), { height: 500, offsetTop: 0 });
   vi.stubGlobal('visualViewport', viewport);
   vi.stubGlobal('innerHeight', 800);
-  document.documentElement.dataset.tauriOs = 'ios';
   const stop = trackKeyboardInset();
   try {
     expect(document.documentElement.style.getPropertyValue('--keyboard-height')).toBe('300px');
@@ -164,10 +133,10 @@ test('iOS viewport changes update the keyboard inset for fixed surfaces', async 
 
 test('a focus change keeps measuring while the keyboard opens without a resize', async () => {
   vi.useFakeTimers();
+  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('iPhone');
   const viewport = Object.assign(new EventTarget(), { height: 800, offsetTop: 0 });
   vi.stubGlobal('visualViewport', viewport);
   vi.stubGlobal('innerHeight', 800);
-  document.documentElement.dataset.tauriOs = 'ios';
   const stop = trackKeyboardInset();
   try {
     window.dispatchEvent(new FocusEvent('focusin'));
@@ -177,6 +146,7 @@ test('a focus change keeps measuring while the keyboard opens without a resize',
     expect(document.documentElement.style.getPropertyValue('--keyboard-height')).toBe('300px');
   } finally {
     stop();
+    vi.restoreAllMocks();
   }
 });
 
@@ -256,14 +226,6 @@ test.each([
     vi.restoreAllMocks();
   }
 );
-
-test('the Android app cannot tell whether its keyboard is shown', () => {
-  document.documentElement.dataset.tauriOs = 'android';
-  vi.stubGlobal('visualViewport', Object.assign(new EventTarget(), { height: 800, offsetTop: 0 }));
-  vi.stubGlobal('innerHeight', 800);
-  expect(softwareKeyboardShown()).toBeNull();
-  delete document.documentElement.dataset.tauriOs;
-});
 
 test('a document offset the shell cannot scroll back is zeroed', () => {
   const scrollTo = vi.fn();
@@ -361,17 +323,6 @@ test('mouse presses and taps on editable fields move focus as usual', async () =
 test('taps without a focused field outside the timeline are left alone', async () => {
   const { node, field, tap } = await tapKeyboardHarness();
   field.blur();
-  expect(tap(node).defaultPrevented).toBe(false);
-});
-
-test('on Android a tap blurs the composer once its keyboard was dismissed', async () => {
-  document.documentElement.dataset.tauriOs = 'android';
-  vi.stubGlobal('innerWidth', 400);
-  vi.stubGlobal('innerHeight', 800);
-  const { node, tap } = await tapKeyboardHarness();
-  vi.stubGlobal('innerHeight', 450);
-  expect(tap(node).defaultPrevented).toBe(true);
-  vi.stubGlobal('innerHeight', 800);
   expect(tap(node).defaultPrevented).toBe(false);
 });
 

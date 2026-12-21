@@ -3,9 +3,6 @@ import type {
   BotCommand,
   BotCommandDescription,
   BotCommandMatch,
-  CalendarEntryView,
-  CalendarItem,
-  CalendarRsvpView,
   ComposerContent,
   ComposerPill,
   ChildOrder,
@@ -13,7 +10,6 @@ import type {
   DropInstruction,
   LayoutRef,
   InvocationResult,
-  EventDraft,
   EventPreview,
   EmoteRecents,
   EmoteRecentsInput,
@@ -41,7 +37,6 @@ import type {
   SearchPerson,
   SearchRoom,
   RoomJoinRuleView,
-  RsvpTally,
   SidebarItemView,
   PronounView,
   SearchOperator,
@@ -117,15 +112,6 @@ export function emoteRecents(input: EmoteRecentsInput): EmoteRecents {
 
 export function visibleName(name: string): string | null {
   return wasm.visibleName(name) ?? null;
-}
-
-export function proxyBody(
-  prefix: string | null,
-  suffix: string | null,
-  keepTrigger: boolean,
-  body: string
-): string | null {
-  return wasm.proxyBody(prefix ?? undefined, suffix ?? undefined, keepTrigger, body) ?? null;
 }
 
 export function searchOperators(): SearchOperator[] {
@@ -280,37 +266,6 @@ export function parseZonedDatetime(value: string): ZonedInstant | null {
 
 export function unixSecondsOf(datetime: string): string | null {
   return wasm.unixSecondsOf(datetime) ?? null;
-}
-
-export function readCalendarEntries(entries: readonly CalendarEntryView[]): CalendarItem[] {
-  return JSON.parse(wasm.readCalendarEntries(JSON.stringify(entries))) as CalendarItem[];
-}
-
-export function calendarWallTimes(item: CalendarItem, before: string): string[] {
-  return JSON.parse(wasm.calendarWallTimes(JSON.stringify(item), before)) as string[];
-}
-
-export function tallyRsvps(
-  rsvps: readonly CalendarRsvpView[],
-  uid: string,
-  recurrenceId: string | null,
-  userId: string | null
-): RsvpTally {
-  return JSON.parse(
-    wasm.tallyRsvps(JSON.stringify(rsvps), uid, recurrenceId ?? undefined, userId ?? undefined)
-  ) as RsvpTally;
-}
-
-export function buildCalendarEvent(
-  draft: EventDraft,
-  base: Record<string, unknown> | null,
-  uid: string,
-  now: number,
-  timeZone: string
-): Record<string, unknown> {
-  return JSON.parse(
-    wasm.buildCalendarEvent(JSON.stringify(draft), JSON.stringify(base), uid, now, timeZone)
-  ) as Record<string, unknown>;
 }
 
 export function lobbyAction(

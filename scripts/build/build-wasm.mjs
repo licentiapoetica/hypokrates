@@ -1,13 +1,11 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { execFile, spawn } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
 import { lock } from 'proper-lockfile';
 import { cargoPackageVersion, cargoRustFlags } from '../lib/cargo.mjs';
 import { sha256 } from '../lib/download.mjs';
-import { wasmDebugIds } from '../../src/worker/wasm-debug.ts';
 
 const { release } = parseArgs({ options: { release: { type: 'boolean' } } }).values;
 const profile = release ? 'wasm-release' : 'wasm-dev';
@@ -102,39 +100,11 @@ async function bindgen(input, name, { optimize, features = [] }) {
   if (release) {
     const optimized = `${output}/${name}_bg.optimized.wasm`;
 
-    await run('wasm-opt', [...optimize, '-g', wasm, '--output', optimized]);
+    // Without `-g`, wasm-opt drops the function names.
+    await run('wasm-opt', [...optimize, ...(keepNames ? ['-g'] : []), wasm, '--output', optimized]);
     rmSync(wasm);
     renameSync(optimized, wasm);
-
-    const debug = `${output}/debug/${name}_bg.debug.wasm`;
-    mkdirSync(`${output}/debug`, { recursive: true });
-    // wasm-split defaults to a random ID.
-    const buildId = sha256(readFileSync(wasm))
-      .slice(0, 32)
-      .replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5');
-    await run(process.execPath, [
-      fileURLToPath(new URL('./bin.cjs', import.meta.resolve('sentry'))),
-      'wasm-split',
-      wasm,
-      '-d',
-      debug,
-      '--build-id',
-      buildId,
-      '--strip',
-      ...(keepNames ? [] : ['--strip-names']),
-    ]);
   }
-
-  const generated = readFileSync(wasm);
-  const module = await WebAssembly.compile(generated);
-  writeFileSync(
-    `${output}/${name}_build_id.js`,
-    `export default ${JSON.stringify(wasmDebugIds(module))};\n`
-  );
-  writeFileSync(
-    `${output}/${name}_build_id.d.ts`,
-    'declare const image: { code_id: string; debug_id: string } | undefined;\nexport default image;\n'
-  );
 
   // Validate instructions independently of the module's target_features section.
   const validationInput = `${output}/${name}_bg.validation.wasm`;
@@ -145,7 +115,7 @@ async function bindgen(input, name, { optimize, features = [] }) {
     rmSync(validationInput, { force: true });
   }
 
-  return generated;
+  return readFileSync(wasm);
 }
 
 const unlockOutput = await lock(output, {

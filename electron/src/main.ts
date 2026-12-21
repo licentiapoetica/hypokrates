@@ -68,10 +68,8 @@ import { readThemeFile } from './theme-files';
 import * as screenAudio from './screen-audio';
 import { available as screenAudioAvailable } from './audiofox';
 import { screenShareStreams } from './screen-share';
-import { initSentry, setTelemetryConsent } from './sentry';
 import { inputModeBlinkSettings, readSettings, sanitize } from './settings';
 import { captureCorePanic, ignoreBrokenPipes } from './stdio';
-import { importTauriConfig } from './tauri-import';
 import { relaunchOptions } from './relaunch';
 import { closeAction, DesktopTray, hideToTray } from './tray';
 import { waitForTrayHost } from './tray-host';
@@ -123,21 +121,6 @@ function xdgDataHome(): string {
 
 const dataDir = join(isFreedesktop ? xdgDataHome() : app.getPath('appData'), IDENTIFIER);
 app.setPath('userData', join(app.getPath('appData'), `${IDENTIFIER}.electron`));
-if (!process.mas) {
-  importTauriConfig(
-    [
-      join(
-        process.env.XDG_CONFIG_HOME && isAbsolute(process.env.XDG_CONFIG_HOME)
-          ? process.env.XDG_CONFIG_HOME
-          : join(homedir(), '.config'),
-        IDENTIFIER
-      ),
-      join(app.getPath('appData'), IDENTIFIER),
-    ],
-    app.getPath('userData')
-  );
-}
-initSentry(app.getPath('userData'));
 const settingsPath = join(app.getPath('userData'), 'settings.json');
 let settings = readSettings(settingsPath);
 const windowStatePath = join(app.getPath('userData'), 'window-state.json');
@@ -313,7 +296,7 @@ function trayIconPath(): string {
   const extension = process.platform === 'win32' ? 'ico' : 'png';
   return app.isPackaged
     ? join(resourcesDir, `sable-tray.${extension}`)
-    : join(app.getAppPath(), `../src-tauri/icons/icon.${extension}`);
+    : join(app.getAppPath(), `icons/icon.${extension}`);
 }
 
 const desktopTray = new DesktopTray(trayIconPath(), () => mainWindow);
@@ -493,11 +476,6 @@ ipcMain.on('sable-apply-settings', (event, value: unknown) => {
   for (const contents of webContents.getAllWebContents()) {
     contents.setWebRTCIPHandlingPolicy(next.webRtcIpPolicy);
   }
-});
-
-ipcMain.on('sable-telemetry-consent', (event, enabled: unknown) => {
-  if (!isAppFrame(event.senderFrame) || typeof enabled !== 'boolean') return;
-  setTelemetryConsent(enabled);
 });
 
 ipcMain.handle('sable-badge', (event, count: unknown, overlay: unknown) => {

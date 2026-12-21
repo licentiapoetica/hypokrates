@@ -228,7 +228,6 @@ async fn account_clients_decrypt_messages_from_all_devices() {
     let client = build_account_client(
         matrix_sdk::Client::builder().homeserver_url("https://example.org"),
         store.path().to_str().unwrap(),
-        super::ClientRole::Notification,
         true,
     )
     .await
@@ -238,32 +237,6 @@ async fn account_clients_decrypt_messages_from_all_devices() {
         client.decryption_settings().sender_device_trust_requirement,
         TrustRequirement::Untrusted
     ));
-}
-
-#[cfg(not(target_family = "wasm"))]
-#[tokio::test]
-async fn only_account_clients_open_the_shared_caches() {
-    let store = tempfile::tempdir().unwrap();
-    let store_id = store.path().to_str().unwrap();
-    crate::store_encryption::account_key(store_id)
-        .await
-        .unwrap();
-    let build = |role| {
-        build_account_client(
-            matrix_sdk::Client::builder().homeserver_url("https://example.org"),
-            store_id,
-            role,
-            true,
-        )
-    };
-
-    let notification = build(super::ClientRole::Notification).await.unwrap();
-    assert!(notification.event_cache().is_none());
-    assert!(!store.path().join("cache").exists());
-    drop(notification);
-    let account = build(super::ClientRole::Account).await.unwrap();
-    assert!(account.event_cache().is_some());
-    assert!(store.path().join("cache").exists());
 }
 
 #[tokio::test]

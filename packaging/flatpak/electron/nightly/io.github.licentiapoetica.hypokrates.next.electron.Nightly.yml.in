@@ -81,14 +81,14 @@ modules:
       - type: file
         path: io.github.licentiapoetica.hypokrates.next.electron.Nightly.metainfo.xml
       - type: file
-        path: ../../../../src-tauri/icons/32x32.png
+        path: ../../../../electron/icons/32x32.png
         dest-filename: 32x32.png
       - type: file
-        path: ../../../../src-tauri/icons/64x64.png
+        path: ../../../../electron/icons/64x64.png
         dest-filename: 64x64.png
       - type: file
-        path: ../../../../src-tauri/icons/128x128.png
+        path: ../../../../electron/icons/128x128.png
         dest-filename: 128x128.png
       - type: file
-        path: ../../../../src-tauri/icons/128x128@2x.png
+        path: ../../../../electron/icons/128x128@2x.png
         dest-filename: 256x256.png

@@ -94,7 +94,6 @@ function fixture() {
         timeline: { eventSource: vi.fn(() => source.promise) },
       },
     } as unknown as CoreClient,
-    personaStore: { load: vi.fn(async () => {}) },
     pinnedEvents: { has: vi.fn(() => false), toggle: vi.fn(async () => {}) },
     bookmarks: { has: vi.fn(() => false), toggle: vi.fn(async () => {}) },
     dialogs: { open: vi.fn() },
@@ -119,7 +118,6 @@ test('editing an unsent message uses its transaction id and does not offer serve
   expect(executor.actions.onPin).toBeUndefined();
   expect(executor.actions.onBookmark).toBeUndefined();
   expect(executor.actions.onViewSource).toBeUndefined();
-  expect(executor.actions.onReproxy).toBeUndefined();
 });
 
 test('redaction and edit actions respect ownership and room permissions', () => {

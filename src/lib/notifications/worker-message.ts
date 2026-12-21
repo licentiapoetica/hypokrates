@@ -6,7 +6,6 @@ export type WorkerMessage =
       roomId: string;
       eventId: string;
       userId: string;
-      serverUserId: string | null;
     }
   | { type: 'sable:push-resubscribe' }
   | { type: 'sable:webpush-ack'; appId: string; ackToken: string }
@@ -20,8 +19,7 @@ export type WorkerMessage =
       outcome: 'answer' | 'decline';
     }
   | { type: 'sable:open-room'; roomId: string; userId: string | null; eventId: string | null }
-  | { type: 'sable:server-user' }
-  | { type: 'sable:share'; serverUserId: string | null; text: string; files: File[] };
+  | { type: 'sable:share'; text: string; files: File[] };
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null);
 
@@ -34,10 +32,9 @@ export function parseWorkerMessage(data: unknown): WorkerMessage | null {
   switch (data.type) {
     case 'sable:push-event':
       return roomId !== null && eventId !== null && userId !== null
-        ? { type: data.type, roomId, eventId, userId, serverUserId: text(data.serverUserId) }
+        ? { type: data.type, roomId, eventId, userId }
         : null;
     case 'sable:push-resubscribe':
-    case 'sable:server-user':
       return { type: data.type };
     case 'sable:webpush-ack': {
       const appId = text(data.appId);
@@ -59,7 +56,6 @@ export function parseWorkerMessage(data: unknown): WorkerMessage | null {
     case 'sable:share':
       return {
         type: data.type,
-        serverUserId: text(data.serverUserId),
         text: text(data.text) ?? '',
         files: Array.isArray(data.files)
           ? data.files.filter((file): file is File => file instanceof File)

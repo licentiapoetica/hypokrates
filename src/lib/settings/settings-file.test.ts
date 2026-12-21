@@ -96,14 +96,13 @@ describe('parseSettingsFile', () => {
 
   it('never takes a device-local key from the file', () => {
     const imported = parseSettingsFile(
-      file({ developerTools: true, settingsSync: true, errorReporting: true }),
-      { ...base, developerTools: false, settingsSync: false, errorReporting: false },
+      file({ developerTools: true, settingsSync: true }),
+      { ...base, developerTools: false, settingsSync: false },
       noThemes
     );
 
     expect(imported.preferences.developerTools).toBe(false);
     expect(imported.preferences.settingsSync).toBe(false);
-    expect(imported.preferences.errorReporting).toBe(false);
   });
 
   it('keeps push overrides out of the preferences and returns them separately', () => {

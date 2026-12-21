@@ -1,10 +1,8 @@
 // @vitest-environment happy-dom
 
-import { beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, expect, test } from 'vitest';
 
 import type { NotificationView } from '#src/generated/protocol';
-
-vi.mock('@tauri-apps/api/core', () => ({ isTauri: () => false }));
 
 import { preferences } from '#lib/settings/preferences.svelte.js';
 

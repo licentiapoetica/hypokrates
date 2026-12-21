@@ -15,7 +15,6 @@ vi.mock('#lib/config/runtime-config.js', async (importOriginal) => ({
         pushNotifyUrl: 'https://gateway.example.org/_matrix/push/v1/notify',
         vapidPublicKey: 'VAPID',
         webPushAppID: 'moe.sable.webpush',
-        nativePushAppID: null,
       },
       gifs: null,
       homeservers: null,

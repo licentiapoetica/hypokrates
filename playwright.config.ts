@@ -40,14 +40,14 @@ export default defineConfig({
       name: 'chromium',
       dependencies: ['setup'],
       testIgnore: [
-        /(?:global\.(?:setup|teardown)|drag-list\.spec|ws-server\.spec|\.test)\.ts/,
+        /(?:global\.(?:setup|teardown)|drag-list\.spec|\.test)\.ts/,
         TIMELINE_SUITE_SPECS,
       ],
       use: devices['Desktop Chrome'],
     },
     {
-      // Sable ships an iOS app, whose Tauri webview is WebKit. Keep this
-      // deliberately small so it catches compatibility regressions cheaply.
+      // Safari. Keep this deliberately small so it catches compatibility
+      // regressions cheaply.
       name: 'webkit',
       dependencies: ['setup'],
       testMatch:

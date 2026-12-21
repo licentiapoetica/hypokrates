@@ -3,7 +3,6 @@ import type {
   ErrorReportView,
   RpcError,
   CoreEvent,
-  PerMessageProfileView,
 } from '#src/generated/protocol';
 
 export type AttachmentThumbnail = {
@@ -26,7 +25,6 @@ export type Attachment = {
   silentReply?: boolean;
   info?: AttachmentInfoView | null;
   threadRoot?: string | null;
-  persona?: PerMessageProfileView | null;
   spoiler?: boolean;
 };
 
@@ -40,7 +38,6 @@ export type Gallery = {
   inReplyTo?: string | null;
   silentReply?: boolean;
   threadRoot?: string | null;
-  persona?: PerMessageProfileView | null;
 };
 
 export type GalleryAttachment = Pick<
@@ -80,10 +77,6 @@ export function isCoreError<C extends RpcError['code']>(
   return value instanceof CoreError && value.detail.code === code;
 }
 
-/**
- * Sentry turns `console.error` and `console.warn` into events, and the core
- * already reports a failure, so the report goes out on levels it leaves alone.
- */
 function logReport(error: CoreError, report: ErrorReportView): void {
   console.groupCollapsed(`[sable core] ${error.message}`);
   for (const [depth, frame] of report.frames.entries()) {

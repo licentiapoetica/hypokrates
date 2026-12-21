@@ -3,7 +3,6 @@ declare global {
     interface Error {
       message: string;
       stack?: string;
-      eventId?: string;
     }
 
     interface PageState {
@@ -34,16 +33,11 @@ declare global {
   }
 
   interface ImportMetaEnv {
-    /** Absent in self-hosted builds, which disables Sentry entirely. */
-    readonly VITE_SENTRY_DSN?: string;
-    readonly VITE_SENTRY_ENVIRONMENT?: string;
     readonly VITE_APP_VERSION?: string;
     /** Base of `/latest/` and `/nightly/` release feeds, no trailing slash. Absent turns native updates off. */
     readonly VITE_UPDATE_FEED?: string;
     /** Folder holding the theme catalog.json, with a trailing slash. Absent hides the theme browser. */
     readonly VITE_THEME_CATALOG?: string;
-    readonly VITE_SABLE_SERVER_URL?: string;
-    readonly VITE_SABLE_SERVER_VERSION?: string;
   }
 }
 

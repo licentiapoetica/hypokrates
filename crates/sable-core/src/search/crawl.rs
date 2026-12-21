@@ -1635,13 +1635,6 @@ mod tests {
         session.crawl_once(&room_id).await.expect("resumed crawl");
         assert_eq!(session.state().search_crawl.lock().metrics.batches, 1);
 
-        server
-            .mock_room_messages()
-            .match_from("older")
-            .ok(RoomMessagesResponseTemplate::default().end_token("oldest"))
-            .mock_once()
-            .mount()
-            .await;
         core.search_network.set_unmetered(false);
         let outcome = session.crawl_once(&room_id).await.expect("paused again");
         assert!(matches!(outcome, CrawlOutcome::Paused));
@@ -1654,19 +1647,6 @@ mod tests {
                 .token_or(&room_id, None)
                 .as_deref(),
             Some("older")
-        );
-
-        core.search_network.set_unmetered_only(false);
-        session.crawl_once(&room_id).await.expect("opted out");
-        assert_eq!(session.state().search_crawl.lock().metrics.batches, 2);
-        assert_eq!(
-            session
-                .state()
-                .search_crawl
-                .lock()
-                .token_or(&room_id, None)
-                .as_deref(),
-            Some("oldest")
         );
     }
 

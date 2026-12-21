@@ -1,7 +1,5 @@
 import { expect, test } from 'vitest';
 
-import CalendarDotsIcon from 'phosphor-svelte/lib/CalendarDotsIcon';
-import ChatsCircleIcon from 'phosphor-svelte/lib/ChatsCircleIcon';
 import HashStraightIcon from 'phosphor-svelte/lib/HashStraightIcon';
 import QuestionIcon from 'phosphor-svelte/lib/QuestionIcon';
 import SpeakerHighIcon from 'phosphor-svelte/lib/SpeakerHighIcon';
@@ -18,12 +16,12 @@ function shape(overrides: Partial<RoomIconShape>): RoomIconShape {
   return { roomKind: 'text', hasParent: false, joinRule: null, ...overrides };
 }
 
-test('each room kind has its own glyph', () => {
+test('the room kinds the app has a view for have their own glyph', () => {
   expect(roomIconComponent(shape({ roomKind: 'text' }))).toBe(HashStraightIcon);
   expect(roomIconComponent(shape({ roomKind: 'space' }))).toBe(SquaresFourIcon);
   expect(roomIconComponent(shape({ roomKind: 'voice' }))).toBe(SpeakerHighIcon);
-  expect(roomIconComponent(shape({ roomKind: 'forum' }))).toBe(ChatsCircleIcon);
-  expect(roomIconComponent(shape({ roomKind: 'calendar' }))).toBe(CalendarDotsIcon);
+  expect(roomIconComponent(shape({ roomKind: 'forum' }))).toBe(HashStraightIcon);
+  expect(roomIconComponent(shape({ roomKind: 'calendar' }))).toBe(HashStraightIcon);
 });
 
 test('a room whose kind is unknown gets a question mark and no badge', () => {

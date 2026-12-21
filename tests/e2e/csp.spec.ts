@@ -58,11 +58,6 @@ test.beforeAll(async () => {
         response.end('<iframe src="/__csp_probe"></iframe>');
         return;
       }
-      if (pathname === '/__csp_widget') {
-        response.setHeader('Content-Type', 'text/html');
-        response.end('widget');
-        return;
-      }
       response.setHeader('Content-Security-Policy', policy);
       if (pathname === '/__csp_probe') {
         response.setHeader('Content-Type', 'text/html');
@@ -292,18 +287,20 @@ test('notification worker retains permissions and responds after startup', async
   if (baseline === 'granted') expect(result.count).toBe(1);
 });
 
-test('widget frames are allowed while framing the app is blocked', async ({ page }) => {
+test('embedding frames and framing the app are both blocked', async ({ page }) => {
+  const refusedFrames: string[] = [];
+  const violations: string[] = [];
+  page.on('console', (message) => {
+    if (message.text().includes('frame-src')) refusedFrames.push(message.text());
+    if (message.text().includes('frame-ancestors')) violations.push(message.text());
+  });
   await page.goto(`${origin}/__csp_probe`);
   await page.evaluate(() => {
     const frame = document.createElement('iframe');
-    frame.src = '/__csp_widget';
+    frame.src = '/__csp_control';
     document.body.append(frame);
   });
-  await expect(page.frameLocator('iframe').locator('body')).toHaveText('widget');
-  const violations: string[] = [];
-  page.on('console', (message) => {
-    if (message.text().includes('frame-ancestors')) violations.push(message.text());
-  });
+  await expect.poll(() => refusedFrames.length).toBeGreaterThan(0);
   await page.goto(`${origin}/__csp_parent`);
   await expect.poll(() => violations.length).toBeGreaterThan(0);
 });

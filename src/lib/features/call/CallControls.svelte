@@ -4,7 +4,6 @@
   import MicrophoneSlashIcon from 'phosphor-svelte/lib/MicrophoneSlashIcon';
   import VideoCameraIcon from 'phosphor-svelte/lib/VideoCameraIcon';
   import VideoCameraSlashIcon from 'phosphor-svelte/lib/VideoCameraSlashIcon';
-  import CameraRotateIcon from 'phosphor-svelte/lib/CameraRotateIcon';
   import MonitorArrowUpIcon from 'phosphor-svelte/lib/MonitorArrowUpIcon';
   import HeadphonesIcon from 'phosphor-svelte/lib/HeadphonesIcon';
   import SpeakerHighIcon from 'phosphor-svelte/lib/SpeakerHighIcon';
@@ -25,8 +24,6 @@
   import { longPress } from '#lib/ui/long-press.svelte.js';
 
   import CallDeviceMenu from './CallDeviceMenu.svelte';
-  import CallRouteMenu from './CallRouteMenu.svelte';
-  import type { CallTransportCapabilities } from './call-transport';
   import { supportsDeviceSelection } from './devices';
 
   interface Props {
@@ -45,9 +42,6 @@
     onToggleDeafen?: () => void;
     onHangUp?: () => void;
     onSwitchDevice?: (kind: MediaDeviceKind, deviceId: string) => void;
-    onSwitchCamera?: () => void;
-    audioRoutes?: CallTransportCapabilities['audioRoutes'];
-    audioInputs?: CallTransportCapabilities['audioInputs'];
     onOpenSettings?: (event: MouseEvent) => void;
     onOpenReactions?: (event: MouseEvent) => void;
     onReportProblem?: () => void;
@@ -71,9 +65,6 @@
     onToggleDeafen,
     onHangUp,
     onSwitchDevice,
-    onSwitchCamera,
-    audioRoutes,
-    audioInputs,
     onOpenSettings,
     onOpenReactions,
     onReportProblem,
@@ -89,10 +80,6 @@
   let pending = $derived(ready ? '' : ` · ${i18n.t('call.waitingForMedia')}`);
   let micMenu = $state(false);
   let outputMenu = $state(false);
-  let routes = $derived(compact ? undefined : audioRoutes);
-  let outputGrouped = $derived(grouped || routes !== undefined);
-  let inputs = $derived(compact ? undefined : audioInputs);
-  let inputGrouped = $derived(grouped || inputs !== undefined);
   let cameraMenu = $state(false);
   let talking = $state(false);
   const talkSource = $props.id();
@@ -128,18 +115,17 @@
   button: Snippet<[Record<string, unknown>]>,
   menu?: Snippet,
   onHold?: () => void,
-  tone?: 'neutral' | 'danger' | 'primary',
-  split: boolean = grouped
+  tone?: 'neutral' | 'danger' | 'primary'
 )}
   <div
-    class={['control', split && menu && 'group']}
-    data-tone={split && menu ? tone : undefined}
+    class={['control', grouped && menu && 'group']}
+    data-tone={grouped && menu ? tone : undefined}
     {@attach longPress({ enabled: () => onHold !== undefined, onPress: () => onHold?.() })}
   >
     <Tooltip label={tip} side={compact ? 'right' : 'top'}>
       {#snippet trigger({ props })}{@render button(props)}{/snippet}
     </Tooltip>
-    {#if split && menu}<span class="divider" aria-hidden="true"></span>{/if}
+    {#if grouped && menu}<span class="divider" aria-hidden="true"></span>{/if}
     {@render menu?.()}
   </div>
 {/snippet}
@@ -188,7 +174,7 @@
   {#snippet micButton(props: Record<string, unknown>)}
     <IconButton
       {...props}
-      variant={inputGrouped ? 'ghost' : microphoneEnabled ? neutral : 'danger'}
+      variant={grouped ? 'ghost' : microphoneEnabled ? neutral : 'danger'}
       {size}
       label={micLabel}
       aria-disabled={ready ? undefined : 'true'}
@@ -202,14 +188,7 @@
     </IconButton>
   {/snippet}
   {#snippet micMenuSnippet()}
-    {#if inputs}
-      <CallRouteMenu
-        bind:open={micMenu}
-        label={i18n.t('call.microphoneDevices')}
-        list={inputs.list}
-        onSelect={(inputId) => void inputs?.select(inputId)}
-      />
-    {:else if devices}
+    {#if devices}
       <CallDeviceMenu
         bind:open={micMenu}
         kinds={['audioinput']}
@@ -222,16 +201,15 @@
     `${micLabel}${shortcut('call.toggleMute')}${pending}`,
     micButton,
     micMenuSnippet,
-    devices || inputs ? () => (micMenu = true) : undefined,
-    microphoneEnabled ? 'neutral' : 'danger',
-    inputGrouped
+    devices ? () => (micMenu = true) : undefined,
+    microphoneEnabled ? 'neutral' : 'danger'
   )}
 
   {#snippet deafenButton(props: Record<string, unknown>)}
     {#if onToggleDeafen}
       <IconButton
         {...props}
-        variant={outputGrouped ? 'ghost' : deafened ? 'danger' : neutral}
+        variant={grouped ? 'ghost' : deafened ? 'danger' : neutral}
         {size}
         label={deafenLabel}
         onclick={onToggleDeafen}
@@ -241,7 +219,7 @@
     {:else}
       <IconButton
         {...props}
-        variant={outputGrouped ? 'ghost' : neutral}
+        variant={grouped ? 'ghost' : neutral}
         {size}
         label={i18n.t('call.outputDevices')}
         onclick={() => (outputMenu = true)}
@@ -251,15 +229,7 @@
     {/if}
   {/snippet}
   {#snippet deafenMenu()}
-    {#if routes}
-      <CallRouteMenu
-        bind:open={outputMenu}
-        icon="speaker"
-        label={i18n.t('call.outputDevices')}
-        list={routes.list}
-        onSelect={(routeId) => void routes?.select(routeId)}
-      />
-    {:else if devices}
+    {#if devices}
       <CallDeviceMenu
         bind:open={outputMenu}
         kinds={['audiooutput']}
@@ -274,9 +244,8 @@
       : i18n.t('call.outputDevices'),
     deafenButton,
     deafenMenu,
-    devices || routes ? () => (outputMenu = true) : undefined,
-    deafened ? 'danger' : 'neutral',
-    outputGrouped
+    devices ? () => (outputMenu = true) : undefined,
+    deafened ? 'danger' : 'neutral'
   )}
 
   {#snippet cameraButton(props: Record<string, unknown>)}
@@ -312,23 +281,6 @@
     devices ? () => (cameraMenu = true) : undefined,
     cameraEnabled ? 'primary' : 'neutral'
   )}
-
-  {#if onSwitchCamera && !compact}
-    {#snippet switchCameraButton(props: Record<string, unknown>)}
-      <IconButton
-        {...props}
-        variant={neutral}
-        {size}
-        label={i18n.t('call.switchCamera')}
-        disabled={!cameraEnabled}
-        aria-disabled={ready ? undefined : 'true'}
-        onclick={ready ? onSwitchCamera : undefined}
-      >
-        <CameraRotateIcon />
-      </IconButton>
-    {/snippet}
-    {@render control(i18n.t('call.switchCamera'), switchCameraButton)}
-  {/if}
 
   {#if canScreenShare}
     {#snippet screenButton(props: Record<string, unknown>)}

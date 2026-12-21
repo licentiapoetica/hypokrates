@@ -26,10 +26,9 @@ use crate::SignedIn;
 use crate::media_health::Admission;
 use crate::messages::outgoing_mentions;
 use crate::outgoing::{cached_reply, with_relation};
-use crate::personas::profile_extra_content;
 use crate::protocol::{
-    AttachmentInfoView, AudioMetadataView, CoreEvent, PerMessageProfileView, RpcCode, RpcError,
-    SendAttachmentRequest, SendGalleryRequest,
+    AttachmentInfoView, AudioMetadataView, CoreEvent, RpcCode, RpcError, SendAttachmentRequest,
+    SendGalleryRequest,
 };
 use crate::view::SPOILER_PROPERTY;
 use sable_model::animation::{gif_flags, image_is_animated, plays_as_gif};
@@ -93,16 +92,6 @@ fn attachment_data(bytes: &mut &[u8]) -> Result<(Vec<u8>, Option<Thumbnail>), Rp
 }
 
 impl Core {
-    /// Downloads a persona avatar over native HTTP and uploads it to Matrix.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if the download or Matrix upload fails.
-    #[cfg(not(target_family = "wasm"))]
-    pub async fn import_persona_avatar(self: &Arc<Self>, url: String) -> Result<String, RpcError> {
-        self.signed_in()?.import_persona_avatar(url).await
-    }
-
     /// # Errors
     ///
     /// Returns an error for invalid media, missing sessions, or failed downloads.
@@ -191,12 +180,6 @@ impl SignedIn {
                     .or_failed(self.core(), "media_config")
             },
         )
-    }
-
-    #[cfg(not(target_family = "wasm"))]
-    pub(crate) async fn import_persona_avatar(&self, url: String) -> Result<String, RpcError> {
-        let (mime, bytes) = download_persona_avatar(&url).await?;
-        self.upload_media(mime, bytes).await
     }
 
     pub(crate) async fn fetch_media(
@@ -381,25 +364,6 @@ impl SignedIn {
             .await?;
         let (reply, relation) = cached_reply(&room, reply).await;
 
-        let (caption, formatted_caption, persona) = match request.outgoing.persona {
-            Some(persona) => match request.caption {
-                Some(text) => {
-                    let (text, formatted, persona) = crate::personas::outgoing_with_fallback(
-                        text,
-                        request.formatted_caption,
-                        &persona,
-                    );
-                    (Some(text), formatted, Some(persona))
-                }
-                None => (
-                    None,
-                    request.formatted_caption,
-                    Some(crate::personas::without_fallback(&persona)),
-                ),
-            },
-            None => (request.caption, request.formatted_caption, None),
-        };
-
         let info = request.info.unwrap_or_default();
         let audio_metadata = info
             .audio_metadata
@@ -411,7 +375,7 @@ impl SignedIn {
                 .unwrap_or_else(|| plays_as_gif(&bytes, info.duration_ms));
 
         let config = AttachmentConfig {
-            caption: attachment_caption(caption, formatted_caption),
+            caption: attachment_caption(request.caption, request.formatted_caption),
             mentions: Some(outgoing_mentions(
                 request.outgoing.mentions,
                 request.outgoing.mentions_room,
@@ -420,12 +384,7 @@ impl SignedIn {
             info: Some(attachment_info(&mime, &info, &bytes)),
             thumbnail,
             extra_content: with_relation(
-                attachment_extra_content(
-                    persona.as_ref(),
-                    request.spoiler,
-                    audio_metadata.as_ref(),
-                    gif,
-                ),
+                attachment_extra_content(request.spoiler, audio_metadata.as_ref(), gif),
                 relation,
             ),
             ..AttachmentConfig::default()
@@ -467,11 +426,6 @@ impl SignedIn {
             return Err(RpcCode::InvalidMedia.into());
         }
         drop(bytes);
-        let extra = request
-            .outgoing
-            .persona
-            .as_ref()
-            .map(|profile| attachment_profile(&crate::personas::without_fallback(profile)));
         let room = self.room(&request.room_id)?;
         let reply = self
             .outgoing_reply(
@@ -483,7 +437,7 @@ impl SignedIn {
             .await?;
         let (reply, relation) = cached_reply(&room, reply).await;
         let mut gallery = GalleryConfig::new()
-            .extra_content(with_relation(extra, relation))
+            .extra_content(with_relation(None, relation))
             .caption(attachment_caption(
                 request.caption,
                 request.formatted_caption,
@@ -508,7 +462,7 @@ impl SignedIn {
                 attachment_info: info,
                 caption: None,
                 thumbnail,
-                extra_content: attachment_extra_content(None, item.spoiler, None, gif),
+                extra_content: attachment_extra_content(item.spoiler, None, gif),
             });
         }
 
@@ -518,66 +472,6 @@ impl SignedIn {
             .or_failed(self.core(), "send_gallery")?;
         Ok(())
     }
-}
-
-#[cfg(not(target_family = "wasm"))]
-async fn download_persona_avatar(url: &str) -> Result<(String, Vec<u8>), RpcError> {
-    const MAX_AVATAR_BYTES: usize = 20 * 1024 * 1024;
-    let url = url::Url::parse(url).map_err(|_| RpcCode::InvalidMedia)?;
-    if !matches!(url.scheme(), "http" | "https")
-        || !url.username().is_empty()
-        || url.password().is_some()
-    {
-        return Err(RpcCode::InvalidMedia.into());
-    }
-    // Do not send Matrix credentials to avatar hosts.
-    let http = crate::tls::apply(reqwest::Client::builder())
-        .timeout(Duration::from_secs(30))
-        .redirect(reqwest::redirect::Policy::limited(5))
-        .build()
-        .map_err(|error| {
-            crate::errors::coded("persona_avatar_client", RpcCode::Unavailable, &error)
-        })?;
-    let mut response = http
-        .get(url)
-        .send()
-        .await
-        .and_then(reqwest::Response::error_for_status)
-        .map_err(|error| {
-            tracing::warn!("persona avatar download failed: {}", error.without_url());
-            RpcCode::Unavailable
-        })?;
-    if response
-        .content_length()
-        .is_some_and(|size| size > MAX_AVATAR_BYTES as u64)
-    {
-        return Err(RpcCode::InvalidMedia.into());
-    }
-    let mime = response
-        .headers()
-        .get(reqwest::header::CONTENT_TYPE)
-        .and_then(|value| value.to_str().ok())
-        .unwrap_or("image/*")
-        .to_owned();
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(|error| {
-        crate::errors::coded("persona_avatar_body", RpcCode::Unavailable, &error)
-    })? {
-        if chunk.len() > MAX_AVATAR_BYTES - bytes.len() {
-            return Err(RpcCode::InvalidMedia.into());
-        }
-        bytes.extend_from_slice(&chunk);
-    }
-    if bytes.is_empty() {
-        return Err(RpcCode::InvalidMedia.into());
-    }
-    Ok((mime, bytes))
-}
-
-fn attachment_profile(
-    profile: &PerMessageProfileView,
-) -> serde_json::Map<String, serde_json::Value> {
-    profile_extra_content(profile)
 }
 
 #[derive(serde::Serialize)]
@@ -616,12 +510,11 @@ fn audio_metadata_content(
 }
 
 fn attachment_extra_content(
-    persona: Option<&PerMessageProfileView>,
     spoiler: bool,
     audio: Option<&AudioMetadataView>,
     gif: bool,
 ) -> Option<serde_json::Map<String, serde_json::Value>> {
-    let mut extra = persona.map(attachment_profile).unwrap_or_default();
+    let mut extra = serde_json::Map::new();
     if let Some(audio) = audio {
         extra.extend(audio_metadata_content(audio));
     }
@@ -632,72 +525,6 @@ fn attachment_extra_content(
         extra.insert(SPOILER_PROPERTY.to_owned(), serde_json::Value::Bool(true));
     }
     (!extra.is_empty()).then_some(extra)
-}
-
-#[cfg(test)]
-#[cfg(not(target_family = "wasm"))]
-mod avatar_import_tests {
-    use super::download_persona_avatar;
-    use wiremock::{Mock, MockServer, ResponseTemplate, matchers::path};
-
-    #[tokio::test]
-    async fn downloads_without_cors_headers_and_follows_redirects() {
-        let server = MockServer::start().await;
-        Mock::given(path("/avatar"))
-            .respond_with(ResponseTemplate::new(302).insert_header("Location", "/image"))
-            .mount(&server)
-            .await;
-        Mock::given(path("/image"))
-            .respond_with(
-                ResponseTemplate::new(200)
-                    .set_body_bytes(vec![137, 80, 78, 71])
-                    .insert_header("Content-Type", "image/png"),
-            )
-            .mount(&server)
-            .await;
-        let (mime, bytes) = download_persona_avatar(&format!("{}/avatar", server.uri()))
-            .await
-            .expect("native avatar download");
-        assert_eq!(mime, "image/png");
-        assert_eq!(bytes, [137, 80, 78, 71]);
-        for request in server.received_requests().await.expect("requests") {
-            assert_eq!(request.headers["user-agent"], crate::USER_AGENT);
-            assert!(!request.headers.contains_key("authorization"));
-            assert!(!request.headers.contains_key("cookie"));
-        }
-    }
-
-    #[tokio::test]
-    async fn rejects_failed_empty_and_oversized_downloads() {
-        let server = MockServer::start().await;
-        for (route, response) in [
-            ("/missing", ResponseTemplate::new(404)),
-            ("/empty", ResponseTemplate::new(200)),
-            (
-                "/large",
-                ResponseTemplate::new(200).set_body_bytes(vec![0; 20 * 1024 * 1024 + 1]),
-            ),
-        ] {
-            Mock::given(path(route))
-                .respond_with(response)
-                .mount(&server)
-                .await;
-            download_persona_avatar(&format!("{}{route}", server.uri()))
-                .await
-                .unwrap_err();
-        }
-    }
-
-    #[tokio::test]
-    async fn rejects_non_http_and_credential_urls() {
-        for url in [
-            "file:///tmp/avatar",
-            "data:image/png;base64,AAAA",
-            "https://user:password@example.org/avatar",
-        ] {
-            download_persona_avatar(url).await.unwrap_err();
-        }
-    }
 }
 
 fn attachment_caption(
@@ -1168,9 +995,8 @@ mod tests {
     use matrix_sdk::ruma::OwnedUserId;
 
     use super::{
-        AttachmentConfig, AttachmentInfo, AttachmentInfoView, Mime, PerMessageProfileView,
-        SPOILER_PROPERTY, attachment_caption, attachment_extra_content, attachment_info,
-        attachment_profile, mxc_only, outgoing_mentions,
+        AttachmentConfig, AttachmentInfo, AttachmentInfoView, Mime, SPOILER_PROPERTY,
+        attachment_caption, attachment_extra_content, attachment_info, mxc_only, outgoing_mentions,
     };
 
     #[test]
@@ -1198,8 +1024,7 @@ mod tests {
             album: None,
             cover_art_blurhash: Some("LBEpAr~VM{x[004:oyM|9GM|xtIU".to_owned()),
         };
-        let extra =
-            attachment_extra_content(None, true, Some(&metadata), false).expect("extra content");
+        let extra = attachment_extra_content(true, Some(&metadata), false).expect("extra content");
 
         let inner = &extra["info"]["org.matrix.msc4549.audio_metadata"];
         assert_eq!(inner["title"], "Moonwalker");
@@ -1404,47 +1229,11 @@ mod tests {
     }
 
     #[test]
-    fn a_spoiler_rides_the_extra_content_beside_the_persona() {
-        assert!(attachment_extra_content(None, false, None, false).is_none());
+    fn a_spoiler_rides_the_extra_content() {
+        assert!(attachment_extra_content(false, None, false).is_none());
 
-        let spoiler =
-            attachment_extra_content(None, true, None, false).expect("a spoiler property");
+        let spoiler = attachment_extra_content(true, None, false).expect("a spoiler property");
         assert_eq!(spoiler[SPOILER_PROPERTY], true);
-
-        let profile = PerMessageProfileView {
-            id: Some("hatchy".to_owned()),
-            display_name: Some("Hatchy".to_owned()),
-            avatar_url: None,
-            pronouns: Vec::new(),
-            color_on_light: None,
-            color_on_dark: None,
-            has_fallback: true,
-            biography: None,
-            banner_url: None,
-        };
-        let both =
-            attachment_extra_content(Some(&profile), true, None, false).expect("both properties");
-        assert_eq!(both["com.beeper.per_message_profile"]["id"], "hatchy");
-        assert_eq!(both[SPOILER_PROPERTY], true);
-    }
-
-    #[test]
-    fn attachment_profile_adds_the_persona_without_a_body_fallback() {
-        let profile = PerMessageProfileView {
-            id: Some("hatchy".to_owned()),
-            display_name: Some("Hatchy".to_owned()),
-            avatar_url: None,
-            pronouns: Vec::new(),
-            color_on_light: None,
-            color_on_dark: None,
-            has_fallback: true,
-            biography: None,
-            banner_url: None,
-        };
-        let profile = attachment_profile(&profile);
-
-        assert_eq!(profile["com.beeper.per_message_profile"]["id"], "hatchy");
-        assert!(profile.get("body").is_none());
     }
 
     #[cfg(not(target_family = "wasm"))]

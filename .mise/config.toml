@@ -3,11 +3,6 @@ min_version = '2026.11.1'
 [env]
 _.path = ["{{config_root}}/node_modules/.bin"]
 NODE_OPTIONS = "--max-old-space-size=4096"
-# Here rather than in .mise/config.tauri.toml: the setup task's own MISE_ENV reaches the
-# commands it spawns, not the template that renders them.
-ANDROID_NDK_VERSION = "29.0.14206865"
-ANDROID_BUILD_TOOLS_VERSION = "36.0.0"
-ANDROID_PLATFORM = "android-37.0"
 
 [settings]
 idiomatic_version_file_enable_tools = ["pnpm", "rust"]
@@ -41,7 +36,7 @@ sources = [
 outputs = ['node_modules/.pnpm/lock.yaml']
 
 [tasks.dev]
-description = "Build development WASM and start SvelteKit (port 3000 for Tauri)"
+description = "Build development WASM and start SvelteKit"
 alias = "d"
 run = "pnpm dev"
 raw = true
@@ -71,9 +66,7 @@ run = [
   "pnpm knip",
   "cargo fmt --all -- --check",
   "cargo machete",
-  # The app crate links the system webview, so it is linted apart from the workspace.
-  "cargo clippy --locked --workspace --exclude app --all-targets --all-features -- -D warnings",
-  "cargo clippy --locked -p app --all-targets -- -D warnings",
+  "cargo clippy --locked --workspace --all-targets --all-features -- -D warnings",
   "cargo clippy --locked -p sable-wasm --target wasm32-unknown-unknown --all-targets --all-features -- -D warnings",
   { task = "check:types" },
   { task = "check:deny" },
@@ -90,26 +83,6 @@ description = "Check the Rust lockfile against the RustSec advisory database"
 run = "cargo-deny --config .cargo/deny.toml check advisories"
 tools = { "aqua:EmbarkStudios/cargo-deny" = "0.22.3" }
 
-[tasks."check:android"]
-description = "Lint the app crate for Android, with the NDK from tauri:setup:android"
-run = """
-bin="${ANDROID_HOME:?ANDROID_HOME is not set}/ndk/$ANDROID_NDK_VERSION/toolchains/llvm/prebuilt/$(uname -s | tr '[:upper:]' '[:lower:]')-x86_64/bin"
-rustup target add aarch64-linux-android
-CC_aarch64_linux_android="$bin/aarch64-linux-android24-clang" \
-AR_aarch64_linux_android="$bin/llvm-ar" \
-RANLIB_aarch64_linux_android="$bin/llvm-ranlib" \
-CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$bin/aarch64-linux-android24-clang" \
-cargo clippy --locked -p app --target aarch64-linux-android --all-targets -- -D warnings
-"""
-
-[tasks."check:ios"]
-description = "Lint the app crate for iOS, skipped off macOS"
-run = """
-if [ "$(uname -s)" != Darwin ]; then echo "check:ios needs macOS, skipped"; exit 0; fi
-rustup target add aarch64-apple-ios
-cargo clippy --locked -p app --target aarch64-apple-ios -- -D warnings
-"""
-
 [tasks."check:frontend"]
 description = "Run formatter and frontend checks only"
 run = ["pnpm fmt:check", "pnpm lint", "pnpm stylelint", "pnpm check", "pnpm knip"]
@@ -119,8 +92,7 @@ description = "Run all frontend and Rust tests"
 alias = "t"
 run = [
   "pnpm test",
-  "cargo nextest run --locked --workspace --exclude app --all-features",
-  "cargo nextest run --locked -p app",
+  "cargo nextest run --locked --workspace --all-features",
   # Needs chromedriver on PATH.
   "cargo test --locked -p sable-wasm --target wasm32-unknown-unknown --profile wasm-test",
 ]
@@ -136,20 +108,11 @@ tools = { "cargo:cargo-mutants" = "27.1.0", "github:nextest-rs/nextest" = { vers
 [tasks.doc]
 description = "Build Rust documentation with warnings denied"
 env = { RUSTDOCFLAGS = "-D warnings" }
-run = [
-  "cargo doc --locked --workspace --exclude app --all-features --no-deps",
-  "cargo doc --locked -p app --no-deps",
-]
+run = ["cargo doc --locked --workspace --all-features --no-deps"]
 
 [tasks.ci]
 description = "Full local CI: strict checks, tests, and documentation"
-run = [
-  { task = "check" },
-  { task = "check:android" },
-  { task = "check:ios" },
-  { task = "test" },
-  { task = "doc" },
-]
+run = [{ task = "check" }, { task = "test" }, { task = "doc" }]
 
 [tasks.fix]
 description = "Apply safe frontend fixes and Rust formatting"
@@ -186,42 +149,6 @@ description = "Rebuild development WASM when Rust sources change"
 alias = "ww"
 run = "pnpm wasm:watch"
 raw = true
-
-[tasks.tauri]
-description = "Run Tauri CLI"
-depends = ["tauri:setup"]
-run = "pnpm tauri"
-raw_args = true
-
-[tasks."tauri:icons"]
-description = "Generate native app icons from the canonical Sable SVG"
-run = "pnpm tauri icon src/lib/assets/res/svg/logo.svg --output src-tauri/icons"
-
-[tasks."tauri:setup"]
-description = "Install Tauri tools and system packages"
-run = ["mise install", "mise bootstrap packages apply --yes --update"]
-env = { MISE_ENV = "tauri" }
-
-[tasks."tauri:setup:android"]
-description = "Install Android SDK packages + NDK (no Android Studio needed)"
-depends = ["tauri:setup"]
-env = { MISE_ENV = "tauri" }
-# Through `mise exec`, which is what puts the tauri env's sdkmanager on PATH.
-run = [
-  "yes | mise exec -- sdkmanager --licenses",
-  'mise exec -- sdkmanager "platform-tools" "platforms;{{env.ANDROID_PLATFORM}}" "build-tools;{{env.ANDROID_BUILD_TOOLS_VERSION}}" "ndk;{{env.ANDROID_NDK_VERSION}}"',
-]
-
-[tasks."tauri:setup:macos"]
-description = "Install Xcode"
-confirm = { message = "Install Xcode? (required for Tauri)", default = "no" }
-run = "xcode-select --print-path >/dev/null 2>&1 || xcode-select --install"
-
-[tasks."tauri:setup:ios"]
-description = "Set up iOS Xcode project"
-depends = ["tauri:setup:macos"]
-confirm = { message = "Set up iOS Xcode project? (required for Tauri)", default = "no" }
-run = ["command -v pod >/dev/null 2>&1 || brew install cocoapods", "pnpm tauri ios init"]
 
 [tasks.electron]
 description = "Build the web assets and start the Electron app"

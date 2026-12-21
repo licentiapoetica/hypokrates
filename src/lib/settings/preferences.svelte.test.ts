@@ -26,11 +26,6 @@ test.each(['fontFamily', 'fontFamilyMono'] as const)(
   }
 );
 
-test('defaults to unmetered crawling and keeps the saved preference', () => {
-  expect(sanitize({}, preferences).searchUnmeteredOnly).toBe(true);
-  expect(sanitize({ searchUnmeteredOnly: false }, preferences).searchUnmeteredOnly).toBe(false);
-});
-
 test('shares directly between devices by default', () => {
   const defaults = sanitize({}, preferences);
   expect(defaults.searchSharing).toBe(true);
@@ -54,9 +49,8 @@ test('keeps a resized banner height across a reload', () => {
 
 test('an older button order gains the persona and format buttons at the end', () => {
   expect(
-    sanitize({ composerButtonOrder: ['emoticon', 'gif', 'sticker'] }, preferences)
-      .composerButtonOrder
-  ).toEqual(['emoticon', 'gif', 'sticker', 'persona', 'format']);
+    sanitize({ composerButtonOrder: ['emoticon', 'sticker'] }, preferences).composerButtonOrder
+  ).toEqual(['emoticon', 'sticker', 'format']);
 });
 
 test('threads default to full conversations and keep a saved panel choice', () => {
@@ -88,86 +82,57 @@ test('reads a stored boolean enterForNewline as its enum equivalent', () => {
 
 test('normalizes a legacy separator and keeps multiple separators', () => {
   expect(
-    sanitize(
-      { composerButtonOrder: ['gif', 'separator', 'sticker', 'emoticon', 'persona', 'format'] },
-      preferences
-    ).composerButtonOrder
-  ).toEqual(['gif', 'separator:0', 'sticker', 'emoticon', 'persona', 'format']);
+    sanitize({ composerButtonOrder: ['separator', 'sticker', 'emoticon', 'format'] }, preferences)
+      .composerButtonOrder
+  ).toEqual(['separator:0', 'sticker', 'emoticon', 'format']);
 
   expect(
     sanitize(
       {
-        composerButtonOrder: [
-          'gif',
-          'separator:0',
-          'sticker',
-          'separator:1',
-          'emoticon',
-          'persona',
-          'format',
-        ],
+        composerButtonOrder: ['separator:0', 'sticker', 'separator:1', 'emoticon', 'format'],
       },
       preferences
     ).composerButtonOrder
-  ).toEqual(['gif', 'separator:0', 'sticker', 'separator:1', 'emoticon', 'persona', 'format']);
+  ).toEqual(['separator:0', 'sticker', 'separator:1', 'emoticon', 'format']);
 });
 
 test('adds or removes one separator in place without rebuilding order', () => {
-  const base = ['gif', 'sticker', 'emoticon', 'separator:0', 'persona', 'format'] as const;
+  const base = ['sticker', 'emoticon', 'separator:0', 'format'] as const;
   expect(composerSeparatorCount(withComposerSeparatorCount(base, 0))).toBe(0);
-  expect(withComposerSeparatorCount(base, 0)).toEqual([
-    'gif',
-    'sticker',
-    'emoticon',
-    'persona',
-    'format',
-  ]);
+  expect(withComposerSeparatorCount(base, 0)).toEqual(['sticker', 'emoticon', 'format']);
   expect(withComposerSeparatorCount(base, 1)).toEqual([
-    'gif',
     'sticker',
     'emoticon',
     'separator:0',
-    'persona',
     'format',
   ]);
   expect(withComposerSeparatorCount(base, 3)).toEqual([
-    'gif',
     'sticker',
     'emoticon',
     'separator:0',
     'separator:1',
     'separator:2',
-    'persona',
     'format',
   ]);
-  const custom = [
-    'gif',
-    'separator:0',
-    'sticker',
-    'separator:1',
-    'emoticon',
-    'persona',
-    'format',
-  ] as const;
+  const custom = ['separator:0', 'sticker', 'separator:1', 'emoticon', 'format'] as const;
   expect(withComposerSeparatorCount(custom, 1)).toEqual([
-    'gif',
     'separator:0',
     'sticker',
     'emoticon',
-    'persona',
     'format',
   ]);
   expect(withComposerSeparatorCount(custom, 3)).toEqual([
-    'gif',
     'separator:0',
     'sticker',
     'separator:1',
     'separator:2',
     'emoticon',
-    'persona',
     'format',
   ]);
-  expect(
-    withComposerSeparatorCount(['format', 'gif', 'sticker', 'emoticon', 'persona'], 1)
-  ).toEqual(['format', 'gif', 'sticker', 'emoticon', 'separator:0', 'persona']);
+  expect(withComposerSeparatorCount(['sticker', 'format', 'emoticon'], 1)).toEqual([
+    'sticker',
+    'format',
+    'emoticon',
+    'separator:0',
+  ]);
 });

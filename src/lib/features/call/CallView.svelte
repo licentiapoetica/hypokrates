@@ -33,9 +33,7 @@
 
   import CallControls from './CallControls.svelte';
   import CallReactionPicker from './CallReactionPicker.svelte';
-  import { preferences } from '#lib/settings/preferences.svelte.js';
   import { electronBridge } from '#lib/platform/electron.js';
-  import CallModeDebug from './CallModeDebug.svelte';
   import CallPlayback from './CallPlayback.svelte';
   import CallParticipantTile from './CallParticipantTile.svelte';
   import CallTileGrid from './CallTileGrid.svelte';
@@ -167,7 +165,6 @@
 
   let noticeHeight = $state(0);
   let dockHeight = $state(0);
-  let nativeVideo = $derived(session.localVideo !== undefined || session.remoteVideo !== undefined);
   let mediaWidth = $state(0);
   let mediaHeight = $state(0);
   let aspect = $derived(mediaWidth > 0 && mediaWidth < NARROW_STAGE_PX ? 1 : 16 / 9);
@@ -204,10 +201,7 @@
   } as const;
 
   let stage = $state<HTMLElement>();
-  const fullscreen = callFullscreen(
-    () => stage,
-    () => session.localVideo !== undefined || session.remoteVideo !== undefined
-  );
+  const fullscreen = callFullscreen(() => stage);
 
   let chromeVisible = $derived.by(() => {
     void settled;
@@ -282,7 +276,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section
-  class={['stage', { resting: !chromeVisible, expanded: fullscreen.expanded }]}
+  class={['stage', { resting: !chromeVisible }]}
   aria-label={i18n.t('call.title')}
   bind:this={stage}
   onpointermove={wake}
@@ -311,7 +305,7 @@
   }}
   onfocusout={() => (chromeHeld = false)}
 >
-  <header class="top chrome" data-native-video-cover>
+  <header class="top chrome">
     <p class="status" role="status">
       {#if busy}
         <Spinner small />
@@ -400,7 +394,7 @@
   </header>
 
   {#if !failed}
-    <div class="dock chrome" data-native-video-cover bind:clientHeight={dockHeight}>
+    <div class="dock chrome" bind:clientHeight={dockHeight}>
       <CallControls
         microphoneEnabled={session.microphoneEnabled && !session.deafened}
         pushToTalk={session.inputMode === 'push-to-talk'}
@@ -415,12 +409,7 @@
         onToggleScreenShare={() => void session.toggleScreenShare()}
         onToggleDeafen={() => session.setDeafened(!session.deafened)}
         onHangUp={() => void session.leave()}
-        onSwitchDevice={session.canSwitchCamera
-          ? undefined
-          : (kind, deviceId) => void session.switchDevice(kind, deviceId)}
-        onSwitchCamera={session.canSwitchCamera ? () => void session.switchCamera() : undefined}
-        audioRoutes={session.audioRoutes}
-        audioInputs={session.audioInputs}
+        onSwitchDevice={(kind, deviceId) => void session.switchDevice(kind, deviceId)}
         onOpenSettings={onOpenSettings ? openCallSettings : undefined}
         onOpenReactions={(event) => {
           reactionsAnchor = event.currentTarget as HTMLElement;
@@ -484,10 +473,6 @@
     <CallPlayback rooms={session.rooms} telemetry={session.telemetry} />
   </div>
 
-  {#if preferences.developerTools && preferences.callDebugOverlay}
-    <CallModeDebug overlay />
-  {/if}
-
   <div
     class={[
       'media',
@@ -498,7 +483,6 @@
           session.listenOnly ||
           backendUnreachable,
         locked: busy,
-        'native-video': nativeVideo,
       },
     ]}
     style:--tile-aspect={aspect}
@@ -548,7 +532,7 @@
             {/each}
           </ul>
           {#if collapsed}
-            {#if hiddenSpeakers.length > 0 || nativeVideo}
+            {#if hiddenSpeakers.length > 0}
               <ul class="speakers" aria-hidden="true">
                 {#each hiddenSpeakers as item (item.key)}
                   {@const profile = profileOf(item.participant.identity)}
@@ -627,8 +611,6 @@
     participant={item.participant}
     source={item.source}
     room={session.roomFor(item.participant.backendId)}
-    localVideo={item.participant.local ? session.localVideo : undefined}
-    remoteVideo={item.participant.local ? undefined : session.remoteVideo}
     name={tileNames.get(item.participant.identity) ?? profile.name}
     userId={profile.userId}
     avatar={profile.avatar}
@@ -654,10 +636,6 @@
 {/snippet}
 
 <style>
-  :global(body:has(> .stage.expanded, > .tile.expanded)) {
-    overflow: hidden;
-  }
-
   .stage {
     background: var(--surface-container);
     box-sizing: border-box;
@@ -674,13 +652,6 @@
   .stage.resting,
   .stage.resting :global(.zoom-frame) {
     cursor: none;
-  }
-
-  .stage.expanded {
-    inset: 0;
-    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
-    position: fixed;
-    z-index: var(--layer-overlay);
   }
 
   .chrome {
@@ -710,10 +681,6 @@
     pointer-events: none;
     position: absolute;
     z-index: 2;
-  }
-
-  .expanded .top {
-    inset: var(--safe-top) var(--safe-right) auto var(--safe-left);
   }
 
   .status {
@@ -834,20 +801,6 @@
     );
   }
 
-  .media.native-video {
-    padding-block-end: max(
-      var(--dock-height),
-      calc(
-        var(--control-height-500) + var(--space-150) * 2 + var(--border-width) * 2 +
-          var(--space-300) * 2
-      )
-    );
-  }
-
-  .resting .media.native-video {
-    padding-block-end: var(--space-300);
-  }
-
   .failed {
     display: flex;
     flex: 1;
@@ -912,19 +865,6 @@
     padding: 0;
     pointer-events: none;
     position: absolute;
-  }
-
-  /* Native video paints over the WebView, so the speakers get their own row below it. */
-  .native-video .main:has(> .speakers) {
-    flex-direction: column;
-  }
-
-  .native-video .speakers {
-    flex-direction: row;
-    max-inline-size: none;
-    min-block-size: var(--control-height-300);
-    overflow: hidden;
-    position: static;
   }
 
   .speakers li {
@@ -1074,10 +1014,6 @@
     font-size: var(--font-size-small);
     margin: 0;
     order: -1;
-  }
-
-  .expanded .dock {
-    margin-block-end: var(--safe-bottom);
   }
 
   .resting .top {

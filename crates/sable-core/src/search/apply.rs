@@ -13,9 +13,8 @@ use matrix_sdk::ruma::room_version_rules::RedactionRules;
 use matrix_sdk::ruma::serde::Raw;
 
 use super::document::{
-    Document, adopt_edit, calendar_document, document_of, edited_document,
-    extensible_text_document, forged_state_event, poll_start_document, replacement_of,
-    state_document, sticker_document,
+    Document, adopt_edit, document_of, edited_document, extensible_text_document,
+    forged_state_event, poll_start_document, replacement_of, state_document, sticker_document,
 };
 use super::store::{Result, RoomTx};
 use super::{edited_or_own_event_id, is_redacted, redacted_event_id};
@@ -26,7 +25,6 @@ type Replaced = (TimelineEvent, Vec<TimelineEvent>);
 
 pub(super) enum Step {
     Document(Document),
-    Calendar(Box<Document>, String),
     Message {
         event: Box<TimelineEvent>,
         message: Box<OriginalSyncRoomMessageEvent>,
@@ -150,25 +148,12 @@ fn whole_event_step(event: &TimelineEvent) -> Step {
     let Ok(raw) = event.raw().deserialize_as_unchecked::<serde_json::Value>() else {
         return Step::Nothing;
     };
-    if let Some((document, uid)) = calendar_document(&raw) {
-        return Step::Calendar(Box::new(document), uid);
-    }
     extensible_text_document(&raw).map_or(Step::Nothing, Step::Document)
-}
-
-impl Item {
-    pub(super) fn calendar_uid(&self) -> Option<&str> {
-        match &self.step {
-            Step::Calendar(_, uid) => Some(uid),
-            _ => None,
-        }
-    }
 }
 
 pub(super) async fn apply(tx: &mut RoomTx<'_>, item: Item) -> Result<()> {
     match item.step {
         Step::Document(document) => tx.upsert(&document).await,
-        Step::Calendar(document, _) => tx.upsert(&document).await,
         Step::Message {
             event,
             message,

@@ -24,17 +24,9 @@
   import IconButton from '#lib/ui/primitives/IconButton.svelte';
   import Slider from '#lib/ui/primitives/Slider.svelte';
   import Tooltip from '#lib/ui/primitives/Tooltip.svelte';
-  import { preferences } from '#lib/settings/preferences.svelte.js';
 
   import { cameraVisible, type CallTileSource } from './call-layout';
-  import CallStatsOverlay from './CallStatsOverlay.svelte';
-  import type {
-    CallParticipant,
-    CallRemoteVideoOverlay,
-    CallVideoOverlay,
-    CallVideoRect,
-  } from './call-transport';
-  import { nativeVideoSlot } from './native-video-overlay';
+  import type { CallParticipant } from './call-transport';
   import { callFullscreen } from './call-fullscreen.svelte.js';
   import { MAX_SCREEN_ZOOM, ScreenZoom } from './screen-zoom.svelte.js';
   import {
@@ -48,8 +40,6 @@
     participant: CallParticipant;
     source: CallTileSource;
     room: LivekitRoom | undefined;
-    localVideo?: CallVideoOverlay;
-    remoteVideo?: CallRemoteVideoOverlay;
     name: string;
     userId: string;
     avatar: string | null;
@@ -68,8 +58,6 @@
     participant,
     source,
     room,
-    localVideo,
-    remoteVideo,
     name,
     userId,
     avatar,
@@ -113,10 +101,7 @@
   let volumeOpen = $state(false);
   let revealed = $state(false);
   let element = $state<HTMLLIElement>();
-  const fullscreen = callFullscreen(
-    () => element,
-    () => remoteSlot !== undefined
-  );
+  const fullscreen = callFullscreen(() => element);
 
   $effect(() => {
     if (!videoOn) fullscreen.exit();
@@ -167,25 +152,8 @@
     };
   }
 
-  let remoteIdentity = $derived(participant.identity);
-  let remoteTrackId = $derived(
-    participant.local ? undefined : (screen ? participant.screenShare : participant.camera)?.id
-  );
-  let remoteSlot = $derived.by(() => {
-    const identity = remoteIdentity;
-    const trackId = remoteTrackId;
-    if (!remoteVideo || trackId === undefined) return undefined;
-    return {
-      place: (rect: CallVideoRect) => remoteVideo.place({ ...rect, identity, trackId }),
-      clear: () => remoteVideo.clear(trackId),
-    };
-  });
-
   const screenZoom = new ScreenZoom();
-  // Native overlays draw outside the WebView, so only a DOM video can be zoomed.
-  let zoomable = $derived(
-    screen && videoOn && remoteSlot === undefined && (featured || fullscreen.active)
-  );
+  let zoomable = $derived(screen && videoOn && (featured || fullscreen.active));
 
   function zoomKey(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -218,19 +186,13 @@
       revealed,
       audible: screen && adjustable,
       'video-on': videoOn,
-      expanded: fullscreen.expanded,
-      overlaid: videoOn && remoteSlot !== undefined,
     },
   ]}
   bind:this={element}
   onpointerup={reveal}
   oncontextmenu={openVolume}
 >
-  {#if videoOn && localVideo && !screen}
-    <div class="video" {@attach nativeVideoSlot(localVideo)}></div>
-  {:else if videoOn && remoteSlot}
-    <div class="video" {@attach nativeVideoSlot(remoteSlot)}></div>
-  {:else if videoOn && screen}
+  {#if videoOn && screen}
     <!-- The role is application whenever the frame is focusable; the check cannot see that. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
@@ -450,15 +412,6 @@
     </div>
   {/if}
 
-  {#if screen && videoOn && room && videoTrackId !== undefined && preferences.developerTools && preferences.callStatsOverlay}
-    <CallStatsOverlay
-      {room}
-      identity={participant.identity}
-      local={participant.local === true}
-      trackId={videoTrackId}
-    />
-  {/if}
-
   {#if volumeOpen && adjustable}
     <div class="volume" {@attach dismissVolume}>
       <Slider
@@ -522,14 +475,6 @@
 
   .tile:fullscreen {
     border-radius: 0;
-  }
-
-  .tile.expanded {
-    border-radius: 0;
-    inset: 0;
-    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
-    position: fixed;
-    z-index: var(--layer-overlay);
   }
 
   .video {
@@ -703,28 +648,6 @@
     max-inline-size: 100%;
   }
 
-  .overlaid {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .overlaid .video {
-    block-size: auto;
-    flex: 1;
-    min-block-size: 0;
-    order: 1;
-  }
-
-  .overlaid .stop-watching {
-    min-block-size: calc(var(--control-height-300) + var(--space-200));
-    padding: var(--space-100) var(--space-200);
-    position: static;
-  }
-
-  .overlaid .tag {
-    display: none;
-  }
-
   .muted,
   .unverified {
     color: var(--crit-main);
@@ -750,13 +673,6 @@
     pointer-events: none;
     position: absolute;
     transition: opacity var(--motion-normal) var(--motion-easing-emphasized);
-  }
-
-  .expanded .actions {
-    inset-block-start: calc(var(--safe-top) + var(--space-200));
-    inset-inline-end: calc(var(--safe-right) + var(--space-200));
-    opacity: 1;
-    pointer-events: auto;
   }
 
   .actions:focus-within,
@@ -813,13 +729,6 @@
       auto auto;
     padding: var(--space-150) var(--space-200);
     position: absolute;
-  }
-
-  .overlaid .volume {
-    flex: none;
-    inline-size: auto;
-    margin: var(--space-100) var(--space-200);
-    position: static;
   }
 
   .reading {

@@ -15,8 +15,6 @@
   import XIcon from 'phosphor-svelte/lib/XIcon';
 
   import { i18n } from '#lib/i18n.js';
-  import { isAndroid } from '#lib/platform/os.js';
-  import { isEditableTarget } from '#lib/ui/shortcuts/binding.js';
   import { createMasterDetail } from '#lib/ui/master-detail.svelte.js';
   import { shouldReduceMotion } from '#lib/ui/motion.js';
   import { SwipeBack } from '#lib/ui/swipe-back.svelte.js';
@@ -100,16 +98,7 @@
 {/snippet}
 
 <!-- Android shrinks the page for the keyboard, which in landscape would swap the layout and drop the focused field. -->
-<div
-  class={['settings-shell', { paged: !pages.desktop }]}
-  data-sable="settings"
-  onfocusin={(event) => {
-    if (isAndroid() && isEditableTarget(event.target)) pages.holdLayout();
-  }}
-  onfocusout={(event) => {
-    if (!isEditableTarget(event.relatedTarget)) pages.releaseLayout();
-  }}
->
+<div class={['settings-shell', { paged: !pages.desktop }]} data-sable="settings">
   <Dialog.Description class="screen-reader-only">{description}</Dialog.Description>
 
   {#if pages.showList || revealed}

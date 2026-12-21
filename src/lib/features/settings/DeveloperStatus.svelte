@@ -4,7 +4,6 @@
   import { debugLog } from '#lib/observability/debug-log.svelte.js';
   import { sanitizePayload } from '#lib/observability/scrubbers.js';
   import { useRoomList } from '#lib/rooms/room-list.svelte.js';
-  import { preferences } from '#lib/settings/preferences.svelte.js';
   import { Copied } from '#lib/ui/copied.svelte.js';
   import Alert from '#lib/ui/primitives/Alert.svelte';
   import Button from '#lib/ui/primitives/Button.svelte';
@@ -45,7 +44,6 @@
   );
   let errors = $derived(debugLog.entries.filter((entry) => entry.level === 'error').length);
   let warnings = $derived(debugLog.entries.filter((entry) => entry.level === 'warn').length);
-  const sentryConfigured = Boolean(import.meta.env.VITE_SENTRY_DSN);
 
   $effect(() => {
     let stale = false;
@@ -99,14 +97,7 @@
       },
       server_support: support,
       server_features: features,
-      sentry: {
-        configured: sentryConfigured,
-        environment: import.meta.env.MODE,
-        reporting: preferences.errorReporting,
-        replay: preferences.sessionReplay,
-        errors,
-        warnings,
-      },
+      log: { errors, warnings },
     };
     void reportCopied.copy(JSON.stringify(sanitizePayload(report), null, 2));
   }
@@ -203,47 +194,6 @@
       </ul>
     </details>
   {/if}
-
-  <table>
-    <caption>{i18n.t('settings.developerSentryStatus')}</caption>
-    <tbody>
-      <tr id="sentry-configured">
-        <th scope="row">{i18n.t('settings.developerSentryConfigured')}</th>
-        <td>
-          <StatusBadge
-            label={i18n.t(
-              sentryConfigured
-                ? 'settings.developerSentryConfiguredYes'
-                : 'settings.developerSentryConfiguredNo'
-            )}
-            variant={sentryConfigured ? 'success' : 'warning'}
-          />
-        </td>
-      </tr>
-      <tr id="sentry-environment">
-        <th scope="row">{i18n.t('settings.developerSentryEnvironment')}</th>
-        <td><code>{import.meta.env.MODE}</code></td>
-      </tr>
-      <tr id="sentry-reporting">
-        <th scope="row">{i18n.t('settings.developerSentryReporting')}</th>
-        <td><code>{yesNo(preferences.errorReporting)}</code></td>
-      </tr>
-      <tr id="sentry-replay">
-        <th scope="row">{i18n.t('settings.developerSentryReplay')}</th>
-        <td><code>{yesNo(preferences.sessionReplay)}</code></td>
-      </tr>
-      <tr id="sentry-activity">
-        <th scope="row">{i18n.t('settings.developerSentryActivity')}</th>
-        <td>
-          <code>
-            {errors}
-            {i18n.t('settings.developerSentryErrors')}, {warnings}
-            {i18n.t('settings.developerSentryWarnings')}
-          </code>
-        </td>
-      </tr>
-    </tbody>
-  </table>
 </div>
 
 <style>

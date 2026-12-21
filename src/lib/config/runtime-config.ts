@@ -1,7 +1,6 @@
 import { asset } from '$app/paths';
 import * as v from 'valibot';
 
-import { gifProviderIds } from '#lib/gif/providers.js';
 import { isRecord } from '#lib/guards.js';
 
 /** Key names follow v1's `config.json` so a deployment can carry its file over. */
@@ -16,7 +15,6 @@ export type HomeserversConfig = {
 export type CallsConfig = v.InferOutput<typeof CallsSchema>;
 export type CodeHighlightConfig = v.InferOutput<typeof CodeHighlightSchema>;
 export type EmbedsConfig = v.InferOutput<typeof EmbedsSchema>;
-export type GeocodingConfig = v.InferOutput<typeof GeocodingSchema>;
 export type BrandingConfig = v.InferOutput<typeof BrandingSchema>;
 export type LinksConfig = v.InferOutput<typeof LinksSchema>;
 export type AuthPolicyConfig = v.InferOutput<typeof AuthSchema>;
@@ -46,31 +44,12 @@ const HttpService = v.pipe(
 
 /** The three values a subscription needs are read as one unit; see
     `hasCompleteOverride` for why a partial set is worse than none. */
-const PushSchema = v.pipe(
-  v.object({
-    pushNotifyUrl: NonBlankText,
-    vapidPublicKey: NonBlankText,
-    webPushAppID: NonBlankText,
-    nativePushAppID: Text,
-    iosPushAppID: v.optional(Text),
-    unifiedPushEmbeddedServerUrl: v.optional(Text),
-    unifiedPushGatewayUrl: v.optional(Text),
-  }),
-  v.transform(({ iosPushAppID, unifiedPushEmbeddedServerUrl, unifiedPushGatewayUrl, ...push }) => ({
-    ...push,
-    ...(iosPushAppID ? { iosPushAppID } : {}),
-    ...(unifiedPushEmbeddedServerUrl ? { unifiedPushEmbeddedServerUrl } : {}),
-    ...(unifiedPushGatewayUrl ? { unifiedPushGatewayUrl } : {}),
-  }))
-);
-
-const GifsSchema = v.object({
-  provider: v.fallback(v.nullable(v.pipe(NonBlankText, v.picklist(gifProviderIds))), null),
-  proxyUrl: Text,
-  klipyApiKey: Text,
-  tenorApiKey: Text,
-  giphyApiKey: Text,
+const PushSchema = v.object({
+  pushNotifyUrl: NonBlankText,
+  vapidPublicKey: NonBlankText,
+  webPushAppID: NonBlankText,
 });
+
 const OptionalHttpService = v.fallback(v.nullable(HttpService), null);
 const AssetUrl = v.fallback(v.nullable(v.pipe(NonBlankText, v.regex(/^(https?:\/\/|\/)/))), null);
 
@@ -98,7 +77,6 @@ const AuthSchema = v.object({
 });
 
 const EmbedsSchema = v.object({ serviceUrl: OptionalHttpService });
-const GeocodingSchema = v.object({ serviceUrl: OptionalHttpService });
 const CallsSchema = v.object({ livekitServiceUrl: Text });
 const CodeHighlightSchema = v.object({
   grammarsUrl: v.fallback(v.nullable(HttpService), 'https://cdn.jsdelivr.net/npm'),
@@ -110,9 +88,7 @@ const SearchSharingSchema = v.object({
 export const RuntimeSchema = v.pipe(
   v.object({
     pushNotificationDetails: v.fallback(v.nullable(PushSchema), null),
-    gifs: v.fallback(GifsSchema, v.parse(GifsSchema, {})),
     embeds: v.fallback(EmbedsSchema, v.parse(EmbedsSchema, {})),
-    geocoding: v.fallback(GeocodingSchema, v.parse(GeocodingSchema, {})),
     calls: v.fallback(CallsSchema, v.parse(CallsSchema, {})),
     codeHighlight: v.fallback(CodeHighlightSchema, v.parse(CodeHighlightSchema, {})),
     searchSharing: v.fallback(SearchSharingSchema, v.parse(SearchSharingSchema, {})),
@@ -137,8 +113,6 @@ export const RuntimeSchema = v.pipe(
     return {
       push: source.pushNotificationDetails,
       embeds: source.embeds,
-      geocoding: source.geocoding,
-      gifs: source.gifs,
       homeservers: withDefaultAt(homeservers, source.defaultHomeserver),
       exploreServers: source.featuredCommunities.servers,
       calls: source.calls,

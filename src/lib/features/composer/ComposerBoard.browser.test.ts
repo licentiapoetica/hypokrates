@@ -23,7 +23,6 @@ import Harness from './ComposerBoardHarness.test.svelte';
 
 afterEach(async () => {
   setKeyboardInset(0);
-  setPreference('composerGifButton', true);
   setPreference('composerStickerButton', true);
   setPreference('composerEmoteButton', true);
   setPreference('keepEmojiSheetOpen', true);
@@ -45,7 +44,6 @@ test('the board opens above the composer and fits beside an overlaid keyboard', 
 
 test('no board button shows when the gif, sticker and emote buttons are all off', async () => {
   await page.viewport(1180, 820);
-  setPreference('composerGifButton', false);
   setPreference('composerStickerButton', false);
   setPreference('composerEmoteButton', false);
   const screen = await render(Harness, { top: 360, open: true });

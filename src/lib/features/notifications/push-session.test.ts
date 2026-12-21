@@ -83,26 +83,3 @@ test('a tab only decrypts a push for the account it has open', async () => {
   expect(await answerPushEvent(core, { roomId: '!r' })).toBeNull();
   expect(pushEvent).toHaveBeenCalledTimes(1);
 });
-
-test('server tabs answer push requests only for their bound server user', async () => {
-  vi.stubEnv('VITE_SABLE_SERVER_URL', '/_sable/ws');
-  try {
-    const pushEvent = vi.fn(() => Promise.resolve({ kind: 'discard' as const }));
-    const core = {
-      session: { user_id: '@me:example.org' },
-      rpc: { notifications: { pushEvent } },
-    } as unknown as Parameters<typeof answerPushEvent>[0];
-    const request = { roomId: '!r', eventId: '$e', userId: '@me:example.org' };
-    expect(await answerPushEvent(core, request)).toBeNull();
-    expect(await answerPushEvent(core, { ...request, serverUserId: 'bob' })).toBeNull();
-    stored.identity = 'bob';
-    expect(await answerPushEvent(core, { ...request, serverUserId: 'alice' })).toBeNull();
-    stored.identity = 'alice';
-    expect(await answerPushEvent(core, { ...request, serverUserId: 'alice' })).toEqual({
-      kind: 'discard',
-    });
-    expect(pushEvent).toHaveBeenCalledTimes(1);
-  } finally {
-    vi.unstubAllEnvs();
-  }
-});

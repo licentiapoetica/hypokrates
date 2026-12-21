@@ -1,5 +1,4 @@
 import type { NotificationModeView } from '#src/generated/protocol';
-import { bindServerNotificationOwner } from '#lib/platform/server-notification-owner.js';
 
 import { appendPushEntry, type PushHistoryEntry, readPushHistory } from './push-history';
 
@@ -8,126 +7,9 @@ import { appendPushEntry, type PushHistoryEntry, readPushHistory } from './push-
 const DATABASE = 'sable-notifications';
 const STORE = 'room-names';
 
-const TELEMETRY_KEY = '\u0000telemetry-consent';
-
-export async function putTelemetryConsent(enabled: boolean): Promise<void> {
-  const database = await open();
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction(STORE, 'readwrite');
-      transaction.objectStore(STORE).put(enabled, TELEMETRY_KEY);
-      transaction.oncomplete = () => {
-        resolve();
-      };
-      transaction.onerror = transaction.onabort = () => {
-        reject(transaction.error ?? new Error('telemetry consent unavailable'));
-      };
-    });
-  } finally {
-    database.close();
-  }
-}
-
-export async function telemetryConsent(): Promise<boolean> {
-  try {
-    const database = await open();
-    try {
-      return await new Promise<boolean>((resolve, reject) => {
-        const request = database
-          .transaction(STORE, 'readonly')
-          .objectStore(STORE)
-          .get(TELEMETRY_KEY);
-        request.onsuccess = () => {
-          resolve(request.result === true);
-        };
-        request.onerror = () => {
-          reject(request.error ?? new Error('telemetry consent unavailable'));
-        };
-      });
-    } finally {
-      database.close();
-    }
-  } catch (error) {
-    console.debug('[sable notifications] telemetry consent unreadable', error);
-    return false;
-  }
-}
-
-let boundServerUser: string | null = null;
-
-export class ServerSessionError extends Error {
-  constructor(readonly status: number) {
-    super(`server session unavailable (${status})`);
-    this.name = 'ServerSessionError';
-  }
-}
-
-export class ServerIdentityChangedError extends Error {
-  constructor() {
-    super('server identity changed');
-    this.name = 'ServerIdentityChangedError';
-  }
-}
-
-export function isServerAuthenticationFailure(error: unknown): boolean {
-  return (
-    error instanceof ServerIdentityChangedError ||
-    (error instanceof ServerSessionError && (error.status === 401 || error.status === 403))
-  );
-}
-
-export function boundServerIdentity(): string | null {
-  return boundServerUser;
-}
-
-export async function bindServerNotificationIdentity(): Promise<void> {
-  if (!import.meta.env.VITE_SABLE_SERVER_URL) return;
-  const current = await currentServerUser();
-  if (boundServerUser !== null && boundServerUser !== current) {
-    throw new ServerIdentityChangedError();
-  }
-  if ('document' in globalThis) {
-    await clearPushSessionsInDatabase(DATABASE);
-    await bindServerNotificationOwner(current, clearServerPushSessions);
-  }
-  boundServerUser = current;
-}
-
-export async function currentServerUser(): Promise<string> {
-  const base = new URL(import.meta.env.VITE_SABLE_SERVER_URL ?? '/', globalThis.location.href);
-  const response = await fetch(new URL('/_sable/identity', base), {
-    credentials: 'include',
-    cache: 'no-store',
-  });
-  if (!response.ok) throw new ServerSessionError(response.status);
-  const identity: unknown = await response.json();
-  if (
-    typeof identity !== 'object' ||
-    identity === null ||
-    !('id' in identity) ||
-    typeof identity.id !== 'string' ||
-    !/^(legacy|[0-9a-f-]{36})$/.test(identity.id)
-  ) {
-    throw new Error('invalid server identity');
-  }
-  return identity.id;
-}
-
-async function open(): Promise<IDBDatabase> {
-  let databaseName = DATABASE;
-  if (import.meta.env.VITE_SABLE_SERVER_URL) {
-    const id = await currentServerUser();
-    if ('document' in globalThis && (boundServerUser === null || boundServerUser !== id)) {
-      throw new Error('server identity changed');
-    }
-    databaseName += `-${id}`;
-  }
-  return openDatabase(databaseName);
-}
-
-function openDatabase(databaseName: string): Promise<IDBDatabase> {
+function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(databaseName, 1);
+    const request = indexedDB.open(DATABASE, 1);
     request.onupgradeneeded = () => {
       request.result.createObjectStore(STORE);
     };
@@ -256,35 +138,6 @@ export interface PushSession {
 }
 
 const SESSION_PREFIX = '\u0000session:';
-
-/** Remove browser-held Matrix tokens when a server user leaves this profile. */
-export async function clearServerPushSessions(serverUserId: string): Promise<void> {
-  if (!/^(legacy|[0-9a-f-]{36})$/.test(serverUserId)) throw new Error('invalid server identity');
-  await Promise.all([
-    clearPushSessionsInDatabase(DATABASE),
-    clearPushSessionsInDatabase(`${DATABASE}-${serverUserId}`),
-  ]);
-}
-
-async function clearPushSessionsInDatabase(name: string): Promise<void> {
-  const database = await openDatabase(name);
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction(STORE, 'readwrite');
-      transaction
-        .objectStore(STORE)
-        .delete(IDBKeyRange.bound(SESSION_PREFIX, `${SESSION_PREFIX}\uffff`));
-      transaction.oncomplete = () => {
-        resolve();
-      };
-      transaction.onerror = transaction.onabort = () => {
-        reject(transaction.error ?? new Error('push sessions unavailable'));
-      };
-    });
-  } finally {
-    database.close();
-  }
-}
 
 export async function putPushSession(session: PushSession): Promise<void> {
   try {

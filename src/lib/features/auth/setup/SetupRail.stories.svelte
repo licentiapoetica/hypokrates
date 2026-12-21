@@ -20,7 +20,6 @@
           'appearance',
           'layout',
           'sync',
-          'consent',
           'done',
         ],
       },
@@ -56,7 +55,5 @@
     ).toBeEnabled();
   }}
 />
-
-<Story name="Error reporting" args={{ step: 'consent' }} />
 
 <Story name="Done" args={{ step: 'done' }} />

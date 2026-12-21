@@ -12,13 +12,9 @@
   import '#lib/ui/primitives/form-control.css';
   import '#lib/ui/primitives/settings-row.css';
 
-  const chips = [
-    ...(findCategory('composer')?.items ?? []),
-    ...(findCategory('personas')?.items ?? []),
-  ].filter(
+  const chips = (findCategory('composer')?.items ?? []).filter(
     (setting): setting is BooleanSetting =>
-      (setting.section === 'composer-buttons' || setting.key === 'personaPicker') &&
-      setting.type === 'boolean'
+      setting.section === 'composer-buttons' && setting.type === 'boolean'
   );
   const anchor = settingFocusId('composerSeparatorCount');
   const separatorCount = $derived(composerSeparatorCount(preferences.composerButtonOrder));

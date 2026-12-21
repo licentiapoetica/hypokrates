@@ -5,7 +5,7 @@
 
   import { useCoreClient } from '#lib/core/context.js';
   import { i18n } from '#lib/i18n.js';
-  import { selectNotificationAccount } from '#lib/features/notifications/native-actions.js';
+  import { selectNotificationAccount } from '#lib/features/notifications/notification-opener.js';
   import UserLinkCard from '#lib/features/profile/UserLinkCard.svelte';
   import { matrixLinkPath, permalinkTarget, type PermalinkTarget } from '#lib/rooms/permalink.js';
   import { useRoomList } from '#lib/rooms/room-list.svelte.js';

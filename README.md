@@ -10,8 +10,8 @@ Paste this into your coding agent, from the root of the repository:
 Get this project running on my machine.
 
 It is a Matrix client: a SvelteKit frontend in src/ and a Rust core in crates/ that
-is compiled to WebAssembly. The desktop app is in electron/ and the mobile apps are in
-src-tauri/. Forked Rust libraries are in vendor/.
+is compiled to WebAssembly. The desktop app is in electron/. Forked Rust
+libraries are in vendor/.
 
 1. Check which of these I have, and ask before installing anything that is missing:
    - Node, pnpm and wasm-bindgen-cli, in the versions .mise/config.toml and package.json pin.

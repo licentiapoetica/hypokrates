@@ -4,10 +4,8 @@
   import { watchMatrixLinks } from '#lib/rooms/native-links.js';
   import { on } from 'svelte/events';
   import type { Snippet } from 'svelte';
-  import { isTauri } from '@tauri-apps/api/core';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { type as osType } from '@tauri-apps/plugin-os';
   import IconContext from 'phosphor-svelte/lib/IconContext';
   import '../styles.css';
   import { createCoreClient } from '#lib/core/client.svelte.js';
@@ -27,9 +25,7 @@
     setDeploymentThemeKind,
   } from '#lib/deployment/theme.svelte.js';
   import { trackKeyboardInset } from '#lib/platform/keyboard.js';
-  import { trackTopBarInsets } from '#lib/platform/safe-area.js';
   import { blockEdgeNavigation } from '#lib/platform/edge-navigation.js';
-  import { lockNativeZoom } from '#lib/platform/viewport-zoom.js';
   import { systemDark } from '#lib/platform/system-theme.js';
   import { hostsServiceWorker, registerServiceWorker } from '#lib/platform/service-worker.js';
   import { notificationPermalink } from '#lib/features/notifications/notification-link.js';
@@ -55,15 +51,6 @@
     resolveTheme,
   } from '#lib/settings/theme.js';
   import { shouldReduceMotion } from '#lib/ui/motion.js';
-  import ServerLogin from './ServerLogin.svelte';
-  import {
-    bindServerNotificationIdentity,
-    boundServerIdentity,
-    isServerAuthenticationFailure,
-    ServerSessionError,
-  } from '#lib/notifications/room-names.js';
-  import AppLockOverlay from '#lib/features/app-lock/AppLockOverlay.svelte';
-  import { appLock } from '#lib/platform/app-lock.svelte.js';
   import { setPWAThemeColor, useWindowControlsOverlay } from '#lib/ui/pwa.svelte.ts';
 
   interface Props {
@@ -72,16 +59,10 @@
 
   let { children }: Props = $props();
   const core = createCoreClient();
-  const serverMode = Boolean(import.meta.env.VITE_SABLE_SERVER_URL);
-  let serverAuthEndpoint = $state('/_sable/auth');
-  let serverAuthReady = $state(!serverMode);
-  let serverAuthenticated = $state(!serverMode);
   let mounted = $state(false);
   provideCoreClient(core);
   const wco = useWindowControlsOverlay();
   let titleBar = $derived(titleBarKind(preferences.useCustomTitleBar, wco.active));
-
-  appLock.track();
 
   onMount(watchThemeFiles);
 
@@ -89,32 +70,7 @@
     mounted = true;
     void hydrateCatalogThemes().then(updateCatalogThemes);
 
-    if (isTauri()) {
-      document.documentElement.dataset.tauriOs = osType();
-    }
-
-    const identityChannel =
-      serverMode && typeof BroadcastChannel !== 'undefined'
-        ? new BroadcastChannel('sable-server-identity')
-        : null;
-    if (identityChannel) {
-      identityChannel.onmessage = (event: MessageEvent<unknown>) => {
-        const current = boundServerIdentity();
-        if (
-          current &&
-          typeof event.data === 'string' &&
-          (event.data === 'logout' || event.data !== current)
-        ) {
-          core.stop();
-          window.location.reload();
-        }
-      };
-      const current = boundServerIdentity();
-      if (current) identityChannel.postMessage(current);
-    }
-    lockNativeZoom();
     const stopTrackingKeyboard = trackKeyboardInset();
-    const stopTrackingSafeArea = trackTopBarInsets();
     const stopGuardingClicks = guardTouchClicks();
     const stopBlockingEdgeNavigation = blockEdgeNavigation();
     void registerServiceWorker();
@@ -122,31 +78,8 @@
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- matrixLinkPath resolves the permalink route
       void goto(path);
     });
-    if (serverMode) {
-      const configured = import.meta.env.VITE_SABLE_SERVER_URL;
-      serverAuthEndpoint = new URL(
-        '/_sable/auth',
-        new URL(configured ?? window.location.href, window.location.href)
-      ).toString();
-      void fetch(serverAuthEndpoint, { credentials: 'include' })
-        .then((response) => {
-          if (!response.ok && response.status !== 401 && response.status !== 403)
-            throw new ServerSessionError(response.status);
-          serverAuthenticated = response.ok;
-        })
-        .catch((error: unknown) => {
-          console.error('[sable server] session check failed', error);
-          core.restoreFailed = true;
-          core.status = 'error';
-        })
-        .finally(() => {
-          serverAuthReady = true;
-        });
-    }
     return () => {
-      identityChannel?.close();
       stopTrackingKeyboard();
-      stopTrackingSafeArea();
       stopGuardingClicks();
       stopBlockingEdgeNavigation();
       stopMatrixLinks();
@@ -155,28 +88,12 @@
   });
 
   $effect(() => {
-    if (mounted && serverAuthReady && serverAuthenticated && !modelLoadFailed()) {
-      void (async () => {
-        if (serverMode) {
-          const previouslyBound = boundServerIdentity();
-          await bindServerNotificationIdentity();
-          // Stores read user-scoped storage at import; reload so they see this user.
-          if (!previouslyBound) {
-            window.location.reload();
-            return;
-          }
-        }
-        await core.start();
-      })().catch((error: unknown) => {
-        if (isServerAuthenticationFailure(error)) {
-          serverAuthenticated = false;
-          return;
-        }
-        console.error('[sable server] startup failed', error);
-        core.restoreFailed = true;
-        core.status = 'error';
-      });
-    }
+    if (!mounted || modelLoadFailed()) return;
+    void core.start().catch((error: unknown) => {
+      console.error('[sable] startup failed', error);
+      core.restoreFailed = true;
+      core.status = 'error';
+    });
   });
 
   $effect(() => {
@@ -297,27 +214,17 @@
   {/if}
 
   <TooltipProvider>
-    <div class="app-content" inert={appLock.locked}>
+    <div class="app-content">
       {#if modelLoadFailed()}
         <ModelLoadError />
       {:else if core.accountLocked}
         <AccountLocked />
       {:else if core.restoreFailed}
         <SessionRestoreError />
-      {:else if serverMode && !serverAuthReady}
-        <main>Checking server session…</main>
-      {:else if serverMode && !serverAuthenticated}
-        <ServerLogin
-          endpoint={serverAuthEndpoint}
-          onAuthenticated={() => {
-            window.location.reload();
-          }}
-        />
       {:else}
         {@render children()}
       {/if}
     </div>
-    <AppLockOverlay />
     <ImageCropHost />
     <ExternalLinkConfirm />
   </TooltipProvider>
@@ -326,9 +233,5 @@
 <style>
   .app-content {
     display: contents;
-  }
-
-  .app-content[inert] {
-    visibility: hidden;
   }
 </style>

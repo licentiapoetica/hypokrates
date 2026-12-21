@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use sable_model::bot_commands::BotCommand;
 
 use super::{SessionHandler, Json};
-use crate::protocol::{AbbreviationView, RpcError, SubscriptionId, HistoryVisibilityView, PresenceHintView, JoinRuleView, RoomRulesSettingsView, RoomRulesView, RoomStateEventView};
+use crate::protocol::{AbbreviationView, RpcError, SubscriptionId, HistoryVisibilityView, PresenceHintView, JoinRuleView, RoomRulesSettingsView, RoomRulesView};
 use crate::{ResultExt, account_data, SignedIn};
 use crate::media::mxc_uri;
 use crate::room_rules::RulesEdit;
@@ -37,16 +37,12 @@ domain! {
     own_rules,
     set_rules,
     event,
-    events,
     events_raw,
     full_state,
     send_event,
     account_data,
     account_data_types,
     set_account_data,
-    account_data_raw,
-    add_widget,
-    remove_widget,
     bot_commands,
 }
 
@@ -384,23 +380,6 @@ impl SessionHandler for EventParams {
 
 #[derive(Debug, Deserialize)]
 #[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct EventsParams {
-    #[cfg_attr(feature = "typegen", specta(type = String))]
-    pub room_id: OwnedRoomId,
-    pub event_type: String,
-}
-
-impl SessionHandler for EventsParams {
-    type Ok = Vec<RoomStateEventView>;
-
-    async fn run(self, session: &SignedIn) -> Result<Vec<RoomStateEventView>, RpcError> {
-        session.room_state_events(&self.room_id, &self.event_type)
-            .await
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
 pub struct EventsRawParams {
     #[cfg_attr(feature = "typegen", specta(type = String))]
     pub room_id: OwnedRoomId,
@@ -662,60 +641,6 @@ impl SessionHandler for SetAccountDataParams {
                 &self.content,
                 "set_room_account_data",
             )
-            .await
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct AccountDataRawParams {
-    #[cfg_attr(feature = "typegen", specta(type = String))]
-    pub room_id: OwnedRoomId,
-    pub event_type: String,
-}
-
-impl SessionHandler for AccountDataRawParams {
-    type Ok = Option<Json>;
-
-    async fn run(self, session: &SignedIn) -> Result<Option<Json>, RpcError> {
-        session.room_account_data_raw(&self.room_id, &self.event_type)
-            .await
-            .map(|content| content.map(Json))
-    }
-}
-
-/// A custom widget whose URL is given the template variables hosts fill in.
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct AddWidgetParams {
-    #[cfg_attr(feature = "typegen", specta(type = String))]
-    pub room_id: OwnedRoomId,
-    pub name: String,
-    pub url: String,
-}
-
-impl SessionHandler for AddWidgetParams {
-    type Ok = String;
-
-    async fn run(self, session: &SignedIn) -> Result<String, RpcError> {
-        session.add_room_widget(self.room_id, &self.name, &self.url)
-            .await
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct RemoveWidgetParams {
-    #[cfg_attr(feature = "typegen", specta(type = String))]
-    pub room_id: OwnedRoomId,
-    pub widget_id: String,
-}
-
-impl SessionHandler for RemoveWidgetParams {
-    type Ok = ();
-
-    async fn run(self, session: &SignedIn) -> Result<(), RpcError> {
-        session.remove_room_widget(self.room_id, &self.widget_id)
             .await
     }
 }

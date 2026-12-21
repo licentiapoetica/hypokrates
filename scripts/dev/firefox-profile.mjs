@@ -1,8 +1,7 @@
 /**
- *   node scripts/dev/firefox-profile.mjs <profile.json[.gz]> [sable_wasm_bg.debug.wasm]
+ *   node scripts/dev/firefox-profile.mjs <profile.json[.gz]> [sable_wasm_bg.wasm]
  *
- * Fetch the debug wasm of a deployed build with
- *   sentry api "projects/sable-client/sable-next/files/dsyms/?query=<build id>"
+ * Pass the WASM of a build made with SABLE_WASM_NAMES=1 to see function names.
  */
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';

@@ -234,10 +234,6 @@ export class MatrixAdmin {
     });
   }
 
-  setWidget(roomId: string, stateKey: string, content: unknown): Promise<string> {
-    return this.sendStateEvent(roomId, 'im.vector.modular.widgets', stateKey, content);
-  }
-
   setDisplayName(displayname: string): Promise<unknown> {
     return this.request('PUT', `client/v3/profile/${encodeURIComponent(this.userId)}/displayname`, {
       displayname,

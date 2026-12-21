@@ -14,15 +14,15 @@ use matrix_sdk_base::read_receipts::ReadReceipts;
 use matrix_sdk_ui::timeline::{RoomExt, Timeline, TimelineFocus};
 use serde::{Deserialize, Serialize};
 
-use super::{Handler, SessionHandler, Json};
+use super::{Handler, SessionHandler};
 use crate::protocol::{
-    EditVersionView, PaginationDirection, PinReadStateView, RelationsView, RoomListItemView,
+    EditVersionView, PaginationDirection, PinReadStateView, RoomListItemView,
     RoomListOptionsView, RpcCode, RpcError, SubscriptionId, ThreadReplyView, ThreadSidebarView,
     TimelineItemView, UnredactedEventView,
 };
 use crate::thread_receipts::thread_receipts;
 use crate::timelines::receipt_thread_root;
-use crate::widgets::RelationsFilter;
+use crate::room_events::RelationsFilter;
 use crate::{Core, ResultExt, SubscriptionKind, view, SignedIn};
 
 domain! {
@@ -34,7 +34,6 @@ domain! {
     paginate,
     fetch_event_details,
     event_items,
-    events,
     timestamp_to_event,
     list_threads,
     thread_replies,
@@ -46,7 +45,6 @@ domain! {
     mark_unread,
     read_marker,
     unread_diagnostics,
-    room_event_relations,
     pinned_events,
     set_pinned,
     pin_read_state,
@@ -297,40 +295,6 @@ impl SessionHandler for EventItemsParams {
 
     async fn run(self, session: &SignedIn) -> Result<Vec<TimelineItemView>, RpcError> {
         session.event_items(&self.room_id, &self.event_ids).await
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct EventsParams {
-    #[cfg_attr(feature = "typegen", specta(type = String))]
-    pub room_id: OwnedRoomId,
-    pub event_type: String,
-    #[serde(default)]
-    pub msgtype: Option<String>,
-    #[serde(default)]
-    pub state_key: Option<String>,
-    #[cfg_attr(feature = "typegen", specta(type = specta_typescript::Number))]
-    pub limit: u32,
-    #[serde(default)]
-    #[cfg_attr(feature = "typegen", specta(type = Option<String>))]
-    pub since: Option<OwnedEventId>,
-}
-
-impl SessionHandler for EventsParams {
-    type Ok = Vec<Json>;
-
-    async fn run(self, session: &SignedIn) -> Result<Vec<Json>, RpcError> {
-        session.room_timeline_events(
-            &self.room_id,
-            &self.event_type,
-            self.msgtype.as_deref(),
-            self.state_key.as_deref(),
-            self.limit,
-            self.since.as_ref(),
-        )
-        .await
-        .map(|events| events.into_iter().map(Json).collect())
     }
 }
 
@@ -900,48 +864,6 @@ impl SessionHandler for UnreadDiagnosticsParams {
             unthreaded_receipt_timestamp,
             threads: thread_reads,
         })
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct RoomEventRelationsParams {
-    #[cfg_attr(feature = "typegen", specta(type = String))]
-    pub room_id: OwnedRoomId,
-    #[cfg_attr(feature = "typegen", specta(type = String))]
-    pub event_id: OwnedEventId,
-    #[serde(default)]
-    pub rel_type: Option<String>,
-    #[serde(default)]
-    pub event_type: Option<String>,
-    #[serde(default)]
-    pub from: Option<String>,
-    #[serde(default)]
-    pub to: Option<String>,
-    #[serde(default)]
-    #[cfg_attr(feature = "typegen", specta(type = Option<specta_typescript::Number>))]
-    pub limit: Option<u32>,
-    #[serde(default)]
-    pub direction: Option<PaginationDirection>,
-}
-
-impl SessionHandler for RoomEventRelationsParams {
-    type Ok = RelationsView;
-
-    async fn run(self, session: &SignedIn) -> Result<RelationsView, RpcError> {
-        session.room_event_relations(
-            &self.room_id,
-            &self.event_id,
-            RelationsFilter {
-                rel_type: self.rel_type.as_deref(),
-                event_type: self.event_type.as_deref(),
-                from: self.from.as_deref(),
-                to: self.to.as_deref(),
-                limit: self.limit,
-                direction: self.direction,
-            },
-        )
-        .await
     }
 }
 

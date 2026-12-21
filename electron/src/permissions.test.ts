@@ -59,12 +59,13 @@ test.skipIf(process.platform === 'darwin')(
     showMessageBox.mockResolvedValue({ response: 0 });
     writeGrantsFile.mockReturnValueOnce(saving);
     const callback = vi.fn();
-    handlers().request(contents(), 'geolocation', callback, {
+    handlers().request(contents(), 'media', callback, {
       isMainFrame: true,
       requestingUrl: 'sable-app://app/',
+      mediaTypes: ['audio'],
     });
     await vi.waitFor(() => {
-      expect(writeGrantsFile).toHaveBeenCalledWith('/unused/grants.json', ['location']);
+      expect(writeGrantsFile).toHaveBeenCalledWith('/unused/grants.json', ['microphone']);
     });
     expect(callback).not.toHaveBeenCalled();
     saved();
@@ -80,9 +81,10 @@ test.skipIf(process.platform === 'darwin')(
     showMessageBox.mockResolvedValue({ response: 0 });
     writeGrantsFile.mockRejectedValueOnce(new Error('disk full'));
     const callback = vi.fn();
-    handlers().request(contents(), 'geolocation', callback, {
+    handlers().request(contents(), 'media', callback, {
       isMainFrame: true,
       requestingUrl: 'sable-app://app/',
+      mediaTypes: ['audio'],
     });
     await vi.waitFor(() => {
       expect(callback).toHaveBeenCalledWith(false);
@@ -183,78 +185,29 @@ test.each(['media', 'notifications', 'display-capture', 'geolocation', 'local-ne
   }
 );
 
-test('an embedded site prompts even when the app already has device access', async () => {
-  readGrantsFile.mockReturnValue('["microphone", "camera", "location"]');
-  const callback = vi.fn();
-  handlers().request(contents(), 'media', callback, {
-    requestingUrl: 'https://widget.example/call',
-    securityOrigin: 'https://widget.example',
-    isMainFrame: false,
-    mediaTypes: ['audio'],
-  });
-  await vi.waitFor(() => {
-    expect(callback).toHaveBeenCalledWith(false);
-  });
-  expect(showMessageBox).toHaveBeenCalledWith(
-    expect.objectContaining({
-      message: 'https://widget.example wants to access your microphone.',
-    })
-  );
-  expect(writeGrantsFile).not.toHaveBeenCalled();
-});
-
-test('an embedded grant belongs to its origin and device for this session', async () => {
-  showMessageBox.mockResolvedValue({ response: 0 });
-  const { request, check } = handlers();
-  const callback = vi.fn();
-  request(contents(), 'media', callback, {
-    requestingUrl: 'https://widget.example/call',
-    isMainFrame: false,
-    mediaTypes: ['audio'],
-  });
-  await vi.waitFor(() => {
-    expect(callback).toHaveBeenCalledWith(true);
-  });
-  const details = {
-    embeddingOrigin: 'sable-app://app',
-    isMainFrame: false,
-    mediaType: 'audio' as const,
-  };
-  expect(check(contents(), 'media', 'https://widget.example', details)).toBe(true);
-  expect(check(contents(), 'media', 'https://other.example', details)).toBe(false);
-  expect(check(contents(), 'media', 'http://widget.example', details)).toBe(false);
-  expect(check(contents(), 'media', 'https://widget.example:8443', details)).toBe(false);
-  expect(
-    check(contents(), 'media', 'https://widget.example', { ...details, mediaType: 'video' })
-  ).toBe(false);
-  expect(handlers().check(contents(), 'media', 'https://widget.example', details)).toBe(false);
-  expect(writeGrantsFile).not.toHaveBeenCalled();
-});
-
-test.each(['local-network', 'local-network-access', 'loopback-network'] as const)(
-  'an embedded site asks before reaching the local network through %s',
-  async (permission) => {
-    showMessageBox.mockResolvedValue({ response: 0 });
-    const { request, check } = handlers();
+test.each(['media', 'clipboard-sanitized-write', 'fullscreen', 'local-network'] as const)(
+  'an embedded site is refused %s without a prompt',
+  (permission) => {
+    readGrantsFile.mockReturnValue('["microphone", "camera"]');
     const callback = vi.fn();
-    request(contents(), permission, callback, {
+    handlers().request(contents(), permission, callback, {
       requestingUrl: 'https://widget.example/call',
       isMainFrame: false,
+      mediaTypes: ['audio'],
     });
-    await vi.waitFor(() => {
-      expect(callback).toHaveBeenCalledWith(true);
-    });
-    expect(showMessageBox).toHaveBeenCalledWith(
-      expect.objectContaining({
-        message: 'https://widget.example wants to access your local network.',
-      })
-    );
-    const details = { embeddingOrigin: 'sable-app://app', isMainFrame: false };
-    expect(check(contents(), permission, 'https://widget.example', details)).toBe(true);
-    expect(check(contents(), permission, 'https://other.example', details)).toBe(false);
-    expect(writeGrantsFile).not.toHaveBeenCalled();
+    expect(callback).toHaveBeenCalledWith(false);
+    expect(showMessageBox).not.toHaveBeenCalled();
   }
 );
+
+test('the app may not read the location', () => {
+  const { request, check } = handlers();
+  const callback = vi.fn();
+  const details = { isMainFrame: true, requestingUrl: 'sable-app://app/' };
+  request(contents(), 'geolocation', callback, details);
+  expect(callback).toHaveBeenCalledWith(false);
+  expect(check(contents(), 'geolocation', 'sable-app://app', details)).toBe(false);
+});
 
 test.each(['', 'null', 'about:blank', 'data:text/html,hello', 'file:///tmp/widget.html'])(
   'denies an embedded request from %j without prompting',
@@ -300,22 +253,25 @@ test('keeps app media checks and service-worker notifications available', () => 
   expect(check(null, 'notifications', 'sable-app://app', { isMainFrame: false })).toBe(true);
 });
 
-test.each(['navigation', 'closed window'])('ignores an approval after %s', async (change) => {
-  showMessageBox.mockResolvedValue({ response: 0 });
-  let changed = false;
-  const page = {
-    getURL: () =>
-      changed && change === 'navigation' ? 'https://other.example/' : 'sable-app://app/',
-    isDestroyed: () => changed && change === 'closed window',
-  } as Parameters<RequestHandler>[0];
-  const callback = vi.fn();
-  handlers().request(page, 'media', callback, {
-    requestingUrl: 'https://widget.example/call',
-    isMainFrame: false,
-    mediaTypes: ['audio'],
-  });
-  changed = true;
-  await vi.waitFor(() => {
-    expect(callback).toHaveBeenCalledWith(false);
-  });
-});
+test.skipIf(process.platform === 'darwin').each(['navigation', 'closed window'])(
+  'ignores an approval after %s',
+  async (change) => {
+    showMessageBox.mockResolvedValue({ response: 0 });
+    let changed = false;
+    const page = {
+      getURL: () =>
+        changed && change === 'navigation' ? 'https://other.example/' : 'sable-app://app/',
+      isDestroyed: () => changed && change === 'closed window',
+    } as Parameters<RequestHandler>[0];
+    const callback = vi.fn();
+    handlers().request(page, 'media', callback, {
+      requestingUrl: 'sable-app://app/',
+      isMainFrame: true,
+      mediaTypes: ['audio'],
+    });
+    changed = true;
+    await vi.waitFor(() => {
+      expect(callback).toHaveBeenCalledWith(false);
+    });
+  }
+);

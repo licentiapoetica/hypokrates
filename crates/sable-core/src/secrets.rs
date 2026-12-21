@@ -591,16 +591,6 @@ mod portal {
     }
 }
 
-/// `access_group` shares the items with the iOS notification service extension.
-///
-/// # Errors
-/// [`StoreError::SecretsUnavailable`] when the OS has no usable credential store.
-#[cfg(not(target_os = "android"))]
-pub fn install_os_keyring(service: String, access_group: Option<&str>) -> Result<(), StoreError> {
-    install(Box::new(keyring::Keyring::open(service, access_group)?));
-    Ok(())
-}
-
 #[cfg(not(any(target_os = "android", target_os = "ios", target_family = "wasm")))]
 struct FileSecrets(std::path::PathBuf);
 
@@ -632,12 +622,6 @@ impl SecretBackend for FileSecrets {
             Err(error) => Err(error.into()),
         }
     }
-}
-
-/// Stores keys in owner-only files under `directory/secrets`.
-#[cfg(not(any(target_os = "android", target_os = "ios", target_family = "wasm")))]
-pub fn install_file_secrets(directory: &Path) {
-    install(Box::new(FileSecrets(directory.join("secrets"))));
 }
 
 /// Falls back to owner-only files under `directory` when the OS has no usable keyring. The first

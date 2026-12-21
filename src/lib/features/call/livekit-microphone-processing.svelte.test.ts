@@ -6,8 +6,6 @@ import { createLivekitTransport } from './livekit-transport';
 import * as voiceFilter from './voice-filter';
 import { preferences } from '#lib/settings/preferences.svelte.js';
 
-vi.mock('@sentry/sveltekit', () => ({}));
-
 function roomFixture() {
   const listeners = new Map<string, Set<(...args: unknown[]) => void>>();
   const room = {

@@ -10,7 +10,6 @@ const state = (overrides: Partial<SetupState> = {}): SetupState => ({
   accountFinished: ['notifications'],
   permissionAskable: false,
   syncEnabled: true,
-  consentPending: false,
   ...overrides,
 });
 
@@ -76,19 +75,6 @@ describe('planSetup', () => {
       true
     );
     expect(plan).toEqual(['recovery', 'done']);
-  });
-
-  test('a full setup lands on done after consent, and a consent-only one does not', () => {
-    expect(planSetup(state({ verification: 'unverified', consentPending: true }), true)).toEqual([
-      'device',
-      'consent',
-      'done',
-    ]);
-  });
-
-  test('a login that needs no setup still asks for consent, and only that', () => {
-    expect(planSetup(state({ consentPending: true }), false)).toEqual(['consent']);
-    expect(planSetup(state({ verification: 'unverified' }), false)).toEqual([]);
   });
 });
 

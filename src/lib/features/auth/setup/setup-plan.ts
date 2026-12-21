@@ -8,7 +8,6 @@ export type SetupStep =
   | 'appearance'
   | 'layout'
   | 'sync'
-  | 'consent'
   | 'done';
 export type AccountStep = Extract<SetupStep, 'recovery' | 'profile' | 'notifications'>;
 
@@ -22,7 +21,6 @@ export interface SetupState {
   accountFinished: readonly AccountStep[];
   permissionAskable: boolean;
   syncEnabled: boolean;
-  consentPending: boolean;
 }
 
 export function isAccountStep(step: SetupStep): step is AccountStep {
@@ -54,7 +52,6 @@ export function planSetup(state: SetupState, full: boolean): SetupStep[] {
     if (state.registering) steps.push('appearance', 'layout');
     if (!state.syncEnabled) steps.push('sync');
   }
-  if (state.consentPending) steps.push('consent');
   if (full) steps.push('done');
   return steps;
 }

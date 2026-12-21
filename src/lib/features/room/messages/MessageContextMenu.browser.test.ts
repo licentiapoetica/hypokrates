@@ -17,7 +17,6 @@ test('long labels in a monospace font keep every icon inside the menu', async ()
     onReply: noop,
     onOpenThread: noop,
     onEdit: noop,
-    onReproxy: noop,
     onCopyText: noop,
     onCopyLink: noop,
     onPin: noop,

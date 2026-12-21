@@ -16,7 +16,6 @@
   import TimelineItem from '#lib/features/room/timeline/TimelineItem.svelte';
   import { previewMessage } from '#lib/features/room/timeline/preview-message.js';
   import { i18n } from '#lib/i18n.js';
-  import { PersonaStore, providePersonaStore } from '#lib/personas/personas.svelte.js';
   import { RoomList, provideRoomList } from '#lib/rooms/room-list.svelte.js';
   import { preferences, setPreference } from '#lib/settings/preferences.svelte.js';
   import { type ReplyPreviewStyle, type TimelineLayout } from '#lib/settings/definitions.js';
@@ -26,7 +25,6 @@
 
   let { onComplete }: { onComplete: () => void } = $props();
   const core = useCoreClient();
-  providePersonaStore(new PersonaStore(core));
   provideRoomList(new RoomList(core));
   providePinnedEvents(new PinnedEvents(core.rpc.timeline));
   provideBookmarks(new Bookmarks(core.rpc.account));

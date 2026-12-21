@@ -135,13 +135,11 @@
     "import": "إستورد",
     "install": "تنزيل",
     "jumpToMessage": "إذهب إلى الرسالة",
-    "loadingMap": "تحميل الخريطة…",
     "markAsRead": "تمة القراءة",
     "refresh": "تجديد",
     "system": "الجهاز",
     "roomJoinFailed": "لم تتكمن من إنضمام الغرفة.",
     "yesterday": "البارحة",
-    "mapLoadFailed": "تعذر تحميل الخريطة.",
     "startingSable": "تشغيل سايبل…",
     "thisRoom": "هذه الغرفة",
     "changeAvatar": "غير الصورة الشخصية",
@@ -198,7 +196,6 @@
     "always": "دوما",
     "changeBanner": "غير الصورة الخلفية",
     "decline": "رفض",
-    "sortManual": "يدوي",
     "sortNameAsc": "من أ إلى ي",
     "sortNameDesc": "من ي إلى أ"
   }

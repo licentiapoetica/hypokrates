@@ -150,20 +150,19 @@ describe('imageMimeFromUrl', () => {
 describe('previewGif', () => {
   const link = 'https://gif.example.org/tweet_video/clip.gif';
 
-  it('offers an uploaded gif image for download and favourites', () => {
+  it('offers an uploaded gif image for download', () => {
     const gif = previewGif([
       { ...previewWhitelistEntry(link), image: 'mxc://example.org/clip', image_mime: 'image/gif' },
     ]);
 
-    expect(gif?.media).toEqual({
+    expect(gif).toEqual({
       source: 'mxc://example.org/clip',
       filename: 'clip.gif',
       mime: 'image/gif',
     });
-    expect(gif?.favorite?.mediaUrl).toBe('mxc://example.org/clip');
   });
 
-  it('downloads the looping video of a gif preview but cannot favourite it', () => {
+  it('downloads the looping video of a gif preview', () => {
     const gif = previewGif([
       {
         ...previewWhitelistEntry(link),
@@ -179,12 +178,11 @@ describe('previewGif', () => {
       },
     ]);
 
-    expect(gif?.media).toEqual({
+    expect(gif).toEqual({
       source: 'mxc://example.org/clip-video',
       filename: 'clip.mp4',
       mime: 'video/mp4',
     });
-    expect(gif?.favorite).toBeUndefined();
   });
 
   it('ignores a preview that is not a gif', () => {

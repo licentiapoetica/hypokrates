@@ -25,7 +25,6 @@
     "@vencord/venmic": "7.2.5"
   },
   "devDependencies": {
-    "@sentry/electron": "8.5.0",
     "@types/node": "26.6.12",
     "electron": "45.8.1",
     "electron-builder": "26.18.0",

@@ -141,7 +141,7 @@
     );
   }
 
-  /** Sentry reads its consent once, at boot. */
+  /** Some settings are only read once, at boot. */
   let reloadPending = $state(false);
 </script>
 

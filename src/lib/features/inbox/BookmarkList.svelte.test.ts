@@ -10,9 +10,6 @@ vi.mock('#lib/rooms/room-list.svelte.js', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRoomList: () => ({ rooms: [], byId: () => undefined }),
 }));
-vi.mock('#lib/personas/personas.svelte.js', () => ({
-  usePersonaStore: () => ({ personas: [], load: () => Promise.resolve() }),
-}));
 vi.mock('#lib/rooms/presence.svelte.js', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePresenceStore: () => ({ get: () => null }),

@@ -1,8 +1,3 @@
-import {
-  dismissNativeReadRoomNotifications,
-  dismissNativeRoomNotifications,
-} from '#lib/platform/native-notifications.js';
-
 import type { LatestEventView } from '#src/generated/protocol';
 
 import { isRingingCall, type PresentedAlertData } from './call-alert';
@@ -11,10 +6,7 @@ import { roomTag } from './tag';
 export async function retireRoomAlerts(userId: string, roomIds: readonly string[]): Promise<void> {
   if (roomIds.length === 0) return;
 
-  await Promise.all([
-    dismissNativeRoomNotifications(userId, roomIds),
-    closePresented(userId, new Set(roomIds)),
-  ]);
+  await closePresented(userId, new Set(roomIds));
 }
 
 export const UNLISTED_GRACE_MS = 60_000;
@@ -27,10 +19,7 @@ export async function retireReadAlerts(
 ): Promise<void> {
   if (rooms.size === 0) return;
 
-  await Promise.all([
-    dismissNativeReadRoomNotifications(userId, [...rooms.keys()]),
-    closePresented(userId, new Set(rooms.keys()), rooms),
-  ]);
+  await closePresented(userId, new Set(rooms.keys()), rooms);
 }
 
 /** A push can post an alert before this tab syncs its message, so the room list

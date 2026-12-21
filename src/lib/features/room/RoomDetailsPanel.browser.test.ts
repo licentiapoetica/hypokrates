@@ -27,7 +27,7 @@ test('the room details drawer is a dialog named after the room', async () => {
     open: true,
     panels: {} as RoomPanels,
     room,
-    roomSession: { powerTags: null, alwaysListedFrom: null, widgets: [] },
+    roomSession: { powerTags: null, alwaysListedFrom: null },
     memberLoader: { roomId: room.room_id, members: [], loading: false },
     rules: null,
     rulesSourceName: null,

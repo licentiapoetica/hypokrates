@@ -5,7 +5,6 @@ import type { PushDetails } from '#lib/config/runtime-config.js';
 import {
   hasCompleteOverride,
   hasPartialOverride,
-  isEmbeddedServerUrl,
   overrideProblem,
   type PushOverride,
   resolvePushConfig,
@@ -15,7 +14,6 @@ const details: PushDetails = {
   pushNotifyUrl: 'https://sygnal.sable.moe/_matrix/push/v1/notify',
   vapidPublicKey: 'shipped-key',
   webPushAppID: 'io.github.licentiapoetica.hypokrates.sygnal',
-  nativePushAppID: 'io.github.licentiapoetica.hypokrates.android',
 };
 
 const NONE: PushOverride = { pushGatewayUrl: '', pushVapidKey: '', pushAppId: '' };
@@ -99,13 +97,4 @@ test('surrounding whitespace never reaches the gateway check', () => {
   );
 
   expect(padded).toEqual(resolvePushConfig(COMPLETE, details));
-});
-
-test('a built-in server must be a bare https address', () => {
-  expect(isEmbeddedServerUrl('https://ntfy.example.org')).toBe(true);
-  expect(isEmbeddedServerUrl(' https://ntfy.example.org/push/ ')).toBe(true);
-  expect(isEmbeddedServerUrl('http://ntfy.example.org')).toBe(false);
-  expect(isEmbeddedServerUrl('https://user:pass@ntfy.example.org')).toBe(false);
-  expect(isEmbeddedServerUrl('https://ntfy.example.org?up=1')).toBe(false);
-  expect(isEmbeddedServerUrl('ntfy.example.org')).toBe(false);
 });

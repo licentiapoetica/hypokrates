@@ -14,7 +14,6 @@
     PackImageInfoView,
     ImageSourcePackView,
     PackImageView,
-    PersonaView,
     UrlPreviewView,
   } from '#src/generated/protocol';
   import type { Node as ProseMirrorNode } from 'prosemirror-model';
@@ -24,7 +23,6 @@
   import type { SendAttachmentOptions } from '#lib/core/media.svelte.js';
   import type { SendGalleryOptions } from '#lib/core/media.svelte.js';
   import { useCoreClient } from '#lib/core/context.js';
-  import type { ConversationSendResult } from '#lib/features/room/conversation/conversation.svelte.js';
   import type { ReplyDirection } from '#lib/features/room/timeline/timeline-format.js';
   import DeleteMessageDialog from '#lib/features/room/messages/DeleteMessageDialog.svelte';
   import { previewSources } from '#lib/features/room/media/link-preview-cache.js';
@@ -33,10 +31,6 @@
   import { serverNameOf } from '#lib/matrix-id.js';
   import { isPackChange } from '#lib/emoji/load-packs.js';
   import { capturesFromCamera, pickFiles, withResolvedMime } from '#lib/platform/files.js';
-  import { isAndroid } from '#lib/platform/os.js';
-  import { usePersonaStore } from '#lib/personas/personas.svelte.js';
-  import { outgoingPersona } from '#lib/personas/outgoing-persona.js';
-  import { personaSpaces } from './persona-spaces.js';
   import { findRoomByPathId, useRoomList } from '#lib/rooms/room-list.svelte.js';
   import { pendingReport } from '#lib/features/feedback/report-problem.svelte.js';
   import { matrixLinkHost } from '#lib/rooms/matrix-link.js';
@@ -57,8 +51,6 @@
   import ComposerOffer, { type OfferChoice } from './ComposerOffer.svelte';
   import { OFFER_RULES } from './editor/offer-rules';
   import type { ComposerOffer as Offer } from './editor/offers';
-  import { gifSearchAvailable, type GifResult } from '#lib/gif/providers.js';
-  import { runtimeConfig, type RuntimeConfig } from '#lib/config/runtime-config.js';
   import ComposerBoard from './ComposerBoard.svelte';
   import ComposerContextBanner from './ComposerContextBanner.svelte';
   import ComposerLinkPreviews from './ComposerLinkPreviews.svelte';
@@ -68,7 +60,6 @@
   import ComposerField from './ComposerField.svelte';
   import ComposerNewlineButton from './ComposerNewlineButton.svelte';
   import ComposerSendButton from './ComposerSendButton.svelte';
-  import PersonaPicker from './PersonaPicker.svelte';
   import PollComposer from './PollComposer.svelte';
   import ComposerFormatButton from './ComposerFormatButton.svelte';
   import ComposerFormatting from './ComposerFormatting.svelte';
@@ -76,7 +67,6 @@
   import ComposerVoiceButton from './ComposerVoiceButton.svelte';
   import ComposerLinkDialog from './ComposerLinkDialog.svelte';
   import ComposerSpoilerDialog from './ComposerSpoilerDialog.svelte';
-  import LocationComposer from './LocationComposer.svelte';
   import ScheduleComposer from './ScheduleComposer.svelte';
   import type { AutocompleteQuery, AutocompleteSigil, Suggestion } from './autocomplete';
   import { formattedForEditing, type ComposerContext } from '#lib/composer/composer-context.js';
@@ -148,7 +138,6 @@
   import VoiceRecorder from './VoiceRecorder.svelte';
   import { isVoiceRecordingSupported } from './voice-recorder-support';
   import './composer-chrome.css';
-  import { resolveProxy, type ProxyMatch } from '#lib/personas/persona.js';
 
   interface Props {
     roomId: string;
@@ -180,7 +169,6 @@
       info: PackImageInfoView | null,
       sourcePack: ImageSourcePackView | null
     ) => Promise<void>;
-    onSendGif?: (roomId: string, gif: GifResult) => Promise<void>;
     onCreatePoll?: (
       roomId: string,
       question: string,
@@ -188,7 +176,6 @@
       undisclosed: boolean,
       maxSelections?: number
     ) => Promise<void>;
-    onSendLocation?: (roomId: string, body: string, geoUri: string) => Promise<void>;
     onSchedule?: (
       roomId: string,
       body: string,
@@ -212,7 +199,6 @@
     context?: ComposerContext | null;
     restoredContext?: ComposerContext | null;
     onCancelContext?: () => void;
-    onEditPersona?: (persona: PersonaView | null) => void;
     onToggleSilentReply?: () => void;
     onJumpToContext?: (eventId: string) => void;
     onDeleteEdited?: (eventId: string, reason: string | null) => void;
@@ -231,9 +217,7 @@
     onSendAttachment,
     onSendGallery,
     onSendSticker,
-    onSendGif,
     onCreatePoll,
-    onSendLocation,
     onSchedule,
     onTyping,
     onQuickReact,
@@ -247,7 +231,6 @@
     context = null,
     restoredContext = null,
     onCancelContext,
-    onEditPersona,
     onToggleSilentReply,
     onJumpToContext,
     onDeleteEdited,
@@ -259,12 +242,9 @@
 
   const core = useCoreClient();
   const roomList = useRoomList();
-  const personas = usePersonaStore();
   const appLayout = new AppLayout();
   const roomyPointer = new MediaQuery('(width >= 32rem) and (any-pointer: fine)');
-  const keyboardResizesViewport = isAndroid();
-  let heldCompactHeight = $state<boolean | null>(null);
-  const compactHeight = $derived(heldCompactHeight ?? appLayout.compactHeight);
+  const compactHeight = $derived(appLayout.compactHeight);
   const composerShort = $derived(
     compactHeight ||
       preferences.composerForm === 'short' ||
@@ -300,41 +280,12 @@
   let recordingDraft: ProseMirrorNode | undefined;
   const voiceSupported = isVoiceRecordingSupported();
 
-  function isGifSearchAction(value: unknown): value is ConversationSendResult {
-    return (
-      typeof value === 'object' &&
-      value !== null &&
-      'kind' in value &&
-      value.kind === 'gifSearch' &&
-      'query' in value &&
-      typeof value.query === 'string'
-    );
-  }
-
-  let gifConfig = $state.raw<RuntimeConfig | null>(null);
-  $effect(() => {
-    let cancelled = false;
-    void runtimeConfig().then((loaded) => {
-      if (!cancelled) gifConfig = loaded;
-    });
-    return () => {
-      cancelled = true;
-    };
-  });
-  let canSearchGifs = $derived(
-    onSendGif !== undefined &&
-      gifConfig !== null &&
-      gifConfig.embeds.serviceUrl !== null &&
-      gifSearchAvailable(gifConfig.gifs, preferences.gifProvider, preferences.reuploadGifs)
-  );
-
   let staged = $state.raw<StagedFile[]>([]);
   let inFlight = $state(0);
   let error = $state<string | null>(null);
   let retry = $state<{ text: string; run: () => void } | null>(null);
   let securityLink = $state<string | null>(null);
   let pollOpen = $state(false);
-  let locationOpen = $state(false);
   let scheduleOpen = $state(false);
   let linkDialogOpen = $state(false);
   let spoilerDialogOpen = $state(false);
@@ -357,7 +308,6 @@
   let layoutFrame: number | undefined;
   let empty = $state(true);
   let showPlaceholder = $state(true);
-  let shorthandHint = $state<ProxyMatch | null>(null);
   let activeFormats = $state.raw<FormatAction[]>([]);
   let activeColors = $state.raw<ActiveColors>({ fg: null, bg: null });
   let formattingOpen = $derived(preferences.formattingToolbar);
@@ -395,7 +345,6 @@
           ? i18n.t('composer.replyingTo', { name: context.sender ?? '' })
           : ''
   );
-  let showPersonaPicker = $derived(preferences.personaPicker && personas.personas.length > 0);
 
   let canSchedule = $derived(onSchedule !== undefined && hasContent && !readOnly);
   let sendShortcut = $derived(!enterInsertsNewline() ? 'Enter' : 'Shift+Enter');
@@ -413,9 +362,6 @@
     )
   );
 
-  $effect(() => {
-    if (preferences.personaPicker || preferences.personaProxying) void personas.load();
-  });
   let quickReactEnabled = $derived(
     onQuickReact !== undefined &&
       canReact &&
@@ -582,7 +528,6 @@
         roomMentionConfirm = null;
         typing.update(empty);
         scheduleDraftLinks();
-        shorthandHinting();
         scheduleLayout();
         draft.schedulePersist();
       }
@@ -673,7 +618,6 @@
       error = null;
       retry = null;
       pollOpen = false;
-      locationOpen = false;
       scheduleOpen = false;
       recording = false;
       recordingDraft = undefined;
@@ -918,19 +862,6 @@
     }, 300);
   }
 
-  function shorthandHinting(): void {
-    const doc = editor.doc();
-    const message = doc ? (richSend ? serializeComposer(doc) : serializePlain(doc)) : null;
-    if (preferences.personaProxying && preferences.personaPicker) {
-      if (message?.body) {
-        const proxy = resolveProxy(personas.personas, message.body);
-        shorthandHint = proxy ?? null;
-      } else {
-        shorthandHint = null;
-      }
-    }
-  }
-
   function failureText(cause: unknown, failure = sendFailure(cause)): string {
     const text = i18n.t(failure.key, failure.values);
     securityLink =
@@ -1085,22 +1016,15 @@
         }
 
         if (captioned || (message.body === '' && !captionEdit)) return;
-        const action = message.imageSourcePacks
-          ? await onSend(
+        await (message.imageSourcePacks
+          ? onSend(
               target,
               message.body,
               message.formatted,
               message.mentions,
               message.imageSourcePacks
             )
-          : await onSend(target, message.body, message.formatted, message.mentions);
-        if (isGifSearchAction(action) && !canSearchGifs) {
-          error = i18n.t('composer.gifSearchUnavailable');
-        } else if (isGifSearchAction(action)) {
-          boardTab = 'gif';
-          boardQuery = action.query;
-          boardOpen = true;
-        }
+          : onSend(target, message.body, message.formatted, message.mentions));
       });
       editor.clearHistory();
     } catch (cause) {
@@ -1144,8 +1068,6 @@
             await outgoingFile(attachment),
             dueTs,
             attachment.spoiler,
-            outgoingPersona(personas, target, personaSpaces(roomList, target, undefined).order)
-              .persona,
             attachment.gif
           )
         );
@@ -1223,17 +1145,6 @@
 
   function pickUnicodeFromBoard(emoji: string): void {
     editor.insert(composerSchema.text(emoji));
-  }
-
-  async function pickGifFromBoard(gif: GifResult): Promise<void> {
-    if (!onSendGif) return;
-    try {
-      await onSendGif(roomId, gif);
-      error = null;
-    } catch (cause) {
-      console.debug('[sable composer] gif failed', cause);
-      error = failureText(cause);
-    }
   }
 
   async function pickFromBoard(image: PackImageView, usage: ImageUsageView): Promise<void> {
@@ -1407,7 +1318,6 @@
   const boardShortcuts: Array<[ShortcutId, BoardTab]> = [
     ['composer.toggleEmojiPicker', 'emoticon'],
     ['composer.toggleStickerPicker', 'sticker'],
-    ['composer.toggleGifPicker', 'gif'],
   ];
 
   function canToggleBoard(event: KeyboardEvent): boolean {
@@ -1424,7 +1334,6 @@
     for (const [id, tab] of boardShortcuts) {
       const binding = bindingFor(id);
       if (!binding || !matchesBinding(binding, event, isMacPlatform())) continue;
-      if (tab === 'gif' && !canSearchGifs) return false;
 
       event.preventDefault();
       if (boardOpen && boardTab === tab) boardOpen = false;
@@ -1691,13 +1600,8 @@
           hidden={activeBotCommand !== null}
           bind:this={rowEl}
           onmousedown={focusFromRow}
-          onfocusin={(event) => {
+          onfocusin={() => {
             lastFocusedRow = rowEl;
-            if (keyboardResizesViewport && isEditableTarget(event.target))
-              heldCompactHeight ??= appLayout.compactHeight;
-          }}
-          onfocusout={(event) => {
-            if (!isEditableTarget(event.relatedTarget)) heldCompactHeight = null;
           }}
           onkeydown={(event) => {
             stepReply(event);
@@ -1719,30 +1623,14 @@
               }}
             />
           {:else}
-            {#snippet personaButton()}
-              <PersonaPicker
-                {roomId}
-                onBeforeOpen={!desktop ? blurEditor : undefined}
-                edit={context?.kind === 'edit' && onEditPersona
-                  ? { current: context.persona ?? null, onChoose: onEditPersona }
-                  : undefined}
-                shorthandHint={shorthandHint ?? undefined}
-              />
-            {/snippet}
             <div class="composer-before" bind:this={beforeEl}>
               <ComposerDoor
                 {desktop}
                 onPick={pick}
                 onCapture={capturesFromCamera() ? capture : undefined}
-                onFiles={(files) => void stage(files)}
                 onPoll={onCreatePoll
                   ? () => {
                       pollOpen = true;
-                    }
-                  : undefined}
-                onLocation={onSendLocation
-                  ? () => {
-                      locationOpen = true;
                     }
                   : undefined}
                 onSchedule={canSchedule
@@ -1752,10 +1640,6 @@
                   : undefined}
                 onVoice={canVoice && !showVoice ? startRecording : undefined}
                 onBeforeOpen={!desktop ? blurEditor : undefined}
-                extras={{
-                  ...(showPersonaPicker &&
-                    preferences.personaPickerLeftSide && { persona: personaButton }),
-                }}
               />
             </div>
             <input
@@ -1815,12 +1699,9 @@
                 bind:query={boardQuery}
                 onPick={pickFromBoard}
                 onPickUnicode={pickUnicodeFromBoard}
-                onPickGif={onSendGif ? pickGifFromBoard : undefined}
                 onBeforeOpen={!desktop ? blurEditor : undefined}
                 onPicked={desktop ? focusEditorAfterPick : undefined}
                 extras={{
-                  ...(showPersonaPicker &&
-                    !preferences.personaPickerLeftSide && { persona: personaButton }),
                   ...(preferences.composerFormatButton && { format: formatButton }),
                 }}
               />
@@ -1886,24 +1767,6 @@
     </div>
   {/if}
 </div>
-
-{#if onSendLocation}
-  <LocationComposer
-    bind:open={locationOpen}
-    {roomName}
-    onSend={(body: string, geoUri: string) => {
-      void queue.enqueue(async () => {
-        try {
-          await onSendLocation(roomId, body, geoUri);
-          error = null;
-        } catch (cause) {
-          console.debug('[sable composer] location failed', cause);
-          error = failureText(cause);
-        }
-      });
-    }}
-  />
-{/if}
 
 {#if onSchedule}
   <ScheduleComposer

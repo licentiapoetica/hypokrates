@@ -8,7 +8,6 @@
   import RoomNotificationsPanel from './RoomNotificationsPanel.svelte';
   import RoomSearchPanel from './RoomSearchPanel.svelte';
   import RoomThreadsPanel from './RoomThreadsPanel.svelte';
-  import RoomWidgetsPanel from './RoomWidgetsPanel.svelte';
   import type { RoomPanels } from './room-panels.svelte.js';
   import type { RoomSession } from './room-session.svelte.js';
   import { scopedSearchQuery } from './room-navigation.js';
@@ -21,7 +20,6 @@
     threads: ThreadRoots;
     memberLoader: RoomMemberLoader;
     roomSession: RoomSession;
-    canManageWidgets: boolean;
     onOpenThread: (rootEventId: string) => void;
     onJump: (eventId: string) => void;
     onMatrixLink: (link: MatrixLink, anchor: HTMLAnchorElement) => void;
@@ -36,7 +34,6 @@
     threads,
     memberLoader,
     roomSession,
-    canManageWidgets,
     onOpenThread,
     onJump,
     onMatrixLink,
@@ -91,12 +88,3 @@
 {/if}
 
 <RoomMembersPanel {panels} {roomId} {desktop} {memberLoader} {roomSession} {onMemberProfile} />
-
-<RoomWidgetsPanel
-  {panels}
-  {roomId}
-  {desktop}
-  {memberLoader}
-  {roomSession}
-  canManage={canManageWidgets}
-/>

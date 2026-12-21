@@ -1,5 +1,4 @@
 import { electronBridge } from './electron';
-import { isNativeMobile } from './os';
 
 export function holdDisplayAwake(): () => void {
   const electron = electronBridge();
@@ -9,7 +8,7 @@ export function holdDisplayAwake(): () => void {
       electron.keepDisplayAwake(false);
     };
   }
-  if (isNativeMobile() || !('wakeLock' in navigator)) return () => {};
+  if (!('wakeLock' in navigator)) return () => {};
 
   let released = false;
   let sentinel: WakeLockSentinel | null = null;

@@ -1,7 +1,6 @@
 import DatabaseIcon from 'phosphor-svelte/lib/DatabaseIcon';
 import MagnifyingGlassIcon from 'phosphor-svelte/lib/MagnifyingGlassIcon';
 import { currentLocale } from '#lib/i18n.js';
-import { isNativeMobile } from '#lib/platform/os.js';
 import {
   SEARCH_BASE_EVENTS,
   SEARCH_BATCH_SIZES,
@@ -36,15 +35,6 @@ export const searchCategory: SettingsCategory = {
       name: 'settings.searchCrawler',
       description: 'settings.searchCrawlerHint',
       type: 'boolean',
-    },
-    {
-      key: 'searchUnmeteredOnly',
-      section: 'message-search',
-      icon: DatabaseIcon,
-      name: 'settings.searchUnmeteredOnly',
-      description: 'settings.searchUnmeteredOnlyHint',
-      type: 'boolean',
-      supported: isNativeMobile,
     },
     {
       key: 'searchSharing',

@@ -5,13 +5,9 @@
   import { tick, type Snippet } from 'svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   import { SvelteMap } from 'svelte/reactivity';
-  import GifIcon from 'phosphor-svelte/lib/GifIcon';
   import SmileyIcon from 'phosphor-svelte/lib/SmileyIcon';
   import StickerIcon from 'phosphor-svelte/lib/StickerIcon';
 
-  import { runtimeConfig } from '#lib/config/runtime-config.js';
-  import { rememberGif } from '#lib/gif/favorites.svelte.js';
-  import { gifSearchAvailable, type GifResult, type GifsConfig } from '#lib/gif/providers.js';
   import { i18n } from '#lib/i18n.js';
   import { preferences, setPreference } from '#lib/settings/preferences.svelte.js';
   import { isComposerSeparator, type ComposerButton } from '#lib/settings/definitions.js';
@@ -31,13 +27,11 @@
     query?: string;
     disabled?: boolean;
     reorderable?: boolean;
-    ignoreGifAvailability?: boolean;
     onPick: (image: PackImageView, usage: ImageUsageView) => void;
     onPickUnicode: (emoji: string) => void;
-    onPickGif?: (gif: GifResult) => void;
     onBeforeOpen?: () => void;
     onPicked?: () => void;
-    extras?: Partial<Record<'persona' | 'format', Snippet<[onReorder: () => void]>>>;
+    extras?: Partial<Record<'format', Snippet<[onReorder: () => void]>>>;
   }
 
   let {
@@ -48,10 +42,8 @@
     query = $bindable(''),
     disabled = false,
     reorderable = false,
-    ignoreGifAvailability = false,
     onPick,
     onPickUnicode,
-    onPickGif,
     onBeforeOpen,
     onPicked,
     extras = {},
@@ -63,8 +55,6 @@
   let selectedForReorder = $state<ComposerButton | null>(null);
   let dropState = $state.raw<DropState<ComposerButton> | null>(null);
   let announcement = $state('');
-  let config = $state.raw<GifsConfig | null>(null);
-  let serviceUrl = $state<string | null>(null);
   let anchor = $state<HTMLElement | null>(null);
   let fallbackAnchor = $state<HTMLElement | null>(null);
   const triggerElements = $state<Partial<Record<BoardTab, HTMLButtonElement>>>({});
@@ -74,33 +64,9 @@
       anchor = triggerElements[tab] ?? triggerElements[boardTriggers[0]] ?? fallbackAnchor;
   });
 
-  $effect(() => {
-    let cancelled = false;
-    void runtimeConfig().then((loaded) => {
-      if (cancelled) return;
-      config = loaded.gifs;
-      serviceUrl = loaded.embeds.serviceUrl;
-    });
-    return () => {
-      cancelled = true;
-    };
-  });
-
-  let gifs = $derived(
-    onPickGif &&
-      config &&
-      serviceUrl !== null &&
-      gifSearchAvailable(config, preferences.gifProvider, preferences.reuploadGifs)
-      ? { config, serviceUrl, providerSetting: preferences.gifProvider }
-      : null
-  );
-
   let boardTriggers = $derived(
     preferences.composerButtonOrder.filter(
       (id): id is BoardTab =>
-        (id === 'gif' &&
-          preferences.composerGifButton &&
-          (ignoreGifAvailability || gifs !== null)) ||
         (id === 'sticker' && preferences.composerStickerButton) ||
         (id === 'emoticon' && preferences.composerEmoteButton)
     )
@@ -110,13 +76,13 @@
     preferences.composerButtonOrder.filter((id) =>
       isComposerSeparator(id)
         ? boardTriggers.length > 0
-        : id === 'persona' || id === 'format'
+        : id === 'format'
           ? extras[id] !== undefined
           : boardTriggers.includes(id)
     )
   );
 
-  const triggerIcons = { gif: GifIcon, sticker: StickerIcon, emoticon: SmileyIcon };
+  const triggerIcons = { sticker: StickerIcon, emoticon: SmileyIcon };
 
   function dragSource(id: ComposerButton): ReturnType<typeof reorderList.draggable> {
     let attachment = dragSources.get(id);
@@ -141,23 +107,19 @@
   }
 
   function triggerLabel(id: BoardTab): string {
-    if (id === 'gif') return i18n.t('composer.openGifPicker');
     if (id === 'sticker') return i18n.t('composer.openStickerPicker');
     return i18n.t('composer.emotesAndStickers');
   }
 
   function orderLabel(id: ComposerButton): string {
     if (isComposerSeparator(id)) return i18n.t('settings.composerSeparator');
-    if (id === 'persona') return i18n.t('personas.picker');
     if (id === 'format') return i18n.t('composer.formatting');
-    if (id === 'gif') return i18n.t('settings.composerChipLabels.composerGifButton');
     if (id === 'sticker') return i18n.t('settings.composerChipLabels.composerStickerButton');
     return i18n.t('settings.composerChipLabels.composerEmoteButton');
   }
 
   function buttonLabel(id: ComposerButton): string {
-    if (reorderable || isComposerSeparator(id) || id === 'persona' || id === 'format')
-      return orderLabel(id);
+    if (reorderable || isComposerSeparator(id) || id === 'format') return orderLabel(id);
     return triggerLabel(id);
   }
 
@@ -177,7 +139,7 @@
     const visible = next.filter((id) =>
       isComposerSeparator(id)
         ? boardTriggers.length > 0
-        : id === 'persona' || id === 'format'
+        : id === 'format'
           ? extras[id] !== undefined
           : boardTriggers.includes(id)
     );
@@ -259,13 +221,6 @@
     }
     onPickUnicode(emoji);
   }
-
-  function pickGif(gif: GifResult): void {
-    open = false;
-    query = '';
-    rememberGif(gif);
-    onPickGif?.(gif);
-  }
 </script>
 
 {#snippet boardButton(id: BoardTab, props: HTMLButtonAttributes)}
@@ -324,7 +279,7 @@
       {:else}
         <div class="composer-separator"></div>
       {/if}
-    {:else if id === 'persona' || id === 'format'}
+    {:else if id === 'format'}
       {@render extras[id]?.(() => reorderOnClick(id))}
     {:else if desktop}
       <Tooltip
@@ -368,10 +323,8 @@
           bind:query
           resizable={true}
           unicode
-          {gifs}
           onPick={pick}
           onPickUnicode={pickUnicode}
-          onPickGif={pickGif}
         />
       </Popover.Content>
     </Popover.Portal>
@@ -390,14 +343,12 @@
       bind:query
       variant="sheet"
       unicode
-      {gifs}
       onPick={(image, usage) => {
         pick(image, usage, usage === 'emoticon' && preferences.keepEmojiSheetOpen);
       }}
       onPickUnicode={(emoji) => {
         pickUnicode(emoji, preferences.keepEmojiSheetOpen);
       }}
-      onPickGif={pickGif}
     />
   </BottomSheet>
 {/if}

@@ -55,7 +55,6 @@ describe('prepareSettings', () => {
     expect(content.settings).not.toHaveProperty('developerTools');
     expect(content.settings).not.toHaveProperty('systemNotifications');
     expect(content.settings).not.toHaveProperty('settingsSync');
-    expect(content.settings).not.toHaveProperty('searchUnmeteredOnly');
     expect(content.settings).not.toHaveProperty('searchSharing');
     expect(content.settings).not.toHaveProperty('threadPresentation');
   });
@@ -110,7 +109,6 @@ describe('applySettings', () => {
       ...base,
       notificationSounds: true,
       notificationContent: false,
-      searchUnmeteredOnly: true,
       notifyOnce: true,
     };
     const remote = {
@@ -119,7 +117,6 @@ describe('applySettings', () => {
         notificationSounds: false,
         notificationContent: true,
         notifyOnce: false,
-        searchUnmeteredOnly: false,
       },
       themes: noThemes,
     };
@@ -128,7 +125,6 @@ describe('applySettings', () => {
 
     expect(applied?.preferences.notificationSounds).toBe(true);
     expect(applied?.preferences.notificationContent).toBe(false);
-    expect(applied?.preferences.searchUnmeteredOnly).toBe(true);
     expect(applied?.preferences.notifyOnce).toBe(false);
   });
 
@@ -238,16 +234,6 @@ describe('applySettings', () => {
 
     expect(applied?.preferences.filterPronounsByLanguage).toBe(false);
     expect(applied?.preferences.pronounPillLimit).toBe('all');
-  });
-
-  it('carries the profile selection scope across devices', () => {
-    const { content } = prepareSettings({ ...base, personaSelectionScope: 'room' }, noThemes);
-
-    expect(content.settings.personaSelectionScope).toBe('room');
-
-    const applied = applySettings(content, base, noThemes, []);
-
-    expect(applied?.preferences.personaSelectionScope).toBe('room');
   });
 
   it('refuses content from another schema version', () => {

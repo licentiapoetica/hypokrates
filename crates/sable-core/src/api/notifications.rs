@@ -504,7 +504,6 @@ pub struct SetOptionsParams {
     pub encrypted_content: bool,
     pub sounds: bool,
     pub notify_once: bool,
-    pub in_app_banners: bool,
 }
 
 impl Handler for SetOptionsParams {
@@ -520,8 +519,6 @@ impl Handler for SetOptionsParams {
         core.settings.notification_sounds
             .store(self.sounds, Ordering::Relaxed);
         core.settings.notify_once.store(self.notify_once, Ordering::Relaxed);
-        core.settings.in_app_banners
-            .store(self.in_app_banners, Ordering::Relaxed);
 
         std::future::ready(Ok(()))
     }

@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/sveltekit';
 import { on } from 'svelte/events';
 
 import type { Transport } from './index';
@@ -36,7 +35,6 @@ export function createElectronTransport(): Transport {
         await transport.call('session.reset_local_cache', {});
         await resetWebStorage(accountIds);
       } catch (error) {
-        Sentry.captureException(error, { tags: { source: 'cache-reset' } });
         console.error('[sable transport] the local caches were not fully cleared', error);
       }
     },

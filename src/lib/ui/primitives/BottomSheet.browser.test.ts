@@ -10,12 +10,10 @@ import Harness from './BottomSheetHarness.test.svelte';
 
 beforeEach(async () => {
   await page.viewport(844, 390);
-  document.documentElement.dataset.tauriOs = 'ios';
   document.documentElement.style.setProperty('--safe-area-inset-bottom', '21px');
 });
 
 afterEach(async () => {
-  delete document.documentElement.dataset.tauriOs;
   document.documentElement.style.removeProperty('--keyboard-height');
   document.documentElement.style.removeProperty('--safe-area-inset-left');
   document.documentElement.style.removeProperty('--safe-area-inset-right');
@@ -34,8 +32,7 @@ test.each([
   { os: 'android', fullHeight: true, keyboard: 230, viewport: 160, bottom: 160 },
 ])(
   '$os sheet fits above a $keyboard px keyboard (full height: $fullHeight)',
-  async ({ os, fullHeight, keyboard, viewport, bottom }) => {
-    document.documentElement.dataset.tauriOs = os;
+  async ({ fullHeight, keyboard, viewport, bottom }) => {
     const screen = await render(Harness, { fullHeight });
     const dialog = screen.getByRole('dialog', { name: 'Options' });
     await expect.element(dialog).toBeVisible();

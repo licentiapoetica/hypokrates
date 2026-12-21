@@ -23,21 +23,9 @@ pub async fn fetch_push_event(
     event_id: &EventId,
 ) -> PushFetchView {
     let setup = NotificationProcessSetup::SingleProcess { sync_service };
-    fetch_push_event_with(client, setup, room_id, event_id, &|_| {}).await
-}
-
-pub(super) async fn fetch_push_event_with(
-    client: &Client,
-    setup: NotificationProcessSetup,
-    room_id: &RoomId,
-    event_id: &EventId,
-    mark: &(dyn Fn(&'static str) + Sync),
-) -> PushFetchView {
-    mark("fetch_client");
     let Ok(notifications) = NotificationClient::new(client.clone(), setup).await else {
         return PushFetchView::Unavailable;
     };
-    mark("fetch_context");
     match related_notification(&notifications, client, room_id, event_id).await {
         Ok(NotificationStatus::Event(item))
             if item
@@ -83,7 +71,6 @@ pub(super) async fn fetch_push_event_with(
                 apply_direct_name(&room, &mut event.room_name, is_direct).await;
             }
             if event.sender_display_name.is_none() {
-                mark("fetch_sender");
                 event.sender_display_name = Some(sender_name(client, room_id, &event.sender).await);
             }
             PushFetchView::Event {
@@ -355,8 +342,6 @@ pub(crate) async fn invite_notification(
 }
 
 const BACKFILL_GRACE_MS: u64 = 60_000;
-pub const NOISY_KEY: &str = "moe.sable.noisy";
-
 #[must_use]
 pub fn is_backfill(
     now: MilliSecondsSinceUnixEpoch,

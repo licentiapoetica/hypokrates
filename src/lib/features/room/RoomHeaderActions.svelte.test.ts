@@ -15,8 +15,6 @@ test.each([
     voiceView: false,
     direct,
     desktop: true,
-    widgetCount: 0,
-    canManageWidgets: false,
   });
   expect(screen.queryAllByRole('button', { name: 'Notifications in this room' })).toHaveLength(
     count
@@ -29,8 +27,6 @@ test('a panel button shows its panel open once pressed', async () => {
     voiceView: false,
     direct: false,
     desktop: true,
-    widgetCount: 0,
-    canManageWidgets: false,
   });
   const threads = screen.getByRole('button', { name: 'Threads' });
 
@@ -45,8 +41,6 @@ test('the compact thread shortcut announces its unread thread count', () => {
     voiceView: false,
     direct: false,
     desktop: false,
-    widgetCount: 2,
-    canManageWidgets: false,
     threadsOnly: true,
     threadsUnread: 3,
   });

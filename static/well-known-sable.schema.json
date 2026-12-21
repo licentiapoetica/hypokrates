@@ -425,11 +425,6 @@
           "type": "boolean",
           "default": true
         },
-        "showSpaceEvents": {
-          "title": "Show today’s events in spaces",
-          "type": "boolean",
-          "default": true
-        },
         "showActiveThreadsInSidebar": {
           "title": "Show recent threads in the sidebar",
           "type": "boolean",
@@ -902,11 +897,6 @@
           "type": "boolean",
           "default": true
         },
-        "composerGifButton": {
-          "title": "GIF button",
-          "type": "boolean",
-          "default": true
-        },
         "composerStickerButton": {
           "title": "Sticker button",
           "type": "boolean",
@@ -927,10 +917,8 @@
           "uniqueItems": true,
           "items": {
             "enum": [
-              "gif",
               "sticker",
               "emoticon",
-              "persona",
               "format",
               "separator:0",
               "separator:1",
@@ -944,11 +932,9 @@
             ]
           },
           "default": [
-            "gif",
             "sticker",
             "emoticon",
             "separator:0",
-            "persona",
             "format"
           ]
         },
@@ -975,64 +961,6 @@
           "title": "Custom link host",
           "type": "string",
           "default": ""
-        },
-        "personaPicker": {
-          "title": "Show profile picker in the composer",
-          "type": "boolean",
-          "default": true
-        },
-        "personaPickerSortOrder": {
-          "title": "Profile picker sort order",
-          "enum": [
-            "manual",
-            "alphabetical-asc",
-            "alphabetical-desc",
-            "recent"
-          ],
-          "default": "recent"
-        },
-        "personaPickerLeftSide": {
-          "title": "Pin picker to left side of composer",
-          "type": "boolean",
-          "default": false
-        },
-        "personaPickerShowAccountWhenDeselected": {
-          "title": "Preview account avatar when deselected",
-          "type": "boolean",
-          "default": true
-        },
-        "personaProxying": {
-          "title": "Shorthand triggers",
-          "type": "boolean",
-          "default": false
-        },
-        "personaSelectionScope": {
-          "title": "Remember the selected profile",
-          "enum": [
-            "account",
-            "space",
-            "room",
-            "picker"
-          ],
-          "default": "picker"
-        },
-        "personaKeepAfterShorthand": {
-          "title": "Keep the profile selected after shorthand",
-          "type": "boolean",
-          "default": false
-        },
-        "personaFallback": {
-          "title": "Prefix messages with profile names for older clients",
-          "type": "boolean",
-          "default": true
-        },
-        "personaGrid": {
-          "type": "boolean",
-          "default": true
-        },
-        "personaAlternateAvatar": {
-          "type": "boolean",
-          "default": false
         },
         "sendTypingNotifications": {
           "title": "Send typing notifications",
@@ -1087,11 +1015,6 @@
           "title": "Autoplay stickers and emoji",
           "type": "boolean",
           "default": true
-        },
-        "reuploadGifs": {
-          "title": "Upload picked GIFs to your homeserver",
-          "type": "boolean",
-          "default": false
         },
         "urlPreviews": {
           "title": "Server-side embeds",
@@ -1492,11 +1415,6 @@
           "type": "boolean",
           "default": true
         },
-        "showSpaceEvents": {
-          "title": "Show today’s events in spaces",
-          "type": "boolean",
-          "default": true
-        },
         "showActiveThreadsInSidebar": {
           "title": "Show recent threads in the sidebar",
           "type": "boolean",
@@ -1969,11 +1887,6 @@
           "type": "boolean",
           "default": true
         },
-        "composerGifButton": {
-          "title": "GIF button",
-          "type": "boolean",
-          "default": true
-        },
         "composerStickerButton": {
           "title": "Sticker button",
           "type": "boolean",
@@ -1994,10 +1907,8 @@
           "uniqueItems": true,
           "items": {
             "enum": [
-              "gif",
               "sticker",
               "emoticon",
-              "persona",
               "format",
               "separator:0",
               "separator:1",
@@ -2011,11 +1922,9 @@
             ]
           },
           "default": [
-            "gif",
             "sticker",
             "emoticon",
             "separator:0",
-            "persona",
             "format"
           ]
         },
@@ -2042,64 +1951,6 @@
           "title": "Custom link host",
           "type": "string",
           "default": ""
-        },
-        "personaPicker": {
-          "title": "Show profile picker in the composer",
-          "type": "boolean",
-          "default": true
-        },
-        "personaPickerSortOrder": {
-          "title": "Profile picker sort order",
-          "enum": [
-            "manual",
-            "alphabetical-asc",
-            "alphabetical-desc",
-            "recent"
-          ],
-          "default": "recent"
-        },
-        "personaPickerLeftSide": {
-          "title": "Pin picker to left side of composer",
-          "type": "boolean",
-          "default": false
-        },
-        "personaPickerShowAccountWhenDeselected": {
-          "title": "Preview account avatar when deselected",
-          "type": "boolean",
-          "default": true
-        },
-        "personaProxying": {
-          "title": "Shorthand triggers",
-          "type": "boolean",
-          "default": false
-        },
-        "personaSelectionScope": {
-          "title": "Remember the selected profile",
-          "enum": [
-            "account",
-            "space",
-            "room",
-            "picker"
-          ],
-          "default": "picker"
-        },
-        "personaKeepAfterShorthand": {
-          "title": "Keep the profile selected after shorthand",
-          "type": "boolean",
-          "default": false
-        },
-        "personaFallback": {
-          "title": "Prefix messages with profile names for older clients",
-          "type": "boolean",
-          "default": true
-        },
-        "personaGrid": {
-          "type": "boolean",
-          "default": true
-        },
-        "personaAlternateAvatar": {
-          "type": "boolean",
-          "default": false
         },
         "sendTypingNotifications": {
           "title": "Send typing notifications",
@@ -2154,11 +2005,6 @@
           "title": "Autoplay stickers and emoji",
           "type": "boolean",
           "default": true
-        },
-        "reuploadGifs": {
-          "title": "Upload picked GIFs to your homeserver",
-          "type": "boolean",
-          "default": false
         },
         "urlPreviews": {
           "title": "Server-side embeds",

@@ -33,7 +33,6 @@ afterEach(async () => {
   await page.viewport(414, 800);
   setPreference('composerForm', 'tall');
   setPreference('formattingToolbar', false);
-  setPreference('composerGifButton', true);
   setPreference('composerStickerButton', true);
   setPreference('richTextComposer', true);
   setPreference('enterForNewline', 'adaptive');
@@ -349,7 +348,6 @@ for (const width of [320, 412, 520, 768]) {
   test(`formatting controls stay visible in a narrow ${String(width)}px composer`, async () => {
     await page.viewport(width, 812);
     const { screen } = await mount(true, {
-      composerGifButton: false,
       composerStickerButton: false,
     });
     await userEvent.click(screen.getByRole('button', { name: 'Formatting', exact: true }));

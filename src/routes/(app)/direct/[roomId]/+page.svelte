@@ -1,5 +1,5 @@
 <script lang="ts">
-  import RoomOrForumPage from '#lib/features/forum/RoomOrForumPage.svelte';
+  import RoomPage from '#lib/features/room/RoomPage.svelte';
 </script>
 
-<RoomOrForumPage />
+<RoomPage />

@@ -10,10 +10,6 @@ vi.mock('#lib/core/context.js');
 vi.mock('$app/state', () => import('#lib/test-support/app-state.js'));
 vi.mock('$app/navigation', () => import('#lib/test-support/app-navigation.js'));
 vi.mock('#lib/rooms/room-list.svelte.js', () => ({ useRoomList: () => ({ rooms: [] }) }));
-vi.mock('#lib/personas/personas.svelte.js', () => ({
-  usePersonaStore: () => ({ personas: [], load: () => Promise.resolve() }),
-}));
-
 import { core as baseCore } from '#lib/core/__mocks__/context.js';
 import { timelineMediaItems } from '#lib/ui/media/media-items.js';
 import RoomPinMenuHarness from './RoomPinMenuHarness.test.svelte';

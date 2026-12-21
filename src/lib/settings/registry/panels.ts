@@ -1,6 +1,5 @@
-import { hasNativeCalls } from '#lib/platform/calls.js';
 import { deliversDeepLinks } from '#lib/platform/deep-links.js';
-import { isAndroid, isNativeMobile, supportsTouch } from '#lib/platform/os.js';
+import { supportsTouch } from '#lib/platform/os.js';
 import { presenceSharing } from '#lib/rooms/presence-sharing.svelte.js';
 import { preferences } from '../preferences.svelte';
 import type { SettingsGate, SettingsTargetDefinition } from '../registry';
@@ -55,12 +54,6 @@ export const settingsPanels: Record<string, SettingsPanelDefinition[]> = {
       ]),
     },
     {
-      id: 'app-icon',
-      section: 'themes',
-      supported: isNativeMobile,
-      targets: targets([['app-icon', 'settings.appIconTitle']]),
-    },
-    {
       id: 'font',
       section: 'font',
       targets: targets([
@@ -104,7 +97,6 @@ export const settingsPanels: Record<string, SettingsPanelDefinition[]> = {
     {
       id: 'notification-chime',
       section: 'sounds',
-      supported: () => !isNativeMobile(),
       targets: targets([
         ['notification-chime', 'settings.notificationChime', 'settings.notificationChimeHint'],
       ]),
@@ -205,12 +197,7 @@ export const settingsPanels: Record<string, SettingsPanelDefinition[]> = {
     { id: 'pushers', targets: targets([['pushers-heading', 'settings.pushers']]) },
     {
       id: 'push-gateway',
-      targets: [
-        ...targets([['push-gateway', 'settings.pushGateway', 'settings.pushGatewayHint']]),
-        ...targets([['push-distributor', 'settings.pushTransport', 'settings.pushTransportHint']], {
-          supported: isAndroid,
-        }),
-      ],
+      targets: [...targets([['push-gateway', 'settings.pushGateway', 'settings.pushGatewayHint']])],
     },
     {
       id: 'notification-troubleshoot',
@@ -230,7 +217,6 @@ export const settingsPanels: Record<string, SettingsPanelDefinition[]> = {
     {
       id: 'call-devices',
       section: 'call-devices',
-      supported: () => !hasNativeCalls(),
       targets: targets([
         ['call-devices', 'settings.callDevicesTitle'],
         ['call-input-device', 'settings.callInputDevice'],
@@ -306,22 +292,6 @@ export const settingsPanels: Record<string, SettingsPanelDefinition[]> = {
       section: 'blurring',
       start: true,
       targets: targets([['invite-avatars', 'settings.inviteAvatars']]),
-    },
-    {
-      id: 'network-proxy',
-      section: 'network',
-      supported: isAndroid,
-      targets: targets([['network-proxy', 'settings.networkProxy', 'settings.networkProxyHint']]),
-    },
-  ],
-  personas: [
-    {
-      id: 'personas',
-      targets: targets([
-        ['settings-personas', 'personas.manageTitle', 'personas.manageDescription'],
-        ['settings-personas-pluralkit', 'personas.importTitle', 'personas.importDescription'],
-        ['settings-personas-backup', 'personas.backupTitle', 'personas.backupDescription'],
-      ]),
     },
   ],
   account: [
@@ -406,11 +376,6 @@ export const settingsPanels: Record<string, SettingsPanelDefinition[]> = {
         ['server-feature-delayed_events', 'settings.callCompatDelayed'],
         ['server-feature-sticky_events', 'settings.callCompatSticky'],
         ['server-feature-profile_propagation', 'settings.serverFeatureProfilePropagation'],
-        ['sentry-configured', 'settings.developerSentryConfigured'],
-        ['sentry-environment', 'settings.developerSentryEnvironment'],
-        ['sentry-reporting', 'settings.developerSentryReporting'],
-        ['sentry-replay', 'settings.developerSentryReplay'],
-        ['sentry-activity', 'settings.developerSentryActivity'],
       ]),
     },
     {
@@ -452,12 +417,6 @@ export const settingsPanels: Record<string, SettingsPanelDefinition[]> = {
         ['developer-debug-logs', 'settings.developerLogsTitle'],
         ['debug-logs-status', 'settings.developerLogsStatus'],
       ]),
-    },
-    {
-      id: 'developer-sentry',
-      section: 'developer-sentry',
-      supported: developerTools,
-      targets: targets([['developer-sentry', 'settings.developerSentryTitle']]),
     },
     {
       id: 'state-event',

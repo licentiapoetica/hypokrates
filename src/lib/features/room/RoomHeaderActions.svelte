@@ -2,7 +2,6 @@
   import TrayIcon from 'phosphor-svelte/lib/TrayIcon';
   import YarnIcon from 'phosphor-svelte/lib/YarnIcon';
   import ImagesIcon from 'phosphor-svelte/lib/ImagesIcon';
-  import GridFourIcon from 'phosphor-svelte/lib/GridFourIcon';
   import { i18n } from '#lib/i18n.js';
   import PanelHeaderButton from '#lib/ui/primitives/PanelHeaderButton.svelte';
   import type { RoomPanels } from './room-panels.svelte.js';
@@ -12,8 +11,6 @@
     voiceView: boolean;
     direct: boolean;
     desktop: boolean;
-    widgetCount: number;
-    canManageWidgets: boolean;
     threadsUnread?: number;
     threadsOnly?: boolean;
   }
@@ -23,8 +20,6 @@
     voiceView,
     direct,
     desktop,
-    widgetCount,
-    canManageWidgets,
     threadsUnread = 0,
     threadsOnly = false,
   }: Props = $props();
@@ -66,25 +61,12 @@
     </PanelHeaderButton>
   {/if}
 {/if}
-{#if !threadsOnly && (widgetCount > 0 || canManageWidgets)}
-  <PanelHeaderButton
-    label={i18n.t('widgets.label')}
-    aria-pressed={panels.widgetsOpen}
-    onclick={() => panels.toggleWidgets()}
-  >
-    <GridFourIcon weight={panels.widgetsOpen ? 'fill' : 'regular'} />
-    {#if widgetCount > 0}
-      <span class="widgets-count" aria-hidden="true">{widgetCount}</span>
-    {/if}
-  </PanelHeaderButton>
-{/if}
 
 <style>
-  .threads-count,
-  .widgets-count {
-    background: var(--surface-container-active);
+  .threads-count {
+    background: var(--primary-main);
     border-radius: var(--radius-pill);
-    color: var(--surface-on-container);
+    color: var(--primary-on-main);
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-bold);
     inset-inline-start: 0;
@@ -94,10 +76,5 @@
     position: absolute;
     text-align: center;
     top: 0;
-  }
-
-  .threads-count {
-    background: var(--primary-main);
-    color: var(--primary-on-main);
   }
 </style>

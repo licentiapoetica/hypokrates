@@ -12,18 +12,6 @@ vi.mock('#lib/platform/screen-audio.js', async (original) => ({
   screenAudioSupported: screenAudio.supported,
 }));
 
-const nativeCalls = vi.hoisted(() => ({ on: false }));
-vi.mock('#lib/platform/calls.js', async (original) => ({
-  ...(await original<typeof import('#lib/platform/calls.js')>()),
-  hasNativeCalls: () => nativeCalls.on,
-}));
-
-const sentry = vi.hoisted(() => ({ captureException: vi.fn() }));
-vi.mock('@sentry/sveltekit', async (original) => ({
-  ...(await original<typeof import('@sentry/sveltekit')>()),
-  captureException: sentry.captureException,
-}));
-
 const sounds = vi.hoisted(() => ({ played: [] as string[] }));
 vi.mock('#lib/features/notifications/sound.js', async (original) => {
   const actual = await original<typeof import('#lib/features/notifications/sound.js')>();
@@ -213,11 +201,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  nativeCalls.on = false;
   screenAudio.supported.mockReturnValue(false);
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  sentry.captureException.mockClear();
 });
 
 test('an unencrypted call connects without waiting for a key', async () => {
@@ -918,7 +904,6 @@ test('a call whose slot closed ends without a failure', async () => {
   expect(session.failure).toBeNull();
   expect(h.transport.disconnect).toHaveBeenCalledOnce();
   expect(h.leaveCall).not.toHaveBeenCalled();
-  expect(sentry.captureException).not.toHaveBeenCalled();
 });
 
 test('canceling while transport connect is pending never activates the stale attempt', async () => {
@@ -1171,21 +1156,6 @@ async function releaseTalk(session: CallSession, source?: string) {
   vi.useRealTimers();
   await release;
 }
-
-test('a native call keeps push-to-talk and can switch input mode', async () => {
-  nativeCalls.on = true;
-  setPreference('callInputMode', 'push-to-talk');
-  const { client, transport } = harness();
-  const session = new CallSession(client, { createTransport: () => transport });
-  await session.join('!room:example.org', { microphone: true, camera: false });
-  expect(session.inputMode).toBe('push-to-talk');
-  expect(transport.connect).toHaveBeenLastCalledWith(
-    expect.objectContaining({ microphoneEnabled: false })
-  );
-
-  session.setInputMode('voice-activity');
-  expect(session.inputMode).toBe('voice-activity');
-});
 
 test('push-to-talk connects without transmitting, and transmits only while pressed', async () => {
   const { session, transport } = await microphoneSession('push-to-talk');
@@ -1469,23 +1439,6 @@ test.each(['dismiss', 'recover', 'leave'])(
   }
 );
 
-test('a transport with a camera switch flips the camera through it', async () => {
-  const { client, transport } = harness();
-  const flip = vi.fn(() => Promise.resolve());
-  const session = new CallSession(client, { createTransport: () => transport });
-  expect(session.canSwitchCamera).toBe(false);
-  transport.capabilities.camera = { switch: flip };
-  await session.join('!room:example.org', { microphone: true, camera: true });
-
-  expect(session.canSwitchCamera).toBe(true);
-  await session.switchCamera();
-  expect(flip).toHaveBeenCalledOnce();
-
-  flip.mockRejectedValueOnce(new Error('media_failed'));
-  await session.switchCamera();
-  expect(session.deviceError).toBe('camera');
-});
-
 test('two devices of one account keep their own voice state', () => {
   const member = (device: string) => ({
     user_id: '@me:x',
@@ -1560,63 +1513,6 @@ test('the screen sound picker precedes the screen share when sound can be captur
 
   await session.shareScreenWith({ kind: 'none' });
   expect(setEnabled).toHaveBeenLastCalledWith(true, { kind: 'none' });
-});
-
-test.each([
-  [[], false],
-  [[{ id: 'mic', name: 'iPhone Microphone', type: 'builtin_mic', current: true }], true],
-])('the microphone list is offered only when it has inputs', async (inputs, offered) => {
-  const { client, transport } = harness();
-  const audioInputs = { list: vi.fn(() => Promise.resolve(inputs)), select: vi.fn() };
-  transport.capabilities = { audioInputs };
-  const session = new CallSession(client, { createTransport: () => transport });
-  await session.join('!room:example.org', { microphone: true, camera: false });
-
-  await vi.waitFor(() => {
-    expect(audioInputs.list).toHaveBeenCalled();
-  });
-  await Promise.resolve();
-  expect(session.audioInputs !== undefined).toBe(offered);
-});
-
-test('picture-in-picture is armed while the call view shows remote video', async () => {
-  const { client, transport, emitTransportState } = harness();
-  const setEnabled = vi.fn(() => Promise.resolve());
-  transport.capabilities = { pictureInPicture: { setEnabled } };
-  const session = new CallSession(client, { createTransport: () => transport });
-  await session.join('!room:example.org', { microphone: true, camera: false });
-  const camera = { id: 'cam', muted: false, subscribed: true };
-  emitTransportState({
-    ...idleTransportState(),
-    connection: 'connected',
-    participants: [{ identity: 'alice', camera }],
-  });
-  expect(session.pictureInPicture).toBe(false);
-
-  session.views = 1;
-  expect(session.pictureInPicture).toBe(true);
-  await session.setPictureInPicture(true);
-  expect(setEnabled).toHaveBeenLastCalledWith(true);
-
-  emitTransportState({
-    ...idleTransportState(),
-    connection: 'connected',
-    participants: [{ identity: 'alice', camera: { ...camera, muted: true } }],
-  });
-  expect(session.pictureInPicture).toBe(false);
-});
-
-test('a transport that can share device sound asks about sound before sharing', async () => {
-  const { client, transport } = harness();
-  const setEnabled = vi.fn(() => Promise.resolve());
-  transport.capabilities = { screenShare: { setEnabled, deviceAudio: true } };
-  const session = new CallSession(client, { createTransport: () => transport });
-  await session.join('!room:example.org', { microphone: true, camera: false });
-
-  expect(session.sharesDeviceAudio).toBe(true);
-  await session.toggleScreenShare();
-  expect(session.choosingScreenAudio).toBe(true);
-  expect(setEnabled).not.toHaveBeenCalled();
 });
 
 test('toggling a running screen share stops it without reopening a picker', async () => {
@@ -1718,12 +1614,7 @@ test('someone else starting and stopping a screen share plays its sounds', async
   expect(sounds.played).toEqual(['screenshare_start', 'screenshare_stop']);
 });
 
-const reportedCause = (): string =>
-  (sentry.captureException.mock.calls[0] as [Error, { tags: Record<string, string> }])[1].tags[
-    'call.error_category'
-  ];
-
-test('an abnormal disconnect after joining is reported once with the livekit reason', async () => {
+test('an abnormal disconnect after joining keeps the livekit reason for diagnostics', async () => {
   const { client, transport, emitTransportState } = harness();
   const session = new CallSession(client, { createTransport: () => transport });
   await session.join('!room:example.org', { microphone: true, camera: false });
@@ -1737,25 +1628,7 @@ test('an abnormal disconnect after joining is reported once with the livekit rea
     expect(session.lifecycle).toBe('failed');
   });
 
-  expect(sentry.captureException).toHaveBeenCalledOnce();
-  expect(reportedCause()).toBe('disconnect.CONNECTION_TIMEOUT');
-});
-
-test('a server-side room end is not reported', async () => {
-  const { client, transport, emitTransportState } = harness();
-  const session = new CallSession(client, { createTransport: () => transport });
-  await session.join('!room:example.org', { microphone: true, camera: false });
-
-  emitTransportState({
-    ...idleTransportState(),
-    connection: 'disconnected',
-    disconnectReason: 'ROOM_DELETED',
-  });
-  await vi.waitFor(() => {
-    expect(session.lifecycle).toBe('failed');
-  });
-
-  expect(sentry.captureException).not.toHaveBeenCalled();
+  expect(session.telemetry?.failureDetail?.cause).toBe('disconnect.CONNECTION_TIMEOUT');
 });
 
 test('a failed join reports the core error instead of a placeholder', async () => {
@@ -1767,19 +1640,7 @@ test('a failed join reports the core error instead of a placeholder', async () =
 
   await session.join('!room:example.org', { microphone: true, camera: false });
 
-  expect(sentry.captureException).toHaveBeenCalledOnce();
-  expect(reportedCause()).toBe('code.failed');
-});
-
-test('a join cancelled by a denied device is not reported', async () => {
-  const { client, transport } = harness();
-  transport.connect = vi.fn(() => Promise.reject(new DOMException('denied', 'NotAllowedError')));
-  const session = new CallSession(client, { createTransport: () => transport });
-
-  await session.join('!room:example.org', { microphone: true, camera: false });
-
-  expect(session.lifecycle).toBe('failed');
-  expect(sentry.captureException).not.toHaveBeenCalled();
+  expect(session.telemetry?.failureDetail?.cause).toBe('failed');
 });
 
 test('a non-fatal signaling error stays a breadcrumb', async () => {
@@ -1790,7 +1651,6 @@ test('a non-fatal signaling error stays a breadcrumb', async () => {
   h.emit({ type: 'call_signaling_error', session: 7, stage: 'sync', fatal: false });
 
   expect(session.lifecycle).toBe('active');
-  expect(sentry.captureException).not.toHaveBeenCalled();
 });
 
 test('shows one reaction per member for its active time and plays its own or bundled sound', async () => {

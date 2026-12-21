@@ -15,10 +15,8 @@ import { parseRuntimeConfig } from '#lib/config/runtime-config.js';
 import type { CoreClient } from '#lib/core/client.svelte.js';
 import { configuration } from '#lib/deployment/configuration.svelte.js';
 
-import { preferences } from '#lib/settings/preferences.svelte.js';
 import { goto } from '#lib/test-support/app-navigation.js';
 
-import { recordCallDebug } from './call-debug.svelte.js';
 import { CallSession } from './call-session.svelte.js';
 import { pendingReport } from '#lib/features/feedback/report-problem.svelte.js';
 import type { CallPin } from './call-layout';
@@ -246,34 +244,6 @@ test('the call view counts itself as watching while it is on screen', () => {
   expect(session.views).toBe(0);
 });
 
-test('exits native fullscreen before opening call settings', async () => {
-  const request = mockBrowserFullscreen();
-  const { container, session, rerender, unmount } = mountBothSharing(
-    undefined,
-    undefined,
-    undefined,
-    undefined,
-    true
-  );
-  const stage = screen.getByRole('region', { name: 'Call' });
-  const user = userEvent.setup();
-  await user.click(within(stage).getAllByRole('button', { name: 'Full screen' })[0]);
-  expect(request).not.toHaveBeenCalled();
-  expect(stage.parentElement).toBe(document.body);
-  expect(stage).toHaveClass('expanded');
-
-  const onOpenSettings = vi.fn();
-  await rerender({ session, members: [], onOpenSettings });
-  await user.click(screen.getByRole('button', { name: 'Call settings' }));
-  expect(onOpenSettings).toHaveBeenCalledOnce();
-  expect(container).toContainElement(stage);
-  expect(stage).not.toHaveClass('expanded');
-
-  await user.click(within(stage).getAllByRole('button', { name: 'Full screen' })[0]);
-  unmount();
-  expect(stage).not.toBeInTheDocument();
-});
-
 test('web call fullscreen still uses the browser API', async () => {
   const request = mockBrowserFullscreen();
   mountBothSharing();
@@ -281,34 +251,6 @@ test('web call fullscreen still uses the browser API', async () => {
   await userEvent.setup().click(within(stage).getAllByRole('button', { name: 'Full screen' })[0]);
   expect(request).toHaveBeenCalledOnce();
   expect(request.mock.instances[0]).toBe(stage);
-});
-
-test('the debug overlay follows its own switch under developer tools', () => {
-  preferences.developerTools = true;
-  recordCallDebug({
-    requested: 'auto',
-    mode: 'compatibility',
-    reason: undefined,
-    stickyAvailable: undefined,
-    peerModes: [],
-    transport: 'livekit-web',
-    backendCount: 1,
-    encrypted: false,
-  });
-  try {
-    preferences.callDebugOverlay = false;
-    const hidden = mountBothSharing();
-    expect(screen.queryByLabelText('Call mode debug')).not.toBeInTheDocument();
-    hidden.unmount();
-
-    preferences.callDebugOverlay = true;
-    mountBothSharing();
-    expect(screen.getByLabelText('Call mode debug')).toBeInTheDocument();
-  } finally {
-    recordCallDebug(null);
-    preferences.developerTools = false;
-    preferences.callDebugOverlay = true;
-  }
 });
 
 test('reporting a problem from a call opens the support room with a call snapshot', async () => {

@@ -1,23 +1,12 @@
-import type {
-  MemberView,
-  MessageKind,
-  PerMessageProfileView,
-  PersonaView,
-  SlashInvocation,
-  Rpc,
-} from '#src/generated/protocol';
-import { isCoreError } from '#src/transport';
+import type { MemberView, MessageKind, SlashInvocation, Rpc } from '#src/generated/protocol';
 
 import { knockRoom, openDirectMessage } from '#lib/core/api/rooms.js';
 import type { E2eePolicy } from '#lib/deployment/e2ee-policy.js';
-import type { PersonaStore } from '#lib/personas/personas.svelte.js';
 import { setMemberLook } from '#lib/core/api/members.js';
 import { parseSlash } from '#lib/model/model.js';
 import { matrixLinkHost, parseMatrixLink } from '#lib/rooms/matrix-link.js';
-import { currentFix } from '#lib/platform/geolocation.js';
 import { preferences } from '#lib/settings/preferences.svelte.js';
 
-import { geoUriFor } from './composer-location.js';
 import { rainbowFormatted, rainbowHtml } from './rainbow.js';
 import { isRecord } from '#lib/guards.js';
 
@@ -33,12 +22,8 @@ export type SlashRpc = {
   rooms: Rpc['rooms'];
   account: SlashAccountApi;
   encryption: Pick<Rpc['encryption'], 'discardRoomKey' | 'shareHistory'>;
-  messages: Pick<Rpc['messages'], 'bulkRedact' | 'sendGesture' | 'sendLocation' | 'sendRawEvent'>;
-  room_state: Pick<
-    Rpc['room_state'],
-    'addWidget' | 'sendEvent' | 'setName' | 'setTopic' | 'updateServerAcl'
-  >;
-  personas: Pick<Rpc['personas'], 'disableRoom' | 'list' | 'remove' | 'save'>;
+  messages: Pick<Rpc['messages'], 'bulkRedact' | 'sendGesture' | 'sendRawEvent'>;
+  room_state: Pick<Rpc['room_state'], 'sendEvent' | 'setName' | 'setTopic' | 'updateServerAcl'>;
 };
 
 export type SlashContext = {
@@ -47,9 +32,7 @@ export type SlashContext = {
   formatted?: string | null;
   developerTools?: boolean;
   rpc: SlashRpc;
-  personas: Pick<PersonaStore, 'select'>;
   e2eePolicy: () => Promise<E2eePolicy>;
-  persona?: () => PerMessageProfileView | null;
 };
 
 export type SlashOutcome =
@@ -60,7 +43,6 @@ export type SlashOutcome =
       formatted?: string | null;
       verbatim?: boolean;
     }
-  | { kind: 'gifSearch'; query: string }
   | { kind: 'join'; address: string; via: string[] }
   | { kind: 'done'; notice?: { key: string; values?: Record<string, string> } }
   | { kind: 'error'; key: string; values?: Record<string, string> };
@@ -93,8 +75,6 @@ export const COSMETIC_EVENT_TYPES = {
   color: 'moe.sable.room.cosmetics.color',
   pronoun: 'moe.sable.room.cosmetics.pronouns',
 } as const;
-
-const MXC_URI = /^mxc:\/\/\S+$/;
 
 function message(
   body: string,
@@ -170,124 +150,6 @@ function objectValue(value: unknown): Record<string, unknown> {
   return isRecord(value) ? value : {};
 }
 
-function locationParams(roomId: string, geoUri: string) {
-  return {
-    room_id: roomId,
-    body: geoUri.slice('geo:'.length),
-    geo_uri: geoUri,
-    in_reply_to: null,
-    silent_reply: false,
-    thread_root: null,
-  };
-}
-
-async function sendLocation(
-  name: string,
-  latitude: number,
-  longitude: number,
-  { roomId, rpc, persona }: SlashContext
-): Promise<SlashOutcome> {
-  const geoUri = geoUriFor(latitude, longitude);
-  if (geoUri === null) return usageError(name);
-
-  await rpc.messages.sendLocation({
-    ...locationParams(roomId, geoUri),
-    ...(persona ? { persona: persona() } : {}),
-  });
-  return DONE;
-}
-
-async function shareMyLocation(context: SlashContext): Promise<SlashOutcome> {
-  const result = await currentFix();
-  if (result.kind !== 'fix') return { kind: 'error', key: `composer.slashFix.${result.kind}` };
-
-  const geoUri = geoUriFor(result.fix.latitude, result.fix.longitude);
-  if (geoUri === null) return { kind: 'error', key: 'composer.slashFix.unavailable' };
-
-  await context.rpc.messages.sendLocation({
-    ...locationParams(context.roomId, geoUri),
-    ...(context.persona ? { persona: context.persona() } : {}),
-  });
-  return DONE;
-}
-
-async function addWidget(
-  name: string,
-  widget: { url: string; name: string },
-  { roomId, userId, rpc }: SlashContext
-): Promise<SlashOutcome> {
-  if (userId === null) return usageError(name);
-  try {
-    await rpc.room_state.addWidget({ room_id: roomId, name: widget.name, url: widget.url });
-  } catch (error) {
-    if (isCoreError(error, 'invalid_url')) {
-      return usageError(name);
-    }
-    throw error;
-  }
-  return DONE;
-}
-
-async function addPersona(
-  name: string,
-  persona: { id: string; name: string | null; avatar: string | null },
-  { rpc }: SlashContext
-): Promise<SlashOutcome> {
-  const { id } = persona;
-  const existing = (await rpc.personas.list({})).personas.find((entry) => entry.id === id);
-  const avatar = persona.avatar ?? existing?.avatar_url ?? null;
-  if (avatar !== null && !MXC_URI.test(avatar)) return usageError(name);
-
-  const next = {
-    id,
-    display_name: persona.name ?? existing?.display_name ?? id,
-    avatar_url: avatar,
-    pronouns: existing?.pronouns ?? [],
-    color_on_light: existing?.color_on_light ?? null,
-    color_on_dark: existing?.color_on_dark ?? null,
-    triggers: existing?.triggers ?? [],
-    pluralkit: existing?.pluralkit ?? null,
-    last_used: existing?.last_used ?? null,
-    alternate_avatars: existing?.alternate_avatars ?? null,
-    biography: existing?.biography ?? null,
-    banner_url: existing?.banner_url ?? null,
-    sort_flags: existing?.sort_flags ?? null,
-  } satisfies PersonaView;
-  await rpc.personas.save({
-    persona: next,
-    base_persona: existing ?? next,
-    previous_id: existing ? id : null,
-  });
-  return DONE;
-}
-
-async function addPersonaProxy(
-  name: string,
-  proxy: { id: string; prefix: string | null; suffix: string | null },
-  { rpc }: SlashContext
-): Promise<SlashOutcome> {
-  const persona = (await rpc.personas.list({})).personas.find((entry) => entry.id === proxy.id);
-  if (persona === undefined) return usageError(name);
-
-  await rpc.personas.save({
-    persona: {
-      ...persona,
-      triggers: [
-        ...persona.triggers,
-        {
-          prefix: proxy.prefix,
-          suffix: proxy.suffix,
-          keep_trigger: false,
-          alternate_avatar_id: null,
-        },
-      ],
-    },
-    base_persona: persona,
-    previous_id: proxy.id,
-  });
-  return DONE;
-}
-
 async function deleteAccountDataKey(
   name: string,
   { event_type: eventType, key }: { event_type: string; key: string },
@@ -328,14 +190,11 @@ async function run(
 ): Promise<SlashOutcome> {
   const { roomId, userId, rpc, e2eePolicy } = context;
   switch (invocation.command) {
-    case 'gif_search':
-      return { kind: 'gifSearch', query: invocation.query };
     case 'gesture':
       await rpc.messages.sendGesture({
         room_id: roomId,
         gesture: invocation.gesture,
         target: invocation.target,
-        ...(context.persona ? { persona: context.persona() } : {}),
       });
       return DONE;
     case 'message': {
@@ -452,34 +311,11 @@ async function run(
         remove_deny: invocation.remove_deny,
       });
       return DONE;
-    case 'add_widget':
-      return addWidget(name, invocation, context);
-    case 'location':
-      return sendLocation(name, invocation.latitude, invocation.longitude, context);
-    case 'share_my_location':
-      return shareMyLocation(context);
-    case 'add_persona':
-      return addPersona(name, invocation, context);
-    case 'remove_persona':
-      await rpc.personas.remove({ id: invocation.id });
-      return DONE;
-    case 'use_persona':
-      await context.personas.select(roomId, invocation.id, invocation.valid_until);
-      return DONE;
-    case 'reset_persona':
-      await context.personas.select(roomId, null);
-      return DONE;
-    case 'disable_room_personas':
-      await rpc.personas.disableRoom({ room_id: roomId });
-      return DONE;
-    case 'persona_proxy':
-      return addPersonaProxy(name, invocation, context);
     case 'raw_message':
       await rpc.messages.sendRawEvent({
         room_id: roomId,
         event_type: 'm.room.message',
         content: invocation.content,
-        ...(context.persona ? { persona: context.persona() } : {}),
       });
       return DONE;
     case 'raw_event':
@@ -488,7 +324,6 @@ async function run(
           room_id: roomId,
           event_type: invocation.event_type,
           content: invocation.content,
-          ...(context.persona ? { persona: context.persona() } : {}),
         });
       } else {
         await rpc.room_state.sendEvent({

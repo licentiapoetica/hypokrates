@@ -4,12 +4,10 @@ import { beforeEach, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   electronBridge: vi.fn(),
-  isNativeMobile: vi.fn(),
   pickFiles: vi.fn(),
 }));
 
 vi.mock('./electron.js', () => ({ electronBridge: mocks.electronBridge }));
-vi.mock('./os.js', () => ({ isNativeMobile: mocks.isNativeMobile }));
 vi.mock('./files.js', () => ({ pickFiles: mocks.pickFiles }));
 
 import { nativeFilePicker } from './native-file-picker.js';
@@ -37,10 +35,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   document.body.replaceChildren();
   mocks.electronBridge.mockReturnValue(undefined);
-  mocks.isNativeMobile.mockReturnValue(false);
 });
 
-test('desktop webviews keep their own file picker', () => {
+test('browsers keep their own file picker', () => {
   const { input } = mount();
 
   const event = click(input);
@@ -49,8 +46,8 @@ test('desktop webviews keep their own file picker', () => {
   expect(mocks.pickFiles).not.toHaveBeenCalled();
 });
 
-test('native mobile opens the native picker and replays the change event', async () => {
-  mocks.isNativeMobile.mockReturnValue(true);
+test('Electron opens the native picker and replays the change event', async () => {
+  mocks.electronBridge.mockReturnValue({});
   const file = new File(['png'], 'avatar.png', { type: 'image/png' });
   mocks.pickFiles.mockResolvedValue([file]);
   const { changes, input } = mount();
@@ -65,7 +62,7 @@ test('native mobile opens the native picker and replays the change event', async
   expect([...(input.files ?? [])]).toEqual([file]);
 });
 
-test('Electron opens the native picker too, and single inputs keep one file', async () => {
+test('single inputs keep one file', async () => {
   mocks.electronBridge.mockReturnValue({});
   const first = new File(['a'], 'a.png', { type: 'image/png' });
   const second = new File(['b'], 'b.png', { type: 'image/png' });
@@ -81,7 +78,7 @@ test('Electron opens the native picker too, and single inputs keep one file', as
 });
 
 test('a cancelled native picker leaves the input untouched', async () => {
-  mocks.isNativeMobile.mockReturnValue(true);
+  mocks.electronBridge.mockReturnValue({});
   mocks.pickFiles.mockResolvedValue([]);
   const { changes, input } = mount();
 
@@ -95,7 +92,7 @@ test('a cancelled native picker leaves the input untouched', async () => {
 });
 
 test('a second click while the native picker is open does not open it twice', () => {
-  mocks.isNativeMobile.mockReturnValue(true);
+  mocks.electronBridge.mockReturnValue({});
   mocks.pickFiles.mockReturnValue(new Promise(() => {}));
   const { input } = mount();
 
@@ -105,8 +102,8 @@ test('a second click while the native picker is open does not open it twice', ()
   expect(mocks.pickFiles).toHaveBeenCalledOnce();
 });
 
-test('destroying the action restores the webview picker', () => {
-  mocks.isNativeMobile.mockReturnValue(true);
+test('destroying the action restores the browser picker', () => {
+  mocks.electronBridge.mockReturnValue({});
   const { action, input } = mount();
   action.destroy();
 

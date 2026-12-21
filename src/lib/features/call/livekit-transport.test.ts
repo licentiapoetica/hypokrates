@@ -117,7 +117,7 @@ test('reports missing keys only once they outlast the key rotation grace period'
   const transport = createLivekitTransport({
     encryptMedia: false,
     createRoom: () => room,
-    telemetry: { step: (_stage, action) => action(), event, failure, degraded: failure },
+    telemetry: { step: (_stage, action) => action(), event, failure },
   });
   const alice = { identity: '@alice:example.test:DEVICE' };
 
@@ -131,7 +131,7 @@ test('reports missing keys only once they outlast the key rotation grace period'
   vi.advanceTimersByTime(5_000);
   room.emit(RoomEvent.EncryptionError, workerError, alice);
   room.emit(RoomEvent.EncryptionError, workerError, alice);
-  expect(failure).toHaveBeenCalledExactlyOnceWith('call.encryption.missing_key', workerError, {});
+  expect(failure).toHaveBeenCalledExactlyOnceWith('call.encryption.missing_key', workerError);
 
   failure.mockClear();
   void transport.setEncryptionKey({
@@ -162,7 +162,7 @@ test('treats decryption failures during key rotation as a grace-period key fault
   createLivekitTransport({
     encryptMedia: false,
     createRoom: () => room,
-    telemetry: { step: (_stage, action) => action(), event, failure, degraded: failure },
+    telemetry: { step: (_stage, action) => action(), event, failure },
   });
   const alice = { identity: '@alice:example.test:DEVICE' };
   const invalid = () => new CryptorError('Decryption failed', CryptorErrorReason.InvalidKey);
@@ -177,8 +177,7 @@ test('treats decryption failures during key rotation as a grace-period key fault
   room.emit(RoomEvent.EncryptionError, invalid(), alice);
   expect(failure).toHaveBeenCalledExactlyOnceWith(
     'call.encryption.invalid_key',
-    expect.any(CryptorError),
-    {}
+    expect.any(CryptorError)
   );
 });
 
@@ -190,7 +189,7 @@ test('gives other encryption errors the same grace period as key faults', () => 
   createLivekitTransport({
     encryptMedia: false,
     createRoom: () => room,
-    telemetry: { step: (_stage, action) => action(), event, failure, degraded: failure },
+    telemetry: { step: (_stage, action) => action(), event, failure },
   });
   const internal = new Error('InternalError: encryption failed');
 
@@ -204,7 +203,7 @@ test('gives other encryption errors the same grace period as key faults', () => 
   vi.advanceTimersByTime(5_000);
   room.emit(RoomEvent.EncryptionError, internal);
   room.emit(RoomEvent.EncryptionError, internal);
-  expect(failure).toHaveBeenCalledExactlyOnceWith('call.encryption.error', internal, {});
+  expect(failure).toHaveBeenCalledExactlyOnceWith('call.encryption.error', internal);
 });
 
 test('publishes the livekit disconnect reason by name', () => {
@@ -228,7 +227,7 @@ test.each(['NotAllowedError', 'NotFoundError', 'AbortError'])(
     createLivekitTransport({
       encryptMedia: false,
       createRoom: () => room,
-      telemetry: { step: (_stage, action) => action(), event, failure, degraded: failure },
+      telemetry: { step: (_stage, action) => action(), event, failure },
     });
 
     room.emit(RoomEvent.MediaDevicesError, Object.assign(new Error('device'), { name }));
@@ -244,13 +243,13 @@ test('records other device errors as a step failure', () => {
   createLivekitTransport({
     encryptMedia: false,
     createRoom: () => room,
-    telemetry: { step: (_stage, action) => action(), event: vi.fn(), failure, degraded: failure },
+    telemetry: { step: (_stage, action) => action(), event: vi.fn(), failure },
   });
   const error = Object.assign(new Error('busy'), { name: 'NotReadableError' });
 
   room.emit(RoomEvent.MediaDevicesError, error);
 
-  expect(failure).toHaveBeenCalledExactlyOnceWith('call.media.device_error', error, {});
+  expect(failure).toHaveBeenCalledExactlyOnceWith('call.media.device_error', error);
 });
 
 beforeEach(() => {
@@ -800,7 +799,7 @@ test.each(['missing', 'ended'])(
     const transport = createLivekitTransport({
       encryptMedia: false,
       createRoom: () => fixture.room,
-      telemetry: { step: (_stage, action) => action(), event: vi.fn(), failure, degraded: failure },
+      telemetry: { step: (_stage, action) => action(), event: vi.fn(), failure },
     });
 
     await transport.connect(connectOptions);
@@ -808,11 +807,7 @@ test.each(['missing', 'ended'])(
       ScreenAudioError
     );
     expect(fixture.localParticipant.isScreenShareEnabled).toBe(true);
-    expect(failure).toHaveBeenCalledWith(
-      'call.screen_share.audio',
-      expect.any(ScreenAudioError),
-      {}
-    );
+    expect(failure).toHaveBeenCalledWith('call.screen_share.audio', expect.any(ScreenAudioError));
     await transport.capabilities.screenShare?.setEnabled(false);
     await transport.disconnect();
   }
@@ -1072,10 +1067,9 @@ test('stops health snapshots and suppresses an in-flight result after disconnect
     track: { getSenderStats: () => senderStats },
   } as never);
   const event = vi.fn();
-  const telemetry: Pick<CallTelemetry, 'event' | 'failure' | 'degraded' | 'step'> = {
+  const telemetry: Pick<CallTelemetry, 'event' | 'failure' | 'step'> = {
     event,
     failure: vi.fn(),
-    degraded: vi.fn(),
     step: <T>(_stage: string, action: () => Promise<T>): Promise<T> => action(),
   };
   const transport = createLivekitTransport({
@@ -1114,10 +1108,9 @@ test('emits per-receiver health without the participant identity', async () => {
     })),
   } as never);
   const event = vi.fn();
-  const telemetry: Pick<CallTelemetry, 'event' | 'failure' | 'degraded' | 'step'> = {
+  const telemetry: Pick<CallTelemetry, 'event' | 'failure' | 'step'> = {
     event,
     failure: vi.fn(),
-    degraded: vi.fn(),
     step: <T>(_stage: string, action: () => Promise<T>): Promise<T> => action(),
   };
   const transport = createLivekitTransport({
@@ -1256,7 +1249,7 @@ test('connects audio-only when the camera permission was refused', async () => {
   const transport = createLivekitTransport({
     encryptMedia: false,
     createRoom: () => fixture.room,
-    telemetry: { step: (_stage, action) => action(), event: vi.fn(), failure, degraded: failure },
+    telemetry: { step: (_stage, action) => action(), event: vi.fn(), failure },
   });
 
   await transport.connect({ ...connectOptions, cameraEnabled: true });
@@ -1264,7 +1257,7 @@ test('connects audio-only when the camera permission was refused', async () => {
   expect(transport.getState().connection).toBe('connected');
   expect(transport.getState().error).toBeUndefined();
   expect(fixture.mic).toHaveBeenCalledWith(true);
-  expect(failure).toHaveBeenCalledWith('call.camera.set', denied, expect.anything());
+  expect(failure).toHaveBeenCalledWith('call.camera.set', denied);
   await transport.disconnect();
 });
 

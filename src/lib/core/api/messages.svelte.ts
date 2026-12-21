@@ -26,7 +26,6 @@ export async function sendMessage(
     mentions: [...(options.mentions ?? [])],
     mentions_room: options.mentions_room ?? false,
     silent_reply: options.silent_reply ?? false,
-    persona: $state.snapshot(options.persona ?? null),
     link_previews: $state.snapshot(options.link_previews ?? []),
     no_link_previews: options.no_link_previews ?? false,
     image_source_packs: $state.snapshot(options.image_source_packs ?? []),

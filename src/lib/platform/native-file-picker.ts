@@ -1,17 +1,15 @@
 import { electronBridge } from './electron.js';
 import { pickFiles } from './files.js';
-import { isNativeMobile } from './os.js';
 
 /**
- * Svelte action for `<input type="file">`: where the webview has no picker of its own (native mobile
- * and Electron), open the native dialog instead and hand the files back to the input's `change`
- * handler. Desktop webviews keep their built-in picker.
+ * Svelte action for `<input type="file">`: in Electron, open the native dialog instead and hand the files back to the input's `change`
+ * handler.
  */
 export function nativeFilePicker(node: HTMLInputElement) {
   let picking = false;
 
   function open(event: MouseEvent): void {
-    if (picking || event.defaultPrevented || (!electronBridge() && !isNativeMobile())) return;
+    if (picking || event.defaultPrevented || !electronBridge()) return;
 
     event.preventDefault();
     picking = true;

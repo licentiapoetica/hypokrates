@@ -126,9 +126,6 @@ contextBridge.exposeInMainWorld('sableElectron', {
   applySettings: (settings: unknown) => {
     ipcRenderer.send('sable-apply-settings', settings);
   },
-  setTelemetryConsent: (enabled: boolean) => {
-    ipcRenderer.send('sable-telemetry-consent', enabled);
-  },
   takeDeepLinks: () => ipcRenderer.invoke('sable-take-deep-links') as Promise<string[]>,
   openAuthInSystemBrowser: (url: string) =>
     ipcRenderer.invoke('sable-auth-external', url) as Promise<void>,

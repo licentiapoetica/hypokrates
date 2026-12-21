@@ -36,7 +36,6 @@ beforeEach(async () => {
     crashed: null,
     deviceList: [],
     localNetworkBlocked: null,
-    localNetworkOffer: null,
     verification: null,
   });
   await page.viewport(412, 915);

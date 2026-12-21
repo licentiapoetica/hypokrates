@@ -141,11 +141,11 @@
     approvalError = false;
     try {
       const previous = approvalBrowser;
-      const browser = openExternalAuthWindow(`sable-qr-${crypto.randomUUID()}`, { sheet: true });
+      const browser = openExternalAuthWindow(`sable-qr-${crypto.randomUUID()}`);
       if (!browser) throw new Error('Authentication popup was blocked');
       approvalBrowser = browser;
       await previous?.close();
-      if (await browser.navigate(url)) flow.approvalBesideApp();
+      await browser.navigate(url);
     } catch (error) {
       closeApproval();
       console.warn('[sable qr] approval browser failed', error);

@@ -8,8 +8,7 @@
         "tests/e2e/global.setup.ts",
         "tests/e2e/global.teardown.ts",
         "tests/e2e/search-peer-live.mjs",
-        "crates/sable-node/tests/native-lifecycle.mjs",
-        "src/transport/create.native.ts"
+        "crates/sable-node/tests/native-lifecycle.mjs"
       ],
       "playwright": {
         "config": [
@@ -23,7 +22,6 @@
       "ignoreDependencies": [
         "@fontsource-variable/cascadia-code",
         "@sableclient/twemoji-font",
-        "@sentry/browser",
         "electron-builder"
       ]
     },
@@ -32,16 +30,7 @@
       "ignoreUnresolved": ["./sable_node.node"]
     }
   },
-  "ignoreBinaries": [
-    "mise",
-    "ditto",
-    "wasm-bindgen",
-    "watchexec",
-    "dsymutil",
-    "cc",
-    "strip",
-    "package"
-  ],
+  "ignoreBinaries": ["mise", "wasm-bindgen", "watchexec"],
   "ignore": ["scripts/build/csp.d.mts", "vendor/**"],
   "ignoreUnresolved": ["/src/lib/model/model.ts", "/src/lib/search/search-peer.ts"],
   "rules": {

@@ -1,7 +1,5 @@
 import type { NotificationView, PreviewEmote } from '#src/generated/protocol';
 
-import { isTauri } from '@tauri-apps/api/core';
-
 import { preferences } from '#lib/settings/preferences.svelte.js';
 import { windowActivity } from '#lib/platform/window-activity.js';
 
@@ -21,12 +19,11 @@ export type Banner = {
   revision: number;
 };
 
-/** Must match `Core::shows_banner`, which skips the native alert for these. A desktop
-    window that is visible but unfocused still gets a system alert. */
+/** A window that is visible but unfocused still gets a system alert. */
 export function showsBanner(view: NotificationView): boolean {
   return (
     preferences.inAppBanners &&
-    (isTauri() ? windowActivity.visible : windowActivity.active) &&
+    windowActivity.active &&
     view.event_id !== null &&
     (view.mention || view.is_direct)
   );

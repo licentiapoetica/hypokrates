@@ -86,8 +86,6 @@ accepts the same settings except those marked deployment only.
 
 - `twitterEmoji` (Twitter emoji): `true` or `false`. Default `true`.
 - `pixelatedImages` (Pixelated image scaling): One of `always`, `smart`, `never`. Default `never`.
-- `gifProvider` (GIF search provider): One of `default`, `klipy`, `tenor`, `giphy`. Default `default`. Deployment only.
-- `reuploadGifs` (Upload picked GIFs to your homeserver): `true` or `false`. Default `false`.
 
 ## Sidebar
 
@@ -107,7 +105,6 @@ accepts the same settings except those marked deployment only.
 - `uniformIcons` (Fill transparent room icons): `true` or `false`. Default `false`.
 - `tintRoomIcons` (Theme vector room icons): `true` or `false`. Default `false`.
 - `showBridgeBadges` (Show the bridged network on room icons): `true` or `false`. Default `true`.
-- `showSpaceEvents` (Show today’s events in spaces): `true` or `false`. Default `true`.
 - `showActiveThreadsInSidebar` (Show recent threads in the sidebar): `true` or `false`. Default `true`.
 
 ## Search
@@ -120,7 +117,6 @@ accepts the same settings except those marked deployment only.
 - `searchBaseEvents` (Events before slow indexing): One of `5000`, `10000`, `20000`, `50000`. Default `20000`. Deployment only.
 - `searchMaxEvents` (Session crawl cap): One of `50000`, `100000`, `200000`, `500000`. Default `50000`. Deployment only.
 - `searchCrawler` (Index message history): `true` or `false`. Default `true`. Deployment only.
-- `searchUnmeteredOnly` (Only transfer search history on unmetered networks): `true` or `false`. Default `true`. Deployment only.
 - `searchSharing` (Share the search index between devices): `true` or `false`. Default `true`. Deployment only.
 - `serverSearch` (Search on the server): `true` or `false`. Default `true`. Deployment only.
 - `showSearch` (Show search in the sidebar): `true` or `false`. Default `false`.
@@ -128,10 +124,7 @@ accepts the same settings except those marked deployment only.
 ## Developer
 
 - `coreLogLevel` (Core console log level): One of `default`, `debug`. Default `default`. Deployment only.
-- `showAlertZoo` (Show alert zoo): `true` or `false`. Default `false`. Deployment only.
 - `developerTools` (Enable developer tools): `true` or `false`. Default `false`. Deployment only.
-- `callStatsOverlay` (Show screen share statistics in calls): `true` or `false`. Default `false`. Deployment only.
-- `callDebugOverlay` (Show call debug information in calls): `true` or `false`. Default `true`. Deployment only.
 - `showHiddenEvents` (Show hidden events): `true` or `false`. Default `false`. Deployment only.
 - `hiddenEventsHeaderToggle` (Show a hidden events toggle in the room header): `true` or `false`. Default `false`. Deployment only.
 - `hiddenEventEdits` (Show edit events): `true` or `false`. Default `true`. Deployment only.
@@ -157,7 +150,6 @@ accepts the same settings except those marked deployment only.
 - `composerAutocapitalize` (Capitalize sentences): `true` or `false`. Default `true`.
 - `emoticonToEmoji` (Convert emoticons to emoji): `true` or `false`. Default `false`.
 - `keepEmojiSheetOpen` (Keep the emoji sheet open): `true` or `false`. Default `true`.
-- `composerGifButton` (GIF button): `true` or `false`. Default `true`.
 - `composerStickerButton` (Sticker button): `true` or `false`. Default `true`.
 - `composerEmoteButton` (Emote button): `true` or `false`. Default `true`.
 - `composerVoiceButton` (Voice message button): `true` or `false`. Default `true`.
@@ -166,17 +158,6 @@ accepts the same settings except those marked deployment only.
 - `imageMetadata` (Image metadata): One of `location`, `all`, `keep`. Default `location`. Deployment only.
 - `matrixLinkSelector` (External Matrix links): One of `sable`, `matrix`, `custom`. Default `matrix`.
 - `matrixLinkCustom` (Custom link host): Text. Default empty.
-
-## Per-message profiles
-
-- `personaPicker` (Show profile picker in the composer): `true` or `false`. Default `true`.
-- `personaPickerSortOrder` (Profile picker sort order): One of `manual`, `alphabetical-asc`, `alphabetical-desc`, `recent`. Default `recent`.
-- `personaPickerLeftSide` (Pin picker to left side of composer): `true` or `false`. Default `false`.
-- `personaPickerShowAccountWhenDeselected` (Preview account avatar when deselected): `true` or `false`. Default `true`.
-- `personaProxying` (Shorthand triggers): `true` or `false`. Default `false`.
-- `personaSelectionScope` (Remember the selected profile): One of `account`, `space`, `room`, `picker`. Default `picker`.
-- `personaKeepAfterShorthand` (Keep the profile selected after shorthand): `true` or `false`. Default `false`.
-- `personaFallback` (Prefix messages with profile names for older clients): `true` or `false`. Default `true`.
 
 ## Privacy
 
@@ -188,13 +169,9 @@ accepts the same settings except those marked deployment only.
 - `streamerHidePersonalInfo` (Hide personal information): `true` or `false`. Default `true`. Deployment only.
 - `streamerNotifications` (Notifications): One of `hide`, `suppress`. Default `hide`. Deployment only.
 - `streamerMuteSounds` (Mute notification sounds): `true` or `false`. Default `true`. Deployment only.
-- `appLock` (Lock the app): `true` or `false`. Default `false`. Deployment only.
-- `appLockGrace` (Lock after): One of `immediate`, `1m`, `5m`, `15m`. Default `immediate`. Deployment only.
 - `blurMedia` (Blur media until hovered): `true` or `false`. Default `false`.
 - `blurAvatars` (Blur profile pictures until hovered): `true` or `false`. Default `false`.
 - `blurEmotes` (Blur emotes until hovered): `true` or `false`. Default `false`.
-- `errorReporting` (Error reports): `true` or `false`. Default `false`. Deployment only.
-- `sessionReplay` (Session replay on errors): `true` or `false`. Default `false`. Deployment only.
 
 ## Media
 
@@ -205,18 +182,11 @@ accepts the same settings except those marked deployment only.
 - `encryptedUrlPreviews` (Server-side embeds in encrypted rooms): `true` or `false`. Default `false`. Deployment only.
 - `clientEmbeds` (Client-side embeds): `true` or `false`. Default `false`. Deployment only.
 - `encryptedClientEmbeds` (Client-side embeds in encrypted rooms): `true` or `false`. Default `false`. Deployment only.
-- `youtubeEmbeds` (Embed YouTube links): `true` or `false`. Default `false`. Deployment only.
-- `useDearrow` (Use DeArrow titles and thumbnails): `true` or `false`. Default `false`. Deployment only.
-- `dearrowThumbnailFallback` (Fallback thumbnail type): One of `random`, `original`, `youtube_autogen`. Default `youtube_autogen`. Deployment only.
-- `youtubeThumbnailPosition` (Autogenerated thumbnail type): One of `start`, `middle`, `end`. Default `middle`. Deployment only.
-- `tiktokEmbeds` (Embed TikTok links): `true` or `false`. Default `false`. Deployment only.
-- `instagramEmbeds` (Embed Instagram links): `true` or `false`. Default `false`. Deployment only.
 
 ## Notifications
 
 - `systemNotifications` (System alerts): `true` or `false`. Default `true`. Deployment only.
 - `inAppBanners` (In-app banners): `true` or `false`. Default `false`. Deployment only.
-- `syncOnPush` (Sync on notification): `true` or `false`. Default `false`. Deployment only.
 - `notificationSounds` (Play notification sounds): `true` or `false`. Default `true`. Deployment only.
 - `notifyOnce` (One alert per room): `true` or `false`. Default `true`.
 - `pushInactiveTimeout` (Alert other devices after): One of `off`, `1`, `5`, `10`, `15`, `30`. Default `1`. Deployment only.
@@ -291,10 +261,8 @@ accepts the same settings except those marked deployment only.
 - `roomSort`: One of `recent`, `unread-first`, `name-asc`, `name-desc`. Default `recent`.
 - `directSort`: One of `recent`, `unread-first`, `name-asc`, `name-desc`. Default `recent`.
 - `spaceSort`: One of `canonical`, `recent`, `unread-first`, `name-asc`, `name-desc`. Default `canonical`.
-- `composerButtonOrder`: List of `gif`, `sticker`, `emoticon`, `persona`, `format`, `separator:0`, `separator:1`, `separator:2`, `separator:3`, `separator:4`, `separator:5`, `separator:6`, `separator:7`, `separator:8`. Default `["gif","sticker","emoticon","separator:0","persona","format"]`.
+- `composerButtonOrder`: List of `sticker`, `emoticon`, `format`, `separator:0`, `separator:1`, `separator:2`, `separator:3`, `separator:4`, `separator:5`, `separator:6`, `separator:7`, `separator:8`. Default `["sticker","emoticon","separator:0","format"]`.
 - `trustedLinkDomains`: Text. Default empty. Deployment only.
-- `personaGrid`: `true` or `false`. Default `true`.
-- `personaAlternateAvatar`: `true` or `false`. Default `false`.
 - `presence`: One of `online`, `unavailable`, `busy`, `offline`. Default `online`. Deployment only.
 - `presenceStatusMessage`: Text. Default empty. Deployment only.
 - `badgeDefaultDirect`: One of `all`, `mentions`, `quiet`. Default `all`.
@@ -308,7 +276,6 @@ accepts the same settings except those marked deployment only.
 - `pushGatewayUrl`: Text. Default empty. Deployment only.
 - `pushVapidKey`: Text. Default empty. Deployment only.
 - `pushAppId`: Text. Default empty. Deployment only.
-- `pushEmbeddedServerUrl`: Text. Default empty. Deployment only.
 - `soundsNotificationVolume`: Number from 0 to 2. Default `1`. Deployment only.
 - `soundsCameraOnVolume`: Number from 0 to 2. Default `1`. Deployment only.
 - `soundsCameraOffVolume`: Number from 0 to 2. Default `1`. Deployment only.
@@ -323,6 +290,5 @@ accepts the same settings except those marked deployment only.
 - `soundsCallReactionVolume`: Number from 0 to 2. Default `1`. Deployment only.
 - `soundsIncomingCallVolume`: Number from 0 to 2. Default `1`. Deployment only.
 - `soundsOutgoingCallVolume`: Number from 0 to 2. Default `1`. Deployment only.
-- `telemetryAsked`: `true` or `false`. Default `false`. Deployment only.
 - `autoUpdateCheck`: `true` or `false`. Default `true`. Deployment only.
 - `askDownloadLocation`: `true` or `false`. Default `true`. Deployment only.

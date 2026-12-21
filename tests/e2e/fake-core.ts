@@ -51,8 +51,6 @@ export type RoomCoreMode =
   | 'spaces'
   | 'tombstoned'
   | 'voice'
-  | 'calendar'
-  | 'forum'
   | 'unverified'
   | 'onboarding';
 
@@ -71,7 +69,6 @@ declare global {
     __e2eSendError?: string;
     __e2eMembers?: MemberView[];
     __e2eMentionEventIds?: string[];
-    __e2eRelationEvents?: unknown[];
     /** Extra room state by event type, with an empty state key. */
     __e2eRoomState?: Record<string, unknown>;
     __e2eMediaReady?: Promise<void>;
@@ -192,7 +189,7 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
       is_tombstoned: false,
       call_participants: [],
       screen_sharers: [],
-      room_kind: workerMode === 'calendar' ? 'calendar' : workerMode === 'forum' ? 'forum' : 'text',
+      room_kind: 'text',
       supports_knock: false,
       supports_restricted: false,
       supports_knock_restricted: false,
@@ -408,28 +405,7 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
       }
     };
 
-    const WIDGET_STATE_KEY = 'dashboard';
     const abbreviations = new Map<string, AbbreviationView[]>();
-    const roomWidgets = new Map<string, Record<string, unknown> | null>([
-      [
-        room.room_id,
-        {
-          type: 'grafana',
-          url: 'https://widgets.example.test/dashboard?user=$matrix_user_id&room=$matrix_room_id&name=$matrix_display_name',
-          name: 'Dashboard',
-          data: {},
-        },
-      ],
-      [
-        secondRoom.room_id,
-        {
-          type: 'grafana',
-          url: 'https://widgets.example.test/dashboard?user=$matrix_user_id&room=$matrix_room_id&name=$matrix_display_name',
-          name: 'Dashboard',
-          data: {},
-        },
-      ],
-    ]);
 
     const BOOKMARKS_KEY = 'e2e-bookmarks';
     const readBookmarks = (): BookmarkView[] => {
@@ -715,7 +691,6 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
         favourites: [],
         rooms: members.map((entry) => entry.room_id),
         subspaces: [],
-        calendars: [],
         invites: invites.map((entry) => entry.room_id),
         unread: members.reduce(
           (total, entry) => ({
@@ -996,12 +971,6 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
 
     const fullyReadEventId = (roomId: string): string =>
       `$${(joinedRooms.find((room) => room.room_id === roomId)?.name ?? 'General').toLowerCase()}-${workerMode === 'unread' || workerMode === 'unread_history' || workerMode === 'unread_context_error' || workerMode === 'unread_catchup' ? '4' : '19'}:example.test`;
-    const roomStateEvents = (roomId: string, eventType: string) => {
-      const content =
-        eventType === 'im.vector.modular.widgets' ? roomWidgets.get(roomId) : undefined;
-      return content ? [{ state_key: WIDGET_STATE_KEY, content }] : [];
-    };
-
     const roomPermissions = (roomId: string) => {
       const canPost = roomId !== secondRoom.room_id;
       return {
@@ -1292,7 +1261,6 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
       },
       'messages.edit': () => null,
       'messages.bulk_redact': () => 0,
-      'messages.delete_thread': () => null,
       'messages.event_reactions': (params) =>
         workerMode === 'thread_discovery'
           ? params.event_id === '$release:example.test'
@@ -1306,7 +1274,6 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
       'messages.redact_reaction': () => null,
       'messages.frequent_reactions': () => [],
       'messages.recent_stickers': () => [],
-      'calendar.entries': () => ({ entries: [], rsvps: [] }),
       'messages.url_preview': (params) =>
         params.url === 'https://example.test/article'
           ? {
@@ -1331,7 +1298,6 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
       'messages.media_config': () => ({ upload_size: 100 * 1024 * 1024 }),
       'messages.cancel_send': () => true,
       'messages.send_gesture': () => null,
-      'calendar.answer_event': () => null,
       'messages.send_raw_event': () => `$message-${crypto.randomUUID()}`,
       'messages.send_redaction': () => `$redaction-${crypto.randomUUID()}`,
       'notifications.settings': () => ({ room: null, default: 'all' }),
@@ -1464,28 +1430,14 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
         if (account) Object.assign(session, account);
         return { ...session };
       },
-      'session.request_open_id_token': () => ({
-        access_token: 'e2e-openid-token',
-        matrix_server_name: 'example.test',
-        expires_in: 3600,
-      }),
       'session.homeserver_info': () => ({
         homeserver: 'https://example.test',
         server: { name: 'Hypokrates Test', version: '1.0' },
       }),
       'session.access_token': () => 'e2e-access-token',
-      'session.open_id_token': () => ({
-        access_token: 'e2e-openid',
-        token_type: 'Bearer',
-        matrix_server_name: 'example.test',
-        expires_in_ms: 3_600_000,
-      }),
       'session.sync_status': () => ({ state: 'live' }),
       'session.server_features': () => [],
       'session.delayed_events_supported': () => true,
-      'session.known_rooms': () => [],
-      'session.integration_manager_terms': () => [],
-      'session.integration_manager_url': () => 'https://integrations.example.test/index.html',
       'search.messages': (params) => ({ hits: searchHits(params) }),
       'search.peer_start': () => null,
       'rtc.signal': () => null,
@@ -1568,11 +1520,6 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
         uris: [],
         ttl_ms: 3_600_000,
       }),
-      'calls.rtc_transports': () => ({ rtc_transports: [] }),
-      'calls.rtc_livekit': () => ({}),
-      'widgets.send_delayed_event': () => 'e2e-widget-delay',
-      'widgets.send_sticky_event': () => '$e2e-widget-sticky',
-      'widgets.room_sticky_events': () => [],
       'timeline.subscribe_thread_sidebar': () => {
         threadSidebarSubscription = nextSubscription++;
         return { subscription: threadSidebarSubscription, sidebar: threadSidebar };
@@ -1668,9 +1615,7 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
           subscription,
           items: unreadContext
             ? [...items.slice(0, 5), marker, ...items.slice(5, 20)]
-            : focus.kind === 'thread' &&
-                (workerMode === 'thread_links' ||
-                  (workerMode === 'forum' && focus.root_event_id === '$thread-root:example.test'))
+            : focus.kind === 'thread' && workerMode === 'thread_links'
               ? [
                   { ...items[0], id: 'thread-root', event_id: '$thread-root:example.test' },
                   ...Array.from({ length: 40 }, (_, index) => ({
@@ -1681,7 +1626,7 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
                     thread_root: '$thread-root:example.test',
                   })),
                 ]
-              : (workerMode === 'thread_links' || workerMode === 'forum') &&
+              : workerMode === 'thread_links' &&
                   focus.kind === 'event' &&
                   focus.event_id === '$thread-reply-older:example.test'
                 ? [
@@ -1862,7 +1807,6 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
           items.filter((candidate) => candidate.event_id === eventId)
         );
       },
-      'timeline.events': () => [],
       'timeline.unread_diagnostics': () => ({
         main: { unread: 0, notifying: 0, highlight: 0, receipt_event_id: null },
         server_notifications: 0,
@@ -1894,8 +1838,7 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
         if (params.event_id === '$missing:example.test') throw new Error('event not found');
         return {
           source:
-            (workerMode === 'thread_links' || workerMode === 'forum') &&
-            params.event_id.startsWith('$thread-reply-')
+            workerMode === 'thread_links' && params.event_id.startsWith('$thread-reply-')
               ? JSON.stringify({
                   type: 'm.room.message',
                   content: {
@@ -1931,11 +1874,6 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
       },
       'timeline.edit_history': () => [],
       'timeline.read_marker': (params) => fullyReadEventId(params.room_id),
-      'timeline.room_event_relations': () => ({
-        chunk: window.__e2eRelationEvents ?? [],
-        next_batch: null,
-        prev_batch: null,
-      }),
       'timeline.subscribe_pins': () => ({
         subscription: nextSubscription++,
         pins: { pinned_ids: [], unread: 0, fresh_ids: [] },
@@ -1983,17 +1921,6 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
       'packs.create_room_pack': () => 'pack',
       'packs.subscriptions': () => [],
       'packs.set_subscriptions': (params) => params.added,
-      'personas.list': () => ({
-        personas: [],
-        account: null,
-        rooms: {},
-        account_rooms: [],
-        disabled_rooms: [],
-      }),
-      'personas.save': () => [],
-      'personas.remove': () => [],
-      'personas.reorder': () => [],
-      'personas.backup': () => '{}',
       'room_state.event': (params) =>
         params.room_id === room.room_id &&
         params.state_key === '' &&
@@ -2004,7 +1931,6 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
             : params.event_type === 'm.room.tombstone' && params.room_id === tombstonedRoom.room_id
               ? { replacement_room: successorRoom.room_id, body: null }
               : null,
-      'room_state.events': (params) => roomStateEvents(params.room_id, params.event_type),
       'room_state.subscribe_rules': () => ({ subscription: nextSubscription++, rules: null }),
       'room_state.subscribe_bridge_badges': (params) => {
         const content =
@@ -2027,16 +1953,12 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
           state_key: '',
           content,
         })),
-      'room_state.account_data_raw': () => null,
       'room_state.account_data_types': () => [],
       'room_state.send_event': (params) => {
         if (window.__e2eRoomState && params.state_key === '')
           window.__e2eRoomState[params.event_type] = params.content;
-        if (params.event_type === 'im.vector.modular.widgets')
-          roomWidgets.set(params.room_id, null);
         return `$state-${crypto.randomUUID()}`;
       },
-      'room_state.add_widget': () => 'widget',
       'room_state.history_visibility': () => 'shared',
       'room_state.banner': () => null,
       'room_state.member_list_threshold': () => null,
@@ -2120,7 +2042,6 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
           notifications_room: 50,
         },
         power_level_tags: {},
-        widgets: roomStateEvents(params.room_id, 'im.vector.modular.widgets'),
         pinned_event_ids: [],
         predecessor: null,
       }),

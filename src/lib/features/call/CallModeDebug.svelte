@@ -3,12 +3,6 @@
 
   import { callDebug } from './call-debug.svelte.js';
 
-  interface Props {
-    overlay?: boolean;
-  }
-
-  let { overlay = false }: Props = $props();
-
   const REQUESTED_LABELS = {
     auto: 'settings.callModeAuto',
     compatibility: 'settings.callModeCompatibility',
@@ -22,7 +16,7 @@
 </script>
 
 {#if debug}
-  <dl class={['debug', { overlay }]} aria-label={i18n.t('call.debugLabel')}>
+  <dl class="debug" aria-label={i18n.t('call.debugLabel')}>
     <dt>{i18n.t('call.debugMode')}</dt>
     <dd>{i18n.t(`call.debugModes.${debug.mode}`)}</dd>
     <dt>{i18n.t('call.debugRequested')}</dt>
@@ -54,18 +48,6 @@
     font-variant-numeric: tabular-nums;
     grid-template-columns: auto auto;
     margin: 0;
-  }
-
-  .debug.overlay {
-    backdrop-filter: blur(0.5rem);
-    background: var(--call-tile-scrim);
-    border-radius: var(--radii-300);
-    color: var(--picker-white);
-    inset: calc(var(--space-200) + var(--control-height-300) + var(--space-200)) auto auto
-      var(--space-200);
-    padding: var(--space-100) var(--space-200);
-    pointer-events: none;
-    position: absolute;
   }
 
   dt {

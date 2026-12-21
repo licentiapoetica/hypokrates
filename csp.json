@@ -1,0 +1,15 @@
+{
+  "default-src": "'self'",
+  "script-src": "'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/@arborium/",
+  "style-src": "'self' 'unsafe-inline' blob: https:",
+  "font-src": "'self' data: https:",
+  "img-src": "'self' data: blob: https: sable-media:",
+  "media-src": "'self' blob:",
+  "connect-src": "'self' https: http: wss: ws: blob: data: sable-media:",
+  "worker-src": "'self' blob:",
+  "frame-src": "'none'",
+  "frame-ancestors": "'none'",
+  "object-src": "'none'",
+  "base-uri": "'none'",
+  "form-action": "'self'"
+}

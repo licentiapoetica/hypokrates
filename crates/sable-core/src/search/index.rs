@@ -387,16 +387,6 @@ impl MessageIndex {
         }
         let mut tx = self.store.room(room_id).await?;
         for item in items {
-            if let Some(uid) = item.calendar_uid() {
-                match tx
-                    .replace_calendar_version(uid, &item.event_id, item.ts)
-                    .await?
-                {
-                    None => continue,
-                    Some(Some(older)) => tx.remove(&older),
-                    Some(None) => {}
-                }
-            }
             apply::apply(&mut tx, item).await?;
         }
         tx.commit().await

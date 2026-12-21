@@ -11,7 +11,7 @@ vi.mock('#lib/core/context.js');
 vi.mock('$app/navigation', () => import('#lib/test-support/app-navigation.js'));
 vi.mock('$app/state', () => import('#lib/test-support/app-state.js'));
 const browser = vi.hoisted(() => ({
-  navigate: vi.fn(() => Promise.resolve(false)),
+  navigate: vi.fn(() => Promise.resolve()),
   close: vi.fn(),
 }));
 vi.mock('#lib/platform/external-auth.js', () => ({
@@ -40,7 +40,7 @@ import QrLinkDialog from './QrLinkDialog.svelte';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  browser.navigate.mockResolvedValue(false);
+  browser.navigate.mockResolvedValue(undefined);
   vi.mocked(openExternalAuthWindow).mockReturnValue(browser);
 });
 
@@ -57,9 +57,7 @@ test('opens device approval through the authentication browser', async () => {
   await emit({ stage: 'waiting_for_auth', verification_uri: uri });
   await user.click(screen.getByRole('button', { name: 'Open the approval page' }));
 
-  expect(openExternalAuthWindow).toHaveBeenCalledWith(expect.stringMatching(/^sable-qr-/), {
-    sheet: true,
-  });
+  expect(openExternalAuthWindow).toHaveBeenCalledWith(expect.stringMatching(/^sable-qr-/));
   expect(browser.navigate).toHaveBeenCalledExactlyOnceWith(uri);
   expect(core.cancelQr).not.toHaveBeenCalled();
 });

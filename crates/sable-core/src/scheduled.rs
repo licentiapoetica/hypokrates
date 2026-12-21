@@ -135,13 +135,7 @@ impl SignedIn {
         room_id: &OwnedRoomId,
         content: RoomMessageEventContent,
         delay_ms: u64,
-        persona: Option<&crate::protocol::PerMessageProfileView>,
     ) -> Result<String, RpcError> {
-        let mut content =
-            serde_json::to_value(content).or_failed(self.core(), "schedule_message")?;
-        if let Some(profile) = &persona {
-            crate::personas::stamp_profile(&mut content, profile);
-        }
         let content =
             serde_json::value::to_raw_value(&content).or_failed(self.core(), "schedule_message")?;
         self.schedule_room_message(room_id, content, delay_ms).await
@@ -186,7 +180,6 @@ impl SignedIn {
             info,
             spoiler,
             delay_ms,
-            persona,
             in_reply_to,
             silent_reply,
             thread_root,
@@ -206,15 +199,7 @@ impl SignedIn {
         attachment.extra =
             with_relation(Some(attachment.extra), reply.map(|reply| reply.relation()))
                 .unwrap_or_default();
-        let mut content =
-            serde_json::to_value(attachment).or_failed(self.core(), "schedule_attachment")?;
-        if let Some(profile) = &persona {
-            crate::personas::stamp_profile(
-                &mut content,
-                &crate::personas::without_fallback(profile),
-            );
-        }
-        let content = serde_json::value::to_raw_value(&content)
+        let content = serde_json::value::to_raw_value(&attachment)
             .or_failed(self.core(), "schedule_attachment")?;
         self.schedule_room_message(&room_id, content, delay_ms)
             .await

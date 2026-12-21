@@ -220,9 +220,6 @@ impl Core {
     }
 
     pub(crate) async fn logout(self: &Arc<Self>) -> Result<(), RpcError> {
-        if let Some(active) = self.active_session_info() {
-            self.wait_for_lent_client(&active.account_id).await?;
-        }
         let ended = self
             .supervise("end the session to log out", |core, supervised| {
                 Box::pin(async move { core.end_session_for_logout(&supervised).await })
@@ -279,9 +276,6 @@ impl Core {
         self: &Arc<Self>,
         supervised: &Supervised<'_>,
     ) -> Result<Option<(Session, bool)>, RpcError> {
-        if let Some(active) = self.active_session_info() {
-            self.wait_for_lent_client(&active.account_id).await?;
-        }
         self.lifecycle.invalidate(supervised);
         self.sign_in.pending_registration.lock().take();
         self.sign_in.pending_login.lock().await.take();
@@ -327,7 +321,6 @@ impl Core {
         self: &Arc<Self>,
         RemoveAccountParams { account_id }: RemoveAccountParams,
     ) -> Result<(), RpcError> {
-        self.wait_for_lent_client(&account_id).await?;
         let retiring = account_id.clone();
         let sign_out = self
             .supervise("retire an account to remove", move |core, supervised| {
@@ -362,7 +355,6 @@ impl Core {
             session.user_id.as_str() == account.session.credentials.user_id()
                 && session.device_id == account.session.credentials.device_id()
         });
-        self.wait_for_lent_client(account_id).await?;
         self.mark_account_needs_reauth(supervised, Some(account_id), false)
             .await?;
         Ok((!account.state.device_gone() && !twin).then_some(account))
@@ -387,9 +379,6 @@ impl Core {
             crate::sync_support::stop(&session.sync_service).await;
         }
         for account_id in self.clients.account_ids() {
-            if self.wait_for_lent_client(&account_id).await.is_err() {
-                tracing::warn!("shutting down while a push still holds a client");
-            }
             self.invalidate_account_client(&account_id);
         }
     }
@@ -408,9 +397,6 @@ impl Core {
         supervised: &Supervised<'_>,
     ) -> Result<(), RpcError> {
         let accounts = self.accounts().await?;
-        for account in &accounts.accounts {
-            self.wait_for_lent_client(&account.account_id).await?;
-        }
         let outcome = {
             self.lifecycle.invalidate(supervised);
             let mut quiesced = true;
@@ -779,13 +765,9 @@ impl Core {
         self: &Arc<Self>,
         account_id: &str,
     ) -> Result<(), RpcError> {
-        self.wait_for_lent_client(account_id).await?;
         let account_id = account_id.to_owned();
         self.supervise("release an account client", move |core, _| {
             Box::pin(async move {
-                if core.clients.is_lent(&account_id) {
-                    return Err(RpcCode::Unavailable.into());
-                }
                 core.invalidate_account_client(&account_id);
                 Ok(())
             })
@@ -941,30 +923,6 @@ impl Core {
         self.install_session_callbacks(client, homeserver, account_id, writer);
     }
 
-    #[cfg(not(target_family = "wasm"))]
-    #[expect(
-        clippy::disallowed_methods,
-        reason = "compares against the active account without acting on its session"
-    )]
-    pub(crate) fn evict_idle_account_client(&self, account_id: &str) {
-        let active = self
-            .session
-            .current(|session| session.account_id.clone())
-            .is_some_and(|active| active == account_id);
-        if !active && !self.clients.is_lent(account_id) {
-            self.clients.remove(account_id);
-        }
-    }
-
-    pub(crate) async fn wait_for_lent_client(&self, account_id: &str) -> Result<(), RpcError> {
-        matrix_sdk::timeout::timeout(
-            self.clients.wait_until_returned(account_id),
-            LENT_CLIENT_WAIT,
-        )
-        .await
-        .map_err(|_| self.failed("wait_for_lent_client", "a push still holds the client"))
-    }
-
     pub(crate) fn invalidate_account_client(&self, account_id: &str) {
         self.clients.remove(account_id);
     }
@@ -1067,8 +1025,6 @@ impl Core {
         supervised: &Supervised<'_>,
         account_id: Option<&str>,
     ) -> Result<(), RpcError> {
-        #[cfg(not(target_family = "wasm"))]
-        crate::notifications::clear_push_media(std::path::Path::new(&self.store_id)).await;
         let Some(account_id) = account_id else {
             return self.clear_unless_accounts_remain().await;
         };
@@ -1120,7 +1076,6 @@ impl Core {
         else {
             return Ok(());
         };
-        self.wait_for_lent_client(account_id).await?;
         self.invalidate_account_client(account_id);
         // A sign-in that reuses the store holds its lease from the client it builds until its
         // session starts, and that client must not lose its files.
@@ -1183,7 +1138,6 @@ impl Core {
         {
             self.log_out_saved(&account).await;
         }
-        self.wait_for_lent_client(account_id).await?;
         {
             let Ok(_lease) = matrix_sdk::timeout::timeout(
                 Box::pin(session::store_lease(&account.store_id)),
@@ -1520,9 +1474,6 @@ impl Core {
         signed_in.watch_notifications().await;
         signed_in.watch_notification_settings();
         signed_in.watch_space_sidebar();
-        signed_in.watch_calendars();
-        signed_in.watch_widget_feed();
-        signed_in.watch_room_widgets();
         signed_in.watch_room_state();
         signed_in.watch_cosmetics();
         signed_in.watch_profile_changes();
@@ -1825,7 +1776,6 @@ fn oauth_account_deactivate_url(
 const LOG_OUT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 const STORE_LEASE_WAIT: std::time::Duration = std::time::Duration::from_secs(15);
 const HANG_UP_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
-const LENT_CLIENT_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
 const TASKS_STOP_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
 
 #[cfg(not(target_family = "wasm"))]

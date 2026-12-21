@@ -114,68 +114,6 @@ test('continues the grant when the other device confirms the check code', async 
   stop();
 });
 
-test('waits for the user to come back from the approval browser before continuing', () => {
-  const { core, emit } = fakeCore();
-  const flow = new QrFlow(
-    core,
-    () => 'grant',
-    undefined,
-    undefined,
-    () => true
-  );
-  const stop = flow.listen();
-  let visibility: DocumentVisibilityState = 'visible';
-  vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
-  const turn = (next: DocumentVisibilityState) => {
-    visibility = next;
-    document.dispatchEvent(new Event('visibilitychange'));
-  };
-
-  emit({
-    type: 'qr_login',
-    grant: true,
-    progress: { stage: 'waiting_for_auth', verification_uri: 'https://auth.example/approve' },
-  });
-  turn('visible');
-  expect(core.qrGrantContinue).not.toHaveBeenCalled();
-
-  turn('hidden');
-  turn('visible');
-  turn('hidden');
-  turn('visible');
-
-  expect(core.qrGrantContinue).toHaveBeenCalledExactlyOnceWith(true);
-  stop();
-});
-
-test('continues at once when the approval page opens beside the app', () => {
-  const { core, emit } = fakeCore();
-  const flow = new QrFlow(
-    core,
-    () => 'grant',
-    undefined,
-    undefined,
-    () => true
-  );
-  const stop = flow.listen();
-  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
-
-  flow.approvalBesideApp();
-  expect(core.qrGrantContinue).not.toHaveBeenCalled();
-
-  emit({
-    type: 'qr_login',
-    grant: true,
-    progress: { stage: 'waiting_for_auth', verification_uri: 'https://auth.example/approve' },
-  });
-  flow.approvalBesideApp();
-  flow.approvalBesideApp();
-  document.dispatchEvent(new Event('visibilitychange'));
-
-  expect(core.qrGrantContinue).toHaveBeenCalledExactlyOnceWith(true);
-  stop();
-});
-
 test('a refused step is reported as a failure', async () => {
   const { core } = fakeCore();
   core.startQrGrant.mockRejectedValue(new Error('no session'));

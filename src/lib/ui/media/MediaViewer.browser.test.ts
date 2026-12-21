@@ -10,7 +10,6 @@ vi.mock('#lib/platform/overlay-back.svelte.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/platform/overlay-back.svelte.js')>()),
   holdOverlayBack: () => {},
 }));
-vi.mock('#lib/platform/system-bars.js', () => ({ setSystemBarsHidden: vi.fn() }));
 
 import { core } from '#lib/core/__mocks__/context.js';
 import { imageItem } from '#lib/features/room/timeline/timeline-item-fixtures.js';

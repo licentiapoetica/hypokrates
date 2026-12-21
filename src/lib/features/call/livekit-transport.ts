@@ -106,7 +106,7 @@ export type LivekitTransportOptions = {
   encryptMedia: boolean;
   publishMedia?: boolean;
   ownIdentity?: string;
-  telemetry?: Pick<CallTelemetry, 'step' | 'event' | 'failure' | 'degraded'>;
+  telemetry?: Pick<CallTelemetry, 'step' | 'event' | 'failure'>;
   telemetryAttributes?: Record<string, string | number | boolean>;
   createRoom?: (options: ConstructorParameters<typeof LivekitRoom>[0]) => LivekitRoom;
   createWorker?: () => Worker;
@@ -231,20 +231,9 @@ export function createLivekitTransport(options: LivekitTransportOptions): Liveki
   let nextParticipantIndex = 0;
   const missingKeys = new Map<string, { since: number; last: number; reported: boolean }>();
 
-  const fail = (
-    stage: string,
-    error: unknown,
-    attributes: Record<string, string | number | boolean> = {}
-  ): void =>
-    options.telemetry?.failure(stage, error, { ...options.telemetryAttributes, ...attributes });
-  const step = <T>(
-    stage: string,
-    action: () => Promise<T>,
-    attributes: Record<string, string | number | boolean> = {}
-  ): Promise<T> =>
-    options.telemetry
-      ? options.telemetry.step(stage, action, { ...options.telemetryAttributes, ...attributes })
-      : action();
+  const fail = (stage: string, error: unknown): void => options.telemetry?.failure(stage, error);
+  const step = <T>(stage: string, action: () => Promise<T>): Promise<T> =>
+    options.telemetry ? options.telemetry.step(stage, action) : action();
   const event = (stage: string, attributes: Record<string, string | number | boolean> = {}): void =>
     options.telemetry?.event(stage, { ...options.telemetryAttributes, ...attributes });
 
@@ -323,10 +312,10 @@ export function createLivekitTransport(options: LivekitTransportOptions): Liveki
         fail('call.media.health.sender_stats', error);
         return undefined;
       }),
-      ...remoteTracks.map(({ track, index }) =>
+      ...remoteTracks.map(({ track }) =>
         typeof track?.getReceiverStats === 'function'
           ? track.getReceiverStats().catch((error: unknown) => {
-              fail('call.media.health.receiver_stats', error, { 'call.participant_index': index });
+              fail('call.media.health.receiver_stats', error);
               return undefined;
             })
           : Promise.resolve(undefined)
@@ -708,7 +697,7 @@ export function createLivekitTransport(options: LivekitTransportOptions): Liveki
     try {
       await step(stage, enable);
     } catch (error) {
-      options.telemetry?.degraded(stage, error, { ...options.telemetryAttributes });
+      options.telemetry?.failure(stage, error);
     }
     await checkConnection();
   };

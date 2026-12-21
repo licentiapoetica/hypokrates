@@ -1,5 +1,3 @@
-import { isTauri } from '@tauri-apps/api/core';
-
 import { isElectron } from './electron.js';
 
 let requested: Promise<boolean> | undefined;
@@ -10,7 +8,6 @@ export function keepStorage(): Promise<boolean> {
 }
 
 async function request(): Promise<boolean> {
-  if (isTauri()) return true;
   const storage = globalThis.navigator.storage as StorageManager | undefined;
   if (storage?.persist === undefined) return false;
   try {
@@ -26,7 +23,7 @@ export type StorageDegradation = 'not-persistent' | 'low-space';
 const LOW_SPACE_RATIO = 0.9;
 
 export async function storageDegradation(): Promise<StorageDegradation | null> {
-  if (isTauri() || isElectron()) return null;
+  if (isElectron()) return null;
   const storage = globalThis.navigator.storage as StorageManager | undefined;
   if (storage?.persisted === undefined) return null;
   try {

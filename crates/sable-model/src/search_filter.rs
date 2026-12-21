@@ -585,7 +585,6 @@ mod tests {
         ResolvedQuery, SearchAttachment, SearchDirectory, SearchFilter, SearchPerson, SearchRoom,
         resolve, resolve_person, resolve_room_target, suggest_person, suggest_room,
     };
-    use crate::civil::{MS_PER_DAY, date};
     use crate::search_query::parse_search_query;
     use crate::spaces::SpaceChildEdge;
 
@@ -658,13 +657,17 @@ mod tests {
     /// UTC midnight, so the tests do not depend on the machine's zone.
     fn utc_midnight(year: i32, month: u32, day: u32) -> i64 {
         let months = i64::from(year) * 12 + i64::from(month) - 1;
-        let first =
-            date(months.div_euclid(12), months.rem_euclid(12) + 1, 1).expect("a real month");
+        let first = jiff::civil::Date::new(
+            i16::try_from(months.div_euclid(12)).unwrap(),
+            i8::try_from(months.rem_euclid(12) + 1).unwrap(),
+            1,
+        )
+        .expect("a real month");
         first
             .duration_since(jiff::civil::Date::constant(1970, 1, 1))
             .as_secs()
             * 1000
-            + (i64::from(day) - 1) * MS_PER_DAY
+            + (i64::from(day) - 1) * 86_400_000
     }
 
     fn at(year: i32, month: u32, day: u32) -> Option<u64> {

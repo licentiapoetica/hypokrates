@@ -8,14 +8,9 @@ export default {
   svelte: true,
   ignorePatterns: [
     'vendor',
-    'plugins/tauri-plugin-sable-push/permissions',
     'src/generated',
-    'src-tauri/icons',
-    // Handlebars behind a .yml extension; oxfmt parses it as YAML and fails.
-    'src-tauri/ios-project.yml',
     'package.json',
     'CHANGELOG.md',
-    'src-tauri/tauri.conf.json',
     'Cargo.lock',
     'LICENSE',
     'README.md',

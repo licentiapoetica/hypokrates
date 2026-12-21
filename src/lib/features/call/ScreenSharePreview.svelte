@@ -8,10 +8,8 @@
 
   import { useCoreClient } from '#lib/core/context.js';
   import { i18n } from '#lib/i18n.js';
-  import { preferences } from '#lib/settings/preferences.svelte.js';
   import IconButton from '#lib/ui/primitives/IconButton.svelte';
 
-  import CallStatsOverlay from './CallStatsOverlay.svelte';
   import { callTiles, featuredTiles, type CallTile } from './call-layout';
   import type { CallSession } from './call-session.svelte.js';
   import {
@@ -189,14 +187,6 @@
   >
     <div class="stage">
       <video bind:this={video} autoplay muted playsinline {@attach attach}></video>
-      {#if shown && room && shownTrack !== undefined && preferences.developerTools && preferences.callStatsOverlay}
-        <CallStatsOverlay
-          {room}
-          identity={shown.participant.identity}
-          local={false}
-          trackId={shownTrack}
-        />
-      {/if}
     </div>
     <div class="bar">
       <MonitorIcon aria-hidden="true" weight="fill" />

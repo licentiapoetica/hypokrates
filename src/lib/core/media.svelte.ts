@@ -1,8 +1,4 @@
-import {
-  type AttachmentInfoView,
-  type PerMessageProfileView,
-  createRpc,
-} from '#src/generated/protocol';
+import { type AttachmentInfoView, createRpc } from '#src/generated/protocol';
 import { measureAttachment } from './attachment-info';
 import { playsAsGif } from '#lib/model/model.js';
 import { animatedImage } from '#lib/ui/media-url.js';
@@ -18,7 +14,6 @@ export type SendAttachmentOptions = {
   inReplyTo?: string | null;
   silentReply?: boolean;
   threadRoot?: string | null;
-  persona?: PerMessageProfileView | null;
   spoiler?: boolean;
   /** Unset lets the core decide from the file. */
   gif?: boolean;
@@ -62,7 +57,6 @@ export function createMedia(transport: () => Transport) {
       picked: File,
       dueTs: number,
       spoiler = false,
-      persona: PerMessageProfileView | null = null,
       gif?: boolean
     ): Promise<string> {
       const file = withResolvedMime(picked);
@@ -91,7 +85,6 @@ export function createMedia(transport: () => Transport) {
               : null),
         },
         spoiler,
-        persona: $state.snapshot(persona),
         delay_ms: Math.max(0, dueTs - Date.now()),
       });
     },
@@ -119,7 +112,6 @@ export function createMedia(transport: () => Transport) {
         info: withGif(measured.info, options.gif),
         thumbnail: measured.thumbnail,
         threadRoot: options.threadRoot ?? null,
-        persona: $state.snapshot(options.persona ?? null),
         spoiler: options.spoiler ?? false,
       });
     },
@@ -154,7 +146,6 @@ export function createMedia(transport: () => Transport) {
         inReplyTo: options.inReplyTo ?? null,
         silentReply: options.silentReply ?? false,
         threadRoot: options.threadRoot ?? null,
-        persona: $state.snapshot(options.persona ?? null),
       });
     },
 

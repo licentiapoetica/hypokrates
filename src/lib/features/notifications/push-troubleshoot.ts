@@ -8,39 +8,25 @@ export type TroubleshootCheck =
   | 'permission'
   | 'alerts'
   | 'transport'
-  | 'background'
-  | 'alarms'
   | 'pusher'
   | 'gateway'
   | 'loopback';
 
 export type TroubleshootState = 'pass' | 'fail' | 'warn' | 'skip';
 
-export type TroubleshootAction = 'allowBackground' | 'allowAlarms';
-
 export interface TroubleshootResult {
   check: TroubleshootCheck;
   state: TroubleshootState;
   message: string;
   params?: Record<string, string>;
-  action?: TroubleshootAction;
   detail?: { message: string; params: Record<string, string> };
-}
-
-export interface PushTransportInfo {
-  provider: string | null;
-  distributor: string | null;
-  fcmAvailable?: boolean;
 }
 
 export interface TroubleshootDeps {
   platform: PushPlatform;
   webPushSupported: boolean;
-  permissionGranted: () => Promise<boolean>;
+  permissionGranted: () => boolean;
   alertsEnabled: () => boolean;
-  nativeTransport: () => Promise<PushTransportInfo | null>;
-  ignoringBatteryOptimizations: () => Promise<boolean | null>;
-  canScheduleExactAlarms: () => Promise<boolean | null>;
   ownPushkey: () => Promise<string | null>;
   pushers: () => Promise<RegisteredPusherView[]>;
   pingGateway: (url: string) => Promise<boolean | null>;
@@ -78,94 +64,10 @@ function skipped(from: TroubleshootCheck, message: string): TroubleshootResult[]
   }));
 }
 
-async function transport(deps: TroubleshootDeps): Promise<TroubleshootResult> {
-  if (deps.platform === 'web') {
-    return deps.webPushSupported
-      ? { check: 'transport', state: 'pass', message: 'settings.troubleshootTransportWeb' }
-      : { check: 'transport', state: 'fail', message: 'settings.troubleshootTransportUnsupported' };
-  }
-  if (deps.platform === 'ios') {
-    return (await deps.ownPushkey()) === null
-      ? withFailure(deps, {
-          check: 'transport',
-          state: 'fail',
-          message: 'settings.troubleshootTransportAppleNoToken',
-        })
-      : { check: 'transport', state: 'pass', message: 'settings.troubleshootTransportApple' };
-  }
-  const native = await deps.nativeTransport();
-  if (native?.provider == null) {
-    return { check: 'transport', state: 'fail', message: 'settings.troubleshootTransportNone' };
-  }
-  if (native.provider === 'embedded' && native.fcmAvailable) {
-    return {
-      check: 'transport',
-      state: 'warn',
-      message: 'settings.troubleshootTransportEmbeddedFcmAvailable',
-    };
-  }
-  return {
-    check: 'transport',
-    state: 'pass',
-    message: 'settings.troubleshootTransportNative',
-    params: { provider: native.provider, distributor: native.distributor ?? native.provider },
-  };
-}
-
-async function background(deps: TroubleshootDeps, embedded: boolean): Promise<TroubleshootResult> {
-  const ignoring = await deps.ignoringBatteryOptimizations();
-  if (ignoring === null) {
-    return {
-      check: 'background',
-      state: 'skip',
-      message: 'settings.troubleshootBackgroundUnknown',
-    };
-  }
-  if (ignoring) {
-    return {
-      check: 'background',
-      state: 'pass',
-      message: 'settings.troubleshootBackgroundAllowed',
-    };
-  }
-  return {
-    check: 'background',
-    state: embedded ? 'fail' : 'warn',
-    message: embedded
-      ? 'settings.troubleshootBackgroundRequired'
-      : 'settings.troubleshootBackgroundRecommended',
-    action: 'allowBackground',
-  };
-}
-
-async function alarms(deps: TroubleshootDeps): Promise<TroubleshootResult> {
-  const allowed = await deps.canScheduleExactAlarms();
-  if (allowed === null) {
-    return { check: 'alarms', state: 'skip', message: 'settings.troubleshootAlarmsUnknown' };
-  }
-  return allowed
-    ? { check: 'alarms', state: 'pass', message: 'settings.troubleshootAlarmsAllowed' }
-    : {
-        check: 'alarms',
-        state: 'warn',
-        message: 'settings.troubleshootAlarmsDenied',
-        action: 'allowAlarms',
-      };
-}
-
-export async function* troubleshootBackground(
-  deps: TroubleshootDeps
-): AsyncGenerator<TroubleshootResult> {
-  if (deps.platform !== 'android') {
-    yield { check: 'background', state: 'skip', message: 'settings.troubleshootAndroidOnly' };
-    yield { check: 'alarms', state: 'skip', message: 'settings.troubleshootAndroidOnly' };
-    return;
-  }
-  const embedded = (await deps.nativeTransport())?.provider === 'embedded';
-  yield await background(deps, embedded);
-  yield embedded
-    ? await alarms(deps)
-    : { check: 'alarms', state: 'skip', message: 'settings.troubleshootAlarmsEmbeddedOnly' };
+function transport(deps: TroubleshootDeps): TroubleshootResult {
+  return deps.webPushSupported
+    ? { check: 'transport', state: 'pass', message: 'settings.troubleshootTransportWeb' }
+    : { check: 'transport', state: 'fail', message: 'settings.troubleshootTransportUnsupported' };
 }
 
 async function awaitDiagnostic(deps: TroubleshootDeps, eventId: string): Promise<boolean> {
@@ -200,13 +102,6 @@ async function loopback(
   deps: TroubleshootDeps,
   pusher: RegisteredPusherView
 ): Promise<TroubleshootResult> {
-  if (deps.platform === 'ios') {
-    return {
-      check: 'loopback',
-      state: 'skip',
-      message: 'settings.troubleshootLoopbackUnsupported',
-    };
-  }
   let push: DiagnosticPushView;
   try {
     push = await deps.sendDiagnostic(pusher.pushkey, pusher.app_id);
@@ -246,7 +141,7 @@ async function loopback(
 }
 
 export async function* troubleshoot(deps: TroubleshootDeps): AsyncGenerator<TroubleshootResult> {
-  yield (await deps.permissionGranted())
+  yield deps.permissionGranted()
     ? { check: 'permission', state: 'pass', message: 'settings.troubleshootPermissionGranted' }
     : { check: 'permission', state: 'fail', message: 'settings.troubleshootPermissionDenied' };
 
@@ -259,9 +154,8 @@ export async function* troubleshoot(deps: TroubleshootDeps): AsyncGenerator<Trou
     return;
   }
 
-  const carried = await transport(deps);
+  const carried = transport(deps);
   yield carried;
-  yield* troubleshootBackground(deps);
   if (carried.state === 'fail') {
     yield* skipped('pusher', 'settings.troubleshootNotApplicable');
     return;

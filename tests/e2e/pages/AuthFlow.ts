@@ -73,9 +73,8 @@ export class AuthFlow {
         .getByRole('button', { name: en.auth.skipForNow, exact: true }),
       this.setupCard
         .getByRole('button', {
-          name: new RegExp(
-            `^(${[en.setup.doneAction, en.settings.telemetryBannerDecline].join('|')})$`
-          ),
+          name: en.setup.doneAction,
+          exact: true,
         })
         .first(),
       this.setupCard.getByRole('button', { name: en.auth.continue, exact: true }).first(),

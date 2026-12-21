@@ -4,13 +4,8 @@ import ImageIcon from 'phosphor-svelte/lib/ImageIcon';
 import LinkSimpleIcon from 'phosphor-svelte/lib/LinkSimpleIcon';
 import PaletteIcon from 'phosphor-svelte/lib/PaletteIcon';
 import RowsIcon from 'phosphor-svelte/lib/RowsIcon';
-import TargetIcon from 'phosphor-svelte/lib/TargetIcon';
-import InstagramLogoIcon from 'phosphor-svelte/lib/InstagramLogoIcon';
-import TiktokLogoIcon from 'phosphor-svelte/lib/TiktokLogoIcon';
-import YoutubeLogoIcon from 'phosphor-svelte/lib/YoutubeLogoIcon';
 import { toasts } from '#lib/ui/toasts.svelte.js';
 import { mediaPreviewSettings } from '../media-previews.svelte.js';
-import { preferences } from '../preferences.svelte';
 import type { MediaAutoLoad } from '../definitions';
 import type { SettingsCategory } from '../registry';
 
@@ -86,68 +81,6 @@ export const mediaCategory: SettingsCategory = {
       icon: BrowserIcon,
       name: 'settings.encryptedClientEmbeds',
       description: 'settings.encryptedClientEmbedsHint',
-      type: 'boolean',
-      gatedBy: 'clientEmbeds',
-    },
-    {
-      key: 'youtubeEmbeds',
-      section: 'embeds',
-      icon: YoutubeLogoIcon,
-      name: 'settings.youtubeEmbeds',
-      type: 'boolean',
-      gatedBy: 'clientEmbeds',
-    },
-    {
-      key: 'useDearrow',
-      section: 'embeds',
-      icon: TargetIcon,
-      name: 'settings.useDearrow',
-      description: 'settings.useDearrowHint',
-      type: 'boolean',
-      gatedBy: 'youtubeEmbeds',
-    },
-    {
-      key: 'dearrowThumbnailFallback',
-      section: 'embeds',
-      icon: ImageIcon,
-      name: 'settings.dearrowThumbnailFallback',
-      description: 'settings.dearrowThumbnailFallbackHint',
-      type: 'select',
-      gatedBy: 'useDearrow',
-      options: [
-        { value: 'random', label: 'settings.dearrowThumbnailRandom' },
-        { value: 'original', label: 'settings.dearrowThumbnailOriginal' },
-        { value: 'youtube_autogen', label: 'settings.dearrowThumbnailYoutubeAutogen' },
-      ],
-    },
-    {
-      key: 'youtubeThumbnailPosition',
-      section: 'embeds',
-      icon: ImageIcon,
-      name: 'settings.youtubeThumbnailPosition',
-      description: 'settings.youtubeThumbnailPositionHint',
-      type: 'select',
-      gatedBy: 'useDearrow',
-      options: [
-        { value: 'start', label: 'settings.youtubeThumbnailPositionStart' },
-        { value: 'middle', label: 'settings.youtubeThumbnailPositionMiddle' },
-        { value: 'end', label: 'settings.youtubeThumbnailPositionEnd' },
-      ],
-      supported: () => preferences.dearrowThumbnailFallback !== 'original',
-    },
-    {
-      key: 'tiktokEmbeds',
-      section: 'embeds',
-      icon: TiktokLogoIcon,
-      name: 'settings.tiktokEmbeds',
-      type: 'boolean',
-      gatedBy: 'clientEmbeds',
-    },
-    {
-      key: 'instagramEmbeds',
-      section: 'embeds',
-      icon: InstagramLogoIcon,
-      name: 'settings.instagramEmbeds',
       type: 'boolean',
       gatedBy: 'clientEmbeds',
     },

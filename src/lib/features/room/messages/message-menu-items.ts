@@ -7,8 +7,6 @@ import CopyIcon from 'phosphor-svelte/lib/CopyIcon';
 import DownloadIcon from 'phosphor-svelte/lib/DownloadSimpleIcon';
 import FileArrowDownIcon from 'phosphor-svelte/lib/FileArrowDownIcon';
 import GlobeIcon from 'phosphor-svelte/lib/GlobeIcon';
-import ImageIcon from 'phosphor-svelte/lib/ImageIcon';
-import FavoriteIcon from 'phosphor-svelte/lib/HeartIcon';
 import ForwardIcon from 'phosphor-svelte/lib/ShareFatIcon';
 import GavelIcon from 'phosphor-svelte/lib/GavelIcon';
 import HistoryIcon from 'phosphor-svelte/lib/ClockCounterClockwiseIcon';
@@ -30,7 +28,6 @@ import ShareIcon from 'phosphor-svelte/lib/ShareNetworkIcon';
 import StealIcon from 'phosphor-svelte/lib/StickerIcon';
 import ThreadIcon from 'phosphor-svelte/lib/ScribbleLoopIcon';
 import TrashIcon from 'phosphor-svelte/lib/TrashIcon';
-import UserSwitchIcon from 'phosphor-svelte/lib/UserSwitchIcon';
 
 export type MessageActions = {
   roomId?: string;
@@ -44,7 +41,6 @@ export type MessageActions = {
   onReply?: () => void;
   onOpenThread?: () => void;
   onEdit?: () => void;
-  onReproxy?: () => void;
   onDelete?: () => void;
   deleteLabel?: string;
   onCancelSend?: () => void;
@@ -60,9 +56,6 @@ export type MessageActions = {
   onForward?: () => void;
   onRemoveLinkPreviews?: () => void;
   onDownload?: () => void;
-  onSaveToPhotos?: () => void;
-  onFavoriteGif?: () => void;
-  gifFavorited?: boolean;
   onStealEmotes?: () => void;
   onDownloadEmotes?: () => void;
   stealCount?: number;
@@ -108,14 +101,6 @@ export function messageMenuRows(actions: MessageActions): MessageMenuRow[] {
   }
   if (actions.onEdit) {
     rows.push({ key: 'edit', label: 'timeline.editMessage', icon: EditIcon, run: actions.onEdit });
-  }
-  if (actions.onReproxy) {
-    rows.push({
-      key: 'reproxy',
-      label: 'timeline.reproxyMessage',
-      icon: UserSwitchIcon,
-      run: actions.onReproxy,
-    });
   }
   if (actions.onCopyText) {
     rows.push({
@@ -196,22 +181,6 @@ export function messageMenuRows(actions: MessageActions): MessageMenuRow[] {
       label: 'common.download',
       icon: DownloadIcon,
       run: actions.onDownload,
-    });
-  }
-  if (actions.onSaveToPhotos) {
-    rows.push({
-      key: 'save-to-photos',
-      label: 'viewer.saveToPhotos',
-      icon: ImageIcon,
-      run: actions.onSaveToPhotos,
-    });
-  }
-  if (actions.onFavoriteGif) {
-    rows.push({
-      key: 'favorite-gif',
-      label: actions.gifFavorited ? 'composer.gifUnfavorite' : 'composer.gifFavorite',
-      icon: FavoriteIcon,
-      run: actions.onFavoriteGif,
     });
   }
   if (actions.onStealEmotes) {

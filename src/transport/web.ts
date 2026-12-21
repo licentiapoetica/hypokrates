@@ -1,31 +1,16 @@
-import * as Sentry from '@sentry/sveltekit';
-
 import type { CoreEvent } from '#src/generated/protocol';
-import type { WasmDebugImage, WorkerMessage, WorkerRequest } from '#src/worker/protocol';
+import type { WorkerMessage, WorkerRequest } from '#src/worker/protocol';
 import wasmVersion from '#src/generated/wasm/sable_wasm_version.js';
 import coreWorkerUrl from '../worker/core.worker.ts?sharedworker&url';
 import searchWorkerUrl from '../worker/search-db.worker.ts?worker&url';
 import { createSearchDatabaseHost } from './search-db-host';
 import { CoreError, commandFailed, transportFailure, type Transport } from './index';
 import { createStallMonitor } from './stall-monitor';
-import { applyWasmDebugImage } from './wasm-debug';
 import { on } from 'svelte/events';
 import { recordDebugLog } from '../lib/observability/debug-log.svelte.js';
-import {
-  readCoreLine,
-  wasmErrorFingerprint,
-  wasmErrorKey,
-  wasmErrorTitle,
-  wasmLogFields,
-  wasmLogLevel,
-} from '../lib/observability/wasm-log.js';
-// Fields with few values, searchable as tags. The rest, identifiers included, stay in context.
-// The native shell tags the same ones.
-import TAGGED_FIELDS from '../lib/observability/tagged-fields.json';
+import { readCoreLine, wasmLogLevel } from '../lib/observability/wasm-log.js';
 import { readText, writeText } from '../lib/platform/local-json.js';
 import { deleteAccountWebStorage, resetWebStorage } from '../lib/platform/session-storage.js';
-
-const reportedCoreErrors = new Set<string>();
 
 const searchDatabase = createSearchDatabaseHost({
   locks: typeof navigator === 'undefined' ? undefined : navigator.locks,
@@ -37,25 +22,6 @@ function isStorageFailure(line: string): boolean {
   return /database without an in-progress transaction|connection to indexed database server lost|database connection is closing|TransactionAborted/i.test(
     line
   );
-}
-
-function reportCoreError(line: string): void {
-  const fingerprint = wasmErrorFingerprint(line);
-  const seen =
-    wasmLogLevel(line) === 'warn' && line.includes('megolm_session=')
-      ? wasmErrorTitle(line)
-      : wasmErrorKey(line);
-  if (fingerprint === '' || reportedCoreErrors.has(seen)) return;
-  reportedCoreErrors.add(seen);
-  const { message, fields } = wasmLogFields(line);
-  const tags: Record<string, string> = { source: 'wasm-core' };
-  for (const key of TAGGED_FIELDS) if (key in fields) tags[key] = fields[key];
-  Sentry.captureException(Object.assign(new Error(message), { name: 'CoreLog' }), {
-    level: isStorageFailure(line) ? 'warning' : 'error',
-    fingerprint: ['wasm-core-error', fingerprint],
-    tags,
-    contexts: { 'Rust Tracing Fields': fields },
-  });
 }
 
 function requestLabel(request: WorkerRequest): string | undefined {
@@ -195,14 +161,6 @@ export function createWebTransport(
       connect().port.postMessage({ id, ping: true });
     },
     (stalled) => {
-      if (stalled) {
-        Sentry.captureMessage('Core worker stopped responding', {
-          level: 'error',
-          fingerprint: ['wasm-core-stall'],
-          tags: { source: 'wasm-core' },
-          extra: { pendingRequests: pending.size },
-        });
-      }
       for (const listener of stallListeners) listener(stalled);
     }
   );
@@ -216,17 +174,9 @@ export function createWebTransport(
     }
   }
 
-  function handleCrash(message: string, stack?: string, wasm?: WasmDebugImage): void {
-    // Rust panics differ only in their stack, so the fingerprint skips it. A panic's message
-    // names the values it failed on, so a panic groups on where it was raised instead.
+  function handleCrash(message: string, stack?: string): void {
     const error = new Error(message);
     if (stack) error.stack = stack;
-    const origin = /^panicked at (\S+:\d+:\d+):/.exec(message)?.[1] ?? message;
-    Sentry.captureException(error, (scope) => {
-      scope.setFingerprint(['wasm-core-crash', origin]).setTag('source', 'wasm-core');
-      if (wasm) scope.addEventProcessor((event) => applyWasmDebugImage(event, wasm));
-      return scope;
-    });
     console.error('[sable transport] core panicked', error);
     worker?.retire();
     worker?.port.close();
@@ -269,40 +219,21 @@ export function createWebTransport(
         return;
       }
 
-      if ('span' in data) {
-        const { name, startMs, durationMs } = data.span;
-        Sentry.startInactiveSpan({ name, op: 'core.task', startTime: startMs / 1_000 }).end(
-          (startMs + durationMs) / 1_000
-        );
-        return;
-      }
-
       if ('logs' in data) {
         for (const raw of data.logs) {
           const { text: line, reported } = readCoreLine(raw);
           const level = wasmLogLevel(line);
           recordDebugLog(level, level === 'error' ? 'error' : 'general', 'wasm', line.trim());
-          if (line.includes('session tokens:')) {
-            Sentry.addBreadcrumb({ category: 'core.session', level: 'info', message: line.trim() });
-          }
           if (level === 'info') continue;
           if ((level === 'error' || reported) && isStorageFailure(line)) {
             for (const listener of storageFailureListeners) listener();
-          }
-          if (reported) reportCoreError(line);
-          else {
-            Sentry.addBreadcrumb({
-              category: 'core.sync',
-              level: level === 'error' ? 'error' : 'warning',
-              message: wasmErrorTitle(line),
-            });
           }
         }
         return;
       }
 
       if ('panic' in data) {
-        handleCrash(data.panic.message, data.panic.stack, data.panic.wasm);
+        handleCrash(data.panic.message, data.panic.stack);
         return;
       }
 
@@ -420,9 +351,7 @@ export function createWebTransport(
 
   return {
     call(method, params) {
-      return Sentry.startSpan({ name: method, op: 'rpc.core' }, () =>
-        request<unknown>((id) => ({ id, call: { method, params } }))
-      );
+      return request<unknown>((id) => ({ id, call: { method, params } }));
     },
 
     fetchMedia(source, width, height, background = false) {
@@ -461,7 +390,6 @@ export function createWebTransport(
       silentReply,
       info,
       threadRoot,
-      persona,
       spoiler,
     }) {
       await request<null>(
@@ -481,7 +409,6 @@ export function createWebTransport(
             silentReply: silentReply ?? false,
             info: info ?? null,
             threadRoot: threadRoot ?? null,
-            persona: persona ?? null,
             spoiler: spoiler ?? false,
           },
         }),
@@ -499,7 +426,6 @@ export function createWebTransport(
       inReplyTo,
       silentReply,
       threadRoot,
-      persona,
     }) {
       const transfer = attachments.flatMap(({ bytes, thumbnail }) => [
         bytes.buffer,
@@ -518,7 +444,6 @@ export function createWebTransport(
             inReplyTo: inReplyTo ?? null,
             silentReply: silentReply ?? false,
             threadRoot: threadRoot ?? null,
-            persona: persona ?? null,
           },
         }),
         transfer
@@ -579,7 +504,6 @@ export function createWebTransport(
       try {
         await resetWebStorage(accountIds);
       } catch (error) {
-        Sentry.captureException(error, { tags: { source: 'cache-reset' } });
         console.error('[sable transport] the local caches were not fully cleared', error);
       }
     },

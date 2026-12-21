@@ -2335,7 +2335,6 @@ async fn encryption_lookup_failure_prevents_plaintext_operations() {
             &room_id,
             RoomMessageEventContent::text_plain("secret"),
             1000,
-            None,
         )
         .await;
     assert!(

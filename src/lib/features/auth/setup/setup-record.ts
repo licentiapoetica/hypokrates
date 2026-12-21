@@ -12,7 +12,6 @@ const STEPS: ReadonlySet<SetupStep> = new Set([
   'appearance',
   'layout',
   'sync',
-  'consent',
   'done',
 ]);
 

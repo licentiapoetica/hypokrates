@@ -1,7 +1,5 @@
 <script lang="ts">
   import ChatsIcon from 'phosphor-svelte/lib/ChatsIcon';
-  import CalendarDotsIcon from 'phosphor-svelte/lib/CalendarDotsIcon';
-  import ChatsTeardropIcon from 'phosphor-svelte/lib/ChatsTeardropIcon';
   import GlobeIcon from 'phosphor-svelte/lib/GlobeIcon';
   import LockIcon from 'phosphor-svelte/lib/LockIcon';
   import SpeakerHighIcon from 'phosphor-svelte/lib/SpeakerHighIcon';
@@ -302,19 +300,6 @@
             label: i18n.t('common.voiceRoom'),
             hint: i18n.t('room.createKindVoiceHint'),
             icon: SpeakerHighIcon,
-          },
-          {
-            value: 'forum',
-            label: i18n.t('room.createKindForum'),
-            badge: { label: i18n.t('common.experimental'), variant: 'warning' },
-            hint: i18n.t('room.createKindForumHint'),
-            icon: ChatsTeardropIcon,
-          },
-          {
-            value: 'calendar',
-            label: i18n.t('room.createKindCalendar'),
-            hint: i18n.t('room.createKindCalendarHint'),
-            icon: CalendarDotsIcon,
           },
           ...(mode === 'all'
             ? [

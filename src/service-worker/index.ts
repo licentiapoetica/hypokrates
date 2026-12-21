@@ -37,7 +37,6 @@ import {
   type PushHistoryEntry,
 } from '#lib/notifications/push-history.js';
 import {
-  currentServerUser,
   pushContentPolicy,
   pendingPushActivations,
   pushSession,
@@ -50,9 +49,7 @@ import { loadModel, ModelAssetError } from '#lib/model/model.js';
 import type { WorkerMessage } from '#lib/notifications/worker-message.js';
 import modelWasm from '#src/generated/wasm/sable_model_bg.wasm?url';
 import type { PushFetchView } from '#src/generated/protocol';
-import { reportWorkerError, StaleWorkerError, watchWorkerOperation } from './telemetry.js';
 import { roomsToReconcile } from './read-reconcile.js';
-import { belongsToServerUser, clientHasServerIdentity } from './push-scope.js';
 
 const worker = globalThis.self as unknown as ServiceWorkerGlobalScope;
 
@@ -81,7 +78,7 @@ async function unlessReplaced(error: unknown): Promise<never> {
   if (error instanceof ModelAssetError && (error.status === 404 || error.status === 200)) {
     const registration = await worker.registration.update().catch(() => null);
     if (registration?.installing || registration?.waiting) {
-      throw new StaleWorkerError({ cause: error });
+      throw new Error('a newer service worker replaces this one', { cause: error });
     }
   }
   throw error;
@@ -121,26 +118,12 @@ async function cachedModel(): Promise<Response> {
   return response;
 }
 
-worker.addEventListener('error', (event) => {
-  void reportWorkerError('error', event.error ?? new Error(event.message)).catch(
-    (error: unknown) => {
-      console.debug('[sable service-worker] error not reported', error);
-    }
-  );
-});
-worker.addEventListener('unhandledrejection', (event) => {
-  void reportWorkerError('unhandledrejection', event.reason).catch((error: unknown) => {
-    console.debug('[sable service-worker] rejection not reported', error);
-  });
-});
-
 worker.addEventListener('push', (event) => {
   const raw = event.data?.text();
   event.waitUntil(
-    watchWorkerOperation(
-      'push',
-      loadModel(cachedModel).then(() => receive(raw))
-    ).catch(showFallback)
+    loadModel(cachedModel)
+      .then(() => receive(raw))
+      .catch(showFallback)
   );
 });
 
@@ -165,22 +148,11 @@ async function showFallback(): Promise<void> {
 async function receive(raw: string | undefined): Promise<void> {
   const validation = webPushValidation(raw);
   if (validation) {
-    await watchWorkerOperation('push-validation', acknowledge(validation));
+    await acknowledge(validation);
     return;
   }
   const pushed = parsePushPayload(raw) ?? undefined;
-  const serverUserId = import.meta.env.VITE_SABLE_SERVER_URL ? await currentServerUser() : null;
-  if (serverUserId && pushed) {
-    if (
-      !(await belongsToServerUser(pushed.user_id, pushSession)) ||
-      (await currentServerUser()) !== serverUserId
-    ) {
-      await showFallback();
-      return;
-    }
-  }
-  await present(pushed, serverUserId);
-  if (serverUserId && (await currentServerUser()) !== serverUserId) return;
+  await present(pushed);
   if (
     pushed &&
     pushed.unread !== 0 &&
@@ -222,15 +194,12 @@ async function acknowledgeFor(userId: string, validation: WebPushValidation): Pr
 
 worker.addEventListener('message', (event) => {
   const message = event.data as { type?: unknown } | undefined;
-  if (message?.type === 'sable:skip-waiting')
-    event.waitUntil(watchWorkerOperation('skip-waiting', worker.skipWaiting()));
-  if (message?.type === 'sable:share-take')
-    event.waitUntil(watchWorkerOperation('share-take', handShares()));
+  if (message?.type === 'sable:skip-waiting') event.waitUntil(worker.skipWaiting());
+  if (message?.type === 'sable:share-take') event.waitUntil(handShares());
   if (message?.type === 'sable:version') event.ports[0]?.postMessage(version);
 });
 
 interface StashedShare {
-  serverUserId: string | null;
   text: string;
   files: File[];
 }
@@ -241,13 +210,12 @@ const shares = new Map<string, StashedShare>();
 worker.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'POST' || url.pathname !== shareAction) return;
-  event.respondWith(watchWorkerOperation('share', stashShare(event)));
+  event.respondWith(stashShare(event));
 });
 
 const SHARE_HOLD_MS = 15_000;
 
 async function stashShare(event: FetchEvent): Promise<Response> {
-  const serverUserId = import.meta.env.VITE_SABLE_SERVER_URL ? await currentServerUser() : null;
   const form = await event.request.formData();
   const text = ['title', 'text', 'url']
     .map((field) => form.get(field))
@@ -256,8 +224,8 @@ async function stashShare(event: FetchEvent): Promise<Response> {
   const files = form.getAll('files').filter((value): value is File => value instanceof File);
 
   const id = crypto.randomUUID();
-  shares.set(id, { serverUserId, text, files });
-  event.waitUntil(watchWorkerOperation('share-hold', holdShare(id)));
+  shares.set(id, { text, files });
+  event.waitUntil(holdShare(id));
 
   return Response.redirect(resolve('/(app)'), 303);
 }
@@ -277,21 +245,11 @@ async function handShares(): Promise<void> {
 
   const clients = await worker.clients.matchAll({ type: 'window', includeUncontrolled: true });
   for (const [id, share] of shares) {
-    let client: Client | undefined;
-    const serverUserId = share.serverUserId;
-    if (serverUserId === null) {
-      client = clients.at(0);
-    } else if ((await currentServerUser()) === serverUserId) {
-      const matches = await Promise.all(
-        clients.map((candidate) => clientHasServerIdentity(candidate, serverUserId))
-      );
-      client = clients.find((_, index) => matches[index]);
-    }
-    if (!client || shares.get(id) !== share) continue;
+    const client = clients.at(0);
+    if (!client) return;
     shares.delete(id);
     client.postMessage({
       type: 'sable:share',
-      serverUserId: share.serverUserId,
       text: share.text,
       files: share.files,
     } satisfies WorkerMessage);
@@ -302,10 +260,7 @@ function record(outcome: string, trace: Omit<PushHistoryEntry, 'at' | 'outcome'>
   return recordPush({ at: Date.now(), outcome, ...trace });
 }
 
-async function present(
-  pushed: PushNotification | undefined,
-  serverUserId: string | null
-): Promise<void> {
+async function present(pushed: PushNotification | undefined): Promise<void> {
   if (!pushed) {
     await record('INVALID_PAYLOAD');
     return;
@@ -415,10 +370,6 @@ async function present(
     ];
   }
 
-  if (serverUserId && (await currentServerUser()) !== serverUserId) {
-    await showFallback();
-    return;
-  }
   if (
     'getNotifications' in worker.registration &&
     (await worker.registration.getNotifications({ tag })).length > 0
@@ -481,9 +432,7 @@ async function decryptInTab(
   userId: string
 ): Promise<PushFetchView | null> {
   const clients = await worker.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  const serverUserId = import.meta.env.VITE_SABLE_SERVER_URL ? await currentServerUser() : null;
   for (const client of clients) {
-    if (serverUserId !== null && !(await clientHasServerIdentity(client, serverUserId))) continue;
     const answer = await new Promise<PushFetchView | null>((settle) => {
       const channel = new MessageChannel();
       const timer = setTimeout(() => {
@@ -494,7 +443,7 @@ async function decryptInTab(
         settle(readPushFetch(event.data));
       };
       client.postMessage(
-        { type: 'sable:push-event', roomId, eventId, userId, serverUserId } satisfies WorkerMessage,
+        { type: 'sable:push-event', roomId, eventId, userId } satisfies WorkerMessage,
         [channel.port2]
       );
     });
@@ -569,30 +518,18 @@ worker.addEventListener('notificationclick', (event) => {
     | { roomId?: string; userId?: string; eventId?: string | null; invite?: boolean }
     | undefined;
   if (event.action === 'answer' || event.action === 'decline') {
-    event.waitUntil(
-      watchWorkerOperation(
-        'call-action',
-        callAction(event.action, data?.roomId, data?.userId, data?.eventId ?? null)
-      )
-    );
+    event.waitUntil(callAction(event.action, data?.roomId, data?.userId, data?.eventId ?? null));
     return;
   }
   if (event.action === 'accept' || event.action === 'decline') {
-    event.waitUntil(
-      watchWorkerOperation('invite-action', inviteAction(event.action, data?.roomId, data?.userId))
-    );
+    event.waitUntil(inviteAction(event.action, data?.roomId, data?.userId));
     return;
   }
   if (data?.invite === true) {
-    event.waitUntil(watchWorkerOperation('notificationclick', openInvites(data.userId)));
+    event.waitUntil(openInvites(data.userId));
     return;
   }
-  event.waitUntil(
-    watchWorkerOperation(
-      'notificationclick',
-      open(data?.roomId, data?.userId, data?.eventId ?? undefined)
-    )
-  );
+  event.waitUntil(open(data?.roomId, data?.userId, data?.eventId ?? undefined));
 });
 
 async function callAction(
@@ -687,12 +624,9 @@ async function open(
 /** Only the app can re-register a replaced subscription, so it is told to. */
 worker.addEventListener('pushsubscriptionchange', (event) => {
   event.waitUntil(
-    watchWorkerOperation(
-      'pushsubscriptionchange',
-      worker.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-        for (const client of clients)
-          client.postMessage({ type: 'sable:push-resubscribe' } satisfies WorkerMessage);
-      })
-    )
+    worker.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients)
+        client.postMessage({ type: 'sable:push-resubscribe' } satisfies WorkerMessage);
+    })
   );
 });

@@ -6,13 +6,10 @@
   import ArrowUpIcon from 'phosphor-svelte/lib/ArrowUpIcon';
   import BackIcon from 'phosphor-svelte/lib/CaretLeftIcon';
 
-  import { page } from '$app/state';
   import { readText, writeText } from '#lib/platform/local-json.js';
   import { useCoreClient } from '#lib/core/context.js';
-  import { personaSpaces } from '#lib/features/composer/persona-spaces.js';
   import { i18n } from '#lib/i18n.js';
   import type { MatrixLink } from '#lib/rooms/matrix-link.js';
-  import { usePersonaStore } from '#lib/personas/personas.svelte.js';
   import { useRoomList } from '#lib/rooms/room-list.svelte.js';
   import { RoomTimeline } from '#lib/rooms/timeline.svelte.js';
   import { useThreadSidebar } from '#lib/features/sidebar/thread-sidebar.svelte.js';
@@ -24,7 +21,6 @@
   import ConversationComposer from './ConversationComposer.svelte';
   import InlineEdit from './InlineEdit.svelte';
   import { Conversation } from './conversation.svelte.js';
-  import { donateSentMessage } from '#lib/features/share/donate-sent-message.js';
   import { timelineMediaItems } from '#lib/ui/media/media-items.js';
   import { mediaViewerState } from '#lib/ui/media/media-viewer-state.svelte.js';
   import { replyPreviewBody } from '../messages/reply-preview.js';
@@ -96,23 +92,19 @@
   });
 
   const core = useCoreClient();
-  const personas = usePersonaStore();
   const roomList = useRoomList();
   const threadSidebar = useThreadSidebar();
   const timeline = new RoomTimeline(core);
   const conversation = new Conversation({
     core,
-    personas,
     timeline,
     roomId: () => roomId,
-    spaceIds: (id) => personaSpaces(roomList, id, page.params.spaceId).order,
     encrypted: () => encrypted,
     publicRoom: () => roomList.byId(roomId)?.join_rule === 'public',
     threadRoot: untrack(() => rootEventId),
     canRedactOwn: () => canRedactOwn,
     beforeSend: () => returnToThread(),
     afterSend: (id) => {
-      donateSentMessage(core, roomList.byId(id));
       threadSidebar?.noteReply(id, rootEventId, original);
     },
   });

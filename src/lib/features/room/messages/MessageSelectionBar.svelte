@@ -8,22 +8,13 @@
   import IconContext from 'phosphor-svelte/lib/IconContext';
   import ShareFatIcon from 'phosphor-svelte/lib/ShareFatIcon';
   import TrashIcon from 'phosphor-svelte/lib/TrashIcon';
-  import UserSwitchIcon from 'phosphor-svelte/lib/UserSwitchIcon';
   import XIcon from 'phosphor-svelte/lib/XIcon';
 
-  import type {
-    MemberView,
-    PerMessageProfileView,
-    PersonaView,
-    TimelineItemView,
-  } from '#src/generated/protocol';
+  import type { MemberView, TimelineItemView } from '#src/generated/protocol';
   import { useCoreClient } from '#lib/core/context.js';
   import { i18n } from '#lib/i18n.js';
-  import { usePersonaStore } from '#lib/personas/personas.svelte.js';
   import { copyText } from '#lib/platform/clipboard.js';
   import { useBookmarks } from '#lib/rooms/bookmarks.svelte.js';
-  import { useRoomList } from '#lib/rooms/room-list.svelte.js';
-  import { preferences } from '#lib/settings/preferences.svelte.js';
   import ActionMenu from '#lib/ui/primitives/ActionMenu.svelte';
   import ActionMenuItem from '#lib/ui/primitives/ActionMenuItem.svelte';
   import ActionMenuSeparator from '#lib/ui/primitives/ActionMenuSeparator.svelte';
@@ -36,13 +27,11 @@
   import DeleteMessageDialog from './DeleteMessageDialog.svelte';
   import MessageForwardDialog from './MessageForwardDialog.svelte';
   import MessageReportDialog from './MessageReportDialog.svelte';
-  import MessageReproxyDialog from './MessageReproxyDialog.svelte';
   import {
     batchCapabilities,
     formatCopiedMessages,
     forwardToRooms,
     messageCopyText,
-    reproxyEvent,
     runBatch,
     type BatchOutcome,
     type BatchProgress,
@@ -79,13 +68,10 @@
 
   const core = useCoreClient();
   const bookmarks = useBookmarks();
-  const personaStore = usePersonaStore();
-  const roomList = useRoomList();
 
   let deleteOpen = $state(false);
   let forwardOpen = $state(false);
   let reportOpen = $state(false);
-  let reproxyOpen = $state(false);
 
   let barElement = $state<HTMLDivElement>();
   let busy = $state(false);
@@ -110,18 +96,7 @@
     })
   );
   let canSelectAll = $derived(selection.count < selectableCount);
-  let hasMore = $derived(canSelectAll || caps.reproxyable.length > 0 || caps.reportable.length > 0);
-  let reproxyCurrent = $derived.by((): PerMessageProfileView | null | 'mixed' => {
-    const items = caps.reproxyable;
-    if (items.length === 0) return null;
-    const first = items[0].per_message_profile;
-    const firstId = first?.id ?? null;
-    for (let index = 1; index < items.length; index += 1) {
-      if ((items[index].per_message_profile?.id ?? null) !== firstId) return 'mixed';
-    }
-    return first;
-  });
-
+  let hasMore = $derived(canSelectAll || caps.reportable.length > 0);
   let copyLabel = $derived(i18n.t('timeline.batchCopy', { count: caps.copyable.length }));
   let forwardLabel = $derived(i18n.t('timeline.batchForward', { count: caps.forwardable.length }));
   let bookmarkLabel = $derived(
@@ -130,7 +105,6 @@
     })
   );
   let deleteLabel = $derived(i18n.t('timeline.batchDelete', { count: caps.deletable.length }));
-  let reproxyLabel = $derived(i18n.t('timeline.batchReproxy', { count: caps.reproxyable.length }));
   let reportLabel = $derived(i18n.t('timeline.batchReport', { count: caps.reportable.length }));
 
   export function cancelOrClear(): void {
@@ -263,7 +237,7 @@
       caps.forwardable,
       async (item) => {
         if (!item.event_id) return;
-        await forwardToRooms(core.rpc, personaStore, roomList, {
+        await forwardToRooms(core.rpc, {
           roomId,
           eventId: item.event_id,
           toRoomIds,
@@ -295,22 +269,6 @@
       async (outcome) => {
         if (target && outcome.succeeded.length > 0) await bookmarks.refresh();
       }
-    );
-  }
-
-  async function runReproxyBatch(persona: PersonaView | null): Promise<void> {
-    if (busy || !roomId || caps.reproxyable.length === 0) return;
-    const snapshot = $state.snapshot(persona);
-    await runActionBatch(
-      caps.reproxyable,
-      (item) =>
-        reproxyEvent(core.rpc, {
-          roomId,
-          item,
-          persona: snapshot,
-          personaFallback: preferences.personaFallback,
-        }),
-      (count) => i18n.t('timeline.batchReproxied', { count })
     );
   }
 
@@ -473,21 +431,8 @@
               <span>{i18n.t('timeline.selectAllLoaded')}</span>
             </ActionMenuItem>
           {/if}
-          {#if caps.reproxyable.length > 0}
-            {#if canSelectAll}<ActionMenuSeparator />{/if}
-            <ActionMenuItem
-              class="menu-item-trailing-icon"
-              onSelect={() => {
-                void personaStore.load();
-                reproxyOpen = true;
-              }}
-            >
-              <UserSwitchIcon />
-              <span>{reproxyLabel}</span>
-            </ActionMenuItem>
-          {/if}
           {#if caps.reportable.length > 0}
-            {#if canSelectAll || caps.reproxyable.length > 0}<ActionMenuSeparator />{/if}
+            {#if canSelectAll}<ActionMenuSeparator />{/if}
             <ActionMenuItem
               class="menu-item-trailing-icon"
               onSelect={() => {
@@ -535,18 +480,6 @@
     hint={i18n.t('timeline.batchReportHint', { count: caps.reportable.length })}
     onReport={(reason) => {
       void runReportBatch(reason);
-    }}
-  />
-{/if}
-
-{#if reproxyOpen}
-  <MessageReproxyDialog
-    bind:open={reproxyOpen}
-    title={i18n.t('timeline.batchReproxyTitle', { count: caps.reproxyable.length })}
-    personas={personaStore.personas}
-    current={reproxyCurrent}
-    onChoose={(persona) => {
-      void runReproxyBatch(persona);
     }}
   />
 {/if}

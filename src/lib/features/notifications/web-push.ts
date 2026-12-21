@@ -9,7 +9,6 @@ import { deliversWebPush } from '#lib/platform/notifications.js';
 import { activeServiceWorker } from '#lib/platform/service-worker.js';
 import { preferences } from '#lib/settings/preferences.svelte.js';
 
-import { unregisterNativePush } from './native-push';
 import {
   hasCompleteOverride,
   pushConfig,
@@ -283,7 +282,6 @@ export async function logoutWithPush(core: CoreClient, override: PushOverride): 
   const session = core.session;
   await Promise.allSettled([
     dropPushSubscription(core, override),
-    session === null ? undefined : unregisterNativePush(session),
     session === null ? undefined : forgetPushSession(session.user_id),
   ]);
   const redirectUrl = logoutRedirectUrl();

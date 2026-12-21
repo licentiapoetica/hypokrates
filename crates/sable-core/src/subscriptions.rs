@@ -318,13 +318,7 @@ impl RoomListWorker {
     fn emit(&mut self, diffs: Vec<crate::protocol::VectorDiff<RoomListItemView>>) {
         let options = self.options.borrow_and_update();
         let next = RoomSections::rebuild(self.rows.rows(), &options, &self.sections);
-        #[cfg(target_os = "ios")]
-        let defaults = (options.badge_default_direct, options.badge_default_group);
         drop(options);
-        #[cfg(target_os = "ios")]
-        if next.push_badge() != self.sections.push_badge() {
-            self.save_push_badge(next.push_badge(), defaults);
-        }
         let sections = self.sections.update(next);
         if diffs.is_empty() && sections.is_none() {
             return;
@@ -333,34 +327,6 @@ impl RoomListWorker {
             subscription: self.subscription,
             diffs,
             sections,
-        });
-    }
-
-    #[cfg(target_os = "ios")]
-    fn save_push_badge(
-        &self,
-        rooms: &std::collections::BTreeMap<String, notifications::badge::PushBadgeRoom>,
-        (direct, group): (
-            crate::protocol::BadgeModeView,
-            crate::protocol::BadgeModeView,
-        ),
-    ) {
-        use crate::protocol::BadgeModeView;
-        let Some(user_id) = self.client.user_id() else {
-            return;
-        };
-        let badge = notifications::badge::PushBadge {
-            user_id: user_id.to_string(),
-            rooms: rooms.clone(),
-            direct_every: direct == BadgeModeView::All,
-            group_every: group == BadgeModeView::All,
-            counted: std::collections::VecDeque::new(),
-        };
-        let root = std::path::PathBuf::from(&self.core.core().store_id);
-        tokio::task::spawn_blocking(move || {
-            if let Err(error) = badge.save(&root) {
-                tracing::warn!("push badge not saved: {error}");
-            }
         });
     }
 
@@ -1384,17 +1350,6 @@ impl SignedIn {
         }
     }
 
-    /// Adds the pushed room to the app's own subscriptions, or with `None` takes it out again.
-    #[cfg(not(target_family = "wasm"))]
-    pub(crate) async fn subscribe_pushed_room(&self, room_id: Option<OwnedRoomId>) {
-        let session_state = self.state();
-        *session_state.pushed_room.lock() = room_id;
-        let mut subscribed = session_state.room_subscriptions.lock().await;
-        if let Err(error) = self.sync_timeline_rooms_locked(&mut subscribed).await {
-            tracing::debug!(?error, "pushed room subscription not updated");
-        }
-    }
-
     /// The SDK drops its room subscriptions when the sync session expires.
     pub(crate) async fn resubscribe_timeline_rooms(&self) {
         let session_state = self.state();
@@ -1423,7 +1378,6 @@ impl SignedIn {
                     SubscriptionKind::Other => None,
                 })
                 .chain(session_state.warm_rooms.lock().iter().cloned())
-                .chain(session_state.pushed_room.lock().clone())
                 .collect::<std::collections::BTreeSet<_>>()
         };
         if room_ids == *subscribed {

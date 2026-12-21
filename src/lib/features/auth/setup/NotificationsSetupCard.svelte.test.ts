@@ -7,7 +7,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 vi.mock('#lib/core/context.js');
 const present = vi.hoisted(() => ({
-  permissionState: vi.fn(() => Promise.resolve('prompt' as string)),
+  permissionState: vi.fn((): string => 'prompt'),
   grantPermission: vi.fn(() => Promise.resolve(true)),
 }));
 vi.mock('#lib/features/notifications/present.js', () => present);
@@ -98,7 +98,7 @@ test('the OS prompt runs inside the click, and a grant turns the alerts on', asy
 });
 
 test('message text is offered once alerts are allowed and off until chosen', async () => {
-  present.permissionState.mockResolvedValueOnce('granted');
+  present.permissionState.mockReturnValueOnce('granted');
   const { user } = await setup();
 
   const toggle = screen.getByRole('switch', { name: 'Show message text' });
@@ -114,7 +114,7 @@ test('message text is not offered while permission is pending', async () => {
 });
 
 test('a permission already denied is not asked for again', async () => {
-  present.permissionState.mockResolvedValueOnce('denied');
+  present.permissionState.mockReturnValueOnce('denied');
   await setup();
 
   expect(button(/Allow notifications/)).not.toBeInTheDocument();

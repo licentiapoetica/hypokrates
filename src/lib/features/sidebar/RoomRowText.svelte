@@ -14,7 +14,6 @@
   import { previewSegments } from '#lib/features/room/messages/reply-preview.js';
   import { mediaPreviewSettings } from '#lib/settings/media-previews.svelte.js';
   import { preferences } from '#lib/settings/preferences.svelte.js';
-  import CalendarRowEvent from '#lib/features/calendar/CalendarRowEvent.svelte';
   import StatusEmoji from '#lib/ui/primitives/StatusEmoji.svelte';
   import Tooltip from '#lib/ui/primitives/Tooltip.svelte';
   import { i18n } from '#lib/i18n.js';
@@ -62,8 +61,6 @@
         </span>
       {/snippet}
     </Tooltip>
-  {:else if room?.room_kind === 'calendar' && preferences.showSpaceEvents}
-    <CalendarRowEvent roomId={room.room_id} />
   {/if}
 </span>
 

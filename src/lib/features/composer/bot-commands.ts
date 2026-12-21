@@ -43,7 +43,8 @@ export async function prefillDrafts(
     (parameter) => typeof parameter.prefill === 'string' && isEmptyDraft(drafts[parameter.key])
   );
   if (wanted.length === 0) return;
-  const [platform, option] = await Promise.all([describePlatform(), issuePlatform()]);
+  const platform = await describePlatform();
+  const option = issuePlatform();
   for (const parameter of wanted) {
     if (!isEmptyDraft(drafts[parameter.key])) continue;
     if (parameter.prefill === 'environment') {

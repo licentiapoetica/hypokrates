@@ -11,7 +11,6 @@ use matrix_sdk::ruma::OwnedRoomId;
 use sable_model::space_graph::{SpaceGraph, SpaceNode};
 
 use crate::api::rooms::RoomKind;
-use crate::notifications::badge::PushBadgeRoom;
 use crate::protocol::{
     BadgeModeView, NotificationModeView, RoomBadgeView, RoomListItemView, RoomListOptionsView,
     RoomSectionView, RoomSectionsUpdate, RoomSortView, RoomSpacesView, RoomStateView, RoomTag,
@@ -30,11 +29,6 @@ pub(crate) struct RoomSections {
     badges: Vec<RoomBadgeView>,
     quiet_rooms: Vec<OwnedRoomId>,
     app_badge: u32,
-    #[cfg_attr(
-        not(any(target_os = "ios", test)),
-        expect(dead_code, reason = "only the iOS notification extension reads it")
-    )]
-    push_badge: BTreeMap<String, PushBadgeRoom>,
     room_spaces: Arc<Vec<RoomSpacesView>>,
     space_inputs: Option<u64>,
 }
@@ -73,21 +67,13 @@ impl RoomSections {
                 })
             })
             .collect();
-        let push_badge: BTreeMap<_, _> = rows
+        let app_badge = rows
             .iter()
             .filter(|row| joined(row) && !is_space(row))
             .map(|row| {
                 let counts = lists.badge(row);
-                let room = PushBadgeRoom {
-                    count: counts.notifying.max(counts.highlight),
-                    every: lists.badge_mode(row) == Some(BadgeModeView::All),
-                };
-                (row.room_id.to_string(), room)
+                counts.notifying.max(counts.highlight)
             })
-            .collect();
-        let app_badge = push_badge
-            .values()
-            .map(|room| room.count)
             .fold(0, u32::saturating_add);
 
         let space_inputs = Some(space_inputs(rows));
@@ -102,18 +88,9 @@ impl RoomSections {
             badges,
             quiet_rooms,
             app_badge,
-            push_badge,
             room_spaces,
             space_inputs,
         }
-    }
-
-    #[cfg_attr(
-        not(any(target_os = "ios", test)),
-        expect(dead_code, reason = "only the iOS notification extension reads it")
-    )]
-    pub(crate) const fn push_badge(&self) -> &BTreeMap<String, PushBadgeRoom> {
-        &self.push_badge
     }
 
     pub(crate) fn update(&mut self, next: Self) -> Option<RoomSectionsUpdate> {
@@ -323,15 +300,6 @@ impl<'a> Lists<'a> {
         )
     }
 
-    fn badge_mode(&self, row: &Row) -> Option<BadgeModeView> {
-        badge_mode(
-            row,
-            self.quiet.contains(row.room_id.as_str()),
-            self.options.shown_rooms.contains(&row.room_id),
-            self.options,
-        )
-    }
-
     fn grouped(&self, key: &str) -> bool {
         !self
             .options
@@ -445,7 +413,6 @@ impl<'a> Lists<'a> {
             favourites: favourites.iter().map(|row| row.room_id.clone()).collect(),
             rooms: rooms.iter().map(|row| row.room_id.clone()).collect(),
             subspaces: Vec::new(),
-            calendars: Vec::new(),
             invites,
             unread,
             unread_rooms,
@@ -466,19 +433,6 @@ impl<'a> Lists<'a> {
         if let Some(sort) = sort {
             self.sort_tree(&mut tree, sort);
         }
-        let calendars = tree
-            .iter()
-            .filter_map(|node| match node {
-                SpaceTreeNodeView::Room { room_id, .. } => Some(room_id),
-                _ => None,
-            })
-            .filter(|room_id| {
-                self.by_id
-                    .get(room_id.as_str())
-                    .is_some_and(|row| row.room_kind == Some(RoomKind::Calendar))
-            })
-            .cloned()
-            .collect();
 
         let grouped = self.grouped(key);
         let mut favourites = Vec::new();
@@ -522,7 +476,6 @@ impl<'a> Lists<'a> {
             favourites: favourites.iter().map(|row| row.room_id.clone()).collect(),
             rooms,
             subspaces,
-            calendars,
             invites: self.invites(|row| children.contains(row.room_id.as_str())),
             unread,
             unread_rooms,

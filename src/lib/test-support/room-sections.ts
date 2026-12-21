@@ -23,7 +23,6 @@ export function sectionView(
     favourites: [],
     rooms: [],
     subspaces: [],
-    calendars: [],
     invites: [],
     unread: NO_COUNTS,
     unread_rooms: [],

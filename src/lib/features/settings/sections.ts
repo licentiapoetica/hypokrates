@@ -35,7 +35,7 @@ export const settingsNavGroups: SettingsNavGroup[] = [
   {
     id: 'user',
     label: 'settings.navGroups.user',
-    sections: [SETTINGS_ACCOUNT_SECTION, SETTINGS_DEVICES_SECTION, 'privacy', 'personas'],
+    sections: [SETTINGS_ACCOUNT_SECTION, SETTINGS_DEVICES_SECTION, 'privacy'],
   },
   {
     id: 'interface',

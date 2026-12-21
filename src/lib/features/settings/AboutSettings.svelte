@@ -15,7 +15,6 @@
   import { i18n } from '#lib/i18n.js';
   import { desktopUpdate, installPendingUpdate } from '#lib/platform/desktop-update.svelte.js';
   import {
-    checkForMobileUpdate,
     checkForPackagedUpdate,
     checkForUpdate,
     hasUpdateFeed,
@@ -55,9 +54,9 @@
   let restarting = $state(false);
   let restartFailed = $state(false);
   let checkingForUpdate = $state(false);
-  let updateCheckResult = $state<
-    'available' | 'current' | 'mobile-available' | 'package-available' | 'failed' | null
-  >(null);
+  let updateCheckResult = $state<'available' | 'current' | 'package-available' | 'failed' | null>(
+    null
+  );
 
   const pendingUpdate = $derived(supportsAutoUpdate() ? desktopUpdate.update : null);
   const pendingStage = $derived(desktopUpdate.stage);
@@ -103,16 +102,8 @@
         return;
       }
       const available =
-        platform === 'desktop'
-          ? Boolean(await checkForUpdate())
-          : platform === 'web'
-            ? await checkForWebUpdate()
-            : await checkForMobileUpdate();
-      updateCheckResult = available
-        ? platform === 'mobile'
-          ? 'mobile-available'
-          : 'available'
-        : 'current';
+        platform === 'desktop' ? Boolean(await checkForUpdate()) : await checkForWebUpdate();
+      updateCheckResult = available ? 'available' : 'current';
     } catch {
       updateCheckResult = 'failed';
     } finally {
@@ -252,10 +243,6 @@
       {:else if updateCheckResult === 'available' && !pendingUpdate}
         <li class="settings-form status" aria-live="polite">
           {i18n.t('settings.aboutUpdateAvailable')}
-        </li>
-      {:else if updateCheckResult === 'mobile-available'}
-        <li class="settings-form status" aria-live="polite">
-          {i18n.t('settings.aboutMobileUpdateAvailable')}
         </li>
       {:else if updateCheckResult === 'package-available'}
         <li class="settings-form status" aria-live="polite">

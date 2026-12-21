@@ -3,26 +3,6 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'parse5';
 
-const NATIVE_SOURCES = new Set([
-  'ipc:',
-  'http://ipc.localhost',
-  'sable-tiles:',
-  'http://sable-tiles.localhost',
-]);
-
-/** @param {Record<string, string>} directives */
-export function browserCsp(directives) {
-  return Object.fromEntries(
-    Object.entries(directives).map(([name, sources]) => [
-      name,
-      sources
-        .split(/\s+/)
-        .filter((source) => !NATIVE_SOURCES.has(source))
-        .join(' '),
-    ])
-  );
-}
-
 /** @param {string} html */
 export function inlineScripts(html) {
   const document = parse(html, { sourceCodeLocationInfo: true });
@@ -66,7 +46,7 @@ export async function writeCspHeaders(directory, directives) {
       pages.map(async (file) => inlineScripts(await readFile(join(directory, file), 'utf8')))
     )
   ).flat();
-  const header = cspHeader(browserCsp(directives), scripts);
+  const header = cspHeader(directives, scripts);
   if (Buffer.byteLength(`  Content-Security-Policy: ${header}`) > 2000) {
     throw new Error('CSP header line exceeds 2000 bytes');
   }

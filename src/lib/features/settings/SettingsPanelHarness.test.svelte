@@ -4,7 +4,6 @@
   import { useCoreClient } from '#lib/core/context.js';
   import { provideRecentReactions, RecentReactions } from '#lib/emoji/recents.svelte.js';
   import { Bookmarks, provideBookmarks } from '#lib/rooms/bookmarks.svelte.js';
-  import { PersonaStore, providePersonaStore } from '#lib/personas/personas.svelte.js';
   import { provideRoomList, RoomList } from '#lib/rooms/room-list.svelte.js';
   import TooltipProvider from '#lib/ui/primitives/TooltipProvider.svelte';
 
@@ -20,7 +19,6 @@
   provideRoomList(untrack(() => new RoomList(core)));
   provideBookmarks(new Bookmarks(core.rpc.account));
   provideRecentReactions(new RecentReactions(core));
-  providePersonaStore(new PersonaStore(core));
 </script>
 
 <TooltipProvider>

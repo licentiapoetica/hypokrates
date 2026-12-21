@@ -7,10 +7,10 @@ use serde::{Deserialize, Serialize};
 
 use super::{Handler, SessionHandler};
 use crate::protocol::{
-    HomeserverSoftwareView, OAuthMetadataView, OpenIdTokenView, RpcError, ServerSupportView,
-    SessionInfo, SyncStatus, TermsPolicyView,
+    HomeserverSoftwareView, OAuthMetadataView, RpcError, ServerSupportView,
+    SessionInfo, SyncStatus,
 };
-use crate::{Core, ResultExt, SignedIn};
+use crate::{Core, SignedIn};
 
 domain! {
     restore,
@@ -21,9 +21,7 @@ domain! {
     reset_local_cache,
     homeserver_info,
     oauth_metadata,
-    request_open_id_token,
     access_token,
-    open_id_token,
     sync_status,
     retry_sync,
     server_features,
@@ -34,12 +32,6 @@ domain! {
     set_network_conditions,
     set_app_in_foreground,
     set_read_room,
-    integration_manager_url,
-    integration_manager_terms,
-    accept_integration_manager_terms,
-    known_rooms,
-    network_proxy,
-    set_network_proxy,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -231,35 +223,12 @@ fn federation_host(server_name: &str, delegated: Option<&str>) -> String {
     }
 }
 
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct RequestOpenIdTokenParams {}
-
 #[derive(Debug, Serialize)]
 #[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
 pub struct RequestOpenIdTokenOk {
     pub access_token: String,
     pub matrix_server_name: String,
     pub expires_in: u32,
-}
-
-impl SessionHandler for RequestOpenIdTokenParams {
-    type Ok = RequestOpenIdTokenOk;
-
-    async fn run(self, session: &SignedIn) -> Result<RequestOpenIdTokenOk, RpcError> {
-        let response = session
-            .client()
-            .account()
-            .request_openid_token()
-            .await
-            .or_failed(session.core(), "request_openid_token")?;
-
-        Ok(RequestOpenIdTokenOk {
-            access_token: response.access_token,
-            matrix_server_name: response.matrix_server_name.to_string(),
-            expires_in: u32::try_from(response.expires_in.as_secs()).unwrap_or(u32::MAX),
-        })
-    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -274,18 +243,6 @@ impl Handler for AccessTokenParams {
             core.signed_in()
                 .map(|session| session.client().access_token()),
         )
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct OpenIdTokenParams {}
-
-impl SessionHandler for OpenIdTokenParams {
-    type Ok = OpenIdTokenView;
-
-    async fn run(self, session: &SignedIn) -> Result<OpenIdTokenView, RpcError> {
-        session.openid_token().await
     }
 }
 
@@ -387,15 +344,10 @@ impl SessionHandler for QrGrantSupportedParams {
 
 #[derive(Debug, Deserialize)]
 #[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "wire type mirroring the protocol"
-)]
 pub struct SetSearchOptionsParams {
     pub sharing: bool,
     pub disk_budget_mb: u32,
     pub crawler: bool,
-    pub unmetered_only: bool,
     pub server_search: bool,
     pub tuning: SearchTuning,
 }
@@ -418,7 +370,6 @@ impl Handler for SetSearchOptionsParams {
                 session.state().search_peers.reset();
             }
         }
-        core.search_network.set_unmetered_only(self.unmetered_only);
         let tuning = self.tuning.clamped();
         *core.settings.search_tuning.lock() = tuning;
         if let Some(session) = &session {
@@ -497,65 +448,6 @@ impl Handler for SetReadRoomParams {
     }
 }
 
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct IntegrationManagerUrlParams {
-    #[cfg_attr(feature = "typegen", specta(type = String))]
-    pub room_id: OwnedRoomId,
-}
-
-impl SessionHandler for IntegrationManagerUrlParams {
-    type Ok = String;
-
-    async fn run(self, session: &SignedIn) -> Result<String, RpcError> {
-        session.integration_manager_url(&self.room_id).await
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct IntegrationManagerTermsParams {}
-
-impl SessionHandler for IntegrationManagerTermsParams {
-    type Ok = Vec<TermsPolicyView>;
-
-    async fn run(self, session: &SignedIn) -> Result<Vec<TermsPolicyView>, RpcError> {
-        session.integration_manager_terms().await
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct AcceptIntegrationManagerTermsParams {
-    pub urls: Vec<String>,
-}
-
-impl SessionHandler for AcceptIntegrationManagerTermsParams {
-    type Ok = ();
-
-    async fn run(self, session: &SignedIn) -> Result<(), RpcError> {
-        session.accept_integration_manager_terms(self.urls).await
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct KnownRoomsParams {}
-
-impl Handler for KnownRoomsParams {
-    type Ok = Vec<String>;
-
-    fn run(self, core: &Arc<Core>) -> impl Future<Output = Result<Vec<String>, RpcError>> {
-        std::future::ready(core.signed_in().map(|session| {
-            session
-                .known_room_ids()
-                .iter()
-                .map(ToString::to_string)
-                .collect()
-        }))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::federation_host;
@@ -576,141 +468,3 @@ mod tests {
     }
 }
 
-#[derive(Debug, Serialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct SavedProxyView {
-    pub kind: ProxyKind,
-    pub host: String,
-    pub port: u16,
-    pub username: String,
-    pub has_password: bool,
-}
-
-#[derive(Debug, Serialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct NetworkProxyView {
-    pub saved: Option<SavedProxyView>,
-    /// A saved proxy this device can no longer open, so every connection is blocked.
-    pub unreadable: bool,
-    /// Changed while signed in: the signed-in account keeps the old proxy until the app restarts.
-    pub restart_needed: bool,
-}
-
-#[cfg(target_family = "wasm")]
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-#[serde(rename_all = "snake_case")]
-pub enum ProxyKind {
-    Http,
-    Socks5,
-}
-
-#[cfg(not(target_family = "wasm"))]
-use crate::network_proxy::ProxyKind;
-
-#[derive(Debug, Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct NetworkProxyParams {}
-
-impl Handler for NetworkProxyParams {
-    type Ok = NetworkProxyView;
-
-    fn run(self, core: &Arc<Core>) -> impl Future<Output = Result<NetworkProxyView, RpcError>> {
-        std::future::ready(network_proxy(core))
-    }
-}
-
-#[cfg(target_family = "wasm")]
-fn network_proxy(_core: &Core) -> Result<NetworkProxyView, RpcError> {
-    Err(crate::protocol::RpcCode::Unsupported.into())
-}
-
-#[cfg(not(target_family = "wasm"))]
-fn network_proxy(core: &Core) -> Result<NetworkProxyView, RpcError> {
-    if !crate::network_proxy::installed() {
-        return Err(crate::protocol::RpcCode::Unsupported.into());
-    }
-    let saved = crate::network_proxy::load(std::path::Path::new(&core.store_id));
-    Ok(NetworkProxyView {
-        unreadable: saved.is_err(),
-        saved: saved.ok().flatten().map(|settings| SavedProxyView {
-            kind: settings.kind,
-            host: settings.host,
-            port: settings.port,
-            username: settings.username,
-            has_password: !settings.password.is_empty(),
-        }),
-        restart_needed: crate::network_proxy::restart_needed(),
-    })
-}
-
-/// `password` left out keeps the saved one.
-#[derive(Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type))]
-pub struct ProxyInput {
-    pub kind: ProxyKind,
-    pub host: String,
-    pub port: u16,
-    #[serde(default)]
-    pub username: String,
-    pub password: Option<String>,
-}
-
-#[derive(Deserialize)]
-#[cfg_attr(feature = "typegen", derive(specta::Type), specta(inline))]
-pub struct SetNetworkProxyParams {
-    pub proxy: Option<ProxyInput>,
-}
-
-impl Handler for SetNetworkProxyParams {
-    type Ok = ();
-
-    fn run(self, core: &Arc<Core>) -> impl Future<Output = Result<(), RpcError>> {
-        std::future::ready(set_network_proxy(core, self.proxy))
-    }
-}
-
-#[cfg(target_family = "wasm")]
-fn set_network_proxy(_core: &Arc<Core>, _proxy: Option<ProxyInput>) -> Result<(), RpcError> {
-    Err(crate::protocol::RpcCode::Unsupported.into())
-}
-
-#[cfg(not(target_family = "wasm"))]
-fn set_network_proxy(core: &Arc<Core>, proxy: Option<ProxyInput>) -> Result<(), RpcError> {
-    use crate::network_proxy::ProxySettings;
-    use crate::protocol::RpcCode;
-
-    if !crate::network_proxy::installed() {
-        return Err(RpcCode::Unsupported.into());
-    }
-    let data_dir = std::path::Path::new(&core.store_id);
-    let settings = match proxy {
-        None => None,
-        Some(input) => {
-            let host = input.host.trim().trim_start_matches('[').trim_end_matches(']');
-            if host.is_empty() || input.port == 0 {
-                return Err(RpcCode::InvalidUrl.into());
-            }
-            let password = input.password.unwrap_or_else(|| {
-                crate::network_proxy::load(data_dir)
-                    .ok()
-                    .flatten()
-                    .map(|saved| saved.password)
-                    .unwrap_or_default()
-            });
-            let settings = ProxySettings {
-                kind: input.kind,
-                host: host.to_owned(),
-                port: input.port,
-                username: input.username,
-                password,
-            };
-            if settings.url().is_err() {
-                return Err(RpcCode::InvalidUrl.into());
-            }
-            Some(settings)
-        }
-    };
-    crate::network_proxy::update(data_dir, settings, core.signed_in().is_ok())
-        .or_failed(core, "save proxy")
-}

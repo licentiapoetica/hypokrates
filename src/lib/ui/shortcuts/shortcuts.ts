@@ -54,7 +54,6 @@ export type ShortcutId =
   | 'composer.link'
   | 'composer.toggleSource'
   | 'composer.toggleEmojiPicker'
-  | 'composer.toggleGifPicker'
   | 'composer.toggleStickerPicker';
 
 export interface ShortcutDefinition {
@@ -428,13 +427,6 @@ export const SHORTCUTS: readonly ShortcutDefinition[] = [
     labelKey: 'shortcuts.toggleEmojiPicker',
     category: 'composer',
     binding: 'mod+e',
-    allowInEditable: true,
-  },
-  {
-    id: 'composer.toggleGifPicker',
-    labelKey: 'shortcuts.toggleGifPicker',
-    category: 'composer',
-    binding: 'mod+g',
     allowInEditable: true,
   },
   {

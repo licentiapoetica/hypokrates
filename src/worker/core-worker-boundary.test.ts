@@ -39,24 +39,6 @@ function fakeCore(call: WorkerCore['call'] = () => Promise.resolve('null')): Wor
   };
 }
 
-test('forwards core span names and epoch timing to connected pages', () => {
-  const boundary = createCoreWorkerBoundary(Promise.resolve(fakeCore()));
-  const first = new FakePort();
-  const second = new FakePort();
-  boundary.connect(first);
-  boundary.connect(second);
-
-  boundary.handleSpan('search.index_room_search', 1_794_000_000_125, 25.5);
-
-  const expected = [
-    {
-      span: { name: 'search.index_room_search', startMs: 1_794_000_000_125, durationMs: 25.5 },
-    },
-  ];
-  expect(first.messages).toEqual(expected);
-  expect(second.messages).toEqual(expected);
-});
-
 test('a core rejecting with a bare payload keeps the protocol error', async () => {
   const boundary = createCoreWorkerBoundary(
     // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- the wasm core rejects with the bare payload
@@ -140,7 +122,6 @@ test('passes rich attachment captions and mentions to the WASM core', async () =
       formattedCaption,
       mentions: ['@one:example.org'],
       mentionsRoom: true,
-      persona: null,
       spoiler: true,
     },
   });
@@ -158,7 +139,6 @@ test('passes rich attachment captions and mentions to the WASM core', async () =
       formatted_caption: formattedCaption,
       mentions: ['@one:example.org'],
       mentions_room: true,
-      persona: null,
       spoiler: true,
     }),
     attachmentBytes([{ bytes, thumbnail }])
@@ -195,17 +175,6 @@ test('passes an RTC frame to the core and returns the reply bytes', async () => 
 });
 
 test('passes gallery items and shared metadata to the WASM core', async () => {
-  const persona = {
-    id: 'kris',
-    display_name: 'Kris',
-    avatar_url: null,
-    pronouns: [],
-    color_on_light: null,
-    color_on_dark: null,
-    has_fallback: false,
-    biography: null,
-    banner_url: null,
-  };
   const thumbnail = { bytes: new Uint8Array([255, 216, 255]), width: 800, height: 450 };
   const core = fakeCore();
   const sendGallery = vi.fn(() => Promise.resolve());
@@ -239,7 +208,6 @@ test('passes gallery items and shared metadata to the WASM core', async () => {
       inReplyTo: '$reply',
       silentReply: true,
       threadRoot: '$thread',
-      persona,
     },
   });
 
@@ -257,7 +225,6 @@ test('passes gallery items and shared metadata to the WASM core', async () => {
       formatted_caption: '<strong>Weekend</strong>',
       mentions: ['@one:example.org'],
       mentions_room: true,
-      persona,
     }),
     attachmentBytes([{ bytes: new Uint8Array([1]), thumbnail }, { bytes: new Uint8Array([2]) }])
   );
@@ -525,23 +492,16 @@ test('a worker failure carries its own stack to the page', () => {
   ]);
 });
 
-test('a panic forwards the wasm stack and debug image to every page', () => {
+test('a panic forwards the wasm stack to every page', () => {
   const boundary = createCoreWorkerBoundary(Promise.resolve(fakeCore(() => Promise.resolve('{}'))));
   const first = new FakePort();
   const second = new FakePort();
   boundary.connect(first);
   boundary.connect(second);
   const stack = 'Error: panic\n    at sable.wasm:wasm-function[12]:0x1234';
-  const wasm = {
-    type: 'wasm' as const,
-    code_file: 'https://sable.test/sable.wasm',
-    code_id: '00112233445566778899aabbccddeeff',
-    debug_id: '00112233445566778899aabbccddeeff0',
-  };
+  boundary.handlePanic('panic', stack);
 
-  boundary.handlePanic('panic', stack, wasm);
-
-  expect(first.messages).toEqual([{ panic: { message: 'panic', stack, wasm } }]);
+  expect(first.messages).toEqual([{ panic: { message: 'panic', stack } }]);
   expect(second.messages).toEqual(first.messages);
 });
 
