@@ -60,6 +60,9 @@ contextBridge.exposeInMainWorld('sableElectron', {
   keepDisplayAwake: (on: boolean) => {
     ipcRenderer.send('sable-keep-display-awake', on);
   },
+  setTrayCall: (call: 'quiet' | 'speaking' | null) => {
+    ipcRenderer.send('sable-tray-call', call);
+  },
   onCaptureApps: (callback: (running: boolean) => void) => {
     const listener = (_event: IpcRendererEvent, running: boolean) => {
       callback(running);

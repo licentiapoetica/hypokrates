@@ -203,6 +203,13 @@
     if (!callSession.active) return;
     return holdDisplayAwake();
   });
+  let trayCall: 'quiet' | 'speaking' | null = $derived(
+    !callSession.active ? null : callSession.ownVoiceActive ? 'speaking' : 'quiet'
+  );
+  $effect(() => {
+    electronBridge()?.setTrayCall(trayCall);
+  });
+  onDestroy(() => electronBridge()?.setTrayCall(null));
   $effect(() => {
     const inputMode = preferences.callInputMode;
     untrack(() => callSession.setInputMode(inputMode));

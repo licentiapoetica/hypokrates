@@ -249,6 +249,14 @@ export class CallSession {
     return voiceStates(this.members, self ? [self, ...participants] : participants, this.deafened);
   });
 
+  /** Whether the user's own voice is going out right now. */
+  readonly ownVoiceActive = $derived(
+    this.transport.connection === 'connected' &&
+      this.transport.microphoneEnabled &&
+      !this.deafened &&
+      this.transport.self?.speaking === true
+  );
+
   get active(): boolean {
     return this.lifecycle !== 'idle' && this.lifecycle !== 'failed';
   }

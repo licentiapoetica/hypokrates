@@ -1,7 +1,6 @@
 import { ignoreError } from './call-transport';
 
-export const SPEAKING_LEVEL = 0.08;
-export const SPEAKING_ATTACK_MS = 60;
+export const SPEAKING_LEVEL = 0.05;
 export const SPEAKING_RELEASE_MS = 300;
 const POLL_MS = 20;
 
@@ -11,18 +10,17 @@ export const levelOf = (samples: Float32Array): number => {
   return Math.min(Math.sqrt(sum / samples.length) * 4, 1);
 };
 
+/** Opens on the first loud sample, and stays open through short pauses. */
 export function voiceGate(): (level: number, now: number) => boolean {
   let speaking = false;
-  let since: number | undefined;
+  let quietSince: number | undefined;
   return (level, now) => {
-    if (level > SPEAKING_LEVEL === speaking) {
-      since = undefined;
-      return speaking;
-    }
-    since ??= now;
-    if (now - since >= (speaking ? SPEAKING_RELEASE_MS : SPEAKING_ATTACK_MS)) {
-      speaking = !speaking;
-      since = undefined;
+    if (level > SPEAKING_LEVEL) {
+      speaking = true;
+      quietSince = undefined;
+    } else if (speaking) {
+      quietSince ??= now;
+      if (now - quietSince >= SPEAKING_RELEASE_MS) speaking = false;
     }
     return speaking;
   };

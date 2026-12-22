@@ -194,3 +194,28 @@ test('tray recreation uses the current unread state', () => {
   tray.update(true);
   expect(trayEvents[2].image).toBe(mocks.baseIcon);
 });
+
+test('a call swaps the icon for an indicator that lights up while speaking', () => {
+  const { tray } = setup('linux');
+  tray.setCall('quiet');
+  tray.update(true);
+  const pixel = (call: number, x: number, y: number) => {
+    const [bitmap] = mocks.createFromBitmap.mock.calls[call];
+    return [...bitmap.subarray((y * 32 + x) * 4, (y * 32 + x + 1) * 4)];
+  };
+  expect(pixel(0, 16, 16)).toEqual([84, 120, 58, 255]);
+  expect(pixel(0, 0, 0)).toEqual([0, 0, 0, 0]);
+
+  tray.setCall('speaking');
+  expect(pixel(1, 16, 16)).toEqual([90, 240, 0, 255]);
+
+  tray.setUnread(true);
+  expect(pixel(2, 16, 16)).toEqual([90, 240, 0, 255]);
+  expect(pixel(2, 25, 25)).toEqual([45, 45, 224, 255]);
+
+  tray.setUnread(false);
+  tray.setCall('quiet');
+  expect(mocks.createFromBitmap).toHaveBeenCalledTimes(3);
+  tray.setCall(null);
+  expect(trayEvents[0].setImage).toHaveBeenLastCalledWith(mocks.baseIcon);
+});

@@ -1705,3 +1705,24 @@ test('shows one reaction per member for its active time and plays its own or bun
     vi.useRealTimers();
   }
 });
+
+test('the own voice counts only while it is really going out', async () => {
+  const { client, transport, emitTransportState } = harness();
+  const session = new CallSession(client, { createTransport: () => transport });
+  await session.join('!room:example.org', { microphone: true, camera: false });
+  const talking: CallTransportState = {
+    ...idleTransportState(),
+    connection: 'connected',
+    microphoneEnabled: true,
+    self: { identity: '@me:example.org:DEVICE', local: true, speaking: true },
+  };
+
+  emitTransportState(talking);
+  expect(session.ownVoiceActive).toBe(true);
+  emitTransportState({ ...talking, microphoneEnabled: false });
+  expect(session.ownVoiceActive).toBe(false);
+  emitTransportState({ ...talking, self: { identity: '@me:example.org:DEVICE', speaking: false } });
+  expect(session.ownVoiceActive).toBe(false);
+  emitTransportState({ ...talking, connection: 'reconnecting' });
+  expect(session.ownVoiceActive).toBe(false);
+});

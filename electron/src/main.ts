@@ -506,6 +506,11 @@ ipcMain.on('sable-keep-display-awake', (event, on: unknown) => {
   if (isAppFrame(event.senderFrame) && typeof on === 'boolean') displayAwake.set(on);
 });
 
+ipcMain.on('sable-tray-call', (event, call: unknown) => {
+  if (!isAppFrame(event.senderFrame)) return;
+  if (call === null || call === 'quiet' || call === 'speaking') desktopTray.setCall(call);
+});
+
 const captureApps = new CaptureAppMonitor(listProcessNames, (running) => {
   if (mainWindow && !mainWindow.isDestroyed())
     mainWindow.webContents.send('sable-capture-apps', running);
@@ -781,6 +786,7 @@ function createWindow(): BrowserWindow {
     screenAudio.stop();
     callShortcuts.stop();
     displayAwake.set(false);
+    desktopTray.setCall(null);
     captureApps.watch(false);
     window.setProgressBar(-1);
   });
@@ -788,6 +794,7 @@ function createWindow(): BrowserWindow {
     screenAudio.stop();
     callShortcuts.stop();
     displayAwake.set(false);
+    desktopTray.setCall(null);
     captureApps.watch(false);
     if (details.reason === 'clean-exit' || quitting) return;
     const now = Date.now();
