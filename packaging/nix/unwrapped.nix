@@ -69,7 +69,7 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   meta = {
-    description = "Hypokrates rewrite in Rust and Svelte. An almost stable Matrix client";
+    description = "A Matrix client. Acta, non verba";
     homepage = "https://git.sable.moe/SableClient/sable-next";
     license = lib.licenses.agpl3Plus;
     maintainers = with lib.maintainers; [ quadradical ];

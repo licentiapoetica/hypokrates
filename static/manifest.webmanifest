@@ -1,7 +1,7 @@
 {
   "name": "Hypokrates",
   "short_name": "Hypokrates",
-  "description": "An almost stable Matrix client",
+  "description": "A Matrix client. Acta, non verba",
   "id": "/",
   "start_url": "/",
   "scope": "/",

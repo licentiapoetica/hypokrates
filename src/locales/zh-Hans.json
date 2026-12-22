@@ -1538,7 +1538,6 @@
     "aboutOptions": "选项",
     "account": "账户",
     "about": "关于",
-    "aboutTagline": "一个几乎稳定的 Matrix 客户端。",
     "aboutReportIssue": "报告问题",
     "aboutCheckForUpdates": "检查更新",
     "aboutUpToDate": "{{appName}} 已是最新版本。",

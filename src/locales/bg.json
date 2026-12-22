@@ -878,7 +878,6 @@
     "deviceOptions": "Опции за {{name}}",
     "copyLinkHint": "Натиснете и задръжте настройка или заглавие, за да копирате връзката.",
     "account": "Акаунт",
-    "aboutTagline": "Почти стабилен Matrix клиент.",
     "aboutOptions": "Опции",
     "aboutCheckForUpdates": "Проверка за актуализации",
     "aboutUpToDate": "{{appName}} е с най-новата версия.",
