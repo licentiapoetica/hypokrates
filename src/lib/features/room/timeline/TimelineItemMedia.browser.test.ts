@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import type { CoreClient } from '#lib/core/client.svelte.js';
@@ -346,10 +346,7 @@ for (const [name, width] of [
     expect(onOpenMedia).not.toHaveBeenCalled();
     expect(media().getBoundingClientRect()).toEqual(hiddenBox);
 
-    await userEvent.hover(media());
-    await page.getByRole('button', { name: 'Hide History image' }).click();
-    expect(media()).toHaveClass('spoilered');
-    await page.getByRole('button', { name: 'Reveal History image' }).click();
+    expect(media().querySelector('.media-image-spoiler')).toBeNull();
     await page.getByRole('button', { name: 'Open History image' }).click();
     expect(onOpenMedia).toHaveBeenCalledWith('$media-probe:example.test');
   });

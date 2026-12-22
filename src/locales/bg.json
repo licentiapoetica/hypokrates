@@ -2280,8 +2280,6 @@
     "retryMediaIn_other": "Нов опит след {{count, number}} секунди",
     "spoilerMedia": "Спойлер, щракнете за показване",
     "revealImageUnnamed": "Показване на изображението",
-    "hideImageUnnamed": "Скриване на изображението",
-    "hideImage": "Скриване на {{name}}",
     "revealImage": "Показване на {{name}}",
     "jumpToUnread": "Към непрочетените",
     "markReadFailed": "Стаята не можа да бъде отбелязана като прочетена. Опитайте отново.",

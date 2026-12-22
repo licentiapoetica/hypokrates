@@ -59,8 +59,6 @@
   import MinusIcon from 'phosphor-svelte/lib/MinusIcon';
   import PlusIcon from 'phosphor-svelte/lib/PlusIcon';
   import ArrowCounterClockwiseIcon from 'phosphor-svelte/lib/ArrowCounterClockwiseIcon';
-  import EyeIcon from 'phosphor-svelte/lib/EyeIcon';
-  import EyeSlashIcon from 'phosphor-svelte/lib/EyeSlashIcon';
   import { MediaViewerView } from './media-viewer-view.svelte.js';
   import { mediaViewerState } from './media-viewer-state.svelte.js';
 
@@ -740,14 +738,6 @@
                     <SquaresFourIcon />
                     {i18n.t('viewer.pixelate')}
                   </ActionMenuItem>
-                  <ActionMenuItem
-                    onSelect={() => spoilerVisibility.set(spoilerKey, !spoilerHidden)}
-                  >
-                    {#if spoilerHidden}<EyeIcon />{:else}<EyeSlashIcon />{/if}
-                    {i18n.t(
-                      spoilerHidden ? 'timeline.revealImageUnnamed' : 'timeline.hideImageUnnamed'
-                    )}
-                  </ActionMenuItem>
                 {/if}
                 {#if isImage || isPdf}
                   <ActionMenuItem
@@ -888,10 +878,9 @@
           {/if}
           {#if isImage && spoilerHidden}
             <ImageSpoilerControl
-              hidden
               reason={spoiler}
               name={fileName}
-              ontoggle={() => spoilerVisibility.set(spoilerKey, false)}
+              onreveal={() => spoilerVisibility.set(spoilerKey, false)}
             />
           {/if}
           {#if index < items.length - 1}

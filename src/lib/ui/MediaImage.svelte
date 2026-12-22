@@ -636,8 +636,8 @@
     }
   }
 
-  function toggleSpoiler(): void {
-    spoilerHidden = !spoilerHidden;
+  function revealSpoiler(): void {
+    spoilerHidden = false;
   }
 
   function withoutTabindex(props: Record<string, unknown>): Record<string, unknown> {
@@ -818,12 +818,11 @@
         {@render content()}
       {/if}
     </span>
-    {#if !showUnavailable}
+    {#if spoilerHidden && !showUnavailable}
       <ImageSpoilerControl
-        hidden={spoilerHidden}
         reason={spoilerReason}
         name={spoilerName ?? alt}
-        ontoggle={toggleSpoiler}
+        onreveal={revealSpoiler}
       />
     {/if}
   </span>

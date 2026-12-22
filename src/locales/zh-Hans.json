@@ -1208,8 +1208,6 @@
     "retryMediaIn_other": "{{count, number}} 秒后重试",
     "spoilerMedia": "剧透，点击以显示",
     "revealImageUnnamed": "显示图片",
-    "hideImageUnnamed": "隐藏图片",
-    "hideImage": "隐藏 {{name}}",
     "revealImage": "显示 {{name}}",
     "jumpToUnread": "跳到未读",
     "powerTagManager": "管理者",

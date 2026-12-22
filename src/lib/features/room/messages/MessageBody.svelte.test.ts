@@ -27,8 +27,10 @@ import MessageBody from './MessageBody.svelte';
 import MessageBodyMediaHarness from './MessageBodyMediaHarness.test.svelte';
 import { mediaPreviewSettings } from '#lib/settings/media-previews.svelte.js';
 import { withRowFields } from '#lib/features/room/timeline/row-fixtures.js';
+import { spoilerVisibility } from '#lib/ui/media/spoiler-visibility.svelte.js';
 
 afterEach(() => {
+  spoilerVisibility.clear();
   vi.useRealTimers();
   mediaPreviewSettings.global = {};
   setPreference('captionPosition', 'below');
@@ -429,7 +431,7 @@ test('hides video spoilers until revealed but keeps their captions', async () =>
   expect(document.querySelector('.formatted-body')).toBeInTheDocument();
 });
 
-test('blurs a spoilered image and lets it be revealed again', async () => {
+test('blurs a spoilered image until it is revealed', async () => {
   const onOpenMedia = vi.fn();
   const content = { ...attachment('image'), spoiler: 'Ending' } as TimelineItemContentView;
   render(MessageBody, { item: item(content), canRedactOthers: false, onOpenMedia });
@@ -447,21 +449,7 @@ test('blurs a spoilered image and lets it be revealed again', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Open caption' }));
   expect(onOpenMedia).toHaveBeenCalledWith('$item');
-
-  await userEvent.click(screen.getByRole('button', { name: 'Hide photo.png' }));
-  expect(media).toHaveClass('spoilered');
-});
-
-test('lets an ordinary image be hidden locally', async () => {
-  render(MessageBody, { item: item(attachment('image')), canRedactOthers: false });
-  await tick();
-
-  const media = document.querySelector('.spoilerable-media');
-  expect(media).not.toHaveClass('spoilered');
-
-  await userEvent.click(screen.getByRole('button', { name: 'Hide photo.png' }));
-  expect(media).toHaveClass('spoilered');
-  expect(screen.getByRole('button', { name: 'Reveal photo.png' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /photo.png/ })).not.toBeInTheDocument();
 });
 
 test('a recycled image does not inherit the previous image reveal state', async () => {
@@ -479,7 +467,7 @@ test('a recycled image does not inherit the previous image reveal state', async 
   expect(screen.getByRole('button', { name: 'Reveal photo.png' })).toBeInTheDocument();
 });
 
-test('a sticker has an emote tooltip that stays hidden with the sticker', async () => {
+test('a sticker has an emote tooltip and no hide button', async () => {
   const onOpenMedia = vi.fn();
   render(MessageBodyMediaHarness, {
     item: item({
@@ -508,13 +496,7 @@ test('a sticker has an emote tooltip that stays hidden with the sticker', async 
   expect(document.querySelector('.tooltip')).not.toBeInTheDocument();
   await userEvent.click(sticker);
   expect(onOpenMedia).toHaveBeenCalledExactlyOnceWith('$item');
-  onOpenMedia.mockClear();
-
-  await userEvent.click(screen.getByRole('button', { name: 'Hide Cat sticker' }));
-  expect(document.querySelector('.spoilerable-media')).toHaveClass('spoilered');
-  await userEvent.hover(screen.getByRole('group', { name: 'Cat sticker' }));
-  expect(document.querySelector('.tooltip .emote-card-image')).not.toBeInTheDocument();
-  expect(onOpenMedia).not.toHaveBeenCalled();
+  expect(document.querySelector('.media-image-spoiler')).not.toBeInTheDocument();
 });
 
 test('live location expires without another SDK update and keeps its last known coordinates', async () => {

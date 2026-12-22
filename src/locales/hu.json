@@ -719,8 +719,6 @@
     "openMediaUnnamed": "Média megnyitása",
     "spoilerMedia": "Spoiler, kattintson a megjelenítéshez",
     "revealImageUnnamed": "Kép megjelenítése",
-    "hideImageUnnamed": "Kép elrejtése",
-    "hideImage": "{{name}} elrejtése",
     "revealImage": "{{name}} megjelenítése",
     "jumpToUnread": "Ugrás az olvasatlanra",
     "markReadFailed": "A szobát nem sikerült olvasottnak jelölni. Próbálja újra.",

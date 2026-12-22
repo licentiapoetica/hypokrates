@@ -3,7 +3,7 @@
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { tick } from 'svelte';
-import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 
 import type { UrlPreviewView } from '#src/generated/protocol';
 
@@ -400,37 +400,6 @@ test('a preview keeps its text but drops its picture where media previews are of
 
   expect(screen.getByRole('link', { name: /Example/ }).parentElement).toHaveClass('link-preview');
   expect(document.querySelector('.link-preview-image')).toBeNull();
-});
-
-test.each([
-  ['https://example.org/ordinary', 'Example', null],
-  ['https://example.org/image-only', null, null],
-  ['https://youtu.be/MTn_bhTVr2U', 'A video', 'YouTube'],
-])('the image at %s can be hidden without following its link', async (url, title, site_name) => {
-  preferences.urlPreviews = true;
-  const onDocumentClick = vi.fn();
-  document.addEventListener('click', onDocumentClick);
-  onTestFinished(() => {
-    document.removeEventListener('click', onDocumentClick);
-  });
-  render(LinkPreviewCard, {
-    url,
-    encrypted: false,
-    bundled: preview({
-      url,
-      title,
-      site_name,
-      image: 'mxc://example.org/preview-spoiler',
-    }),
-  });
-  await tick();
-  const hide = screen.getByRole('button', { name: 'Hide image' });
-  expect(hide.closest('a')).toBeNull();
-  await userEvent.click(hide);
-  expect(document.querySelector('.spoilerable-media')).toHaveClass('spoilered');
-  expect(onDocumentClick).not.toHaveBeenCalled();
-  await userEvent.click(screen.getByRole('button', { name: 'Reveal image' }));
-  expect(document.querySelector('.spoilerable-media')).not.toHaveClass('spoilered');
 });
 
 test('a video-only preview plays inline without the card', async () => {

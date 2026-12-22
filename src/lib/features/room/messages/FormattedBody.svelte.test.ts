@@ -342,17 +342,14 @@ test.each(['click', 'keyboard'] as const)(
   }
 );
 
-test('inline image hiding is local and leaves custom emotes alone', async () => {
+test('inline images and custom emotes have no hide button', async () => {
   core.fetchMedia.mockResolvedValue(new Uint8Array(new ArrayBuffer()));
   render(FormattedBody, {
     html: '<img src="mxc://example.org/local-photo" alt="Photo"><img data-mx-emoticon="" src="mxc://example.org/local-emote" alt=":party:">',
   });
   await tick();
-  await user.click(screen.getByRole('button', { name: 'Hide image' }));
-  expect(document.querySelector('.inline-image')).toHaveClass('spoilered');
-  expect(screen.queryByRole('img', { name: 'Photo' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
   expect(screen.getByRole('img', { name: ':party:' }).closest('.inline-image')).toBeNull();
-  await user.click(screen.getByRole('button', { name: 'Reveal image' }));
   expect(screen.getByRole('img', { name: 'Photo' })).toBeInTheDocument();
 });
 
@@ -374,6 +371,7 @@ test.each([
     reveal.focus();
     await user.keyboard('{Enter}');
     expect(screen.getByRole('img', { name: 'Secret ending' })).toBeInTheDocument();
+    expect(document.querySelector('.media-image-spoiler')).not.toBeInTheDocument();
   }
 );
 
@@ -382,21 +380,17 @@ test.each([
   '<a href="https://example.org/photo">Before <img src="mxc://example.org/photo" alt="Photo"> after</a>',
   '<a href="https://example.org/photo">Before <img src="mxc://example.org/photo" alt="Photo"></a>',
   '<a href="https://example.org/photo"><img src="mxc://example.org/photo" alt="Photo"> after</a>',
-])('inline linked images keep hide controls outside their links: %s', async (html) => {
+])('inline linked images keep their links: %s', async (html) => {
   core.fetchMedia.mockResolvedValue(new Uint8Array([1]));
   const view = render(FormattedBody, { html });
   await tick();
-  const hide = screen.getByRole('button', { name: 'Hide image' });
-  expect(hide.closest('a')).toBeNull();
   expect([...document.querySelectorAll('a')].every((anchor) => anchor.hasChildNodes())).toBe(true);
   expect(screen.getByRole('img', { name: 'Photo' }).closest('a')).toHaveAttribute(
     'href',
     'https://example.org/photo'
   );
-  await user.click(hide);
-  expect(document.querySelector('.inline-image')).toHaveClass('spoilered');
   await view.rerender({ html: '<p>Replacement message</p>' });
-  expect(screen.queryByRole('button', { name: 'Reveal image' })).not.toBeInTheDocument();
+  expect(document.querySelector('.inline-image')).toBeNull();
   expect(screen.getByText('Replacement message')).toBeInTheDocument();
 });
 
@@ -1079,7 +1073,6 @@ test('inline images wait behind a prompt where the media preview setting says so
   const cat = document.querySelector<HTMLImageElement>('img[alt="cat"]');
   expect(cat).not.toHaveAttribute('src');
   expect(cat).not.toBeVisible();
-  expect(screen.queryByRole('button', { name: 'Hide image' })).not.toBeInTheDocument();
   expect(screen.getByText(':party:')).toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'Show images' }));
@@ -1088,7 +1081,6 @@ test('inline images wait behind a prompt where the media preview setting says so
     expect(cat).toHaveAttribute('src', expect.stringMatching(/^blob:/));
   });
   expect(cat).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Hide image' })).toBeInTheDocument();
   expect(screen.queryByText(':party:')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Show images' })).not.toBeInTheDocument();
 });

@@ -1,7 +1,7 @@
 import { MediaQuery } from 'svelte/reactivity';
 
 const LIGHT_THEME_COLOR = '#f4f4f5';
-const DARK_THEME_COLOR = '#24232c';
+const DARK_THEME_COLOR = '#1a1d22';
 
 let defaults: Map<string, string> | undefined;
 let overlayActive = false;

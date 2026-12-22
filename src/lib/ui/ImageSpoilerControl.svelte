@@ -4,18 +4,15 @@
   import Tooltip from '#lib/ui/primitives/Tooltip.svelte';
 
   interface Props {
-    hidden: boolean;
     reason?: string | null;
     name?: string;
-    ontoggle: () => void;
+    onreveal: () => void;
   }
 
-  let { hidden, reason = null, name = '', ontoggle }: Props = $props();
+  let { reason = null, name = '', onreveal }: Props = $props();
   const reasonId = $props.id();
   let label = $derived(
-    name
-      ? i18n.t(hidden ? 'timeline.revealImage' : 'timeline.hideImage', { name })
-      : i18n.t(hidden ? 'timeline.revealImageUnnamed' : 'timeline.hideImageUnnamed')
+    name ? i18n.t('timeline.revealImage', { name }) : i18n.t('timeline.revealImageUnnamed')
   );
 
   function stopPress(event: PointerEvent): void {
@@ -23,19 +20,19 @@
   }
 </script>
 
-<Tooltip label={hidden && reason ? `${reason} — ${label}` : label} multiline={hidden && !!reason}>
+<Tooltip label={reason ? `${reason} — ${label}` : label} multiline={!!reason}>
   {#snippet trigger({ props })}
     <div class="media-image-spoiler-container">
       <button
         {...props}
         type="button"
-        class={['media-image-spoiler', { hidden }]}
+        class="media-image-spoiler"
         aria-label={label}
-        aria-describedby={hidden ? reasonId : undefined}
+        aria-describedby={reasonId}
         onclick={(event) => {
           event.preventDefault();
           event.stopPropagation();
-          ontoggle();
+          onreveal();
         }}
         onpointerdown={stopPress}
         onpointermove={stopPress}
@@ -43,12 +40,10 @@
       >
         <span class="media-image-spoiler-chip">
           <EyeSlashIcon aria-hidden="true" />
-          {#if hidden}
-            <span class="media-image-spoiler-copy">
-              <span id={reasonId}>{reason || i18n.t('composer.spoiler')}</span>
-              <span class="media-image-spoiler-hint">{i18n.t('timeline.revealImageUnnamed')}</span>
-            </span>
-          {/if}
+          <span class="media-image-spoiler-copy">
+            <span id={reasonId}>{reason || i18n.t('composer.spoiler')}</span>
+            <span class="media-image-spoiler-hint">{i18n.t('timeline.revealImageUnnamed')}</span>
+          </span>
         </span>
       </button>
     </div>
@@ -71,20 +66,11 @@
     cursor: pointer;
     display: flex;
     font: inherit;
-    inset-block-start: 0;
-    inset-inline-end: 0;
+    inset: 0;
     justify-content: center;
-    min-height: min(var(--target-hit), 100cqh);
-    min-width: min(var(--target-hit), 100cqw);
     padding: var(--space-100);
     pointer-events: auto;
     position: absolute;
-  }
-
-  .media-image-spoiler.hidden {
-    inset: 0;
-    min-height: 0;
-    min-width: 0;
   }
 
   .media-image-spoiler-chip {
@@ -95,10 +81,6 @@
     display: flex;
     font-size: var(--font-size-small);
     gap: var(--space-100);
-    padding: var(--space-100);
-  }
-
-  .hidden .media-image-spoiler-chip {
     max-width: calc(100% - var(--space-200));
     padding: var(--space-200) var(--space-300);
     text-align: start;
@@ -169,23 +151,6 @@
     .media-image-spoiler .media-image-spoiler-chip :global(svg) {
       height: min(var(--icon-size-medium), 100cqmin);
       width: min(var(--icon-size-medium), 100cqmin);
-    }
-  }
-
-  @media (any-hover: hover) and (any-pointer: fine) {
-    .media-image-spoiler:not(.hidden) {
-      opacity: 0;
-    }
-
-    :global(.spoilerable-media:hover) .media-image-spoiler,
-    :global(.spoilerable-media:focus-visible) .media-image-spoiler {
-      opacity: 1;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .media-image-spoiler {
-      transition: opacity var(--duration-fast) ease-in-out;
     }
   }
 

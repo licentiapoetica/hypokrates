@@ -131,27 +131,32 @@
           content.replaceWith(wrapper);
           wrapper.append(visual);
           visual.append(content);
-          let hidden = $state(false);
-          const setHidden = (value: boolean) => {
-            hidden = value;
+          const setHidden = (hidden: boolean) => {
             wrapper.classList.toggle('spoilered', hidden);
             visual.inert = hidden;
             visual.setAttribute('aria-hidden', String(hidden));
           };
           setHidden(reason !== null);
-          const control = mount(ImageSpoilerControl, {
-            target: wrapper,
-            props: {
-              get hidden() {
-                return hidden;
+          let control: ReturnType<typeof mount> | null = null;
+          const removeControl = () => {
+            if (control) void unmount(control);
+            control = null;
+          };
+          if (reason !== null) {
+            control = mount(ImageSpoilerControl, {
+              target: wrapper,
+              props: {
+                reason,
+                onreveal: () => {
+                  setHidden(false);
+                  removeControl();
+                },
               },
-              reason,
-              ontoggle: () => setHidden(!hidden),
-            },
-          });
+            });
+          }
           cleanups.push(() => {
             wrapper.replaceWith(content);
-            void unmount(control);
+            removeControl();
             if (imageOnly) {
               delete spoiler.dataset.imageSpoiler;
               spoiler.role = 'button';

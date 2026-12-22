@@ -9,7 +9,7 @@ function themeColorMetas(): HTMLMetaElement[] {
 beforeEach(() => {
   document.head.innerHTML = `
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f5" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#24232c" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1d22" />
   `;
   document.body.style.setProperty('--bg-container', '#abcdef');
 });
@@ -29,7 +29,7 @@ test('leaving WCO restores the colors declared in app.html', () => {
   setPWAThemeColor(true);
   setPWAThemeColor(false);
 
-  expect(themeColorMetas().map((meta) => meta.content)).toEqual(['#f4f4f5', '#24232c']);
+  expect(themeColorMetas().map((meta) => meta.content)).toEqual(['#f4f4f5', '#1a1d22']);
 });
 
 test('theme changes keep the override in sync while WCO is active', async () => {

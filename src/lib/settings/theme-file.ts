@@ -23,7 +23,7 @@ type RadiusToken = 'radius' | 'radius-inner';
 
 export const DEFAULT_THEME_SWATCHES = {
   light: ['#fff', '#f4f4f5', '#6e56cf', '#18181b'],
-  dark: ['#1b1a21', '#24232c', '#bdb6ec', '#eae8f0'],
+  dark: ['#131519', '#1a1d22', '#82b1ff', '#e6e8ec'],
 } as const;
 
 export function isThemeFileName(name: string): boolean {

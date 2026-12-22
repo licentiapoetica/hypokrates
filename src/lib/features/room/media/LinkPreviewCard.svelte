@@ -98,11 +98,6 @@
       ? GIF_PLAYBACK
       : { ...GIF_PLAYBACK, gif: false, autoplay: false };
   });
-  let imageHidden = $derived.by(() => {
-    void url;
-    void preview?.image;
-    return false;
-  });
 
   function openPreviewImage(): void {
     if (preview === null || preview.image === null) return;
@@ -144,7 +139,7 @@
       intrinsicHeight={view.image_height}
       mime={view.image_mime ?? imageMimeFromUrl(url)}
       animatedHint={gif || null}
-      bind:spoilerHidden={imageHidden}
+      spoilerHidden={false}
       href={url}
       onclick={openPreviewImage}
     />
@@ -208,7 +203,7 @@
           intrinsicHeight={view.image_height}
           mime={view.image_mime ?? imageMimeFromUrl(url)}
           animatedHint={gif || null}
-          bind:spoilerHidden={imageHidden}
+          spoilerHidden={false}
           href={url}
           onclick={openPreviewImage}
         />

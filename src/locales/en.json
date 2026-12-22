@@ -1393,8 +1393,6 @@
     "retryMediaIn_other": "Retry in {{count, number}} seconds",
     "spoilerMedia": "Spoiler, click to reveal",
     "revealImageUnnamed": "Reveal image",
-    "hideImageUnnamed": "Hide image",
-    "hideImage": "Hide {{name}}",
     "revealImage": "Reveal {{name}}",
     "jumpToUnread": "Jump to unread",
     "markReadFailed": "Could not mark this room as read. Try again.",

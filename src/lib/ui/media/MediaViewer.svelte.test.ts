@@ -178,21 +178,6 @@ test('a spoiler already revealed in the timeline opens unblurred', async () => {
   expect(document.querySelector('.stage .media-image-spoiler')).not.toBeInTheDocument();
 });
 
-test('an ordinary viewer image can be locally hidden and revealed without closing', async () => {
-  core.fetchMedia.mockResolvedValue(new Uint8Array(new ArrayBuffer()));
-  const onClose = vi.fn();
-  await openImage([imageItem], onClose);
-  expect(document.querySelector('.stage .media-image-spoiler')).not.toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'timeline.moreActions' }));
-  await user.click(await screen.findByRole('menuitem', { name: 'timeline.hideImageUnnamed' }));
-  expect(document.querySelector('.stage img')).toHaveClass('spoilered');
-  expect(screen.queryByRole('img')).not.toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'timeline.revealImage:photo.png' }));
-  expect(await screen.findByRole('img')).not.toHaveClass('spoilered');
-  expect(document.querySelector('.stage .media-image-spoiler')).not.toBeInTheDocument();
-  expect(onClose).not.toHaveBeenCalled();
-});
-
 test('a hidden video still waits for reveal before fetching', async () => {
   core.fetchMedia.mockResolvedValue(new Uint8Array(new ArrayBuffer()));
   viewer.items = [{ ...videoItem, spoiler: 'Ending' }];

@@ -181,7 +181,6 @@ for (const viewport of VIEWPORTS) {
     };
     await userEvent.click(more);
     await expect.element(menu().getByText('Copy image', { exact: true })).toBeVisible();
-    await expect.element(menu().getByText('Hide image', { exact: true })).toBeVisible();
     await userEvent.click(menu().getByText('Rotate image', { exact: true }));
     await expect.poll(() => menu().elements().length).toBe(0);
     expect(image()?.getAttribute('style')).toMatch(/rotate\(90deg\)/);
