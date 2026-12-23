@@ -483,6 +483,8 @@ const SETTINGS = {
   encryptedUrlPreviews: toggle(false, { perAccount: true }),
   clientEmbeds: toggle(false),
   encryptedClientEmbeds: toggle(false),
+  youtubeEmbeds: toggle(true),
+  encryptedYoutubeDetails: toggle(false),
 
   systemNotifications: toggle(true, { device: true }),
   inAppBanners: toggle(false, { device: true }),

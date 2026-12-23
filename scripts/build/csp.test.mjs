@@ -8,14 +8,14 @@ import { cspHeader, inlineScripts, writeCspHeaders } from './csp.mjs';
 
 const directives = JSON.parse(await readFile(new URL('../../csp.json', import.meta.url), 'utf8'));
 
-test('browser policy keeps worklets, custom CSS and fonts available and blocks frames', () => {
+test('browser policy keeps worklets, custom CSS and fonts available and frames only the YouTube player', () => {
   const policy = directives;
   assert.ok(policy['script-src'].split(' ').includes('blob:'));
   assert.ok(policy['script-src'].includes("'wasm-unsafe-eval'"));
   assert.ok(policy['style-src'].includes("'unsafe-inline'"));
   assert.ok(policy['font-src'].includes('https:'));
   assert.ok(policy['worker-src'].includes('blob:'));
-  assert.equal(policy['frame-src'], "'none'");
+  assert.equal(policy['frame-src'], 'https://www.youtube-nocookie.com');
   assert.equal(policy['frame-ancestors'], "'none'");
   assert.equal(policy['base-uri'], "'none'");
   assert.ok(!cspHeader(policy).includes('ipc:'));

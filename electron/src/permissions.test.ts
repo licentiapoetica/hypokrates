@@ -275,3 +275,20 @@ test.skipIf(process.platform === 'darwin').each(['navigation', 'closed window'])
     });
   }
 );
+
+test('the YouTube player may go full screen and nothing else', () => {
+  const { request, check } = handlers();
+  const player = 'https://www.youtube-nocookie.com';
+  const details = { isMainFrame: false, requestingUrl: `${player}/embed/aaaaaaaaaaa` };
+  const ask = (permission: Parameters<RequestHandler>[1], isMainFrame = false) => {
+    const callback = vi.fn();
+    request(contents(), permission, callback, { ...details, isMainFrame });
+    return callback.mock.calls[0][0] as boolean;
+  };
+  expect(ask('fullscreen')).toBe(true);
+  expect(ask('fullscreen', true)).toBe(false);
+  expect(ask('notifications')).toBe(false);
+  const embedded = { ...details, embeddingOrigin: 'sable-app://app' };
+  expect(check(null, 'fullscreen', player, embedded)).toBe(true);
+  expect(check(null, 'notifications', player, embedded)).toBe(false);
+});

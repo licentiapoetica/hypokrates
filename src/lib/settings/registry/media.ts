@@ -4,6 +4,7 @@ import ImageIcon from 'phosphor-svelte/lib/ImageIcon';
 import LinkSimpleIcon from 'phosphor-svelte/lib/LinkSimpleIcon';
 import PaletteIcon from 'phosphor-svelte/lib/PaletteIcon';
 import RowsIcon from 'phosphor-svelte/lib/RowsIcon';
+import YoutubeLogoIcon from 'phosphor-svelte/lib/YoutubeLogoIcon';
 import { toasts } from '#lib/ui/toasts.svelte.js';
 import { mediaPreviewSettings } from '../media-previews.svelte.js';
 import type { MediaAutoLoad } from '../definitions';
@@ -83,6 +84,23 @@ export const mediaCategory: SettingsCategory = {
       description: 'settings.encryptedClientEmbedsHint',
       type: 'boolean',
       gatedBy: 'clientEmbeds',
+    },
+    {
+      key: 'youtubeEmbeds',
+      section: 'embeds',
+      icon: YoutubeLogoIcon,
+      name: 'settings.youtubeEmbeds',
+      description: 'settings.youtubeEmbedsHint',
+      type: 'boolean',
+    },
+    {
+      key: 'encryptedYoutubeDetails',
+      section: 'embeds',
+      icon: YoutubeLogoIcon,
+      name: 'settings.encryptedYoutubeDetails',
+      description: 'settings.encryptedYoutubeDetailsHint',
+      type: 'boolean',
+      gatedBy: 'youtubeEmbeds',
     },
   ],
 };

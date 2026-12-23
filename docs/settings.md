@@ -182,6 +182,8 @@ accepts the same settings except those marked deployment only.
 - `encryptedUrlPreviews` (Server-side embeds in encrypted rooms): `true` or `false`. Default `false`. Deployment only.
 - `clientEmbeds` (Client-side embeds): `true` or `false`. Default `false`. Deployment only.
 - `encryptedClientEmbeds` (Client-side embeds in encrypted rooms): `true` or `false`. Default `false`. Deployment only.
+- `youtubeEmbeds` (Embed YouTube links): `true` or `false`. Default `true`. Deployment only.
+- `encryptedYoutubeDetails` (YouTube titles and thumbnails in encrypted rooms): `true` or `false`. Default `false`. Deployment only.
 
 ## Notifications
 

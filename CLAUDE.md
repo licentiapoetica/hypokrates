@@ -2,7 +2,7 @@
 
 A Matrix client, forked from Sable at `28ec33ccb` (2026-12-20). SvelteKit frontend, Rust core.
 The Android and iOS apps, the self-hosted server mode, Sentry, widgets and integrations, calendar
-and forum views, per-message profile sending, GIF search, social embeds, location sharing and maps
+and forum views, per-message profile sending, GIF search, social embeds other than YouTube, location sharing and maps
 were removed on purpose. Forum and calendar rooms open as normal rooms, and profiles that bridges put
 on incoming messages still show.
 The internal `sable` names (crates, `sable-app:`, `sable:*` messages, CSS hooks) were kept on purpose.
@@ -53,6 +53,8 @@ The internal `sable` names (crates, `sable-app:`, `sable:*` messages, CSS hooks)
 - **The app ID is in many places**: the Electron configs, packaging, OAuth redirects, link schemes
   and escaped regexes. Change them together.
 - **No default may contact upstream's servers.** Optional services stay off until configured.
+- **Only the YouTube player may be framed.** Its origin is in `csp.json`, `src/lib/features/room/media/youtube.ts`
+  and `electron/src/youtube.ts`. In encrypted rooms, nothing loads from YouTube before play unless the user opts in.
 - **Pronouns stay.** Supporter features, animal identity, and pride and flag icons were removed
   on purpose. Don't bring them or the removed features above back when porting upstream code.
 - Rust warnings are errors and Clippy pedantic is on. `#[allow]` is denied; use `#[expect]` with a reason.

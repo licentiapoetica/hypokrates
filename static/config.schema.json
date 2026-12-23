@@ -1315,6 +1315,16 @@
           "type": "boolean",
           "default": false
         },
+        "youtubeEmbeds": {
+          "title": "Embed YouTube links",
+          "type": "boolean",
+          "default": true
+        },
+        "encryptedYoutubeDetails": {
+          "title": "YouTube titles and thumbnails in encrypted rooms",
+          "type": "boolean",
+          "default": false
+        },
         "systemNotifications": {
           "title": "System alerts",
           "type": "boolean",
@@ -2930,6 +2940,16 @@
         },
         "encryptedClientEmbeds": {
           "title": "Client-side embeds in encrypted rooms",
+          "type": "boolean",
+          "default": false
+        },
+        "youtubeEmbeds": {
+          "title": "Embed YouTube links",
+          "type": "boolean",
+          "default": true
+        },
+        "encryptedYoutubeDetails": {
+          "title": "YouTube titles and thumbnails in encrypted rooms",
           "type": "boolean",
           "default": false
         },

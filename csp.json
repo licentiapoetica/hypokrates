@@ -7,7 +7,7 @@
   "media-src": "'self' blob:",
   "connect-src": "'self' https: http: wss: ws: blob: data: sable-media:",
   "worker-src": "'self' blob:",
-  "frame-src": "'none'",
+  "frame-src": "https://www.youtube-nocookie.com",
   "frame-ancestors": "'none'",
   "object-src": "'none'",
   "base-uri": "'none'",

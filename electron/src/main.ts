@@ -74,6 +74,7 @@ import { relaunchOptions } from './relaunch';
 import { closeAction, DesktopTray, hideToTray } from './tray';
 import { waitForTrayHost } from './tray-host';
 import { registerUpdater, supportsAutoUpdate } from './updater';
+import { identifyToYoutube } from './youtube';
 import { attachMediaServer, MEDIA_SCHEME, serveMedia } from './media-scheme';
 import {
   MIN_HEIGHT,
@@ -1077,6 +1078,7 @@ if (!app.requestSingleInstanceLock()) {
     core = startCore();
     protocol.handle(SCHEME, serveApp);
     protocol.handle(MEDIA_SCHEME, serveMedia);
+    identifyToYoutube(session.defaultSession, IDENTIFIER);
     enforcePermissions(
       session.defaultSession,
       join(app.getPath('userData'), 'permissions.json'),

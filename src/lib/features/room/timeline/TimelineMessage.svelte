@@ -7,7 +7,7 @@
   import './timeline-highlight.css';
   import { mediaProgress } from '#lib/ui/media-progress.svelte.js';
   import { senderDisplayColors } from '../members/members.js';
-  import LinkPreviewCard from '../media/LinkPreviewCard.svelte';
+  import LinkEmbed from '../media/LinkEmbed.svelte';
   import { isMediaCaptionContent } from '../messages/media-caption.js';
   import { i18n } from '#lib/i18n.js';
   import { preferences } from '#lib/settings/preferences.svelte.js';
@@ -616,10 +616,10 @@
         {/if}
         {#if !editor}
           {#each linkPreviews.bundled as preview (preview.url)}
-            <LinkPreviewCard url={preview.url} bundled={preview} {encrypted} />
+            <LinkEmbed url={preview.url} bundled={preview} {encrypted} />
           {/each}
           {#each linkPreviews.urls as url (url)}
-            <LinkPreviewCard {url} {encrypted} />
+            <LinkEmbed {url} {encrypted} />
           {/each}
         {/if}
         {#if threadTarget && onOpenThread}

@@ -2,6 +2,7 @@ import { dialog, systemPreferences, type BrowserWindow, type Session } from 'ele
 import { readFileSync } from 'node:fs';
 
 import { writeJson } from './persistence';
+import { isYoutubePlayer } from './youtube';
 
 const LOCAL_NETWORK = new Set(['local-network', 'local-network-access', 'loopback-network']);
 
@@ -78,6 +79,10 @@ export function enforcePermissions(
   }
 
   session.setPermissionRequestHandler((contents, permission, callback, details) => {
+    if (permission === 'fullscreen' && isYoutubePlayer(details.requestingUrl)) {
+      callback(isAppUrl(contents.getURL()) && !details.isMainFrame);
+      return;
+    }
     const securityOrigin = 'securityOrigin' in details ? details.securityOrigin : undefined;
     if (
       !isAppUrl(contents.getURL()) ||
@@ -126,6 +131,8 @@ export function enforcePermissions(
     if (details.embeddingOrigin && !isAppUrl(details.embeddingOrigin)) return false;
     if (contents && !isAppUrl(contents.getURL())) return false;
     const source = details.requestingUrl ?? details.securityOrigin ?? requestingOrigin;
+    if (permission === 'fullscreen' && isYoutubePlayer(source))
+      return !details.isMainFrame && isYoutubePlayer(requestingOrigin);
     if (!isAppUrl(source) || !isAppUrl(requestingOrigin)) return false;
     if (details.securityOrigin && !isAppUrl(details.securityOrigin)) return false;
     if (GRANTED.has(permission)) return true;

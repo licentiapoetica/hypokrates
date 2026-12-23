@@ -287,7 +287,7 @@ test('notification worker retains permissions and responds after startup', async
   if (baseline === 'granted') expect(result.count).toBe(1);
 });
 
-test('embedding frames and framing the app are both blocked', async ({ page }) => {
+test('embedding other frames and framing the app are both blocked', async ({ page }) => {
   const refusedFrames: string[] = [];
   const violations: string[] = [];
   page.on('console', (message) => {
