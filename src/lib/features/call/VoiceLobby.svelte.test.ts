@@ -89,12 +89,13 @@ function mountJoinable(extra: Record<string, unknown> = {}) {
   });
 }
 
-test('lays the lobby out like the call: a tile per person and the call dock', () => {
+test('lays the lobby out like the call: a tile per participant and the call dock', () => {
   const { container } = mountJoinable();
 
   const tiles = Array.from(container.querySelectorAll('.grid > .tile'));
-  expect(tiles).toHaveLength(3);
-  expect(tiles[0]).toHaveTextContent('@me:example.org');
+  expect(tiles).toHaveLength(2);
+  expect(tiles[0]).toHaveTextContent('@alice:example.org');
+  expect(tiles[1]).toHaveTextContent('@bob:example.org');
   expect(container.querySelector('.status')).toHaveTextContent('Hangout');
 
   const controls = dock(container);
@@ -103,6 +104,47 @@ test('lays the lobby out like the call: a tile per person and the call dock', ()
   expect(controls.queryByRole('button', { name: 'Hang up' })).not.toBeInTheDocument();
   expect(controls.getAllByRole('button', { name: /Join voice/ })).toHaveLength(1);
   expect(controls.getByRole('button', { name: /Test mic/ })).toBeInTheDocument();
+});
+
+function tileNames(container: HTMLElement) {
+  return Array.from(container.querySelectorAll('.grid > .tile .name'), (name) => name.textContent);
+}
+
+test('shows your own tile in an empty room', () => {
+  const { container } = mountJoinable({ participants: [] });
+
+  expect(tileNames(container)).toEqual(['@me:example.org']);
+});
+
+test('shows your own tile when you are in the call on another device', () => {
+  const { container } = mountJoinable({ participants: ['@alice:example.org', '@me:example.org'] });
+
+  expect(tileNames(container)).toEqual(['@me:example.org', '@alice:example.org']);
+});
+
+test('shows your own tile while previewing the camera', () => {
+  Object.defineProperty(navigator, 'mediaDevices', {
+    configurable: true,
+    value: {
+      enumerateDevices: () => Promise.resolve([]),
+      getUserMedia: () => Promise.reject(new Error('no camera')),
+    },
+  });
+  const { container } = mountJoinable({ media: { microphone: false, camera: true } });
+
+  expect(tileNames(container)[0]).toBe('@me:example.org');
+});
+
+test('shows your own tile while testing the microphone', async () => {
+  const user = userEvent.setup();
+  const { container } = mountJoinable({ media: { microphone: true, camera: false } });
+  expect(tileNames(container)).not.toContain('@me:example.org');
+
+  await user.click(dock(container).getByRole('button', { name: 'Test mic' }));
+  expect(tileNames(container)[0]).toBe('@me:example.org');
+
+  await user.click(dock(container).getByRole('button', { name: 'Stop test' }));
+  expect(tileNames(container)).not.toContain('@me:example.org');
 });
 
 test('joins and opens call settings from the dock', async () => {

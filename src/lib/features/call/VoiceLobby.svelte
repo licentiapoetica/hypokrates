@@ -64,9 +64,6 @@
   let mediaWidth = $state(0);
   let mediaHeight = $state(0);
   let aspect = $derived(mediaWidth > 0 && mediaWidth < NARROW_STAGE_PX ? 1 : 16 / 9);
-  let grid = $derived(
-    bestGrid(alone ? 1 : others.length + 1, mediaWidth, mediaHeight, GRID_GAP_PX, aspect)
-  );
 
   let stream = $state.raw<MediaStream | undefined>(undefined);
   let cameraFailed = $state(false);
@@ -113,6 +110,20 @@
   let testing = $state(false);
   let wantsMicrophone = $derived(media.microphone && testing);
   let microphoneDevice = $derived(preferences.audioInputDevice);
+
+  // Others in the call are shown alone until there is something of your own to preview.
+  let showSelf = $derived(
+    alone || wantsCamera || wantsMicrophone || (selfId !== null && participants.includes(selfId))
+  );
+  let grid = $derived(
+    bestGrid(
+      alone ? 1 : others.length + (self && showSelf ? 1 : 0),
+      mediaWidth,
+      mediaHeight,
+      GRID_GAP_PX,
+      aspect
+    )
+  );
 
   $effect(() => {
     level = 0;
@@ -200,7 +211,7 @@
         bind:width={mediaWidth}
         bind:height={mediaHeight}
       >
-        {#if self}
+        {#if self && showSelf}
           <LobbyTile
             name={self.name}
             userId={self.userId}
