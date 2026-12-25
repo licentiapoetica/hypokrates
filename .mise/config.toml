@@ -155,6 +155,11 @@ description = "Build the web assets and start the Electron app"
 run = "pnpm --dir electron start"
 raw = true
 
+[tasks."electron:dev"]
+description = "Start the Electron app with hot reload; `--core` also rebuilds the Rust core"
+run = "pnpm --dir electron dev"
+raw = true
+
 [tasks."electron:package"]
 description = "Package the Electron app for this platform; arguments go to electron-builder, e.g. `--win`"
 run = [{ task = "build" }, "pnpm --dir electron package"]

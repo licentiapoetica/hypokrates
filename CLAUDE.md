@@ -30,11 +30,14 @@ The internal `sable` names (crates, `sable-app:`, `sable:*` messages, CSS hooks)
 | Type check              | `pnpm check`                                                                                                                        |
 | Lint and format         | `pnpm lint`, `pnpm stylelint`, `pnpm fmt`, `cargo fmt --all`                                                                        |
 | Rust tests              | `cargo test --locked -p sable-core -p sable-model`                                                                                  |
+| Desktop app, hot reload | `pnpm --dir electron dev` (`--core` also rebuilds the Rust core)                                                                    |
 | Desktop app             | `pnpm --dir electron start`                                                                                                         |
 | Package the desktop app | `pnpm build`, then `pnpm --dir electron package --linux AppImage`, both with `SABLE_BUILD_FLAVOR=stable` and `VITE_APP_VERSION` set |
 
 - `sable-core` takes minutes to compile and has used over 10 GB of memory. Limit jobs with `-j`,
   and add `--config profile.dev.debug=false` to use less. It refuses to build at `opt-level = 0`.
+- The hot-reload desktop app has its own profile, so it needs its own sign-in. Changes in `src/` show
+  live, changes in `electron/src/` restart it, and changes in `crates/` need a restart with `--core`.
 - Set `LC_ALL=en_US.UTF-8` for the frontend tests. Some compare dates and fail in other locales.
 - Missing exports from `src/generated/wasm` mean the WASM build is stale. Run `pnpm wasm:dev`.
 

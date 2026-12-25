@@ -1,5 +1,18 @@
 # Electron packaging and update metadata
 
+## Development
+
+`pnpm --dir electron dev` runs the app against the Vite dev server, without packaging anything:
+
+- Changes in `src/` show up live.
+- Changes in `electron/src/` restart the app.
+- Changes in `crates/` or `vendor/` need `pnpm --dir electron dev --core`, which compiles the Rust core first.
+
+It uses the identity `io.github.licentiapoetica.hypokrates.dev`, so it can run beside an installed app and
+needs its own sign-in. It doesn't register link schemes. Closing the window stops the dev server.
+
+## Packaging
+
 Build the web assets with `pnpm build`, then run
 `pnpm --dir electron package --linux`, `--mac` or `--win`. On FreeBSD, `--linux dir -c.electronDist=/usr/local/share/electron45` packages
 against the system Electron.
@@ -28,7 +41,7 @@ Sign-in opens the system browser and returns to a one-shot listener on `127.0.0.
 Link schemes are unchanged by app renames: stable uses `io.github.licentiapoetica.hypokrates` and `hypokrates`;
 nightly uses `io.github.licentiapoetica.hypokrates.next`, not `io.github.licentiapoetica.hypokrates.next.nightly`.
 Flatpak, deb and rpm declare them in their desktop entry. Only AppImage, tarball and
-development runs register a handler in `~/.local/share/applications` at startup.
+`pnpm --dir electron start` runs register a handler in `~/.local/share/applications` at startup.
 
 The app only looks for updates when the build sets `VITE_UPDATE_FEED`, the base URL of your
 release files. It reads `<feed>/latest/` for stable and `<feed>/nightly/` for nightly builds.

@@ -17,6 +17,7 @@
   "main": "dist/main.cjs",
   "scripts": {
     "build": "node build.mjs",
+    "dev": "node dev.mjs",
     "start": "pnpm --dir .. build && node build.mjs && electron .",
     "check": "tsc -p tsconfig.json",
     "package": "node package.mjs"

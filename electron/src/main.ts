@@ -1001,6 +1001,8 @@ function registerScreenShare(): void {
 }
 
 function registerDeepLinks(): void {
+  // A development run would take links away from the installed app.
+  if (devUrl) return;
   if (isFreedesktop) {
     // Flatpak, deb, rpm and Nix install a desktop entry that declares the schemes.
     const method = installMethod();
