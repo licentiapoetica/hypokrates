@@ -5,6 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import type { NotificationModeView, RoomListItemView } from '#src/generated/protocol';
 
 import { roomNotifications, roomUnread } from '#lib/rooms/unread.js';
+import { setPreference } from '#lib/settings/preferences.svelte.js';
 import { expectNoA11yViolations, ICONS_HIDDEN_BY_LAYOUT } from '#lib/test-support/a11y.js';
 import { visit } from '#lib/test-support/app-state.js';
 import { roomView } from '#lib/test-support/room-views.js';
@@ -142,6 +143,10 @@ test('hovering a collapsed room keeps its avatar inside the row', async () => {
 });
 
 test('hovering a live voice room gives its name the space beside the row buttons (#2408)', async () => {
+  setPreference('voiceParticipantPlacement', 'both');
+  onTestFinished(() => {
+    setPreference('voiceParticipantPlacement', 'below');
+  });
   roomsFixture.rooms = [
     room({
       room_id: '!voice:example.org',

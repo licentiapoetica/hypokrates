@@ -438,7 +438,7 @@
             "below",
             "inline"
           ],
-          "default": "both"
+          "default": "below"
         },
         "showRoomBanners": {
           "title": "Room banners above the list",
@@ -2066,7 +2066,7 @@
             "below",
             "inline"
           ],
-          "default": "both"
+          "default": "below"
         },
         "showRoomBanners": {
           "title": "Room banners above the list",

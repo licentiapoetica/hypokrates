@@ -2,7 +2,9 @@
 
 import { render, screen, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
+
+import { preferences, setPreference } from '#lib/settings/preferences.svelte.js';
 
 import VoiceLobby from './VoiceLobby.svelte';
 import VoiceLobbyHarness from './VoiceLobbyHarness.test.svelte';
@@ -103,17 +105,18 @@ test('lays the lobby out like the call: a tile per participant and the call dock
   expect(controls.queryByRole('button', { name: 'Deafen' })).not.toBeInTheDocument();
   expect(controls.queryByRole('button', { name: 'Hang up' })).not.toBeInTheDocument();
   expect(controls.getAllByRole('button', { name: /Join voice/ })).toHaveLength(1);
-  expect(controls.getByRole('button', { name: /Test mic/ })).toBeInTheDocument();
+  expect(controls.queryByRole('button', { name: /Test mic|speaker$/ })).toBeNull();
 });
 
 function tileNames(container: HTMLElement) {
   return Array.from(container.querySelectorAll('.grid > .tile .name'), (name) => name.textContent);
 }
 
-test('shows your own tile in an empty room', () => {
+test('shows no tile in an empty room', () => {
   const { container } = mountJoinable({ participants: [] });
 
-  expect(tileNames(container)).toEqual(['@me:example.org']);
+  expect(tileNames(container)).toEqual([]);
+  expect(screen.getByText(/be the first to hop in/)).toBeInTheDocument();
 });
 
 test('shows your own tile when you are in the call on another device', () => {
@@ -135,16 +138,61 @@ test('shows your own tile while previewing the camera', () => {
   expect(tileNames(container)[0]).toBe('@me:example.org');
 });
 
-test('shows your own tile while testing the microphone', async () => {
+test('screen sharing is armed from the dock and starts on join', async () => {
+  Object.defineProperty(navigator, 'mediaDevices', {
+    configurable: true,
+    value: { enumerateDevices: () => Promise.resolve([]), getDisplayMedia: vi.fn() },
+  });
+  const onChange = vi.fn();
+  const { container } = mountJoinable({ onChange });
+  const share = dock(container).getByRole('button', { name: 'Share your screen when you join' });
+  expect(share).toHaveAttribute('aria-pressed', 'false');
+
+  await userEvent.setup().click(share);
+  expect(onChange).toHaveBeenCalledWith({ microphone: false, camera: false, screenShare: true });
+});
+
+test('the microphone panel holds the devices, volumes, deafen and settings', async () => {
+  Object.defineProperty(navigator, 'mediaDevices', {
+    configurable: true,
+    value: { enumerateDevices: () => Promise.resolve([]) },
+  });
+  const onToggleDeafen = vi.fn();
+  const onOpenSettings = vi.fn();
   const user = userEvent.setup();
-  const { container } = mountJoinable({ media: { microphone: true, camera: false } });
-  expect(tileNames(container)).not.toContain('@me:example.org');
+  const { container } = mountJoinable({ onToggleDeafen, onOpenSettings });
+  expect(dock(container).queryByRole('button', { name: 'Deafen' })).toBeNull();
+  await user.click(dock(container).getByRole('button', { name: 'Audio options' }));
 
-  await user.click(dock(container).getByRole('button', { name: 'Test mic' }));
-  expect(tileNames(container)[0]).toBe('@me:example.org');
+  for (const name of [/^Input device/, /^Input profile/, /^Output device/]) {
+    expect(await screen.findByRole('button', { name })).toBeInTheDocument();
+  }
+  expect(screen.getByRole('slider', { name: 'Input volume' })).toBeInTheDocument();
+  expect(screen.getByRole('slider', { name: 'Output volume' })).toBeInTheDocument();
+  expect(screen.getByRole('meter', { name: 'Input level' })).toBeInTheDocument();
 
-  await user.click(dock(container).getByRole('button', { name: 'Stop test' }));
-  expect(tileNames(container)).not.toContain('@me:example.org');
+  await user.click(screen.getByRole('checkbox', { name: 'Deafen' }));
+  expect(onToggleDeafen).toHaveBeenCalledOnce();
+  await user.click(screen.getByRole('button', { name: 'Voice settings' }));
+  expect(onOpenSettings).toHaveBeenCalledOnce();
+});
+
+test('the input profile switches the noise filter', async () => {
+  Object.defineProperty(navigator, 'mediaDevices', {
+    configurable: true,
+    value: { enumerateDevices: () => Promise.resolve([]) },
+  });
+  onTestFinished(() => {
+    setPreference('noiseSuppression', true);
+  });
+  const user = userEvent.setup();
+  const { container } = mountJoinable();
+  await user.click(dock(container).getByRole('button', { name: 'Audio options' }));
+  await user.click(await screen.findByRole('button', { name: /^Input profile/ }));
+  await user.click(await screen.findByRole('menuitemradio', { name: /No noise filter/ }));
+
+  expect(preferences.noiseSuppression).toBe(false);
+  expect(preferences.voiceIsolation).toBe(false);
 });
 
 test('joins and opens call settings from the dock', async () => {
@@ -167,11 +215,7 @@ test('groups each device toggle with its menu in the dock', () => {
   const { container } = mountJoinable();
 
   const groups = Array.from(container.querySelectorAll('.dock .group'));
-  expect(groups.map((group) => group.getAttribute('data-tone'))).toEqual([
-    'danger',
-    'neutral',
-    'neutral',
-  ]);
+  expect(groups.map((group) => group.getAttribute('data-tone'))).toEqual(['danger', 'neutral']);
   for (const group of groups) {
     expect(group.querySelectorAll('.device-caret')).toHaveLength(1);
     expect(group.querySelectorAll('.divider')).toHaveLength(1);

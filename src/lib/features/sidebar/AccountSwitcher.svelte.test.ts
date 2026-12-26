@@ -74,7 +74,7 @@ async function requestLogout(userId: string) {
   const user = userEvent.setup();
   render(AccountSwitcherHarness);
 
-  await user.click(screen.getByRole('button', { name: 'nav.switchAccount' }));
+  await user.click(screen.getByRole('button', { name: /^nav\.switchAccount/ }));
   await user.click(screen.getByRole('menuitem', { name: 'nav.switchAccount' }));
   const account = screen.getByRole('menuitemradio', { name: new RegExp(userId) });
   const row = account.closest<HTMLElement>('.account-row');
@@ -191,10 +191,23 @@ test.each([
   });
   render(AccountSwitcherHarness);
   const user = userEvent.setup();
-  await user.click(screen.getByRole('button', { name: 'nav.switchAccount' }));
+  await user.click(screen.getByRole('button', { name: /^nav\.switchAccount/ }));
   await user.click(await screen.findByRole('button', { name: label }));
   expect(await screen.findByRole('dialog', { name: 'viewer.title' })).toBeInTheDocument();
   expect(core.fetchMedia).toHaveBeenCalledWith(source, 0, 0);
   await user.click(screen.getByRole('button', { name: 'common.close' }));
   expect(screen.queryByRole('dialog', { name: 'viewer.title' })).not.toBeInTheDocument();
+});
+
+test('shows your name and says when you are in a voice room', async () => {
+  Object.assign(core, { profile: () => ({ user_id: current.user_id, display_name: 'Current' }) });
+  const { rerender } = render(AccountSwitcherHarness);
+  const button = screen.getByRole('button', { name: /^nav\.switchAccount\s*Current$/ });
+  expect(button).toHaveTextContent('Current');
+  expect(button).not.toHaveTextContent('call.inVoice');
+
+  await rerender({ inVoice: true });
+  expect(
+    screen.getByRole('button', { name: /^nav\.switchAccount\s*Current\s*call\.inVoice$/ })
+  ).toHaveTextContent('call.inVoice');
 });

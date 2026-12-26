@@ -1,21 +1,33 @@
 <script lang="ts">
   import { i18n } from '#lib/i18n.js';
-  import UsersIcon from 'phosphor-svelte/lib/UsersIcon';
+  import PhoneDisconnectIcon from 'phosphor-svelte/lib/PhoneDisconnectIcon';
   import WaveformIcon from 'phosphor-svelte/lib/WaveformIcon';
+  import IconButton from '#lib/ui/primitives/IconButton.svelte';
   import Tooltip from '#lib/ui/primitives/Tooltip.svelte';
 
   import CallControls from './CallControls.svelte';
   import type { CallSession } from './call-session.svelte.js';
   import { callStatusKey } from './call-status';
+  import { shortcutHint } from './shortcut-hint';
 
   interface Props {
     session: CallSession;
     roomName: string;
+    spaceName?: string | null;
     collapsed?: boolean;
+    /** The microphone and deafen buttons are shown beside the account instead. */
+    audioElsewhere?: boolean;
     onReturn: () => void;
   }
 
-  let { session, roomName, collapsed = false, onReturn }: Props = $props();
+  let {
+    session,
+    roomName,
+    spaceName = null,
+    collapsed = false,
+    audioElsewhere = false,
+    onReturn,
+  }: Props = $props();
 
   let live = $derived(
     session.lifecycle === 'active' &&
@@ -23,9 +35,6 @@
       session.transport.connection === 'connected'
   );
   let reconnecting = $derived(session.transport.connection === 'reconnecting');
-  let count = $derived(
-    session.members.length > 0 ? session.members.length : session.transport.self ? 1 : 0
-  );
   let statusLabel = $derived(
     i18n.t(
       callStatusKey({
@@ -35,41 +44,54 @@
       })
     )
   );
+
+  function hangUp(): void {
+    void session.leave();
+  }
 </script>
 
 <section class={['call-bar', { collapsed, live, reconnecting }]} aria-label={i18n.t('call.title')}>
-  <Tooltip label={roomName} disabled={!collapsed}>
-    {#snippet trigger({ props })}
-      <button
-        {...props}
-        class="call-room"
-        type="button"
-        aria-label={collapsed ? `${statusLabel}, ${roomName}` : undefined}
-        onclick={onReturn}
-      >
-        <WaveformIcon weight="bold" />
-        {#if !collapsed}
-          <span class="status">{statusLabel}</span>
-          <span class="room">{roomName}</span>
-        {/if}
-        {#if count > 0}
-          {@const countLabel = i18n.t('call.participants', { count })}
-          <Tooltip label={countLabel}>
-            {#snippet trigger({ props: countProps })}
-              <span {...countProps} class="count">
-                <UsersIcon aria-hidden="true" weight="bold" />
-                {count}
-                <span class="screen-reader-only">{countLabel}</span>
-              </span>
-            {/snippet}
-          </Tooltip>
-        {/if}
-      </button>
-    {/snippet}
-  </Tooltip>
+  <div class="head">
+    <Tooltip label={roomName} disabled={!collapsed}>
+      {#snippet trigger({ props })}
+        <button
+          {...props}
+          class="call-room"
+          type="button"
+          aria-label={collapsed ? `${statusLabel}, ${roomName}` : undefined}
+          onclick={onReturn}
+        >
+          <span class="signal" aria-hidden="true"><WaveformIcon weight="bold" /></span>
+          {#if !collapsed}
+            <span class="text">
+              <span class="status">{statusLabel}</span>
+              <span class="room">{spaceName ? `${roomName} / ${spaceName}` : roomName}</span>
+            </span>
+          {/if}
+        </button>
+      {/snippet}
+    </Tooltip>
+    {#if !collapsed}
+      <Tooltip label={`${i18n.t('call.hangUp')}${shortcutHint('call.hangUp')}`} side="top">
+        {#snippet trigger({ props })}
+          <IconButton
+            {...props}
+            class="leave"
+            variant="danger"
+            label={i18n.t('call.hangUp')}
+            onclick={hangUp}
+          >
+            <PhoneDisconnectIcon weight="fill" />
+          </IconButton>
+        {/snippet}
+      </Tooltip>
+    {/if}
+  </div>
   <span class="screen-reader-only" role="status">{statusLabel}</span>
   <CallControls
     compact
+    fill={!collapsed}
+    show={audioElsewhere && !collapsed ? 'media' : 'all'}
     microphoneEnabled={session.microphoneEnabled && !session.deafened}
     pushToTalk={session.inputMode === 'push-to-talk'}
     onPushToTalk={(held, source) => void session.setTalking(held, source)}
@@ -82,7 +104,7 @@
     onToggleCamera={() => void session.setCameraEnabled(!session.transport.cameraEnabled)}
     onToggleScreenShare={() => void session.toggleScreenShare()}
     onToggleDeafen={() => session.setDeafened(!session.deafened)}
-    onHangUp={() => void session.leave()}
+    onHangUp={collapsed ? hangUp : undefined}
   />
 </section>
 
@@ -98,8 +120,15 @@
     box-sizing: border-box;
     color: var(--surface-on-container);
     display: grid;
-    gap: var(--space-050);
-    padding: var(--space-100);
+    gap: var(--space-200);
+    padding: var(--space-200) var(--space-300) var(--space-300);
+  }
+
+  .head {
+    align-items: center;
+    display: flex;
+    gap: var(--space-100);
+    min-width: 0;
   }
 
   .call-room {
@@ -107,11 +136,14 @@
     background: transparent;
     border: 0;
     border-radius: var(--radius);
-    column-gap: var(--space-200);
+    color: inherit;
     cursor: pointer;
-    display: grid;
+    display: flex;
+    flex: 1;
     font: inherit;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-200);
+    margin-inline-start: calc(-1 * var(--space-100));
+    min-width: 0;
     padding: var(--space-100);
     text-align: start;
   }
@@ -132,6 +164,8 @@
     border-inline-end-color: var(--bg-container-line);
     border-top-color: var(--bg-container-line);
     color: var(--bg-on-container);
+    gap: var(--space-050);
+    padding: var(--space-100);
   }
 
   .call-room:hover,
@@ -139,58 +173,65 @@
     background: var(--ghost-hover);
   }
 
-  .call-room > :global(svg) {
+  .call-room:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  .signal {
+    align-items: center;
+    background: color-mix(in srgb, var(--call-bar-tone) 16%, transparent);
+    block-size: var(--avatar-size-300);
+    border-radius: var(--radius);
     color: var(--call-bar-tone);
-    grid-row: span 2;
+    display: flex;
+    flex: none;
+    inline-size: var(--avatar-size-300);
+    justify-content: center;
+  }
+
+  .signal :global(svg) {
     height: var(--icon-size-medium);
     width: var(--icon-size-medium);
   }
 
-  .count {
-    align-items: center;
-    color: var(--surface-var-on-container);
-    display: inline-flex;
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-bold);
-    gap: var(--space-050);
-    grid-column: 3;
-    grid-row: 1 / span 2;
-  }
-
-  .count :global(svg) {
-    height: var(--icon-size-small);
-    width: var(--icon-size-small);
+  .text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
   }
 
   .status {
     color: var(--call-bar-tone);
-    font-size: var(--font-size-small);
+    font-size: var(--font-size-label);
     font-weight: var(--font-weight-bold);
   }
 
   .room {
     color: var(--surface-var-on-container);
     font-size: var(--font-size-small);
-    max-inline-size: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  .head :global(.leave) {
+    --button-height: var(--avatar-size-300);
+
+    border-color: transparent;
+    flex: none;
+  }
+
   .collapsed .call-room {
-    grid-template-columns: auto;
-    justify-content: center;
-    justify-items: center;
-    row-gap: var(--space-050);
+    flex-direction: column;
+    gap: var(--space-050);
+    margin-inline-start: 0;
   }
 
-  .collapsed .count {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .call-bar:not(.collapsed) :global(.control:last-child) {
-    margin-inline-start: auto;
+  .collapsed .signal {
+    background: transparent;
+    block-size: auto;
+    inline-size: auto;
   }
 
   .collapsed :global(.controls) {
@@ -221,8 +262,14 @@
     width: 100%;
   }
 
-  .call-bar:not(.live, .reconnecting) .call-room :global(svg) {
+  .call-bar:not(.live, .reconnecting) .signal :global(svg) {
     animation: call-pending calc(var(--duration-slow) * 4) var(--motion-easing-standard) infinite;
+  }
+
+  @supports not (color: color-mix(in srgb, black, white)) {
+    .signal {
+      background: var(--bg-container);
+    }
   }
 
   @keyframes call-pending {

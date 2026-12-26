@@ -14,6 +14,7 @@
   import { pushOverride } from '#lib/notifications/push-config.js';
   import { logoutWithPush } from '#lib/features/notifications/web-push.js';
   import { i18n } from '#lib/i18n.js';
+  import SpeakerHighIcon from 'phosphor-svelte/lib/SpeakerHighIcon';
   import ActionMenu from '#lib/ui/primitives/ActionMenu.svelte';
   import Avatar from '#lib/ui/primitives/Avatar.svelte';
   import Button from '#lib/ui/primitives/Button.svelte';
@@ -39,9 +40,10 @@
 
   interface Props {
     mode: Mode;
+    inVoice?: boolean;
   }
 
-  let { mode }: Props = $props();
+  let { mode, inVoice = false }: Props = $props();
   const core = useCoreClient();
   const presenceStore = usePresenceStore();
   const signOut = new SignOutGuard(core);
@@ -59,6 +61,9 @@
   );
   let avatarUrl = $derived(activeProfile?.avatar_url ?? null);
   let presence = $derived(preferences.sendPresence ? ownPresence() : null);
+  let stateLabel = $derived(
+    inVoice ? i18n.t('call.inVoice') : presence ? i18n.t(`presence.${presence}`) : null
+  );
 
   onMount(() => {
     void runtimeConfig().then((config) => {
@@ -180,14 +185,29 @@
           {...tooltipProps}
           {...props}
           type="button"
-          class="quick-tool nav-tab nav-tab-outlined selection-open selection-layer {mode ===
-          'compact'
-            ? 'compact-tool nav-tab-side'
-            : 'desktop-tool nav-tab-bottom'}"
-          aria-label={i18n.t('nav.switchAccount')}
+          class={[
+            'quick-tool selection-open selection-layer',
+            mode === 'compact'
+              ? 'compact-tool nav-tab nav-tab-outlined nav-tab-side'
+              : 'account-panel',
+          ]}
+          aria-label={mode === 'compact' ? i18n.t('nav.switchAccount') : undefined}
         >
-          <span class="nav-tab-hit-area" aria-hidden="true"></span>
-          {@render ownAvatar()}
+          {#if mode === 'compact'}
+            {@render ownAvatar()}
+          {:else}
+            <span class="account-avatar" aria-hidden="true">{@render ownAvatar()}</span>
+            <span class="account-details">
+              <span class="screen-reader-only">{i18n.t('nav.switchAccount')}</span>
+              <span class="account-panel-name">{displayName}</span>
+              {#if stateLabel}
+                <span class={['account-panel-state', { 'in-voice': inVoice }]}>
+                  {#if inVoice}<SpeakerHighIcon aria-hidden="true" weight="fill" />{/if}
+                  {stateLabel}
+                </span>
+              {/if}
+            </span>
+          {/if}
         </button>
       {/snippet}
       <ProfileCard
@@ -285,9 +305,74 @@
     position: relative;
   }
 
+  .account-panel {
+    border: 0;
+    display: flex;
+    flex: 0 1 auto;
+    gap: var(--space-200);
+    min-width: 0;
+    padding: var(--space-100);
+    text-align: start;
+  }
+
+  .account-panel:hover {
+    background: var(--surface-container-hover);
+  }
+
+  .account-panel:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .account-avatar {
+    --avatar-size: var(--avatar-size-300);
+
+    display: flex;
+    flex: none;
+    position: relative;
+  }
+
+  .account-details {
+    display: grid;
+    min-width: 0;
+  }
+
+  .account-panel-name {
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-bold);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .account-panel-state {
+    align-items: center;
+    color: var(--surface-var-on-container);
+    display: flex;
+    font-size: var(--font-size-small);
+    gap: var(--space-100);
+    white-space: nowrap;
+  }
+
+  .account-panel-state.in-voice {
+    color: var(--success-main);
+  }
+
+  .account-panel-state :global(svg) {
+    flex: none;
+    height: var(--font-size-label);
+    width: var(--font-size-label);
+  }
+
   :global(.quick-tool > .account-presence) {
     inset-inline-end: -0.125rem;
     bottom: -0.125rem;
+    position: absolute;
+  }
+
+  .account-avatar > :global(.account-presence) {
+    inset-inline-end: 0;
+    bottom: 0;
     position: absolute;
   }
 

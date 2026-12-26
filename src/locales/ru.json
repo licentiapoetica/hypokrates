@@ -2838,8 +2838,6 @@
     "debugLabel": "Отладка режима звонка",
     "deafen": "Заглушить звук",
     "undeafen": "Включить звук",
-    "microphoneDevices": "Выберите микрофон",
-    "outputDevices": "Выберите динамик",
     "cameraDevices": "Выберите камеру",
     "live": "В эфире",
     "cameraOnLabel": "Камера включена",
@@ -2847,7 +2845,6 @@
     "lobbyInCall_one": "{{count, number}} участник в звонке",
     "lobbyInCall_few": "{{count, number}} участника в звонке",
     "lobbyInCall_many": "{{count, number}} участников в звонке",
-    "testMic": "Проверить микрофон",
     "duration": "Длительность звонка",
     "controlsLocked": "Элементы управления станут доступны после установки защищённого соединения",
     "openSettings": "Открыть настройки звонка",
@@ -2894,8 +2891,7 @@
     "others_one": "Ещё {{count, number}} участник в звонке",
     "others_few": "Ещё {{count, number}} участника в звонке",
     "others_many": "Ещё {{count, number}} участников в звонке",
-    "returnToCall": "Вернуться к звонку",
-    "testMicNeedsMic": "Включите микрофон, чтобы проверить его"
+    "returnToCall": "Вернуться к звонку"
   },
   "pdf": {
     "previousPage": "Предыдущая страница",

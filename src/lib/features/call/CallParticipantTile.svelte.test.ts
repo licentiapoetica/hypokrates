@@ -187,7 +187,7 @@ test('says why a participant on an unverified device cannot be heard', () => {
   expect(screen.getByText("Can't be heard: their device isn't verified")).toBeInTheDocument();
 });
 
-test('a deafened participant shows as deafened rather than muted', () => {
+test('a muted and deafened participant shows both', () => {
   const props = {
     participant: { identity: '@bob:example.org:DEVICE', microphone: undefined },
     source: 'camera' as const,
@@ -203,5 +203,5 @@ test('a deafened participant shows as deafened rather than muted', () => {
 
   render(CallParticipantTile, { ...props, deafened: true });
   expect(screen.getByText('Deafened')).toBeInTheDocument();
-  expect(screen.queryByText('Muted')).not.toBeInTheDocument();
+  expect(screen.getByText('Muted')).toBeInTheDocument();
 });

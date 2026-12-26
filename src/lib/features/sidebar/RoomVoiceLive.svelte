@@ -9,12 +9,15 @@
 
   interface Props {
     participants: readonly string[];
-    showFaces: boolean;
     showCount: boolean;
   }
 
-  let { participants, showFaces, showCount }: Props = $props();
+  let { participants, showCount }: Props = $props();
   const core = useCoreClient();
+  let faces = $derived(
+    byName(participants, (userId) => core.profile(userId)?.display_name).slice(0, MAX_VOICE_FACES)
+  );
+  let faceKeys = $derived(participantKeys(faces));
 </script>
 
 <span
@@ -22,24 +25,17 @@
   role="img"
   aria-label={i18n.t('nav.voiceLive', { count: participants.length })}
 >
-  {#if showFaces}
-    {@const faces = byName(participants, (userId) => core.profile(userId)?.display_name).slice(
-      0,
-      MAX_VOICE_FACES
-    )}
-    {@const faceKeys = participantKeys(faces)}
-    <span class="voice-faces">
-      {#each faces as userId, index (faceKeys[index])}
-        {@const profile = core.profile(userId)}
-        <Avatar
-          class="voice-face"
-          src={profile?.avatar_url ?? null}
-          name={profile?.display_name ?? userId}
-          id={userId}
-        />
-      {/each}
-    </span>
-  {/if}
+  <span class="voice-faces">
+    {#each faces as userId, index (faceKeys[index])}
+      {@const profile = core.profile(userId)}
+      <Avatar
+        class="voice-face"
+        src={profile?.avatar_url ?? null}
+        name={profile?.display_name ?? userId}
+        id={userId}
+      />
+    {/each}
+  </span>
   {#if showCount}
     <StatusBadge label={String(participants.length)} variant="primary" />
   {/if}

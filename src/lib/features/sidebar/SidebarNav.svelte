@@ -11,7 +11,7 @@
   import { useCallSession } from '#lib/features/call/call-session.svelte.js';
   import { roomSectionPath } from '#lib/rooms/permalink.js';
   import { findRoomByPathId, useRoomList } from '#lib/rooms/room-list.svelte.js';
-  import { addUnread, spacesContaining } from '#lib/rooms/spaces.js';
+  import { addUnread, spacesContaining, voiceBySpace } from '#lib/rooms/spaces.js';
   import { hasUnread, NO_UNREAD } from '#lib/rooms/unread.js';
   import {
     applyDrop,
@@ -127,12 +127,12 @@
       : new Set<string>()
   );
   let voiceSpaces = $derived(
-    spacesContaining(
-      spaces,
-      roomList.rooms,
-      roomList.roomSpaces,
-      (room) => room.state === 'joined' && room.call_participants.length > 0
-    )
+    voiceBySpace(spaces, roomList.rooms, roomList.roomSpaces, (room) => {
+      if (room.state !== 'joined') return [];
+      return call.active && room.room_id === call.roomId
+        ? callParticipants
+        : room.call_participants;
+    })
   );
   let entries = $derived(mergeSpaces(spaceSidebar.items, orderedSpaceIds));
   let homeUnread = $derived(roomList.section('home')?.unread ?? NO_UNREAD);
@@ -275,7 +275,9 @@
     <ActiveCallBar
       session={call}
       roomName={callRoom?.name ?? i18n.t('call.title')}
+      spaceName={call.roomId === null ? null : roomList.roomSpaces(call.roomId)?.root_name}
       collapsed={!mobile && collapsed}
+      audioElsewhere={!mobile}
       onReturn={() => {
         if (call.roomId === null) return;
         // eslint-disable-next-line svelte/no-navigation-without-resolve -- roomSectionPath() resolves the route itself
@@ -356,7 +358,7 @@
       </div>
       {@render callBar()}
       {#if !collapsed}
-        <UserQuickTools />
+        <UserQuickTools {call} />
       {/if}
       <ResizeHandle
         value={roomNavWidth}

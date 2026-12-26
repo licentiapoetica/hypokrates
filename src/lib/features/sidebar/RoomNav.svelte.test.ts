@@ -1149,7 +1149,7 @@ test('switching the voice participant layout moves the avatars and keeps the ful
   await tick();
   const list = screen.getByRole('list', { name: 'nav.voiceLive:4' });
   expect(within(list).getAllByRole('button')).toHaveLength(4);
-  expect(row('Voice').querySelector('.voice-face')).toBeNull();
+  expect(row('Voice').querySelector('.voice-live')).toBeNull();
 });
 
 test('a participant sharing their screen is tagged live to people outside the call', async () => {
@@ -1178,6 +1178,26 @@ test('a participant sharing their screen is tagged live to people outside the ca
   await vi.waitFor(() => {
     expect(tagged[0]?.closest('li')?.textContent).toContain('Bob');
   });
+});
+
+test('a participant who is muted and deafened shows both marks', async () => {
+  const userId = '@alice:example.org';
+  const voice = { speaking: false, muted: true, deafened: true, camera: false, screen: false };
+  roomsFixture.rooms = [
+    makeRoom({
+      room_id: '!voice:example.org',
+      name: 'Voice',
+      room_kind: 'voice',
+      call_participants: [userId],
+    }),
+  ];
+
+  await mountNav({
+    callRoomId: '!voice:example.org',
+    callParticipants: [userId],
+    callVoiceStates: new Map([[userId, voice]]),
+  });
+  expect(document.querySelectorAll('.call-participant-list .voice-off')).toHaveLength(2);
 });
 
 test('a collapsed live voice room keeps participants visible in all layouts', async () => {

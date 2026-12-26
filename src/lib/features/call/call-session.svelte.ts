@@ -48,7 +48,7 @@ export type CallFailure =
   | 'not-allowed'
   | 'setup-failed';
 
-export type CallMedia = { microphone: boolean; camera: boolean };
+export type CallMedia = { microphone: boolean; camera: boolean; screenShare?: boolean };
 
 export type CallVoiceState = {
   speaking: boolean;
@@ -259,6 +259,12 @@ export class CallSession {
 
   get active(): boolean {
     return this.lifecycle !== 'idle' && this.lifecycle !== 'failed';
+  }
+
+  /** Outside a call, whether the next one starts with the microphone on. */
+  get microphoneOn(): boolean {
+    const enabled = this.active ? this.microphoneEnabled : !preferences.callMicrophoneMuted;
+    return enabled && !this.deafened;
   }
 
   async join(roomId: string, media: CallMedia, serviceUrl: string | null = null): Promise<void> {
@@ -492,6 +498,7 @@ export class CallSession {
       }
       this.connectedAt = Date.now();
       this.#cue('call_join');
+      if (media.screenShare && !this.listenOnly) void this.toggleScreenShare();
     } catch (error) {
       if (attempt !== this.#attemptGeneration) return;
       telemetry.terminal('call.join', error);
@@ -565,6 +572,12 @@ export class CallSession {
   }
 
   async setMicrophoneEnabled(enabled: boolean): Promise<void> {
+    if (!this.active) {
+      if (enabled) this.deafened = false;
+      setPreference('callMicrophoneMuted', !enabled);
+      this.#cue(enabled ? 'mic_on' : 'mic_off');
+      return;
+    }
     this.microphoneEnabled = enabled;
     if (enabled && this.deafened) {
       this.deafened = false;
@@ -577,7 +590,7 @@ export class CallSession {
   }
 
   toggleMicrophone(): Promise<void> {
-    return this.setMicrophoneEnabled(!this.microphoneEnabled || this.deafened);
+    return this.setMicrophoneEnabled(!this.microphoneOn);
   }
 
   async setTalking(held: boolean, source = 'keyboard'): Promise<void> {
@@ -687,9 +700,9 @@ export class CallSession {
     this.#clearTalking();
     this.deafened = deafened;
     this.#syncDeafened();
+    this.#cue(deafened ? 'deafen_on' : 'deafen_off');
     if (!this.#media) return;
     void this.#media.setDeafened?.(deafened).catch(ignoreError);
-    this.#cue(deafened ? 'deafen_on' : 'deafen_off');
     if (this.microphoneEnabled) void this.#setMicrophone(this.#canTransmit());
   }
 

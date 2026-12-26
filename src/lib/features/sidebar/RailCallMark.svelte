@@ -13,7 +13,7 @@
 
 {#if others}
   <span class="call-mark others" {id}>
-    <SpeakerHighIcon aria-hidden="true" /><span class="screen-reader-only">
+    <SpeakerHighIcon weight="fill" aria-hidden="true" /><span class="screen-reader-only">
       {i18n.t('nav.voiceActive')}
     </span>
   </span>
@@ -29,11 +29,11 @@
     border-radius: var(--radii-pill);
     color: var(--success-on-main);
     display: flex;
-    inset-inline-end: -0.25rem;
+    inset-inline-end: -0.375rem;
     justify-content: center;
     padding: var(--space-050);
     position: absolute;
-    top: -0.25rem;
+    top: -0.375rem;
     z-index: 1;
   }
 
@@ -44,7 +44,7 @@
   }
 
   .call-mark :global(svg) {
-    height: 0.625rem;
-    width: 0.625rem;
+    height: 0.75rem;
+    width: 0.75rem;
   }
 </style>

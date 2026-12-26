@@ -260,9 +260,7 @@
   "errors": {
     "coreUnresponsive": "{{appName}} não está respondendo."
   },
-  "call": {
-    "outputDevices": "Escolher alto-falante"
-  },
+  "call": {},
   "shortcuts": {
     "nextRoom": "Próxima sala"
   },

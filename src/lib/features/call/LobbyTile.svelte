@@ -10,22 +10,12 @@
     userId: string;
     avatar: string | null;
     muted?: boolean;
-    speaking?: boolean;
     stream?: MediaStream;
     note?: string;
     live?: boolean;
   }
 
-  let {
-    name,
-    userId,
-    avatar,
-    muted = false,
-    speaking = false,
-    stream,
-    note,
-    live = false,
-  }: Props = $props();
+  let { name, userId, avatar, muted = false, stream, note, live = false }: Props = $props();
 
   function attachStream(node: HTMLVideoElement) {
     node.srcObject = stream ?? null;
@@ -35,7 +25,7 @@
   }
 </script>
 
-<li class={['tile', { 'video-on': stream !== undefined, speaking }]}>
+<li class={['tile', { 'video-on': stream !== undefined }]}>
   {#if stream}
     <video
       class="video"
@@ -103,30 +93,6 @@
 
   .placeholder :global(.avatar-root) {
     --avatar-size: clamp(2.5rem, 36cqmin, 6rem);
-
-    transition: box-shadow var(--motion-normal) var(--motion-easing-emphasized);
-  }
-
-  .speaking .placeholder :global(.avatar-root) {
-    box-shadow:
-      0 0 0 0.1875rem var(--surface-var-container),
-      0 0 0 0.375rem var(--success-main);
-  }
-
-  .tile::after {
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 0 var(--success-main);
-    content: '';
-    inset: 0;
-    pointer-events: none;
-    position: absolute;
-    transition: box-shadow var(--motion-normal) var(--motion-easing-emphasized);
-  }
-
-  .tile.speaking.video-on::after {
-    box-shadow:
-      inset 0 0 0 0.1875rem var(--success-main),
-      inset 0 0 0 0.3125rem color-mix(in srgb, var(--success-main) 30%, transparent);
   }
 
   .note {
@@ -184,10 +150,6 @@
   }
 
   @supports not (color: color-mix(in srgb, black, white)) {
-    .tile.speaking.video-on::after {
-      box-shadow: inset 0 0 0 0.3125rem var(--success-main);
-    }
-
     .tag {
       background: var(--call-tile-scrim);
     }

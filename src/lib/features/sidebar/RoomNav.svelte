@@ -697,12 +697,8 @@
           {#if !collapsed}
             <RoomRowText {name} {room} {preview} {peerStatus} />
           {/if}
-          {#if room && live > 0 && (!collapsed || voicePlacement === 'inline')}
-            <RoomVoiceLive
-              {participants}
-              showFaces={voicePlacement !== 'below'}
-              showCount={!collapsed}
-            />
+          {#if room && live > 0 && voicePlacement !== 'below' && (!collapsed || voicePlacement === 'inline')}
+            <RoomVoiceLive {participants} showCount={!collapsed} />
           {/if}
           <RoomRowStatus
             {counts}

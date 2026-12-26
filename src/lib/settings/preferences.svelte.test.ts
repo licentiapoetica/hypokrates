@@ -61,17 +61,17 @@ test('threads default to full conversations and keep a saved panel choice', () =
   );
 });
 
-test('voice participants keep both displays by default and preserve a saved layout', () => {
-  expect(sanitize({}, preferences).voiceParticipantPlacement).toBe('both');
+test('voice participants are listed below the room by default and preserve a saved layout', () => {
+  expect(sanitize({}, preferences).voiceParticipantPlacement).toBe('below');
   expect(
-    sanitize({ voiceParticipantPlacement: 'below' }, preferences).voiceParticipantPlacement
-  ).toBe('below');
+    sanitize({ voiceParticipantPlacement: 'both' }, preferences).voiceParticipantPlacement
+  ).toBe('both');
   expect(
     sanitize({ voiceParticipantPlacement: 'inline' }, preferences).voiceParticipantPlacement
   ).toBe('inline');
   expect(
     sanitize({ voiceParticipantPlacement: 'unknown' }, preferences).voiceParticipantPlacement
-  ).toBe('both');
+  ).toBe('below');
 });
 
 test('reads a stored boolean enterForNewline as its enum equivalent', () => {

@@ -112,7 +112,6 @@
           style:--progress={mainProgress?.value ?? 0}
           transition:fly|global={{ duration: motionMs(MOTION_MS.fast), easing: backOut, y: 50 }}
         >
-          <span class="nav-tab-hit-area" aria-hidden="true"></span>
           <span class="progress"></span>
           <span class="progress indeterminate"></span>
           <Icon weight={alertListState.open ? 'fill' : 'regular'} />

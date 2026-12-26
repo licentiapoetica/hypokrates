@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 
 import type { CoreEvent } from '#src/generated/protocol';
 import type { CoreClient } from '#lib/core/client.svelte.js';
@@ -298,6 +298,30 @@ test('the core is told the latest deafen state, including one set before joining
     expect(setCallDeafened).toHaveBeenLastCalledWith({ session: 7, deafened: false });
   });
   expect(setCallDeafened.mock.calls.at(-2)).toEqual([{ session: 7, deafened: true }]);
+});
+
+test('outside a call the microphone and deafen buttons set how the next call starts', async () => {
+  setPreference('callMicrophoneMuted', false);
+  onTestFinished(() => {
+    setPreference('callMicrophoneMuted', false);
+  });
+  sounds.played.length = 0;
+  const session = new CallSession(harness().client);
+  expect(session.microphoneOn).toBe(true);
+
+  await session.toggleMicrophone();
+  expect(session.microphoneOn).toBe(false);
+  expect(preferences.callMicrophoneMuted).toBe(true);
+
+  await session.toggleMicrophone();
+  session.setDeafened(true);
+  expect(session.microphoneOn).toBe(false);
+  expect(preferences.callMicrophoneMuted).toBe(false);
+
+  await session.toggleMicrophone();
+  expect(session.deafened).toBe(false);
+  expect(session.microphoneOn).toBe(true);
+  expect(sounds.played).toEqual(['mic_off', 'mic_on', 'deafen_on', 'mic_on']);
 });
 
 test('a failed deafen publish is retried on the next change', async () => {
@@ -1486,6 +1510,19 @@ test('a remote device reads its deafen state from its membership', () => {
   expect(states.get('@deaf:x')?.deafened).toBe(true);
   expect(states.get('@hearing:x')?.deafened).toBe(false);
 });
+
+test.each([true, false])(
+  'joining with screen sharing armed (%s) starts it',
+  async (screenShare) => {
+    const { client, transport } = harness();
+    const setEnabled = vi.fn(() => Promise.resolve());
+    transport.capabilities = { screenShare: { setEnabled } };
+    const session = new CallSession(client, { createTransport: () => transport });
+    await session.join('!room:example.org', { microphone: true, camera: false, screenShare });
+
+    expect(setEnabled).toHaveBeenCalledTimes(screenShare ? 1 : 0);
+  }
+);
 
 test('a screen shared without its sound is reported as a sound failure', async () => {
   const { client, transport } = harness();

@@ -6,7 +6,6 @@
   import VideoCameraSlashIcon from 'phosphor-svelte/lib/VideoCameraSlashIcon';
   import MonitorArrowUpIcon from 'phosphor-svelte/lib/MonitorArrowUpIcon';
   import HeadphonesIcon from 'phosphor-svelte/lib/HeadphonesIcon';
-  import SpeakerHighIcon from 'phosphor-svelte/lib/SpeakerHighIcon';
   import PhoneDisconnectIcon from 'phosphor-svelte/lib/PhoneDisconnectIcon';
   import GearSixIcon from 'phosphor-svelte/lib/GearSixIcon';
   import BugIcon from 'phosphor-svelte/lib/BugIcon';
@@ -16,15 +15,13 @@
   import IconButton from '#lib/ui/primitives/IconButton.svelte';
   import Button from '#lib/ui/primitives/Button.svelte';
   import Tooltip from '#lib/ui/primitives/Tooltip.svelte';
-  import { formatBinding } from '#lib/ui/shortcuts/binding.js';
-  import { effectiveShortcuts } from '#lib/ui/shortcuts/bindings.svelte.js';
-  import { isMacPlatform } from '#lib/ui/shortcuts/global-shortcuts.js';
-  import type { ShortcutId } from '#lib/ui/shortcuts/shortcuts.js';
 
   import { longPress } from '#lib/ui/long-press.svelte.js';
 
+  import CallAudioPanel from './CallAudioPanel.svelte';
   import CallDeviceMenu from './CallDeviceMenu.svelte';
   import { supportsDeviceSelection } from './devices';
+  import { shortcutHint } from './shortcut-hint';
 
   interface Props {
     microphoneEnabled: boolean;
@@ -34,18 +31,25 @@
     ready: boolean;
     canScreenShare: boolean;
     compact?: boolean;
+    /** Compact, as one row of equally wide filled buttons. */
+    fill?: boolean;
+    /** Lets the microphone and deafen buttons sit apart from the rest. */
+    show?: 'all' | 'audio' | 'media';
     onToggleMicrophone: () => void;
     pushToTalk?: boolean;
     onPushToTalk?: (held: boolean, source: string) => void;
     onToggleCamera: () => void;
     onToggleScreenShare: () => void;
     onToggleDeafen?: () => void;
+    /** Leaves deafening to the microphone's panel, without a button of its own. */
+    deafenInPanel?: boolean;
     onHangUp?: () => void;
     onSwitchDevice?: (kind: MediaDeviceKind, deviceId: string) => void;
     onOpenSettings?: (event: MouseEvent) => void;
     onOpenReactions?: (event: MouseEvent) => void;
     onReportProblem?: () => void;
-    extra?: Snippet;
+    /** Replaces the start and stop labels when the button only arms sharing. */
+    screenShareLabel?: string;
     action?: Snippet;
   }
 
@@ -57,29 +61,31 @@
     ready,
     canScreenShare,
     compact = false,
+    fill = false,
+    show = 'all',
     onToggleMicrophone,
     pushToTalk = false,
     onPushToTalk,
     onToggleCamera,
     onToggleScreenShare,
     onToggleDeafen,
+    deafenInPanel = false,
     onHangUp,
     onSwitchDevice,
     onOpenSettings,
     onOpenReactions,
     onReportProblem,
-    extra,
+    screenShareLabel,
     action,
   }: Props = $props();
 
   let size = $derived<'small' | 'large'>(compact ? 'small' : 'large');
-  let neutral = $derived<'ghost' | 'secondary'>(compact ? 'ghost' : 'secondary');
+  let neutral = $derived<'ghost' | 'secondary'>(compact && !fill ? 'ghost' : 'secondary');
   let devices = $derived(compact ? undefined : onSwitchDevice);
   const selectable = supportsDeviceSelection();
   let grouped = $derived(devices !== undefined && selectable);
   let pending = $derived(ready ? '' : ` · ${i18n.t('call.waitingForMedia')}`);
   let micMenu = $state(false);
-  let outputMenu = $state(false);
   let cameraMenu = $state(false);
   let talking = $state(false);
   const talkSource = $props.id();
@@ -90,15 +96,10 @@
     onPushToTalk?.(held, talkSource);
   }
 
-  function shortcut(id: ShortcutId): string {
-    const binding = effectiveShortcuts().find((item) => item.id === id)?.binding;
-    return binding ? ` (${formatBinding(binding, isMacPlatform())})` : '';
-  }
-
   let micLabel = $derived(i18n.t(microphoneEnabled ? 'call.microphoneOn' : 'call.microphoneOff'));
   let cameraLabel = $derived(i18n.t(cameraEnabled ? 'call.cameraOn' : 'call.cameraOff'));
   let screenLabel = $derived(
-    i18n.t(screenShareEnabled ? 'call.screenShareOn' : 'call.screenShareOff')
+    screenShareLabel ?? i18n.t(screenShareEnabled ? 'call.screenShareOn' : 'call.screenShareOff')
   );
   let deafenLabel = $derived(i18n.t(deafened ? 'call.undeafen' : 'call.deafen'));
 </script>
@@ -122,7 +123,7 @@
     data-tone={grouped && menu ? tone : undefined}
     {@attach longPress({ enabled: () => onHold !== undefined, onPress: () => onHold?.() })}
   >
-    <Tooltip label={tip} side={compact ? 'right' : 'top'}>
+    <Tooltip label={tip} side={compact && !fill && show !== 'audio' ? 'right' : 'top'}>
       {#snippet trigger({ props })}{@render button(props)}{/snippet}
     </Tooltip>
     {#if grouped && menu}<span class="divider" aria-hidden="true"></span>{/if}
@@ -130,7 +131,7 @@
   </div>
 {/snippet}
 
-<div class={['controls', { compact }]}>
+<div class={['controls', { compact, fill }]}>
   {#if pushToTalk && onPushToTalk}
     {#snippet talkButton(props: Record<string, unknown>)}
       <Button
@@ -169,118 +170,96 @@
         <span class={compact ? 'screen-reader-only' : undefined}>{i18n.t('call.pushToTalk')}</span>
       </Button>
     {/snippet}
-    {@render control(`${i18n.t('call.pushToTalk')}${shortcut('call.pushToTalk')}`, talkButton)}
+    {@render control(`${i18n.t('call.pushToTalk')}${shortcutHint('call.pushToTalk')}`, talkButton)}
   {/if}
-  {#snippet micButton(props: Record<string, unknown>)}
-    <IconButton
-      {...props}
-      variant={grouped ? 'ghost' : microphoneEnabled ? neutral : 'danger'}
-      {size}
-      label={micLabel}
-      aria-disabled={ready ? undefined : 'true'}
-      onclick={ready ? onToggleMicrophone : undefined}
-    >
-      {#if microphoneEnabled}
-        <MicrophoneIcon />
-      {:else}
-        <MicrophoneSlashIcon weight="fill" />
-      {/if}
-    </IconButton>
-  {/snippet}
-  {#snippet micMenuSnippet()}
-    {#if devices}
-      <CallDeviceMenu
-        bind:open={micMenu}
-        kinds={['audioinput']}
-        label={i18n.t('call.microphoneDevices')}
-        onSelect={devices}
-      />
-    {/if}
-  {/snippet}
-  {@render control(
-    `${micLabel}${shortcut('call.toggleMute')}${pending}`,
-    micButton,
-    micMenuSnippet,
-    devices ? () => (micMenu = true) : undefined,
-    microphoneEnabled ? 'neutral' : 'danger'
-  )}
-
-  {#snippet deafenButton(props: Record<string, unknown>)}
-    {#if onToggleDeafen}
+  {#if show !== 'media'}
+    {#snippet micButton(props: Record<string, unknown>)}
       <IconButton
         {...props}
-        variant={grouped ? 'ghost' : deafened ? 'danger' : neutral}
+        variant={grouped ? 'ghost' : microphoneEnabled ? neutral : 'danger'}
         {size}
-        label={deafenLabel}
-        onclick={onToggleDeafen}
+        label={micLabel}
+        aria-disabled={ready ? undefined : 'true'}
+        onclick={ready ? onToggleMicrophone : undefined}
       >
-        <HeadphonesIcon weight={deafened ? 'fill' : 'regular'} />
+        {#if microphoneEnabled}
+          <MicrophoneIcon />
+        {:else}
+          <MicrophoneSlashIcon weight="fill" />
+        {/if}
       </IconButton>
-    {:else}
+    {/snippet}
+    {#snippet micMenuSnippet()}
+      {#if devices}
+        <CallAudioPanel
+          bind:open={micMenu}
+          {microphoneEnabled}
+          {deafened}
+          {onToggleDeafen}
+          onSwitchDevice={devices}
+          {onOpenSettings}
+        />
+      {/if}
+    {/snippet}
+    {@render control(
+      `${micLabel}${shortcutHint('call.toggleMute')}${pending}`,
+      micButton,
+      micMenuSnippet,
+      devices ? () => (micMenu = true) : undefined,
+      microphoneEnabled ? 'neutral' : 'danger'
+    )}
+
+    {#if onToggleDeafen && !deafenInPanel}
+      {#snippet deafenButton(props: Record<string, unknown>)}
+        <IconButton
+          {...props}
+          variant={deafened ? 'danger' : neutral}
+          {size}
+          label={deafenLabel}
+          onclick={onToggleDeafen}
+        >
+          <HeadphonesIcon weight={deafened ? 'fill' : 'regular'} />
+        </IconButton>
+      {/snippet}
+      {@render control(`${deafenLabel}${shortcutHint('call.toggleDeafen')}`, deafenButton)}
+    {/if}
+  {/if}
+
+  {#if show !== 'audio'}
+    {#snippet cameraButton(props: Record<string, unknown>)}
       <IconButton
         {...props}
-        variant={grouped ? 'ghost' : neutral}
+        variant={grouped ? 'ghost' : cameraEnabled ? 'primary' : neutral}
         {size}
-        label={i18n.t('call.outputDevices')}
-        onclick={() => (outputMenu = true)}
+        label={cameraLabel}
+        aria-disabled={ready ? undefined : 'true'}
+        onclick={ready ? onToggleCamera : undefined}
       >
-        <SpeakerHighIcon />
+        {#if cameraEnabled}
+          <VideoCameraIcon weight="fill" />
+        {:else}
+          <VideoCameraSlashIcon />
+        {/if}
       </IconButton>
-    {/if}
-  {/snippet}
-  {#snippet deafenMenu()}
-    {#if devices}
-      <CallDeviceMenu
-        bind:open={outputMenu}
-        kinds={['audiooutput']}
-        label={i18n.t('call.outputDevices')}
-        onSelect={devices}
-      />
-    {/if}
-  {/snippet}
-  {@render control(
-    onToggleDeafen
-      ? `${deafenLabel}${shortcut('call.toggleDeafen')}`
-      : i18n.t('call.outputDevices'),
-    deafenButton,
-    deafenMenu,
-    devices ? () => (outputMenu = true) : undefined,
-    deafened ? 'danger' : 'neutral'
-  )}
-
-  {#snippet cameraButton(props: Record<string, unknown>)}
-    <IconButton
-      {...props}
-      variant={grouped ? 'ghost' : cameraEnabled ? 'primary' : neutral}
-      {size}
-      label={cameraLabel}
-      aria-disabled={ready ? undefined : 'true'}
-      onclick={ready ? onToggleCamera : undefined}
-    >
-      {#if cameraEnabled}
-        <VideoCameraIcon weight="fill" />
-      {:else}
-        <VideoCameraSlashIcon />
+    {/snippet}
+    {#snippet cameraMenuSnippet()}
+      {#if devices}
+        <CallDeviceMenu
+          bind:open={cameraMenu}
+          kinds={['videoinput']}
+          label={i18n.t('call.cameraDevices')}
+          onSelect={devices}
+        />
       {/if}
-    </IconButton>
-  {/snippet}
-  {#snippet cameraMenuSnippet()}
-    {#if devices}
-      <CallDeviceMenu
-        bind:open={cameraMenu}
-        kinds={['videoinput']}
-        label={i18n.t('call.cameraDevices')}
-        onSelect={devices}
-      />
-    {/if}
-  {/snippet}
-  {@render control(
-    `${cameraLabel}${shortcut('call.toggleCamera')}${pending}`,
-    cameraButton,
-    cameraMenuSnippet,
-    devices ? () => (cameraMenu = true) : undefined,
-    cameraEnabled ? 'primary' : 'neutral'
-  )}
+    {/snippet}
+    {@render control(
+      `${cameraLabel}${shortcutHint('call.toggleCamera')}${pending}`,
+      cameraButton,
+      cameraMenuSnippet,
+      devices ? () => (cameraMenu = true) : undefined,
+      cameraEnabled ? 'primary' : 'neutral'
+    )}
+  {/if}
 
   {#if canScreenShare}
     {#snippet screenButton(props: Record<string, unknown>)}
@@ -289,13 +268,17 @@
         variant={screenShareEnabled ? 'primary' : neutral}
         {size}
         label={screenLabel}
+        aria-pressed={screenShareLabel ? screenShareEnabled : undefined}
         aria-disabled={ready ? undefined : 'true'}
         onclick={ready ? onToggleScreenShare : undefined}
       >
         <MonitorArrowUpIcon weight={screenShareEnabled ? 'fill' : 'regular'} />
       </IconButton>
     {/snippet}
-    {@render control(`${screenLabel}${shortcut('call.toggleScreenShare')}${pending}`, screenButton)}
+    {@render control(
+      `${screenLabel}${shortcutHint('call.toggleScreenShare')}${pending}`,
+      screenButton
+    )}
   {/if}
 
   {#if onOpenReactions}
@@ -312,10 +295,6 @@
       </IconButton>
     {/snippet}
     {@render control(i18n.t('call.reactions'), reactionsButton)}
-  {/if}
-
-  {#if extra}
-    <div class="control">{@render extra()}</div>
   {/if}
 
   {#if onReportProblem}
@@ -363,7 +342,7 @@
   {#if action}
     <div class="control action">{@render action()}</div>
   {:else if onHangUp}
-    {@render control(`${i18n.t('call.hangUp')}${shortcut('call.hangUp')}`, hangUpButton)}
+    {@render control(`${i18n.t('call.hangUp')}${shortcutHint('call.hangUp')}`, hangUpButton)}
   {/if}
 </div>
 
@@ -524,6 +503,30 @@
   .controls.compact {
     gap: var(--space-100);
     justify-content: flex-start;
+  }
+
+  .controls.fill {
+    display: grid;
+    gap: var(--space-200);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .controls.fill :global(.btn) {
+    --button-height: var(--avatar-size-300);
+    --button-icon-size: var(--size-x400);
+
+    border-color: transparent;
+    border-radius: var(--radius);
+    box-shadow: none;
+    inline-size: 100%;
+  }
+
+  .controls.fill :global(.btn-secondary) {
+    --button-container: var(--surface-container-active);
+    --button-container-hover: var(--surface-container-line);
+    --button-container-active: var(--surface-container-line);
+    --button-on-container: var(--surface-on-container);
   }
 
   @supports not (color: color-mix(in srgb, black, white)) {

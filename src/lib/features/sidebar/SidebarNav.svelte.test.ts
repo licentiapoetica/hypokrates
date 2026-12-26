@@ -178,7 +178,7 @@ test.each([false, true])(
     await tick();
     expect(within(list).queryByRole('button', { name: bob.user_id })).not.toBeInTheDocument();
     expect(list.querySelectorAll('.avatar-root')).toHaveLength(1);
-    expect(screen.getByRole('treeitem', { name: /Good Games/ })).toHaveTextContent('1');
+    expect(screen.getByRole('treeitem', { name: /Good Games/ })).not.toHaveTextContent('1');
   }
 );
 

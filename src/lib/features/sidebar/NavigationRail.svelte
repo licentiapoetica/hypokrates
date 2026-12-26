@@ -57,6 +57,7 @@
   import BridgeBadge from './BridgeBadge.svelte';
   import GroupAvatar from './GroupAvatar.svelte';
   import RailCallMark from './RailCallMark.svelte';
+  import SpaceVoiceTooltip from './SpaceVoiceTooltip.svelte';
   import RailCreateMenu from './RailCreateMenu.svelte';
   import RailDisplayMenu from './RailDisplayMenu.svelte';
   import RailFolderMenu from './RailFolderMenu.svelte';
@@ -95,7 +96,7 @@
     spaces: readonly RoomListItemView[];
     spaceUnread?: ReadonlyMap<string, UnreadCount>;
     callSpaces?: ReadonlySet<string>;
-    voiceSpaces?: ReadonlySet<string>;
+    voiceSpaces?: ReadonlyMap<string, readonly string[]>;
     homeUnread?: UnreadCount;
     unspacedUnread?: UnreadCount;
     directRooms?: readonly RoomListItemView[];
@@ -125,7 +126,7 @@
     spaces,
     spaceUnread = new Map(),
     callSpaces = new Set(),
-    voiceSpaces = new Set(),
+    voiceSpaces = new Map(),
     homeUnread = NO_UNREAD,
     unspacedUnread = NO_UNREAD,
     directRooms = [],
@@ -669,7 +670,6 @@
     )}
     aria-current={active ? 'page' : undefined}
   >
-    <span class="nav-tab-hit-area" aria-hidden="true"></span>
     {@render itemBody(item, active)}
   </a>
 {/snippet}
@@ -682,7 +682,11 @@
     {#snippet trigger({ props }: { props: Record<string, unknown> })}
       {@render itemLink(item, props, level)}
     {/snippet}
-    <Tooltip {label} side="right" {trigger} />
+    {@const voice = item.space && item.roomId ? voiceSpaces.get(item.roomId) : undefined}
+    {#snippet voiceContent()}
+      <SpaceVoiceTooltip name={label} participants={voice ?? []} />
+    {/snippet}
+    <Tooltip {label} side="right" {trigger} content={voice ? voiceContent : undefined} />
   {/if}
 {/snippet}
 
@@ -697,7 +701,6 @@
     aria-haspopup="menu"
     onclick={openCreateMenu}
   >
-    <span class="nav-tab-hit-area" aria-hidden="true"></span>
     <span class="icon" aria-hidden="true">
       <PlusIcon weight={createOpen ? 'fill' : 'regular'} />
     </span>
@@ -794,7 +797,6 @@
       onToggleFolder?.(folder.id);
     }}
   >
-    <span class="nav-tab-hit-area" aria-hidden="true"></span>
     {#if folder.icon}
       <Avatar
         class="space-initial"
@@ -967,6 +969,8 @@
     <div bind:this={alertListPopoverAnchor}>
       <UserQuickTools compact />
     </div>
+  {:else if !mobile}
+    <UserQuickTools rail />
   {/if}
 </nav>
 

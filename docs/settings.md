@@ -90,7 +90,7 @@ accepts the same settings except those marked deployment only.
 ## Sidebar
 
 - `showRoomIcon` (Room icons): One of `always`, `sometimes`, `collapsed`, `never`. Default `always`.
-- `voiceParticipantPlacement` (Voice room participants): One of `both`, `below`, `inline`. Default `both`.
+- `voiceParticipantPlacement` (Voice room participants): One of `both`, `below`, `inline`. Default `below`.
 - `showRoomBanners` (Room banners above the list): `true` or `false`. Default `true`.
 - `bannerFit` (Banner size): One of `fixed`, `image`. Default `fixed`.
 - `showDmTopics` (Show topics in direct messages): `true` or `false`. Default `true`.

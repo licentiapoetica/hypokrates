@@ -56,7 +56,7 @@
   import { PanelWidth } from '#lib/ui/panel-width.svelte.js';
   import { providePanelStage } from '#lib/ui/motion.js';
 
-  import { preferences } from '#lib/settings/preferences.svelte.js';
+  import { preferences, setPreference } from '#lib/settings/preferences.svelte.js';
   import VoiceLobby from '#lib/features/call/VoiceLobby.svelte';
   import { useCallSession, type CallMedia } from '#lib/features/call/call-session.svelte.js';
   import {
@@ -125,9 +125,16 @@
   const timeline = activeTimeline.timeline;
   const memberLoader = new RoomMemberLoader(core, () => resolvedRoomId);
   const call = useCallSession();
+  let prescreenCamera = $state(false);
+  let prescreenScreenShare = $state(false);
   let prescreenMedia = $derived<CallMedia>({
     microphone: !preferences.callMicrophoneMuted,
-    camera: false,
+    camera: prescreenCamera,
+    screenShare: prescreenScreenShare,
+  });
+  let lobbyMedia = $derived<CallMedia>({
+    ...prescreenMedia,
+    microphone: call.active ? prescreenMedia.microphone : call.microphoneOn,
   });
   let composer = $state<ConversationComposer>();
   let timelineList = $state<TimelineList>();
@@ -854,6 +861,7 @@
 
   function joinCall(): void {
     void call.join(resolvedRoomId, prescreenMedia, callSupport.fallbackUrl);
+    prescreenScreenShare = false;
   }
   const timelineCallbacks: TimelineCallbacks = {
     onMarkUnread: readActions.markUnreadFrom,
@@ -1085,14 +1093,23 @@
           participants={callParticipants}
           screenSharers={resolvedRoom?.screen_sharers ?? []}
           members={memberLoader.members}
-          media={prescreenMedia}
+          media={lobbyMedia}
           joining={call.lifecycle === 'joining'}
           canJoin={callable}
-          hasPermission={callSupport.current?.can_join ?? false}
+          hasPermission={callSupport.current?.can_join ?? true}
           hasFocus={callSupport.current?.has_focus ?? true}
           {roomName}
           selfId={core.session?.user_id ?? null}
-          onChange={(media: CallMedia) => (prescreenMedia = media)}
+          onChange={(media: CallMedia) => {
+            prescreenCamera = media.camera;
+            prescreenScreenShare = media.screenShare ?? false;
+            if (media.microphone === lobbyMedia.microphone) return;
+            // A call in another room keeps its own microphone state.
+            if (call.active) setPreference('callMicrophoneMuted', !media.microphone);
+            else void call.setMicrophoneEnabled(media.microphone);
+          }}
+          deafened={!call.active && call.deafened}
+          onToggleDeafen={call.active ? undefined : () => call.setDeafened(!call.deafened)}
           onJoin={joinCall}
           onOpenSettings={(event: MouseEvent) => openSettingsOver(event, 'calls')}
         />

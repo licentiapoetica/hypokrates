@@ -321,7 +321,7 @@ const SETTINGS = {
     account: true,
   }),
   showEncryptionStatusIcon: toggle(true, { account: true }),
-  voiceParticipantPlacement: choice(['both', 'below', 'inline'], 'both', { account: true }),
+  voiceParticipantPlacement: choice(['both', 'below', 'inline'], 'below', { account: true }),
   showRoomBanners: toggle(true, { account: true }),
   bannerFit: choice(['fixed', 'image'], 'fixed', { account: true }),
   showDmTopics: toggle(true, { account: true }),

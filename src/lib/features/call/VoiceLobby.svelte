@@ -17,8 +17,6 @@
   import { DEVICE_PREFERENCE } from './devices';
   import { numberedName, participantKeys } from './participant-keys.js';
   import type { CallMedia } from './call-session.svelte.js';
-  import { startInputMeter } from './input-meter';
-  import { SPEAKING_LEVEL } from './voice-activity';
 
   interface Props {
     participants: readonly string[];
@@ -31,6 +29,8 @@
     hasFocus?: boolean;
     roomName?: string;
     selfId?: string | null;
+    deafened?: boolean;
+    onToggleDeafen?: () => void;
     onChange: (media: CallMedia) => void;
     onJoin: () => void;
     onOpenSettings?: (event: MouseEvent) => void;
@@ -47,6 +47,8 @@
     hasFocus = true,
     roomName,
     selfId = null,
+    deafened = false,
+    onToggleDeafen,
     onChange,
     onJoin,
     onOpenSettings,
@@ -105,16 +107,12 @@
     };
   });
 
-  let level = $state(0);
-  let meterReady = $state(false);
-  let testing = $state(false);
-  let wantsMicrophone = $derived(media.microphone && testing);
-  let microphoneDevice = $derived(preferences.audioInputDevice);
+  const canScreenShare =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.mediaDevices?.getDisplayMedia === 'function';
 
-  // Others in the call are shown alone until there is something of your own to preview.
-  let showSelf = $derived(
-    alone || wantsCamera || wantsMicrophone || (selfId !== null && participants.includes(selfId))
-  );
+  // A tile reads as being in the call, so yours stays hidden until there is something to preview.
+  let showSelf = $derived(wantsCamera || (selfId !== null && participants.includes(selfId)));
   let grid = $derived(
     bestGrid(
       alone ? 1 : others.length + (self && showSelf ? 1 : 0),
@@ -125,56 +123,10 @@
     )
   );
 
-  $effect(() => {
-    level = 0;
-    meterReady = false;
-    if (!wantsMicrophone || typeof navigator === 'undefined' || !navigator.mediaDevices) return;
-
-    let cancelled = false;
-    let stop: (() => void) | null = null;
-    void startInputMeter(microphoneDevice, (next) => (level = next)).then((dispose) => {
-      if (cancelled) {
-        dispose?.();
-        return;
-      }
-      stop = dispose;
-      meterReady = dispose !== null;
-    });
-
-    return () => {
-      cancelled = true;
-      stop?.();
-    };
-  });
-
   function selectDevice(kind: MediaDeviceKind, deviceId: string): void {
     setPreference(DEVICE_PREFERENCE[kind], deviceId);
   }
 </script>
-
-{#snippet testMic()}
-  {#snippet testButton(props: Record<string, unknown>)}
-    <Button
-      {...props}
-      variant="secondary"
-      size="large"
-      aria-disabled={media.microphone ? undefined : 'true'}
-      aria-pressed={testing && media.microphone}
-      onclick={() => {
-        if (media.microphone) testing = !testing;
-      }}
-    >
-      {testing && media.microphone ? i18n.t('common.stopTest') : i18n.t('call.testMic')}
-    </Button>
-  {/snippet}
-  {#if media.microphone}
-    {@render testButton({})}
-  {:else}
-    <Tooltip label={i18n.t('call.testMicNeedsMic')}>
-      {#snippet trigger({ props })}{@render testButton(props)}{/snippet}
-    </Tooltip>
-  {/if}
-{/snippet}
 
 {#snippet joinAction()}
   <Button variant="primary" size="large" disabled={joining} loading={joining} onclick={onJoin}>
@@ -217,7 +169,6 @@
             userId={self.userId}
             avatar={self.avatar}
             muted={!media.microphone}
-            speaking={testing && meterReady && level > SPEAKING_LEVEL}
             stream={wantsCamera ? stream : undefined}
             note={cameraFailed
               ? i18n.t('call.cameraUnavailable')
@@ -252,16 +203,18 @@
       <CallControls
         microphoneEnabled={media.microphone}
         cameraEnabled={media.camera}
-        screenShareEnabled={false}
-        deafened={false}
+        screenShareEnabled={media.screenShare ?? false}
+        screenShareLabel={i18n.t('call.shareOnJoin')}
+        {deafened}
+        {onToggleDeafen}
+        deafenInPanel
         ready
-        canScreenShare={false}
+        {canScreenShare}
         onToggleMicrophone={() => onChange({ ...media, microphone: !media.microphone })}
         onToggleCamera={() => onChange({ ...media, camera: !media.camera })}
-        onToggleScreenShare={() => {}}
+        onToggleScreenShare={() => onChange({ ...media, screenShare: !media.screenShare })}
         onSwitchDevice={selectDevice}
         {onOpenSettings}
-        extra={testMic}
         action={joinAction}
       />
     </div>

@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import type { RoomListItemView } from '#src/generated/protocol';
@@ -8,6 +8,7 @@ vi.mock('#lib/core/context.js', async () => {
   const mock = await import('#lib/core/__mocks__/context.js');
   return { useCoreClient: () => mock.core, provideCoreClient: vi.fn() };
 });
+vi.mock('./UserQuickTools.svelte', () => ({ default: () => {} }));
 vi.mock('$app/state', () => import('#lib/test-support/app-state.js'));
 vi.mock('$app/navigation', () => import('#lib/test-support/app-navigation.js'));
 vi.mock('#lib/rooms/room-list.svelte.js', async (importOriginal) => ({
@@ -60,4 +61,25 @@ test('a closed folder shows its icon', async () => {
   await expect
     .poll(() => folder.element().querySelector('img')?.getBoundingClientRect().height ?? 0)
     .toBeGreaterThan(0);
+});
+
+test('hovering a tab neither moves it nor marks it', async () => {
+  await render(
+    NavigationRail,
+    { spaces: [space('!a:example.org', 'Alpha')], pathname: '/inbox', unreadFor: () => undefined },
+    { wrapper: TooltipProvider }
+  );
+  const tab = page.getByRole('treeitem', { name: 'Alpha' });
+  const element = tab.element();
+  const look = () => [
+    element.getBoundingClientRect().x,
+    getComputedStyle(element).transform,
+    getComputedStyle(element, '::before').display,
+  ];
+  const before = look();
+  await userEvent.hover(tab);
+
+  expect(element.matches(':hover')).toBe(true);
+  expect(look()).toEqual(before);
+  expect(before[2]).toBe('none');
 });

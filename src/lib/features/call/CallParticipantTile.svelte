@@ -355,26 +355,29 @@
     <div class="tag">
       {#if screen}
         <MonitorIcon aria-hidden="true" weight="fill" />
-      {:else if deafened}
-        {@const deafenedLabel = i18n.t('call.deafened')}
-        <Tooltip label={deafenedLabel}>
-          {#snippet trigger({ props })}
-            <span {...props} class="muted">
-              <SpeakerSlashIcon aria-hidden="true" weight="fill" />
-              <span class="screen-reader-only">{deafenedLabel}</span>
-            </span>
-          {/snippet}
-        </Tooltip>
-      {:else if muted}
-        {@const mutedLabel = i18n.t('call.muted')}
-        <Tooltip label={mutedLabel}>
-          {#snippet trigger({ props })}
-            <span {...props} class="muted">
-              <MicrophoneSlashIcon aria-hidden="true" weight="fill" />
-              <span class="screen-reader-only">{mutedLabel}</span>
-            </span>
-          {/snippet}
-        </Tooltip>
+      {:else}
+        {#if muted}
+          {@const mutedLabel = i18n.t('call.muted')}
+          <Tooltip label={mutedLabel}>
+            {#snippet trigger({ props })}
+              <span {...props} class="muted">
+                <MicrophoneSlashIcon aria-hidden="true" weight="fill" />
+                <span class="screen-reader-only">{mutedLabel}</span>
+              </span>
+            {/snippet}
+          </Tooltip>
+        {/if}
+        {#if deafened}
+          {@const deafenedLabel = i18n.t('call.deafened')}
+          <Tooltip label={deafenedLabel}>
+            {#snippet trigger({ props })}
+              <span {...props} class="muted">
+                <SpeakerSlashIcon aria-hidden="true" weight="fill" />
+                <span class="screen-reader-only">{deafenedLabel}</span>
+              </span>
+            {/snippet}
+          </Tooltip>
+        {/if}
       {/if}
       <span class="name">{label}</span>
       {#if unverified}
@@ -463,7 +466,7 @@
     transition: box-shadow var(--motion-normal) var(--motion-easing-emphasized);
   }
 
-  .tile.speaking.video-on::after {
+  .tile.speaking::after {
     box-shadow:
       inset 0 0 0 0.1875rem var(--success-main),
       inset 0 0 0 0.3125rem color-mix(in srgb, var(--success-main) 30%, transparent);
@@ -582,12 +585,6 @@
 
   .featured .placeholder :global(.avatar-root) {
     --avatar-size: clamp(3rem, 30cqmin, 9rem);
-  }
-
-  .speaking:not(.video-on) .placeholder :global(.avatar-root) {
-    box-shadow:
-      0 0 0 0.1875rem var(--surface-var-container),
-      0 0 0 0.375rem var(--success-main);
   }
 
   .reaction {
@@ -745,7 +742,7 @@
       --tile-scrim: var(--call-tile-scrim);
     }
 
-    .tile.speaking.video-on::after {
+    .tile.speaking::after {
       box-shadow: inset 0 0 0 0.3125rem var(--success-main);
     }
 

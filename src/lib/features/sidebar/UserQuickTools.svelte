@@ -6,6 +6,8 @@
     defaultSettingsSection,
     openSettingsOver,
   } from '#lib/features/settings/settings-navigation.js';
+  import CallAudioControls from '#lib/features/call/CallAudioControls.svelte';
+  import type { CallSession } from '#lib/features/call/call-session.svelte.js';
   import { countInvites, countNotifications, hasMarkedUnread } from '#lib/features/inbox/inbox.js';
   import { isDeclining } from '#lib/rooms/invites.svelte.js';
   import { dismissedInvites } from '#lib/rooms/dismissed-invites.svelte.js';
@@ -28,10 +30,13 @@
   interface Props {
     mobile?: boolean;
     compact?: boolean;
+    /** Only the room switcher and inbox, for the rail beside an expanded sidebar. */
+    rail?: boolean;
+    call?: CallSession | null;
     onNavigate?: (href: string) => void;
   }
 
-  let { mobile = false, compact = false, onNavigate }: Props = $props();
+  let { mobile = false, compact = false, rail = false, call = null, onNavigate }: Props = $props();
   const roomList = useRoomList();
   const alertProviders = useAlertProviders();
 
@@ -63,10 +68,12 @@
   ] as const);
   const mobileSlotCount = $derived(mobileTools.length + 1 + (hasAlerts ? 1 : 0));
   const roomListPaths = $derived([messagesHref, '/rooms', '/direct', '/space/']);
-  const desktopTools = [
-    { href: resolve('/(app)/inbox'), icon: BellIcon, label: 'nav.inbox' },
-    { href: resolve('/(app)/settings'), icon: GearIcon, label: 'nav.settings' },
-  ] as const;
+  const inboxTool = { href: resolve('/(app)/inbox'), icon: BellIcon, label: 'nav.inbox' };
+  const settingsTool = {
+    href: resolve('/(app)/settings'),
+    icon: GearIcon,
+    label: 'nav.settings',
+  };
 
   function activateTool(event: MouseEvent, href: string): void {
     if (mobile) {
@@ -108,18 +115,48 @@
     <button
       {...props}
       type="button"
-      class="quick-tool {toolClass} nav-tab nav-tab-outlined selection-layer"
+      class="quick-tool {toolClass} nav-tab selection-layer"
       aria-label={i18n.t('shortcuts.paletteTitle')}
       onclick={() => {
         raiseKeyboardForNextField();
         paletteState.open = true;
       }}
     >
-      <span class="nav-tab-hit-area" aria-hidden="true"></span>
       <span class="tool-icon" aria-hidden="true"><ListMagnifyingGlassIcon /></span>
     </button>
   {/snippet}
   <Tooltip label={i18n.t('shortcuts.paletteTitle')} {side} trigger={switcherTrigger} />
+{/snippet}
+
+{#snippet toolLink(
+  item: typeof inboxTool | typeof settingsTool,
+  toolClass: string,
+  side: 'top' | 'right'
+)}
+  {@const toolActive = isToolActive(item.href)}
+  {#snippet trigger({ props }: { props: Record<string, unknown> })}
+    <!-- eslint-disable svelte/no-navigation-without-resolve -- quick tool hrefs are built with resolve() -->
+    <a
+      {...props}
+      class="quick-tool {toolClass} nav-tab selection-current selection-layer"
+      href={item.href}
+      onclick={(event) => {
+        activateTool(event, item.href);
+      }}
+      aria-label={toolLabel(item)}
+      aria-current={toolActive ? 'page' : undefined}
+      draggable="false"
+    >
+      <span class="tool-icon" aria-hidden="true">
+        <item.icon weight={toolActive ? 'fill' : 'regular'} />
+      </span>
+      {#if item.href === '/inbox'}
+        <UnreadBadge counts={inboxCounts} aria-hidden="true" />
+      {/if}
+    </a>
+    <!-- eslint-enable svelte/no-navigation-without-resolve -->
+  {/snippet}
+  <Tooltip label={toolLabel(item)} {side} {trigger} />
 {/snippet}
 
 {#if mobile}
@@ -163,74 +200,26 @@
       </div>
     </div>
   </nav>
+{:else if rail}
+  <div class="rail-tools">
+    {@render roomSwitcher('compact-tool nav-tab-side', 'right')}
+    {@render toolLink(inboxTool, 'compact-tool nav-tab-side', 'right')}
+  </div>
 {:else if compact}
   <nav class="compact-tools" aria-label={i18n.t('nav.quickTools')}>
     <AlertListButton mode="compact" />
-    {@render roomSwitcher('compact-tool nav-tab-side', 'right')}
-    {#each desktopTools as item (item.href)}
-      {@const toolActive = isToolActive(item.href)}
-      {#snippet trigger({ props }: { props: Record<string, unknown> })}
-        <!-- eslint-disable svelte/no-navigation-without-resolve -- quick tool hrefs are built with resolve() -->
-        <a
-          {...props}
-          class="quick-tool compact-tool nav-tab nav-tab-side nav-tab-outlined
-          selection-current selection-layer"
-          href={item.href}
-          onclick={(event) => {
-            activateTool(event, item.href);
-          }}
-          aria-label={toolLabel(item)}
-          aria-current={toolActive ? 'page' : undefined}
-          draggable="false"
-        >
-          <span class="nav-tab-hit-area" aria-hidden="true"></span>
-          <span class="tool-icon" aria-hidden="true">
-            <item.icon weight={toolActive ? 'fill' : 'regular'} />
-          </span>
-          {#if item.href === '/inbox'}
-            <UnreadBadge counts={inboxCounts} aria-hidden="true" />
-          {/if}
-        </a>
-        <!-- eslint-enable svelte/no-navigation-without-resolve -->
-      {/snippet}
-      <Tooltip label={toolLabel(item)} side="right" {trigger} />
-    {/each}
+    {@render roomSwitcher('compact-tool nav-tab-side nav-tab-outlined', 'right')}
+    {@render toolLink(inboxTool, 'compact-tool nav-tab-side nav-tab-outlined', 'right')}
+    {@render toolLink(settingsTool, 'compact-tool nav-tab-side nav-tab-outlined', 'right')}
     <AccountSwitcher mode="compact" />
   </nav>
 {:else}
   <nav class="desktop-tools" aria-label={i18n.t('nav.quickTools')}>
-    <AccountSwitcher mode="desktop" />
+    <AccountSwitcher mode="desktop" inVoice={call?.lifecycle === 'active'} />
     <div class="desktop-tool-actions">
+      {#if call}<CallAudioControls session={call} />{/if}
       <AlertListButton mode="desktop" />
-      {@render roomSwitcher('desktop-tool nav-tab-bottom', 'top')}
-      {#each desktopTools as item (item.href)}
-        {@const toolActive = isToolActive(item.href)}
-        {#snippet trigger({ props }: { props: Record<string, unknown> })}
-          <!-- eslint-disable svelte/no-navigation-without-resolve -- quick tool hrefs are built with resolve() -->
-          <a
-            {...props}
-            class="quick-tool desktop-tool nav-tab nav-tab-bottom
-            nav-tab-outlined selection-current selection-layer"
-            href={item.href}
-            onclick={(event) => {
-              activateTool(event, item.href);
-            }}
-            aria-label={toolLabel(item)}
-            aria-current={toolActive ? 'page' : undefined}
-            draggable="false"
-          >
-            <span class="nav-tab-hit-area" aria-hidden="true"></span>
-            <span class="tool-icon" aria-hidden="true">
-              <item.icon weight={toolActive ? 'fill' : 'regular'} />
-            </span>
-            {#if item.href === '/inbox'}
-              <UnreadBadge counts={inboxCounts} aria-hidden="true" />
-            {/if}
-          </a>
-          <!-- eslint-enable svelte/no-navigation-without-resolve -->
-        {/snippet}
-        <Tooltip label={toolLabel(item)} {trigger} />
-      {/each}
+      {@render toolLink(settingsTool, 'desktop-tool nav-tab-bottom', 'top')}
     </div>
   </nav>
 {/if}
@@ -247,16 +236,72 @@
     border-top: var(--border-width) solid var(--surface-container-line);
     box-sizing: border-box;
     color: var(--surface-on-container);
+    container: account-row / inline-size;
     display: flex;
     flex: 0 0 calc(var(--sidebar-footer-height) + var(--edge-inset-bottom));
+    gap: var(--space-200);
     justify-content: space-between;
     min-height: calc(var(--sidebar-footer-height) + var(--edge-inset-bottom));
-    padding: 0 var(--space-300) var(--edge-inset-bottom);
+    padding: 0 var(--space-300) var(--edge-inset-bottom) var(--space-200);
   }
 
   .desktop-tool-actions {
+    --tool-size: clamp(2rem, 11cqi, 2.625rem);
+    --tool-icon-size: calc(var(--tool-size) * 0.7);
+
+    align-items: center;
     display: flex;
-    gap: var(--space-300);
+    flex: none;
+    gap: var(--space-050);
+  }
+
+  .desktop-tool-actions :global(.controls) {
+    --ghost-hover: var(--surface-container-hover);
+    --ghost-active: var(--surface-container-active);
+
+    gap: var(--space-050);
+  }
+
+  .desktop-tool-actions :global(.controls .btn) {
+    --button-height: var(--tool-size);
+    --button-icon-size: var(--tool-icon-size);
+
+    border-color: transparent;
+    border-radius: var(--radius);
+    box-shadow: none;
+  }
+
+  .desktop-tool-actions :global(.nav-tab) {
+    block-size: var(--tool-size);
+    inline-size: var(--tool-size);
+  }
+
+  .desktop-tool-actions :global(.nav-tab svg) {
+    height: var(--tool-icon-size);
+    width: var(--tool-icon-size);
+  }
+
+  .desktop-tool-actions :global(.nav-tab:hover) {
+    background: var(--surface-container-hover);
+  }
+
+  /* Keeps the marker on the footer's bottom edge now that the tab is shorter than a rail tab. */
+  .desktop-tool-actions :global(.nav-tab::before) {
+    bottom: calc((var(--tool-size) - var(--sidebar-footer-height)) / 2 - var(--border-width) / 2);
+  }
+
+  .rail-tools {
+    align-items: center;
+    color: var(--surface-var-on-container);
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-100);
+    padding-block: var(--space-200);
+  }
+
+  .rail-tools :global(.nav-tab:hover) {
+    color: var(--bg-on-container);
   }
 
   .compact-tools {

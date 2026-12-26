@@ -52,6 +52,25 @@ export function inheritedNotificationModes(
   return inherited;
 }
 
+/** Who is in voice in each space, counting its subspaces. Spaces with nobody are left out. */
+export function voiceBySpace(
+  spaces: readonly RoomListItemView[],
+  rooms: readonly RoomListItemView[],
+  roomSpaces: RoomSpacesLookup,
+  participantsOf: (room: RoomListItemView) => readonly string[]
+): Map<string, string[]> {
+  const shown = new Set(spaces.map((space) => space.room_id));
+  const people = new Map<string, Set<string>>();
+  for (const room of rooms) {
+    const participants = participantsOf(room);
+    if (participants.length === 0) continue;
+    for (const id of roomSpaces(room.room_id)?.containing ?? []) {
+      if (shown.has(id)) people.set(id, new Set([...(people.get(id) ?? []), ...participants]));
+    }
+  }
+  return new Map([...people].map(([id, users]) => [id, [...users]]));
+}
+
 export function spacesContaining(
   spaces: readonly RoomListItemView[],
   rooms: readonly RoomListItemView[],

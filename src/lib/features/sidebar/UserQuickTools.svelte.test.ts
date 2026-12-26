@@ -22,6 +22,7 @@ import { preferences } from '#lib/settings/preferences.svelte.js';
 import { paletteState } from '#lib/ui/shortcuts/palette-state.svelte.js';
 import TooltipProvider from '#lib/ui/primitives/TooltipProvider.svelte';
 import UserQuickToolsHarness from './UserQuickToolsHarness.test.svelte';
+import type { CallSession } from '#lib/features/call/call-session.svelte.js';
 import type { PriorityProvider } from './alerts';
 import { CircleIcon } from 'phosphor-svelte';
 
@@ -36,7 +37,13 @@ afterEach(() => {
 });
 
 function setup(
-  props: { mobile?: boolean; compact?: boolean; alertProviders?: PriorityProvider[] } = {
+  props: {
+    mobile?: boolean;
+    compact?: boolean;
+    rail?: boolean;
+    alertProviders?: PriorityProvider[];
+    call?: CallSession;
+  } = {
     mobile: true,
   }
 ): void {
@@ -79,8 +86,8 @@ test('the mobile bar gives a pending alert its own slot', () => {
   expect(screen.getByRole('button', { name: 'nav.alerts' })).toBeInTheDocument();
 });
 
-test.each([{ compact: false }, { compact: true }])(
-  'the desktop inbox navigates to the full page with compact=$compact',
+test.each([{ rail: true }, { compact: true }])(
+  'the desktop inbox navigates to the full page (%o)',
   async (props) => {
     setup(props);
     const inbox = screen.getByRole('link', { name: 'nav.inbox' });
@@ -91,7 +98,7 @@ test.each([{ compact: false }, { compact: true }])(
 
 test('the desktop inbox stays a page link when already selected', async () => {
   visit('/inbox');
-  setup({ mobile: false });
+  setup({ rail: true });
   const inbox = screen.getByRole('link', { name: 'nav.inbox' });
   expect(inbox).toHaveAttribute('aria-current', 'page');
   expect(await fireEvent.click(inbox)).toBe(true);
@@ -149,4 +156,30 @@ test('the collapsed sidebar leaves message search to the rail', () => {
   expect(screen.getByRole('navigation', { name: 'nav.quickTools' })).toHaveClass('compact-tools');
   expect(screen.queryByRole('link', { name: 'nav.search' })).not.toBeInTheDocument();
   expect(document.querySelector('a[href="/search"]')).not.toBeInTheDocument();
+});
+
+test('the account row mutes and deafens', async () => {
+  const call = {
+    active: true,
+    lifecycle: 'active',
+    mediaReady: true,
+    microphoneOn: true,
+    deafened: false,
+    toggleMicrophone: vi.fn(),
+    setDeafened: vi.fn(),
+  };
+  setup({ mobile: false, call: call as unknown as CallSession });
+  await fireEvent.click(screen.getByRole('button', { name: 'call.microphoneOn' }));
+  expect(call.toggleMicrophone).toHaveBeenCalledOnce();
+  await fireEvent.click(screen.getByRole('button', { name: 'call.deafen' }));
+  expect(call.setDeafened).toHaveBeenCalledWith(true);
+  expect(screen.queryByRole('button', { name: 'call.cameraOff' })).toBeNull();
+  expect(screen.getByText('call.inVoice')).toBeInTheDocument();
+});
+
+test('the account row leaves the inbox and room switcher to the rail', () => {
+  setup({ mobile: false });
+  expect(screen.getByRole('link', { name: 'nav.settings' })).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'nav.inbox' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'shortcuts.paletteTitle' })).toBeNull();
 });

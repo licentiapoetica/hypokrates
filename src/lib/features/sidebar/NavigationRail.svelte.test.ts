@@ -10,6 +10,7 @@ import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import type { RoomListItemView } from '#src/generated/protocol';
 
 const listed = vi.hoisted((): RoomListItemView[] => []);
+vi.mock('./UserQuickTools.svelte', () => ({ default: () => {} }));
 vi.mock('$app/state', () => import('#lib/test-support/app-state.js'));
 vi.mock('$app/navigation', () => import('#lib/test-support/app-navigation.js'));
 
@@ -286,7 +287,10 @@ test('badges a space with its mentions and dots one with only unread messages', 
 test('a space where someone is in voice says so, and one with your call keeps its own mark', async () => {
   renderRail({
     spaces: [space('!a:example.org', 'Alpha'), space('!b:example.org', 'Beta')],
-    voiceSpaces: new Set(['!a:example.org', '!b:example.org']),
+    voiceSpaces: new Map([
+      ['!a:example.org', ['@ann:example.org']],
+      ['!b:example.org', ['@bob:example.org']],
+    ]),
     callSpaces: new Set(['!b:example.org']),
     mobile: true,
   });
@@ -296,6 +300,17 @@ test('a space where someone is in voice says so, and one with your call keeps it
   expect(tab('Alpha')).toHaveAccessibleDescription('nav.voiceActive');
   expect(tab('Beta').querySelector('.call-mark.others')).not.toBeInTheDocument();
   expect(tab('Beta').querySelector('.call-mark')).toBeInTheDocument();
+});
+
+test('hovering a space with voice shows who is in it', async () => {
+  renderRail({
+    spaces: [space('!a:example.org', 'Alpha')],
+    voiceSpaces: new Map([['!a:example.org', ['@ann:example.org', '@bob:example.org']]]),
+  });
+  await user.hover(tab('Alpha'));
+
+  const faces = await screen.findByRole('img', { name: 'nav.voiceLive:2' });
+  expect(faces.querySelectorAll('.avatar-root')).toHaveLength(2);
 });
 
 test('a space badge follows unread changes without re-running its avatar', async () => {

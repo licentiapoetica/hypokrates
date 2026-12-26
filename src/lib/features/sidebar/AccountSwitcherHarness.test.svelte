@@ -3,10 +3,12 @@
   import MediaViewer from '#lib/ui/media/MediaViewer.svelte';
   import TooltipProvider from '#lib/ui/primitives/TooltipProvider.svelte';
   import AccountSwitcher from './AccountSwitcher.svelte';
+
+  let { inVoice = false }: { inVoice?: boolean } = $props();
 </script>
 
 <TooltipProvider>
-  <AccountSwitcher mode="desktop" />
+  <AccountSwitcher mode="desktop" {inVoice} />
   {#if mediaViewerState.eventId}
     <MediaViewer />
   {/if}

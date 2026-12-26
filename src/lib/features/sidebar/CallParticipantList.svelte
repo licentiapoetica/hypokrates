@@ -84,6 +84,17 @@
                   {/snippet}
                 </Tooltip>
               {/if}
+              {#if voice?.muted}
+                {@const muteLabel = i18n.t('call.muted')}
+                <Tooltip label={muteLabel}>
+                  {#snippet trigger({ props })}
+                    <span {...props} class="voice-off">
+                      <MicrophoneSlashIcon aria-hidden="true" weight="fill" />
+                      <span class="screen-reader-only">{muteLabel}</span>
+                    </span>
+                  {/snippet}
+                </Tooltip>
+              {/if}
               {#if voice?.deafened}
                 {@const deafenLabel = i18n.t('call.deafened')}
                 <Tooltip label={deafenLabel}>
@@ -91,16 +102,6 @@
                     <span {...props} class="voice-off">
                       <SpeakerSlashIcon aria-hidden="true" weight="fill" />
                       <span class="screen-reader-only">{deafenLabel}</span>
-                    </span>
-                  {/snippet}
-                </Tooltip>
-              {:else if voice?.muted}
-                {@const muteLabel = i18n.t('call.muted')}
-                <Tooltip label={muteLabel}>
-                  {#snippet trigger({ props })}
-                    <span {...props} class="voice-off">
-                      <MicrophoneSlashIcon aria-hidden="true" weight="fill" />
-                      <span class="screen-reader-only">{muteLabel}</span>
                     </span>
                   {/snippet}
                 </Tooltip>

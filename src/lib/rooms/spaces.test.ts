@@ -5,7 +5,12 @@ import type { RoomListItemView } from '#src/generated/protocol';
 import { roomSpaces } from '#lib/model/model.js';
 import { roomView } from '#lib/test-support/room-views.js';
 
-import { ancestorSpaceIds, inheritedNotificationModes, spacesContaining } from './spaces';
+import {
+  ancestorSpaceIds,
+  inheritedNotificationModes,
+  spacesContaining,
+  voiceBySpace,
+} from './spaces';
 
 function room(overrides: Partial<RoomListItemView>): RoomListItemView {
   return roomView({
@@ -127,4 +132,22 @@ test('a space shows voice activity from any joined room under it', () => {
       live
     )
   ).toEqual(new Set(['!root:example.org']));
+});
+
+test('a space lists everyone in voice under it once', () => {
+  const ada = '@ada:example.org';
+  const bo = '@bo:example.org';
+  const root = room({
+    room_id: '!root:example.org',
+    room_kind: 'space',
+    space_children: [child('!one:example.org'), child('!two:example.org')],
+  });
+  const quiet = room({ room_id: '!quiet:example.org', room_kind: 'space' });
+  const one = room({ room_id: '!one:example.org', call_participants: [ada] });
+  const two = room({ room_id: '!two:example.org', call_participants: [ada, bo] });
+  const rooms = [root, quiet, one, two];
+
+  expect(
+    voiceBySpace([root, quiet], rooms, lookup(rooms), (candidate) => candidate.call_participants)
+  ).toEqual(new Map([['!root:example.org', [ada, bo]]]));
 });

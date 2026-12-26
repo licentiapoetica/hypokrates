@@ -19,10 +19,6 @@
   border-color: var(--bg-container-line);
 }
 
-.nav-tab > .nav-tab-hit-area {
-  display: none;
-}
-
 .nav-tab-bottom[aria-current='page'],
 .nav-tab-bottom[data-current='true'] {
   background: var(--surface-container-active);
@@ -81,39 +77,19 @@
   border-radius: 0 var(--radii-300) var(--radii-300) 0;
   height: 1.5rem;
   inset-inline-start: -13.5px;
-  transform: scaleY(0.67);
-  transform-origin: center left;
   width: 5px;
-}
-
-.nav-tab-side:hover::before {
-  display: block;
-  transform: scaleX(0.6) scaleY(0.67);
 }
 
 .nav-tab-side[aria-current='page']::before,
 .nav-tab-side[data-current='true']::before {
   display: block;
-  transform: scaleY(1);
-}
-
-.nav-tab-side[aria-current='page']:hover::before,
-.nav-tab-side[data-current='true']:hover::before {
-  transform: scaleY(1);
 }
 
 .nav-tab-bottom::before {
   border-radius: var(--radii-300) var(--radii-300) 0 0;
   bottom: -16.5px;
   height: 6px;
-  transform: scaleY(1);
-  transform-origin: center bottom;
   width: 1rem;
-}
-
-.nav-tab-bottom:hover::before {
-  display: block;
-  transform: scaleY(0.5);
 }
 
 .nav-tab-bottom[aria-current='page']::before,
@@ -122,64 +98,10 @@
   width: 1.5rem;
 }
 
-.nav-tab-bottom[aria-current='page']:hover::before,
-.nav-tab-bottom[data-current='true']:hover::before {
-  transform: scaleY(1);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-reduced-motion='on']) .nav-tab::before {
-    transition: transform var(--duration-fast) var(--ease-smooth-out);
-  }
-
   html:not([data-reduced-motion='on']) .nav-tab {
     transition:
       border-color var(--motion-normal) var(--motion-easing-standard),
-      color var(--motion-normal) var(--motion-easing-standard),
-      transform var(--duration-fast) var(--ease-smooth-out);
-  }
-
-  @media (any-hover: hover) and (any-pointer: fine) {
-    /* Hit area stays put so the nudge can't bounce. */
-    html:not([data-reduced-motion='on']) .nav-tab > .nav-tab-hit-area {
-      display: block;
-      inset: calc(-1 * var(--border-width));
-      position: absolute;
-      z-index: -1;
-    }
-
-    html:not([data-reduced-motion='on']) .nav-tab-side:hover {
-      transform: translateX(calc(0.125rem * var(--inline-sign)));
-    }
-
-    html:not([data-reduced-motion='on']) .nav-tab-side:hover > .nav-tab-hit-area {
-      transform: translateX(calc(-0.125rem * var(--inline-sign)));
-    }
-
-    html:not([data-reduced-motion='on']) .nav-tab-side:hover::before {
-      transform: translateX(calc(-0.125rem * var(--inline-sign))) scaleY(0.67);
-    }
-
-    html:not([data-reduced-motion='on']) .nav-tab-side[aria-current='page']:hover::before,
-    html:not([data-reduced-motion='on']) .nav-tab-side[data-current='true']:hover::before {
-      transform: translateX(calc(-0.125rem * var(--inline-sign))) scaleX(1.4) scaleY(1);
-    }
-
-    html:not([data-reduced-motion='on']) .nav-tab-bottom:hover {
-      transform: translateY(-0.1875rem);
-    }
-
-    html:not([data-reduced-motion='on']) .nav-tab-bottom:hover > .nav-tab-hit-area {
-      transform: translateY(0.1875rem);
-    }
-
-    html:not([data-reduced-motion='on']) .nav-tab-bottom:hover::before {
-      transform: translateY(0.1875rem) scaleY(0.5);
-    }
-
-    html:not([data-reduced-motion='on']) .nav-tab-bottom[aria-current='page']:hover::before,
-    html:not([data-reduced-motion='on']) .nav-tab-bottom[data-current='true']:hover::before {
-      transform: translateY(0.1875rem) scaleY(1);
-    }
+      color var(--motion-normal) var(--motion-easing-standard);
   }
 }
