@@ -14,7 +14,7 @@ const sandboxed = args.includes('--sandboxed');
 if (sandboxed && process.platform !== 'darwin') {
   throw new Error('The sandboxed build requires macOS.');
 }
-const stable = process.env.SABLE_BUILD_FLAVOR === 'stable';
+const stable = process.env.HYPOKRATES_BUILD_FLAVOR === 'stable';
 let config = stable ? 'electron-builder.stable.yml' : 'electron-builder.nightly.yml';
 let identifier = stable
   ? 'io.github.licentiapoetica.hypokrates'
@@ -23,7 +23,7 @@ if (sandboxed) {
   config = 'electron-builder.sandboxed.yml';
   identifier = 'io.github.licentiapoetica.hypokrates.sandboxed';
 }
-const env = { ...process.env, VITE_APP_VERSION: version, SABLE_IDENTIFIER: identifier };
+const env = { ...process.env, VITE_APP_VERSION: version, HYPOKRATES_IDENTIFIER: identifier };
 
 execFileSync(process.execPath, [join(here, 'build.mjs'), '--release'], { stdio: 'inherit', env });
 execFileSync(

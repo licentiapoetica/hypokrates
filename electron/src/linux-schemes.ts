@@ -14,14 +14,14 @@ async function attempt(command: string, args: string[]): Promise<string> {
   try {
     return (await run(command, args, { encoding: 'utf8' })).stdout.trim();
   } catch (error) {
-    console.warn(`[sable deep links] ${command} failed`, (error as Error).message);
+    console.warn(`[hypokrates deep links] ${command} failed`, (error as Error).message);
     return '';
   }
 }
 
 export function desktopExec(identifier: string): string {
   const exec = process.defaultApp
-    ? ['env', `SABLE_IDENTIFIER=${identifier}`, process.execPath, resolve(app.getAppPath())]
+    ? ['env', `HYPOKRATES_IDENTIFIER=${identifier}`, process.execPath, resolve(app.getAppPath())]
     : [process.env.APPIMAGE ?? process.execPath];
   return exec.map(quote).join(' ');
 }

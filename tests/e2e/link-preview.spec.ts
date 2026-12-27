@@ -24,7 +24,7 @@ test('a message with a link renders a preview when link previews are enabled', a
   proxiedLogin,
 }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('sable-preferences', JSON.stringify({ urlPreviews: true }));
+    localStorage.setItem('hypokrates-preferences', JSON.stringify({ urlPreviews: true }));
   });
   homeserverProxy.respond(/GET \/_matrix\/(media|client)\/[^ ]*preview_url/, PREVIEW, {
     times: 10,

@@ -26,7 +26,7 @@ export class RoomPacks {
           },
           core.session?.account_id ?? null
         ).catch((error: unknown) => {
-          console.debug('[sable emotes] image packs unavailable', error);
+          console.debug('[hypokrates emotes] image packs unavailable', error);
         });
       };
       load();

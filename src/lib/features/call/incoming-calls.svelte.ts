@@ -61,7 +61,7 @@ export class IncomingCalls {
         notification_event_id: call.notificationEventId,
       });
     } catch (error) {
-      console.warn('[sable call] could not decline call', error);
+      console.warn('[hypokrates call] could not decline call', error);
     }
   }
 
@@ -121,7 +121,7 @@ export class IncomingCalls {
       this.#ringtone = ringtone;
       void ringtone.catch((error: unknown) => {
         if (this.#ringtone === ringtone) this.#ringtone = undefined;
-        console.warn('[sable call] could not play ringtone', error);
+        console.warn('[hypokrates call] could not play ringtone', error);
       });
       return;
     }

@@ -70,7 +70,7 @@ export class InviteTriage {
       },
       (error: unknown) => {
         if (generation !== this.#generation) return;
-        console.warn('[sable room] invite triage failed', error);
+        console.warn('[hypokrates room] invite triage failed', error);
         this.#ready = true;
       }
     );

@@ -29,5 +29,5 @@ test('preserves an existing extension that matches the MIME type', () => {
 });
 
 test('unknown MIME types do not invent extensions', () => {
-  expect(mimeExtension('application/vnd.sable.unknown', 'file.unknown')).toBeNull();
+  expect(mimeExtension('application/vnd.hypokrates.unknown', 'file.unknown')).toBeNull();
 });

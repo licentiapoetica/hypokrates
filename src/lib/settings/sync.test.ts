@@ -271,7 +271,7 @@ describe('applySettings', () => {
   );
 
   describe('catalog themes', () => {
-    const source = 'https://themes.example/main/dark/night.sable.css';
+    const source = 'https://themes.example/main/dark/night.hypokrates.css';
     const catalog = { ...theme('night', oversized()), source };
 
     it('uploads a reference without css and outside the budget', () => {

@@ -30,7 +30,7 @@ test('applies a settings file only after confirmation that names the gateway', a
   render(SettingsFile);
   await choose(
     JSON.stringify({
-      'moe.sable.next.settings': {
+      'io.github.licentiapoetica.hypokrates.settings': {
         v: 1,
         settings: {
           dateFormat: 'ymd',
@@ -58,7 +58,9 @@ test('applies a settings file only after confirmation that names the gateway', a
 
 test('rejects a file that is not a settings file', async () => {
   render(SettingsFile);
-  await choose(JSON.stringify({ 'moe.sable.next.workspace': { v: 1, settings: {} } }));
+  await choose(
+    JSON.stringify({ 'io.github.licentiapoetica.hypokrates.workspace': { v: 1, settings: {} } })
+  );
 
   expect(await screen.findByText(/not a Hypokrates settings file/)).toBeInTheDocument();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

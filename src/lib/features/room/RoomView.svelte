@@ -342,7 +342,7 @@
         if (!active) return;
         permalinkTarget = { roomId: targetRoomId, eventId: targetEventId, rootEventId: null };
         closeThread();
-        console.debug('[sable room] linked event unavailable', error);
+        console.debug('[hypokrates room] linked event unavailable', error);
       });
     return () => {
       active = false;
@@ -367,7 +367,7 @@
         if (relation.thread) openThread(relation.eventId, eventId);
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] notified event unavailable', error);
+        console.debug('[hypokrates room] notified event unavailable', error);
       });
     return () => {
       active = false;
@@ -443,7 +443,7 @@
   let timelineEventId = $derived(resolvedPermalink?.rootEventId ?? eventId);
   const sidePanels = new MediaQuery(BREAKPOINTS.sidePanels);
   const callStageRatio = new PanelWidth(
-    'sable-call-stage-ratio',
+    'hypokrates-call-stage-ratio',
     sidePanels.current ? 0.65 : 0.4,
     0.2,
     0.8
@@ -451,7 +451,7 @@
   callStageRatio.restore();
   let timelineHeight = $state(0);
   let isVoiceRoom = $derived(resolvedRoom?.room_kind === 'voice');
-  const voiceChatWidth = new PanelWidth('sable-voice-chat-width', 400, 300, 1000);
+  const voiceChatWidth = new PanelWidth('hypokrates-voice-chat-width', 400, 300, 1000);
   voiceChatWidth.restore();
   let callShown = $derived(call.roomId === resolvedRoomId && (call.active || call.failure));
   let roomName = $derived(resolvedRoom ? resolvedRoom.display_name : roomId);
@@ -475,7 +475,7 @@
     return core.subscribeEvents((event) => {
       if (event.type !== 'power_levels_changed' || event.room_id !== target) return;
       roomSession.details.refreshPowerLevels().catch((error: unknown) => {
-        console.debug('[sable room] power levels unavailable', error);
+        console.debug('[hypokrates room] power levels unavailable', error);
       });
       callSupport.refresh();
     });
@@ -1067,7 +1067,7 @@
 
 <main
   class="room-view"
-  data-sable="room-view"
+  data-hypokrates="room-view"
   aria-label={i18n.t('timeline.label')}
   data-inset-owner={voiceView ? 'top' : 'top bottom'}
 >

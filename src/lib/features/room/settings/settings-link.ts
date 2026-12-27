@@ -12,7 +12,7 @@ export interface SettingsLink {
 }
 
 /** Marks a settings link from another deployment as safe to follow. Same value as v1. */
-export const SETTINGS_LINK_ACTION_PARAM = 'moe.sable.client.action';
+export const SETTINGS_LINK_ACTION_PARAM = 'io.github.licentiapoetica.hypokrates.action';
 export const SETTINGS_LINK_ACTION = 'settings';
 
 const SECTION_PATH = /\/settings\/([a-z0-9-]+)\/?$/;
@@ -69,7 +69,7 @@ export function parseSettingsLink(href: string, origin: string): SettingsLink | 
   }
   const desktopApp =
     (url.protocol === 'tauri:' && url.host === 'localhost') ||
-    (url.protocol === 'sable-app:' && url.host === 'app');
+    (url.protocol === 'hypokrates-app:' && url.host === 'app');
   if (url.protocol !== 'http:' && url.protocol !== 'https:' && !desktopApp) return null;
 
   const sameOrigin = `${url.protocol}//${url.host}` === origin;
@@ -88,7 +88,7 @@ export function buildSettingsLink(origin: string, section: string, focus?: strin
   const desktopApp =
     app.hostname === 'tauri.localhost' ||
     (app.protocol === 'tauri:' && app.host === 'localhost') ||
-    (app.protocol === 'sable-app:' && app.host === 'app');
+    (app.protocol === 'hypokrates-app:' && app.host === 'app');
   const url = new URL(
     `/settings/${section}`,
     desktopApp ? 'https://licentiapoetica.github.io' : origin

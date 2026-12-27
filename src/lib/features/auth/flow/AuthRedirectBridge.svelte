@@ -20,7 +20,7 @@
   }
 
   let { onCallback, onRegistrationComplete, onCallbackWindow }: Props = $props();
-  const HANDLED_CALLBACK_KEY = 'sable-handled-auth-callback';
+  const HANDLED_CALLBACK_KEY = 'hypokrates-handled-auth-callback';
   let removeDeepLinkListener: (() => void) | undefined;
   let disposed = false;
 
@@ -36,8 +36,8 @@
   }
 
   function handleStorage(event: StorageEvent): void {
-    if (event.key !== 'sable-registration-complete' || !event.newValue) return;
-    removeLocalValue('sable-registration-complete');
+    if (event.key !== 'hypokrates-registration-complete' || !event.newValue) return;
+    removeLocalValue('hypokrates-registration-complete');
     onRegistrationComplete();
   }
 

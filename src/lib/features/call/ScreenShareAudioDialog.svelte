@@ -91,7 +91,7 @@
       playing = result.apps.map((app) => app.id);
       labels = Object.fromEntries(result.apps.map((app) => [app.id, app.label]));
     } catch (error) {
-      console.warn('[sable call] could not list apps playing audio', error);
+      console.warn('[hypokrates call] could not list apps playing audio', error);
       failed = true;
     } finally {
       loading = false;

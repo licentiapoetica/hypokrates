@@ -99,7 +99,7 @@
       const parsed = JSON.parse(marker ?? 'null') as { homeserver?: unknown } | null;
       if (typeof parsed?.homeserver === 'string') homeserver = parsed.homeserver;
     } catch (error) {
-      console.debug('[sable setup] onboarding marker unreadable', error);
+      console.debug('[hypokrates setup] onboarding marker unreadable', error);
     }
     const registering = marker !== null;
     return {
@@ -114,7 +114,7 @@
   async function start(key: string, encryption: EncryptionStatusView): Promise<void> {
     [accountFinished, permissionAskable] = await Promise.all([
       readAccountFinished(core).catch((error: unknown) => {
-        console.warn('[sable setup] account progress unavailable', error);
+        console.warn('[hypokrates setup] account progress unavailable', error);
         return [];
       }),
       permissionState() === 'prompt',
@@ -156,7 +156,7 @@
     if (isAccountStep(step) && !accountFinished.includes(step)) {
       accountFinished = [...accountFinished, step];
       void markAccountFinished(core, step).catch((error: unknown) => {
-        console.warn('[sable setup] account progress was not saved', error);
+        console.warn('[hypokrates setup] account progress was not saved', error);
       });
     }
     settle(recordKey, { ...record, finished }, reload);
@@ -177,7 +177,7 @@
     try {
       await logoutWithPush(core, pushOverride());
     } catch (error) {
-      console.warn('[sable setup] signing out failed', error);
+      console.warn('[hypokrates setup] signing out failed', error);
       leaving = false;
       logoutFailed = true;
       return;

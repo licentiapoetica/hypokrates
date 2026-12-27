@@ -1,6 +1,6 @@
 import type { AbbreviationView } from '#src/generated/protocol';
 
-export const ABBREVIATIONS_EVENT_TYPE = 'moe.sable.room.abbreviations';
+export const ABBREVIATIONS_EVENT_TYPE = 'io.github.licentiapoetica.hypokrates.room.abbreviations';
 
 export type AbbreviationEntry = AbbreviationView;
 

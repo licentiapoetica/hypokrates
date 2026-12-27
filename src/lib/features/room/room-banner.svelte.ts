@@ -12,7 +12,7 @@ export async function readRoomBanner(core: CoreClient, roomId: string): Promise<
   try {
     return await core.rpc.room_state.banner({ room_id: roomId });
   } catch (error) {
-    console.debug('[sable room] banner unavailable', error);
+    console.debug('[hypokrates room] banner unavailable', error);
     return null;
   }
 }

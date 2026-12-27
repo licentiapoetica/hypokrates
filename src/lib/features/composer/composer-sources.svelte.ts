@@ -47,7 +47,7 @@ export class ComposerSources {
     try {
       this.adminCommands = await loadAdminCommands();
     } catch (error) {
-      console.warn('[sable composer] loading admin commands failed', error);
+      console.warn('[hypokrates composer] loading admin commands failed', error);
     }
   }
 
@@ -58,7 +58,7 @@ export class ComposerSources {
       const info = await this.core.rpc.session.homeserverInfo();
       this.continuwuity = info.server?.name?.toLowerCase() === 'continuwuity';
     } catch (error) {
-      console.debug('[sable composer] homeserver software unavailable', error);
+      console.debug('[hypokrates composer] homeserver software unavailable', error);
       this.#serverSoftwareLoaded = false;
     }
   }
@@ -72,7 +72,7 @@ export class ComposerSources {
     try {
       this.loadedMembers = await this.core.rpc.members.list({ room_id: roomId, memberships: [] });
     } catch (error) {
-      console.warn('[sable composer] loading room members failed', error);
+      console.warn('[hypokrates composer] loading room members failed', error);
       this.#loadedMembersFor = null;
     }
   }
@@ -99,7 +99,7 @@ export class ComposerSources {
       );
       if (!complete && this.#loadedEmotesFor === target) this.#loadedEmotesFor = null;
     } catch (error) {
-      console.warn('[sable composer] loading emotes failed', error);
+      console.warn('[hypokrates composer] loading emotes failed', error);
       if (this.options.roomId() === target) this.#loadedEmotesFor = null;
     }
   }
@@ -120,7 +120,7 @@ export class ComposerSources {
       this.#botCommandsFor = target;
       this.botCommands = commands;
     } catch (error) {
-      console.debug('[sable composer] bot commands unavailable', error);
+      console.debug('[hypokrates composer] bot commands unavailable', error);
       if (this.#loadedBotCommandsFor === target) this.#loadedBotCommandsFor = null;
     }
   }

@@ -4,7 +4,7 @@ vi.mock('../worker/core.worker.ts?sharedworker&url', () => ({ default: 'core.wor
 vi.mock('./search-db-host', () => ({
   createSearchDatabaseHost: () => ({ attach: vi.fn() }),
 }));
-vi.mock('#src/generated/wasm/sable_wasm_version.js', () => ({ default: 'test-wasm-version' }));
+vi.mock('#src/generated/wasm/hypokrates_wasm_version.js', () => ({ default: 'test-wasm-version' }));
 
 class FakePort {
   onmessage: ((message: MessageEvent) => void) | null = null;
@@ -75,7 +75,7 @@ beforeEach(() => {
   FakeSharedWorker.last = null;
   FakeSharedWorker.created = 0;
   vi.stubGlobal('SharedWorker', FakeSharedWorker);
-  vi.stubGlobal('self', { location: new URL('https://sable.test/room') });
+  vi.stubGlobal('self', { location: new URL('https://hypokrates.test/room') });
   const stored = new Map<string, string>();
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => stored.get(key) ?? null,
@@ -164,7 +164,7 @@ test('uses an in-memory event cache in an iOS PWA', async () => {
 });
 
 test('sends the log filter to the shared worker instead of forking it by URL', async () => {
-  vi.stubGlobal('self', { location: new URL('https://sable.test/room?log=debug') });
+  vi.stubGlobal('self', { location: new URL('https://hypokrates.test/room?log=debug') });
   const transport = await load();
   void transport.call('members.list', { room_id: '!r:example.org' });
 
@@ -344,8 +344,8 @@ test('resetCaches terminates the worker and drops the cached stores', async () =
   vi.stubGlobal('indexedDB', {
     databases: () =>
       Promise.resolve([
-        { name: 'sable-next-account-a1::event_cache' },
-        { name: 'sable-next-account-a1::sable-search' },
+        { name: 'hypokrates-core-account-a1::event_cache' },
+        { name: 'hypokrates-core-account-a1::hypokrates-search' },
       ]),
     deleteDatabase(name: string) {
       deleted.push(name);
@@ -363,7 +363,7 @@ test('resetCaches terminates the worker and drops the cached stores', async () =
   await transport.resetCaches([]);
 
   expect(FakeSharedWorker.last?.port.posted).toContainEqual({ id: 2, reset: true });
-  expect(deleted).toEqual(['sable-next-account-a1::event_cache']);
+  expect(deleted).toEqual(['hypokrates-core-account-a1::event_cache']);
 });
 
 test('a worker crash keeps the stack the worker sent', async () => {
@@ -388,13 +388,13 @@ test('a panicked worker is replaced under a new name', async () => {
   const transport = await load();
   void transport.call('members.list', { room_id: '!r:example.org' }).catch(() => {});
   const panicked = FakeSharedWorker.last;
-  expect(panicked?.name).toBe('sable-core');
+  expect(panicked?.name).toBe('hypokrates-core');
 
   panicked?.port.receive({ panic: { message: 'failed to remove an event' } });
   void transport.call('members.list', { room_id: '!r:example.org' }).catch(() => {});
 
   expect(FakeSharedWorker.last).not.toBe(panicked);
-  expect(FakeSharedWorker.last?.name).toBe('sable-core-1');
+  expect(FakeSharedWorker.last?.name).toBe('hypokrates-core-1');
 });
 
 test('a page opened after a panic uses the new name, and each panic moves it on', async () => {
@@ -405,11 +405,11 @@ test('a page opened after a panic uses the new name, and each panic moves it on'
   vi.resetModules();
   const reloaded = await load();
   void reloaded.call('members.list', { room_id: '!r:example.org' }).catch(() => {});
-  expect(FakeSharedWorker.last?.name).toBe('sable-core-1');
+  expect(FakeSharedWorker.last?.name).toBe('hypokrates-core-1');
 
   FakeSharedWorker.last?.port.receive({ panic: { message: 'second panic' } });
   void reloaded.call('members.list', { room_id: '!r:example.org' }).catch(() => {});
-  expect(FakeSharedWorker.last?.name).toBe('sable-core-2');
+  expect(FakeSharedWorker.last?.name).toBe('hypokrates-core-2');
 });
 
 test('tabs that crash on the same worker agree on the next one', async () => {
@@ -426,8 +426,8 @@ test('tabs that crash on the same worker agree on the next one', async () => {
   const firstNext = FakeSharedWorker.last;
   void second.call('members.list', { room_id: '!r:example.org' }).catch(() => {});
 
-  expect(firstNext?.name).toBe('sable-core-1');
-  expect(FakeSharedWorker.last?.name).toBe('sable-core-1');
+  expect(firstNext?.name).toBe('hypokrates-core-1');
+  expect(FakeSharedWorker.last?.name).toBe('hypokrates-core-1');
 });
 
 test('a worker startup failure rejects restore and allows a new worker', async () => {

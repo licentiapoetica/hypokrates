@@ -29,7 +29,7 @@
 {#snippet button(props: Record<string, unknown>)}
   <Button
     {...props}
-    data-sable="icon-button"
+    data-hypokrates="icon-button"
     size="icon"
     aria-label={label}
     class={['icon-button', `icon-button-${size}`, className]}

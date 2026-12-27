@@ -25,7 +25,7 @@ export async function assertBundleIsCurrent(): Promise<void> {
     throw new Error('No dist/index.html: the app was never built for this run.');
   }
 
-  if (process.env.CI && process.env.SABLE_E2E_PREBUILT) {
+  if (process.env.CI && process.env.HYPOKRATES_E2E_PREBUILT) {
     const revision = (await readFile('dist/build-revision.txt', 'utf8')).trim();
     const expected = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
     if (revision !== expected) {

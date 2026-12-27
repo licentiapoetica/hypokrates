@@ -1,17 +1,17 @@
 import { openDB, type IDBPDatabase } from 'idb';
 
-const DATABASE_NAME = 'sable-next-session';
+const DATABASE_NAME = 'hypokrates-core-session';
 const DATABASE_VERSION = 1;
 const STORE_NAME = 'session';
 const SESSION_KEY = 'current';
 const SEALING_KEY = 'sealing-key';
 
-const APP_DATABASE_PREFIX = 'sable-next';
+const APP_DATABASE_PREFIX = 'hypokrates-core';
 const ACCOUNT_STORE_INFIX = '-account-';
 const CACHE_DATABASE_SUFFIXES = ['', '::matrix-sdk-state', '::event_cache', '::media'];
-const SEARCH_DATABASE_SUFFIX = '::sable-search';
+const SEARCH_DATABASE_SUFFIX = '::hypokrates-search';
 const STATE_DATABASE_SUFFIX = '::matrix-sdk-state';
-const SEARCH_KEY_PREFIX = 'sable.search.';
+const SEARCH_KEY_PREFIX = 'hypokrates.search.';
 const LEGACY_SEARCH_KEY_PREFIX = `${SEARCH_KEY_PREFIX}documents.`;
 const SEARCH_ROOMS_KEY = `${SEARCH_KEY_PREFIX}rooms`;
 const CRYPTO_DATABASE_SUFFIX = '::matrix-sdk-crypto';
@@ -234,7 +234,9 @@ async function clearHttpCaches(): Promise<void> {
   // The service worker reads its model from there until its replacement activates,
   // by when the deploy that built it may have removed the file it came from.
   await Promise.all(
-    names.filter((name) => !name.startsWith('sable-model-')).map((name) => storage.delete(name))
+    names
+      .filter((name) => !name.startsWith('hypokrates-model-'))
+      .map((name) => storage.delete(name))
   );
 }
 

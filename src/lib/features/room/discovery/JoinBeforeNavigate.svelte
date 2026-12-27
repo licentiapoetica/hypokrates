@@ -81,7 +81,7 @@
         if (active) preview = result;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] preview unavailable', error);
+        console.debug('[hypokrates room] preview unavailable', error);
         if (active) failed = true;
       });
 
@@ -140,7 +140,7 @@
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- roomSectionPath() resolves the route itself
       await goto(target, { replace: true });
     } catch (error) {
-      console.warn('[sable room] join failed', error);
+      console.warn('[hypokrates room] join failed', error);
       if (isCoreError(error, 'banned')) {
         banReason = error.detail.reason;
         joinBanned = true;
@@ -160,7 +160,7 @@
       await knockRoom(core.rpc, address, await routingFor(), reason.trim() || undefined);
       sentKnock = true;
     } catch (error) {
-      console.warn('[sable room] knock failed', error);
+      console.warn('[hypokrates room] knock failed', error);
       failedAction = 'knock';
     } finally {
       busy = false;
@@ -176,7 +176,7 @@
       sentKnock = false;
       withdrew = true;
     } catch (error) {
-      console.warn('[sable room] withdrawing the knock failed', error);
+      console.warn('[hypokrates room] withdrawing the knock failed', error);
       failedAction = 'withdraw';
     } finally {
       busy = false;

@@ -143,7 +143,7 @@ export class JoinRequests {
       }
       this.#answered.add(joinRequestKey(request));
     } catch (error) {
-      console.warn('[sable] answering join request failed', error);
+      console.warn('[hypokrates] answering join request failed', error);
       this.actionFailed = true;
     } finally {
       this.busy = false;

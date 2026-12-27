@@ -14,7 +14,7 @@ vi.mock('#lib/config/runtime-config.js', async (importOriginal) => ({
       push: {
         pushNotifyUrl: 'https://gateway.example.org/_matrix/push/v1/notify',
         vapidPublicKey: 'VAPID',
-        webPushAppID: 'moe.sable.webpush',
+        webPushAppID: 'io.github.licentiapoetica.hypokrates.webpush',
       },
       gifs: null,
       homeservers: null,
@@ -45,7 +45,7 @@ const gateway: RegisteredPusherView = {
 
 const ownServer: RegisteredPusherView = {
   pushkey: 'p256dh-own',
-  app_id: 'moe.sable.webpush',
+  app_id: 'io.github.licentiapoetica.hypokrates.webpush',
   kind: 'org.matrix.msc4174.webpush',
   device_display_name: 'This browser',
   activated: false,

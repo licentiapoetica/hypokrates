@@ -15,7 +15,7 @@ test('a pasted link on the custom link host becomes a mention', () => {
   preferences.matrixLinkSelector = 'custom';
   preferences.matrixLinkCustom = 'links.example.org';
   onTestFinished(() => {
-    preferences.matrixLinkSelector = 'sable';
+    preferences.matrixLinkSelector = 'matrix';
     preferences.matrixLinkCustom = '';
   });
 

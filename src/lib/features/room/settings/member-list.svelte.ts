@@ -1,4 +1,4 @@
-export const MEMBER_LIST_EVENT_TYPE = 'moe.sable.room.member_list';
+export const MEMBER_LIST_EVENT_TYPE = 'io.github.licentiapoetica.hypokrates.room.member_list';
 
 export const memberListChanges = $state({ version: 0 });
 

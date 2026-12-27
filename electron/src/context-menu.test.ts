@@ -29,7 +29,7 @@ function setup() {
   return { webContents, window };
 }
 
-const APP_URL = 'sable-app://app/space/!space:example.org/lobby';
+const APP_URL = 'hypokrates-app://app/space/!space:example.org/lobby';
 
 const editFlags: ContextMenuParams['editFlags'] = {
   canUndo: false,
@@ -109,7 +109,7 @@ test('offers copying the selection and the link the app left to the native menu'
     {
       isEditable: false,
       editFlags,
-      linkURL: 'matrix:r/sable:example.org',
+      linkURL: 'matrix:r/hypokrates:example.org',
       pageURL: APP_URL,
       selectionText: 'example',
     }
@@ -118,7 +118,7 @@ test('offers copying the selection and the link the app left to the native menu'
   const template: MenuItemConstructorOptions[] = buildFromTemplate.mock.calls[0][0];
   expect(template).toMatchObject([{ role: 'copy' }, { label: 'Copy Link' }]);
   template[1].click?.({} as MenuItem, window, {});
-  expect(writeText).toHaveBeenCalledWith('matrix:r/sable:example.org');
+  expect(writeText).toHaveBeenCalledWith('matrix:r/hypokrates:example.org');
   expect(popup).toHaveBeenCalledWith({ window });
 });
 
@@ -155,7 +155,7 @@ test('leaves links into the app itself to the app', () => {
     {
       isEditable: false,
       editFlags,
-      linkURL: 'sable-app://app/inbox?tab=invites',
+      linkURL: 'hypokrates-app://app/inbox?tab=invites',
       pageURL: APP_URL,
       selectionText: '',
     }

@@ -17,7 +17,7 @@
   title={i18n.t('common.searchMessages')}
   closeLabel={i18n.t('search.close')}
   resizeLabel={i18n.t('search.resize')}
-  widthKey="sable-room-search-width"
+  widthKey="hypokrates-room-search-width"
   {modal}
   {onClose}
 >

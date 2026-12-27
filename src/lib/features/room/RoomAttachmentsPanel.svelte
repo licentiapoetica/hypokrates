@@ -41,7 +41,7 @@
   title={i18n.t('timeline.attachmentsTitle')}
   closeLabel={i18n.t('timeline.attachmentsClose')}
   resizeLabel={i18n.t('timeline.attachmentsResize')}
-  widthKey="sable-attachments-width"
+  widthKey="hypokrates-attachments-width"
   width={22}
   body="flush"
   {modal}

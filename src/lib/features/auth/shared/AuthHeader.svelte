@@ -2,7 +2,7 @@
   import { loginConfiguration } from '#lib/deployment/deployment.js';
   import { appName } from '#lib/deployment/brand.js';
   import { i18n } from '#lib/i18n.js';
-  import SableBrandMark from '#lib/ui/SableBrandMark.svelte';
+  import HypokratesBrandMark from '#lib/ui/HypokratesBrandMark.svelte';
 
   interface Props {
     hasLoggedInBefore: boolean;
@@ -13,8 +13,8 @@
 </script>
 
 <header class="auth-heading">
-  <SableBrandMark config={loginConfiguration()} />
-  <h1 id="sable-title">
+  <HypokratesBrandMark config={loginConfiguration()} />
+  <h1 id="hypokrates-title">
     {title ??
       (hasLoggedInBefore
         ? i18n.t('auth.welcomeBack')

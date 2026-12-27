@@ -32,7 +32,7 @@ async function loadArborium(): Promise<ArboriumModule | null> {
       return arborium;
     })
     .catch((error: unknown) => {
-      console.debug('[sable code] highlighter unavailable', error);
+      console.debug('[hypokrates code] highlighter unavailable', error);
       return null;
     });
   return modulePromise;
@@ -55,7 +55,7 @@ export async function highlightCode(code: string, language: string | null): Prom
     // A grammar that matched nothing returns the source escaped and unwrapped.
     return html.includes('<') ? html : null;
   } catch (error) {
-    console.debug('[sable code] highlight failed', language, error);
+    console.debug('[hypokrates code] highlight failed', language, error);
     return null;
   }
 }

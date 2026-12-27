@@ -227,7 +227,7 @@
     "directMessages": "ข้อความส่วนตัว",
     "markAsRead": "ทำเครื่องหมายว่าอ่านแล้ว",
     "viewSource": "ดูซอร์สโค้ด",
-    "startingSable": "กำลังเริ่ม {{appName}}…",
+    "startingHypokrates": "กำลังเริ่ม {{appName}}…",
     "sourceCode": "ซอร์สโค้ด",
     "searchMessages": "ค้นหาข้อความ",
     "searchRooms": "ค้นหาห้อง",

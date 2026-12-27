@@ -25,7 +25,7 @@ export function readEventSource(
       return event;
     })
     .catch((error: unknown) => {
-      console.debug('[sable timeline] event source unavailable', error);
+      console.debug('[hypokrates timeline] event source unavailable', error);
       sources.delete(key);
       return null;
     });

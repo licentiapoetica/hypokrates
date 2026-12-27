@@ -29,7 +29,7 @@
     try {
       await rules.accept();
     } catch (error) {
-      console.warn('[sable room] rules acceptance not saved', error);
+      console.warn('[hypokrates room] rules acceptance not saved', error);
       toasts.error(i18n.t('room.rulesAcceptFailed'));
     }
   }

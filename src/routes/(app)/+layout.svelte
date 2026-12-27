@@ -330,7 +330,7 @@
         void core.rpc.calls
           .decline({ room_id: roomId, notification_event_id: eventId })
           .catch((error: unknown) => {
-            console.warn('[sable call] call not declined', error);
+            console.warn('[hypokrates call] call not declined', error);
           });
       }
       return;
@@ -363,7 +363,7 @@
         .switchAccount(action.accountId)
         .then(() => goto(resolve('/(app)/rooms')))
         .catch((cause: unknown) => {
-          console.warn('[sable nav] switching account failed', cause);
+          console.warn('[hypokrates nav] switching account failed', cause);
           toasts.error(i18n.t('nav.switchAccountFailed'));
         });
     }
@@ -548,7 +548,7 @@
         notify_once: preferences.notifyOnce,
       })
       .catch((error: unknown) => {
-        console.warn('[sable notifications] notification settings not applied', error);
+        console.warn('[hypokrates notifications] notification settings not applied', error);
       });
 
     void putPushContentPolicy({
@@ -603,7 +603,7 @@
         }
       })
       .catch((error: unknown) => {
-        console.warn('[sable search] search options not applied', error);
+        console.warn('[hypokrates search] search options not applied', error);
       });
     return () => {
       current = false;
@@ -615,7 +615,7 @@
     void core.rpc.account
       .setReadReceipts({ public: preferences.sendReadReceipts })
       .catch((error: unknown) => {
-        console.warn('[sable receipts] read receipt setting not applied', error);
+        console.warn('[hypokrates receipts] read receipt setting not applied', error);
       });
   });
 
@@ -624,7 +624,7 @@
     void core.rpc.session
       .setAppInForeground({ foreground: documentVisible })
       .catch((error: unknown) => {
-        console.debug('[sable activity] foreground not applied', error);
+        console.debug('[hypokrates activity] foreground not applied', error);
       });
   });
 
@@ -632,7 +632,7 @@
     if (core.status !== 'ready') return;
     return watchNetworkConditions((conditions) => {
       void core.rpc.session.setNetworkConditions(conditions).catch((error: unknown) => {
-        console.debug('[sable network] network conditions not applied', error);
+        console.debug('[hypokrates network] network conditions not applied', error);
       });
     });
   });
@@ -659,7 +659,7 @@
           keep_status_message: keep,
         })
         .catch((error: unknown) => {
-          console.debug('[sable presence] presence not sent', error);
+          console.debug('[hypokrates presence] presence not sent', error);
         });
     }, PRESENCE_SETTLE_MS);
     return () => clearTimeout(timer);
@@ -673,7 +673,7 @@
     const write = (isActive: boolean): void => {
       deviceActivityWritten = isActive;
       void core.rpc.account.setDeviceActivity({ active: isActive }).catch((error: unknown) => {
-        console.warn('[sable activity] device activity not written', error);
+        console.warn('[hypokrates activity] device activity not written', error);
       });
     };
     if (preferences.pushInactiveTimeout === 'off') {
@@ -703,7 +703,7 @@
     if (core.status !== 'ready') return;
     void storageDegradation().then((degradation) => {
       if (degradation === null) return;
-      const key = `sable.storage-notice.${degradation}`;
+      const key = `hypokrates.storage-notice.${degradation}`;
       if (readText(key) !== null) return;
       writeText(key, '1');
       toasts.info(
@@ -718,7 +718,7 @@
     if (core.status !== 'ready' || preferences.systemNotifications || !deliversWebPush()) return;
 
     void dropPushSubscription(core, pushOverride()).catch((error: unknown) => {
-      console.debug('[sable notifications] push not dropped', error);
+      console.debug('[hypokrates notifications] push not dropped', error);
     });
   });
 
@@ -739,7 +739,7 @@
     return on(navigator.serviceWorker, 'message', (event) => {
       const message = event as MessageEvent;
       const port = message.ports[0];
-      if (parseWorkerMessage(message.data)?.type !== 'sable:push-event' || !port) return;
+      if (parseWorkerMessage(message.data)?.type !== 'hypokrates:push-event' || !port) return;
       void answerPushEvent(core, message.data).then((fetched) => {
         port.postMessage(fetched);
       });
@@ -760,7 +760,7 @@
       synced = Date.now();
       void syncPushSubscription(core, override).then(clearPushFailure, (error: unknown) => {
         recordPushFailure(error);
-        console.debug('[sable notifications] push not registered', error);
+        console.debug('[hypokrates notifications] push not registered', error);
       });
     };
     resync();
@@ -773,12 +773,12 @@
     const stopGranted = onPermissionGranted(resync);
     const stopMessages = on(navigator.serviceWorker, 'message', (event) => {
       const message = parseWorkerMessage((event as MessageEvent).data);
-      if (message?.type === 'sable:push-resubscribe') resync();
-      if (message?.type === 'sable:webpush-ack') {
+      if (message?.type === 'hypokrates:push-resubscribe') resync();
+      if (message?.type === 'hypokrates:webpush-ack') {
         void core.rpc.push
           .ackWebPusher({ app_id: message.appId, ack_token: message.ackToken })
           .catch((error: unknown) => {
-            console.debug('[sable notifications] web push not acknowledged', error);
+            console.debug('[hypokrates notifications] web push not acknowledged', error);
           });
       }
     });
@@ -800,22 +800,22 @@
 
     return on(navigator.serviceWorker, 'message', (event) => {
       const message = parseWorkerMessage((event as MessageEvent).data);
-      if (message?.type === 'sable:open-invites') {
+      if (message?.type === 'hypokrates:open-invites') {
         void selectNotificationAccount(core, message.userId ?? '')
           .then(() => goto(resolve('/(app)/inbox')))
           .catch((error: unknown) => {
-            console.debug('[sable notifications] invites not opened', error);
+            console.debug('[hypokrates notifications] invites not opened', error);
           });
         return;
       }
-      if (message?.type === 'sable:invite-action') {
+      if (message?.type === 'hypokrates:invite-action') {
         const { roomId, userId, outcome } = message;
         void answerInvite(userId, roomId, outcome).catch((error: unknown) => {
-          console.debug('[sable notifications] invite not answered', error);
+          console.debug('[hypokrates notifications] invite not answered', error);
         });
         return;
       }
-      if (message?.type === 'sable:call-action') {
+      if (message?.type === 'hypokrates:call-action') {
         const outcome = message.outcome;
         void openFromNotification(
           { userId: message.userId, roomId: message.roomId, eventId: message.eventId },
@@ -823,11 +823,11 @@
             answerFromNotification(roomId, eventId, outcome);
           }
         ).catch((error: unknown) => {
-          console.debug('[sable notifications] call not answered', error);
+          console.debug('[hypokrates notifications] call not answered', error);
         });
         return;
       }
-      if (message?.type === 'sable:open-room') {
+      if (message?.type === 'hypokrates:open-room') {
         pushedRoom = { roomId: message.roomId, userId: message.userId, eventId: message.eventId };
       }
     });
@@ -842,7 +842,7 @@
     if (!notifiedUser) return;
     void openFromNotification({ userId: notifiedUser, roomId, eventId }, openNotification).catch(
       (error: unknown) => {
-        console.warn('[sable notifications] notification not opened', error);
+        console.warn('[hypokrates notifications] notification not opened', error);
       }
     );
   });
@@ -853,9 +853,9 @@
     const off = on(navigator.serviceWorker, 'message', (event) => {
       const workerMessage = event as MessageEvent;
       const message = parseWorkerMessage(workerMessage.data);
-      if (message?.type === 'sable:share') shareInbox.accept(message.text, message.files);
+      if (message?.type === 'hypokrates:share') shareInbox.accept(message.text, message.files);
     });
-    navigator.serviceWorker.controller?.postMessage({ type: 'sable:share-take' });
+    navigator.serviceWorker.controller?.postMessage({ type: 'hypokrates:share-take' });
 
     return off;
   });
@@ -899,7 +899,7 @@
     // Restarting these wipes the room list, so a state they read must not rerun this effect.
     untrack(() => {
       void roomList.start().catch((error: unknown) => {
-        console.warn('[sable rooms] room list unavailable', error);
+        console.warn('[hypokrates rooms] room list unavailable', error);
       });
       void spaceSidebar.start(core);
       const userId = core.session?.user_id;
@@ -907,7 +907,7 @@
         if (!userId) return;
         void openFromNotification({ userId, roomId, eventId }, openNotification).catch(
           (error: unknown) => {
-            console.warn('[sable notifications] notification not opened', error);
+            console.warn('[hypokrates notifications] notification not opened', error);
           }
         );
       });
@@ -1170,7 +1170,7 @@
     'Actually spec compliant.',
     'Always pay the one.',
     'At least 83% stable.',
-    'Behold, sable!',
+    'Behold, Hypokrates!',
     'Is presence fixed yet?',
     "It's always state resets.",
     "It's time to change the world!",
@@ -1296,7 +1296,7 @@
     <div class="app-status-card" role="status">
       <Spinner />
       <h1 id="app-status-title">
-        {i18n.t('common.startingSable')}
+        {i18n.t('common.startingHypokrates')}
       </h1>
       <small aria-hidden="true" id="app-splash-text">
         {splashPhrase}

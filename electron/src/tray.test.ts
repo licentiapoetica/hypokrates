@@ -93,7 +93,7 @@ test('Windows double-click hides and restores, while single click does not toggl
   expect(window.hide).not.toHaveBeenCalled();
   trayEvents[0].emit('double-click');
   expect(window.hide).toHaveBeenCalledOnce();
-  expect(window.webContents.send).toHaveBeenCalledWith('sable-window-hidden-to-tray');
+  expect(window.webContents.send).toHaveBeenCalledWith('hypokrates-window-hidden-to-tray');
   trayEvents[0].emit('double-click');
   expect(window.show).toHaveBeenCalledOnce();
   expect(window.focus).toHaveBeenCalledOnce();

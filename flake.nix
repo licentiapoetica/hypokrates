@@ -20,11 +20,11 @@
         let
           callPackage = lib.callPackageWith (pkgs // packages // { src = self; });
           packages = {
-            sable-wasm-bindgen-cli = callPackage ./packaging/nix/wasm-bindgen-cli.nix { };
-            sable-unwrapped = callPackage ./packaging/nix/unwrapped.nix { };
-            sable = callPackage ./packaging/nix/sable.nix { };
-            sable-desktop = callPackage ./packaging/nix/desktop.nix { };
-            default = packages.sable;
+            hypokrates-wasm-bindgen-cli = callPackage ./packaging/nix/wasm-bindgen-cli.nix { };
+            hypokrates-unwrapped = callPackage ./packaging/nix/unwrapped.nix { };
+            hypokrates = callPackage ./packaging/nix/hypokrates.nix { };
+            hypokrates-desktop = callPackage ./packaging/nix/desktop.nix { };
+            default = packages.hypokrates;
           };
         in
         packages
@@ -33,11 +33,11 @@
       checks = forAllSystems (
         pkgs:
         let
-          inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) sable-unwrapped;
+          inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) hypokrates-unwrapped;
           pnpmCheck =
             name: script:
-            sable-unwrapped.overrideAttrs {
-              pname = "sable-${name}";
+            hypokrates-unwrapped.overrideAttrs {
+              pname = "hypokrates-${name}";
               postPatch = "";
               buildPhase = ''
                 pnpm wasm:dev
@@ -55,7 +55,7 @@
           knip = "knip";
         }
         // {
-          build = self.packages.${pkgs.stdenv.hostPlatform.system}.sable;
+          build = self.packages.${pkgs.stdenv.hostPlatform.system}.hypokrates;
         }
       );
     };

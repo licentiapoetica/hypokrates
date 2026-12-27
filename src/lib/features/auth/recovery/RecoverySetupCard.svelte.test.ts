@@ -106,7 +106,7 @@ test('downloading the key saves it as a text file but still needs the box', asyn
   expect(continueButton()).toBeDisabled();
   expect(files.saveBytes).toHaveBeenCalledWith(
     new TextEncoder().encode('given key\n'),
-    'sable-recovery-key.txt',
+    'hypokrates-recovery-key.txt',
     'text/plain'
   );
 });

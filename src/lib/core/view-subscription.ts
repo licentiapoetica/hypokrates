@@ -27,7 +27,7 @@ export function openView<Opened extends { subscription: SubscriptionId }, Change
   );
   const release = (id: SubscriptionId) => {
     core.rpc.timeline.unsubscribe({ subscription: id }).catch((error: unknown) => {
-      console.debug('[sable core] view not unsubscribed', error);
+      console.debug('[hypokrates core] view not unsubscribed', error);
     });
   };
 

@@ -625,7 +625,7 @@
     "share": "Udostępnij",
     "sourceCode": "Kod źródłowy",
     "sortNameAsc": "Od A do Z",
-    "startingSable": "Uruchamianie {{appName}}…",
+    "startingHypokrates": "Uruchamianie {{appName}}…",
     "homeserverUnavailable": "Serwer domowy jest obecnie niedostępny. Spróbuj ponownie.",
     "verify": "Zweryfikuj",
     "stopTest": "Zatrzymaj test",

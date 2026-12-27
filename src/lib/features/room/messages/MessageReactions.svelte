@@ -106,7 +106,7 @@
         if (current) sentShortcodes = shortcodes;
       })
       .catch((error: unknown) => {
-        console.debug('[sable emotes] reaction shortcodes unavailable', error);
+        console.debug('[hypokrates emotes] reaction shortcodes unavailable', error);
       });
     return () => {
       current = false;
@@ -118,7 +118,11 @@
   let mediaHidden = $derived((roomMedia?.hidden ?? false) && !revealedImages);
 </script>
 
-<div class="reactions" data-sable="message-reactions" aria-label={i18n.t('timeline.reactions')}>
+<div
+  class="reactions"
+  data-hypokrates="message-reactions"
+  aria-label={i18n.t('timeline.reactions')}
+>
   {#each reactions as reaction (reaction.key)}
     {@const mine = currentUserId !== null && reaction.senders.includes(currentUserId)}
     {@const label = reactionEmoteLabel(

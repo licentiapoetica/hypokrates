@@ -23,7 +23,7 @@
         const found = await checkForUpdate();
         if (found) showUpdate(found);
       } catch (error) {
-        console.debug('[sable updates] check failed', error);
+        console.debug('[hypokrates updates] check failed', error);
       }
     }
 

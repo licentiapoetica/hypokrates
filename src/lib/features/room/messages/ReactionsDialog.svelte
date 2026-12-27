@@ -63,7 +63,7 @@
         sender,
       });
     } catch (error) {
-      console.warn('[sable timeline] reaction redaction failed', error);
+      console.warn('[hypokrates timeline] reaction redaction failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     } finally {
       action = null;
@@ -90,7 +90,7 @@
       onReply(event);
       open = false;
     } catch (error) {
-      console.warn('[sable timeline] reaction reply failed', error);
+      console.warn('[hypokrates timeline] reaction reply failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     } finally {
       action = null;

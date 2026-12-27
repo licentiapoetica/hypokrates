@@ -428,7 +428,7 @@ test.each(['lobby', '!room%3Aexample.org'])(
 
 test('opens the lobby when a search route was saved by an older client', async () => {
   localStorage.setItem(
-    'sable-space-paths',
+    'hypokrates-space-paths',
     JSON.stringify({ '!space:example.org': '/search?q=hello&space=!space%3Aexample.org' })
   );
   renderRail({ spaces: [space()] });
@@ -450,7 +450,10 @@ const spaceRoom = '/space/!space%3Aexample.org/!room%3Aexample.org';
 
 function rememberSpaceRoom(): void {
   listed.push(space('!room:example.org', 'Room'));
-  localStorage.setItem('sable-space-paths', JSON.stringify({ '!space:example.org': spaceRoom }));
+  localStorage.setItem(
+    'hypokrates-space-paths',
+    JSON.stringify({ '!space:example.org': spaceRoom })
+  );
 }
 
 test('opens the last room of a space behind the open drawer on mobile', async () => {
@@ -516,7 +519,10 @@ test('leaves modified clicks on a remembered room to the browser on mobile', asy
 
 test('opens a space root on mobile when its remembered room was left', async () => {
   listed.push({ ...space('!room:example.org', 'Room'), state: 'left' });
-  localStorage.setItem('sable-space-paths', JSON.stringify({ '!space:example.org': spaceRoom }));
+  localStorage.setItem(
+    'hypokrates-space-paths',
+    JSON.stringify({ '!space:example.org': spaceRoom })
+  );
   renderRail({ spaces: [space()], mobile: true });
   await tick();
 
@@ -527,7 +533,7 @@ test.each(['lobby', 'create-room'])(
   'opens a space root on mobile when its saved route is the %s page',
   async (view) => {
     localStorage.setItem(
-      'sable-space-paths',
+      'hypokrates-space-paths',
       JSON.stringify({ '!space:example.org': `/space/!space%3Aexample.org/${view}` })
     );
     renderRail({ spaces: [space()], mobile: true });
@@ -759,7 +765,7 @@ test('long-pressing a top-level space opens its options menu', async () => {
 test('restores the direct tab to its last chat on mobile', async () => {
   listed.push(space('!dm:example.org', 'DM'));
   localStorage.setItem(
-    'sable-space-paths',
+    'hypokrates-space-paths',
     JSON.stringify({ direct: '/direct/!dm%3Aexample.org' })
   );
   renderRail({ spaces: [], mobile: true });
@@ -780,7 +786,7 @@ test('records the active desktop direct chat', async () => {
 
 test('restores the home and rooms tabs to their last desktop room', async () => {
   localStorage.setItem(
-    'sable-space-paths',
+    'hypokrates-space-paths',
     JSON.stringify({ home: '/home/!a%3Aexample.org', rooms: '/rooms/!b%3Aexample.org' })
   );
   setPreference('showHome', true);
@@ -793,7 +799,7 @@ test('restores the home and rooms tabs to their last desktop room', async () => 
 
 test('the home tab leads to its landing page from inside the home section', async () => {
   localStorage.setItem(
-    'sable-space-paths',
+    'hypokrates-space-paths',
     JSON.stringify({ home: '/home/!a%3Aexample.org', rooms: '/rooms/!b%3Aexample.org' })
   );
   setPreference('showHome', true);

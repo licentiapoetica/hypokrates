@@ -47,7 +47,7 @@
       <BitsTooltip.Content
         dir={currentDirection()}
         class={payload?.multiline ? 'tooltip tooltip-multiline' : 'tooltip'}
-        data-sable="tooltip"
+        data-hypokrates="tooltip"
         side={inlineSide(payload?.side ?? 'top')}
         align={payload?.align ?? 'center'}
         sideOffset={8}

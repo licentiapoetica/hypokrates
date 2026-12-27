@@ -1,15 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = process.env.SABLE_PREVIEW_PORT ?? '4173';
+const port = process.env.HYPOKRATES_PREVIEW_PORT ?? '4173';
 const origin = `http://127.0.0.1:${port}`;
 const dragListOrigin = 'http://127.0.0.1:4186';
 const TIMELINE_SUITE_SPECS =
   /(?:^|\/)timeline-(?:stability|anchoring|unread|notified|gap|keyboard|escape)\.spec\.ts$/;
 const SCRIPTED_TIMELINE_SPECS = /(?:^|\/)(?:timeline-lifecycle|thread-links)\.spec\.ts$/;
 
-const build = process.env.SABLE_E2E_PREBUILT
+const build = process.env.HYPOKRATES_E2E_PREBUILT
   ? ''
-  : 'SABLE_WASM_OUTPUT=src/generated/wasm-e2e pnpm run build && ';
+  : 'HYPOKRATES_WASM_OUTPUT=src/generated/wasm-e2e pnpm run build && ';
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -80,7 +80,7 @@ export default defineConfig({
     },
     {
       command:
-        'SABLE_WASM_OUTPUT=src/generated/wasm pnpm exec vite dev --host 127.0.0.1 --port 4186 --strictPort',
+        'HYPOKRATES_WASM_OUTPUT=src/generated/wasm pnpm exec vite dev --host 127.0.0.1 --port 4186 --strictPort',
       url: dragListOrigin,
       reuseExistingServer: !process.env.CI,
       timeout: 600_000,

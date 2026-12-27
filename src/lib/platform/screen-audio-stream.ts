@@ -21,7 +21,7 @@ export async function startScreenAudioStream(
   const stop = async (): Promise<void> => {
     unsubscribe?.();
     await context.close().catch((error: unknown) => {
-      console.debug('[sable call] screen audio context not closed', error);
+      console.debug('[hypokrates call] screen audio context not closed', error);
     });
     await electron.stopScreenAudio();
   };
@@ -29,7 +29,7 @@ export async function startScreenAudioStream(
 
   try {
     await context.audioWorklet.addModule(workletUrl);
-    const player = new AudioWorkletNode(context, 'sable-screen-audio-player', {
+    const player = new AudioWorkletNode(context, 'hypokrates-screen-audio-player', {
       numberOfInputs: 0,
       outputChannelCount: [2],
     });
@@ -47,7 +47,7 @@ export async function startScreenAudioStream(
         const samples = new Float32Array(data);
         player.port.postMessage(samples, [samples.buffer]);
       } catch (error) {
-        console.warn('[sable call] dropped a screen audio chunk', error);
+        console.warn('[hypokrates call] dropped a screen audio chunk', error);
       }
     };
     unsubscribe = electron.onScreenAudioFrames(receive);

@@ -7,7 +7,7 @@ export async function sendReport(send: () => Promise<unknown>): Promise<void> {
     await send();
     toasts.info(t('timeline.reportSent'));
   } catch (error) {
-    console.warn('[sable report] could not send the report', error);
+    console.warn('[hypokrates report] could not send the report', error);
     const unsupported = isCoreError(error, 'unsupported');
     toasts.error(t(unsupported ? 'timeline.reportUnsupported' : 'errors.actionFailed'));
   }

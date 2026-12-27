@@ -1,12 +1,12 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
 const loadWasm = vi.hoisted(() => vi.fn());
-vi.mock('#src/generated/wasm/sable_model.js', async (importOriginal) => ({
+vi.mock('#src/generated/wasm/hypokrates_model.js', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   default: loadWasm,
 }));
 
-vi.mock('#src/generated/wasm/sable_model_bg.wasm?url', () => ({
+vi.mock('#src/generated/wasm/hypokrates_model_bg.wasm?url', () => ({
   default: 'https://app.test/model.wasm',
 }));
 

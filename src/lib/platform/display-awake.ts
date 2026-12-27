@@ -28,7 +28,7 @@ export function holdDisplayAwake(): () => void {
         if (sentinel === lock) sentinel = null;
       });
     } catch (cause) {
-      console.debug('[sable platform] screen wake lock unavailable', cause);
+      console.debug('[hypokrates platform] screen wake lock unavailable', cause);
     } finally {
       requesting = false;
     }

@@ -4,7 +4,7 @@ use clap::{Arg, ArgAction, Command, CommandFactory, builder::ValueParser};
 use conduwuit_admin::AdminCommand;
 use serde_json::{Value, json};
 
-#[path = "sable_admin_commands/restrictions.rs"]
+#[path = "hypokrates_admin_commands/restrictions.rs"]
 mod restrictions;
 
 fn main() {
@@ -133,7 +133,7 @@ fn parameter(arg: &Arg) -> Option<Value> {
 		.map(|long| format!("--{long}"))
 		.or_else(|| arg.get_short().map(|short| format!("-{short}")))
 	{
-		parameter["moe.sable.flag"] = json!(flag);
+		parameter["io.github.licentiapoetica.hypokrates.flag"] = json!(flag);
 	}
 	if let (Some(default), Some(kind)) =
 		(arg.get_default_values().first(), parameter["schema"]["type"].as_str())

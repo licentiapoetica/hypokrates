@@ -10,7 +10,9 @@ type IsAppFrame = (frame: WebFrameMain | null | undefined) => boolean;
 type WatchFlatpakUpdates = (notify: () => void) => void;
 
 const watchFlatpakUpdates: WatchFlatpakUpdates = (notify) => {
-  const native = createRequire(join(__dirname, 'main.cjs'))(join(__dirname, 'sable_node.node')) as {
+  const native = createRequire(join(__dirname, 'main.cjs'))(
+    join(__dirname, 'hypokrates_node.node')
+  ) as {
     watchFlatpakUpdates(notify: (commit: string) => void): void;
   };
   native.watchFlatpakUpdates(notify);
@@ -74,14 +76,14 @@ export function registerUpdater(
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = false;
 
-  ipcMain.handle('sable-update-check', async (event) => {
+  ipcMain.handle('hypokrates-update-check', async (event) => {
     if (!enabled || !isAppFrame(event.senderFrame)) return null;
     const result = await autoUpdater.checkForUpdates();
     if (!result?.isUpdateAvailable) return null;
     return { version: result.updateInfo.version, notes: notesOf(result.updateInfo) };
   });
 
-  ipcMain.handle('sable-update-latest-version', async (event) => {
+  ipcMain.handle('hypokrates-update-latest-version', async (event) => {
     if (!feedUrl || enabled || !app.isPackaged || !flatpakUpdate || distribution) return null;
     if (!isAppFrame(event.senderFrame)) return null;
     const feed = `${feedUrl}${feedChannel}-linux.yml`;
@@ -90,11 +92,12 @@ export function registerUpdater(
     return /^version:\s*(\S+)$/m.exec(await response.text())?.[1] ?? null;
   });
 
-  ipcMain.handle('sable-update-download', async (event) => {
+  ipcMain.handle('hypokrates-update-download', async (event) => {
     if (!enabled || !isAppFrame(event.senderFrame)) throw new Error('not the app');
     const { sender } = event;
     const onProgress = (progress: { percent: number }) => {
-      if (!sender.isDestroyed()) sender.send('sable-update-progress', Math.round(progress.percent));
+      if (!sender.isDestroyed())
+        sender.send('hypokrates-update-progress', Math.round(progress.percent));
     };
     autoUpdater.on('download-progress', onProgress);
     try {
@@ -104,7 +107,7 @@ export function registerUpdater(
     }
   });
 
-  ipcMain.handle('sable-update-install', (event) => {
+  ipcMain.handle('hypokrates-update-install', (event) => {
     if (enabled && isAppFrame(event.senderFrame)) autoUpdater.quitAndInstall(true, true);
   });
 }

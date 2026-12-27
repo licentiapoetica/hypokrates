@@ -49,7 +49,7 @@
         if (current === run) hint = next;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] presence hint unavailable', error);
+        console.debug('[hypokrates room] presence hint unavailable', error);
       });
   });
 
@@ -59,7 +59,7 @@
     const target = roomId;
     if (!target) return;
     presenceSharing.edit({ kind: 'room', room_id: target, allowed }).catch((error: unknown) => {
-      console.warn('[sable room] presence sharing not changed', error);
+      console.warn('[hypokrates room] presence sharing not changed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     });
   }
@@ -76,7 +76,7 @@
       await core.rpc.room_state.setPresenceHint({ room_id: target, hint: chosen });
       presenceSharing.version += 1;
     } catch (error) {
-      console.warn('[sable room] presence hint change failed', error);
+      console.warn('[hypokrates room] presence hint change failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
       hint = previous;
     } finally {

@@ -1733,7 +1733,7 @@ test('closing the rooms section hides read rows without unmounting them', async 
   expect(heading).toHaveAttribute('aria-expanded', 'false');
   expect(readRow.closest('.room-row-wrap')).toHaveClass('closed-row');
   expect(row('Unread').closest('.room-row-wrap')).not.toHaveClass('closed-row');
-  expect(localStorage.getItem('sable-closed-room-sections')).toBe('["rooms"]');
+  expect(localStorage.getItem('hypokrates-closed-room-sections')).toBe('["rooms"]');
 
   await user.click(heading);
 

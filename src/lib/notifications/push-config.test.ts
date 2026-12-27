@@ -11,7 +11,7 @@ import {
 } from './push-config';
 
 const details: PushDetails = {
-  pushNotifyUrl: 'https://sygnal.sable.moe/_matrix/push/v1/notify',
+  pushNotifyUrl: 'https://sygnal.hypokrates.example/_matrix/push/v1/notify',
   vapidPublicKey: 'shipped-key',
   webPushAppID: 'io.github.licentiapoetica.hypokrates.sygnal',
 };
@@ -26,7 +26,7 @@ const COMPLETE: PushOverride = {
 
 test("the deployment's config is what registers when nothing is overridden", () => {
   expect(resolvePushConfig(NONE, details)).toEqual({
-    gateway: 'https://sygnal.sable.moe/_matrix/push/v1/notify',
+    gateway: 'https://sygnal.hypokrates.example/_matrix/push/v1/notify',
     appId: 'io.github.licentiapoetica.hypokrates.sygnal',
     vapid: 'shipped-key',
   });
@@ -73,7 +73,7 @@ test('an override is only accepted for an address the core would also accept', (
   expect(overrideProblem({ ...COMPLETE, pushGatewayUrl: '' })).toBe('incomplete');
   expect(overrideProblem({ ...COMPLETE, pushGatewayUrl: 'not a url' })).toBe('notAUrl');
 
-  // The same rejections `gateway()` makes in crates/sable-core/src/notifications.rs.
+  // The same rejections `gateway()` makes in crates/hypokrates-core/src/notifications.rs.
   const rejected = [
     'http://sygnal.example/_matrix/push/v1/notify',
     'https://user:pass@sygnal.example/_matrix/push/v1/notify',

@@ -5,7 +5,7 @@ import joypixelsShortcodes from 'emojibase-data/en/shortcodes/joypixels.json' wi
 
 import { emojiGroupOrder } from '../../src/lib/emoji/emoji-groups.ts';
 
-const virtualId = 'virtual:sable-emoji-data';
+const virtualId = 'virtual:hypokrates-emoji-data';
 const resolvedId = `\0${virtualId}`;
 
 // Skip group 2: components such as skin tones.
@@ -66,7 +66,7 @@ export const emoticonEntries = ${JSON.stringify([...emoticons])};`;
 /** @returns {import('vite').Plugin} */
 export function emojiDataPlugin() {
   return {
-    name: 'sable-emoji-data',
+    name: 'hypokrates-emoji-data',
     resolveId(id) {
       if (id === virtualId) return resolvedId;
     },

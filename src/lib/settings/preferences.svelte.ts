@@ -21,10 +21,10 @@ import {
   type WeekStart,
 } from './definitions.js';
 
-const STORAGE_KEY = 'sable-preferences';
-const ACCOUNT_STORAGE_KEY = 'sable-account-preferences';
-const LEGACY_STORAGE_KEY = 'sable-timeline-preferences';
-const LAST_ACCOUNT_KEY = 'sable-settings-account';
+const STORAGE_KEY = 'hypokrates-preferences';
+const ACCOUNT_STORAGE_KEY = 'hypokrates-account-preferences';
+const LEGACY_STORAGE_KEY = 'hypokrates-timeline-preferences';
+const LAST_ACCOUNT_KEY = 'hypokrates-settings-account';
 
 function read(key: string): Record<string, unknown> | null {
   return readJson(
@@ -253,10 +253,10 @@ function persist(): void {
       writeJson(
         ACCOUNT_STORAGE_KEY,
         { ...storedAccounts(), [activeAccount]: own },
-        '[sable settings] account preferences not persisted'
+        '[hypokrates settings] account preferences not persisted'
       );
     }
-    writeJson(STORAGE_KEY, stored, '[sable settings] preferences not persisted');
+    writeJson(STORAGE_KEY, stored, '[hypokrates settings] preferences not persisted');
   });
 }
 

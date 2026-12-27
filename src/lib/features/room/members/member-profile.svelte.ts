@@ -42,7 +42,7 @@ export class MemberProfile {
     try {
       await this.core.shownProfile(userId, true);
     } catch (error) {
-      console.warn('[sable profile] loading profile failed', error);
+      console.warn('[hypokrates profile] loading profile failed', error);
       if (request === this.#request) this.#failed = true;
     }
   }

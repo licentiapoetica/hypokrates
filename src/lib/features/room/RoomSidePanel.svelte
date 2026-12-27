@@ -45,7 +45,7 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <aside
     class={['side-panel', { modal }]}
-    data-sable="side-panel"
+    data-hypokrates="side-panel"
     onkeydown={(event) => {
       if (modal || event.key !== 'Escape' || event.defaultPrevented) return;
       event.preventDefault();

@@ -75,7 +75,7 @@
       if (current) moderation = found;
     });
     roomPermissions.load(target).catch((error: unknown) => {
-      console.debug('[sable room] permissions unavailable', error);
+      console.debug('[hypokrates room] permissions unavailable', error);
     });
     void core.rpc.members
       .powerLevels({ room_id: target })
@@ -83,7 +83,7 @@
         if (current) levels = next;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] power levels unavailable', error);
+        console.debug('[hypokrates room] power levels unavailable', error);
       });
     return () => {
       current = false;

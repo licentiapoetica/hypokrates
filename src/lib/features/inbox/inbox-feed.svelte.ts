@@ -57,7 +57,7 @@ export class InboxFeed {
       this.#loadFailed = false;
     } catch (error) {
       if (revision !== this.#revision) return;
-      console.warn('[sable inbox] loading notifications failed', error);
+      console.warn('[hypokrates inbox] loading notifications failed', error);
       this.#loadFailed = true;
     } finally {
       if (revision === this.#revision) this.loaded = true;
@@ -95,7 +95,7 @@ export class InboxFeed {
         more = !includeRead && page.has_more;
       } while (more && !this.#disposed);
     } catch (error) {
-      console.warn('[sable inbox] backfilling notifications failed', error);
+      console.warn('[hypokrates inbox] backfilling notifications failed', error);
       hadFailure = true;
     } finally {
       this.#backfillFailed = hadFailure;

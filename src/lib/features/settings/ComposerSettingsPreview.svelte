@@ -23,7 +23,7 @@
   import IconButton from '#lib/ui/primitives/IconButton.svelte';
   import Tooltip from '#lib/ui/primitives/Tooltip.svelte';
 
-  const previewRoomId = '!composer-preview:sable.local';
+  const previewRoomId = '!composer-preview:hypokrates.local';
   const uid = $props.id();
   const listboxId = `${uid}-listbox`;
   const voiceSupported = isVoiceRecordingSupported();

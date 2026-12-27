@@ -163,7 +163,7 @@ for (const choice of [
   }) => {
     await page.addInitScript(
       (preferences) => {
-        localStorage.setItem('sable-preferences', JSON.stringify(preferences));
+        localStorage.setItem('hypokrates-preferences', JSON.stringify(preferences));
       },
       {
         presence: choice.presence,

@@ -1179,7 +1179,6 @@
         "matrixLinkSelector": {
           "title": "External Matrix links",
           "enum": [
-            "sable",
             "matrix",
             "custom"
           ],
@@ -1307,11 +1306,6 @@
         },
         "clientEmbeds": {
           "title": "Client-side embeds",
-          "type": "boolean",
-          "default": false
-        },
-        "encryptedClientEmbeds": {
-          "title": "Client-side embeds in encrypted rooms",
           "type": "boolean",
           "default": false
         },
@@ -2807,7 +2801,6 @@
         "matrixLinkSelector": {
           "title": "External Matrix links",
           "enum": [
-            "sable",
             "matrix",
             "custom"
           ],
@@ -2935,11 +2928,6 @@
         },
         "clientEmbeds": {
           "title": "Client-side embeds",
-          "type": "boolean",
-          "default": false
-        },
-        "encryptedClientEmbeds": {
-          "title": "Client-side embeds in encrypted rooms",
           "type": "boolean",
           "default": false
         },

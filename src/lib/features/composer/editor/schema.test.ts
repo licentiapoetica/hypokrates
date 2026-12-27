@@ -33,24 +33,21 @@ test('a mention serialises to a Hypokrates link', () => {
   expect(html(doc)).toBe('<p>hey <a href="matrix:u/one:example.org">Member One</a></p>');
 });
 
-test.each(['link.sable.moe', 'matrix.to'])(
-  'a room %s anchor becomes a mention when pasted',
-  (host) => {
-    const doc = parse(`<p><a href="https://${host}/#/#general:example.org">#General</a></p>`);
+test.each(['matrix.to'])('a room %s anchor becomes a mention when pasted', (host) => {
+  const doc = parse(`<p><a href="https://${host}/#/#general:example.org">#General</a></p>`);
 
-    expect(doc.firstChild?.firstChild?.attrs).toEqual({
-      userId: '#general:example.org',
-      name: '#General',
-      via: [],
-    });
-  }
-);
+  expect(doc.firstChild?.firstChild?.attrs).toEqual({
+    userId: '#general:example.org',
+    name: '#General',
+    via: [],
+  });
+});
 
 test('an anchor on the custom link host becomes a mention when pasted', () => {
   preferences.matrixLinkSelector = 'custom';
   preferences.matrixLinkCustom = 'links.example.org';
   onTestFinished(() => {
-    preferences.matrixLinkSelector = 'sable';
+    preferences.matrixLinkSelector = 'matrix';
     preferences.matrixLinkCustom = '';
   });
 
@@ -60,16 +57,13 @@ test('an anchor on the custom link host becomes a mention when pasted', () => {
   expect(doc.firstChild?.firstChild?.attrs.userId).toBe('@alice:example.org');
 });
 
-test.each(['link.sable.moe', 'matrix.to'])(
-  'a %s link to one event stays a link when pasted',
-  (host) => {
-    const href = `https://${host}/#/!room:example.org/$event?via=example.org`;
-    const doc = parse(`<p><a href="${href}">see this</a></p>`);
+test.each(['matrix.to'])('a %s link to one event stays a link when pasted', (host) => {
+  const href = `https://${host}/#/!room:example.org/$event?via=example.org`;
+  const doc = parse(`<p><a href="${href}">see this</a></p>`);
 
-    expect(doc.firstChild?.firstChild?.type.name).toBe('text');
-    expect(doc.firstChild?.firstChild?.marks[0]?.attrs.href).toBe(href);
-  }
-);
+  expect(doc.firstChild?.firstChild?.type.name).toBe('text');
+  expect(doc.firstChild?.firstChild?.marks[0]?.attrs.href).toBe(href);
+});
 
 test('a percent-encoded mention is read like a plain one', () => {
   const doc = parse('<p><a href="https://matrix.to/#/%40one%3Aexample.org">Member One</a></p>');
@@ -90,13 +84,13 @@ test('a plain link is not a mention', () => {
 
 test('a room permalink with via servers keeps them out of the room id', () => {
   const doc = parse(
-    '<p><a href="matrix:roomid/6DYBIzUfDoKmqk53wyRqcod2G7LTcR9fEm9XBfaenNI?via=sable.moe">#Hypokrates</a></p>'
+    '<p><a href="matrix:roomid/6DYBIzUfDoKmqk53wyRqcod2G7LTcR9fEm9XBfaenNI?via=hypokrates.example">#Hypokrates</a></p>'
   );
 
   expect(doc.firstChild?.firstChild?.attrs).toEqual({
     userId: '!6DYBIzUfDoKmqk53wyRqcod2G7LTcR9fEm9XBfaenNI',
     name: '#Hypokrates',
-    via: ['sable.moe'],
+    via: ['hypokrates.example'],
   });
 });
 
@@ -106,13 +100,13 @@ test('a room id mention serialises with the via servers that make it routable', 
       mention.create({
         userId: '!abc:example.org',
         name: '#Hypokrates',
-        via: ['sable.moe', 'a.example'],
+        via: ['hypokrates.example', 'a.example'],
       }),
     ]),
   ]);
 
   expect(html(doc)).toBe(
-    '<p><a href="matrix:roomid/abc:example.org?via=sable.moe&amp;via=a.example">#Hypokrates</a></p>'
+    '<p><a href="matrix:roomid/abc:example.org?via=hypokrates.example&amp;via=a.example">#Hypokrates</a></p>'
   );
 });
 
@@ -196,7 +190,7 @@ test('a room ping round trips through its own span', () => {
     paragraph.create(null, [composerSchema.nodes.room_ping.create(), composerSchema.text(' hi')]),
   ]);
   const markup = html(doc);
-  expect(markup).toBe('<p><span data-sable-room-ping="">@room</span> hi</p>');
+  expect(markup).toBe('<p><span data-hypokrates-room-ping="">@room</span> hi</p>');
   expect(parse(markup).firstChild?.firstChild?.type.name).toBe('room_ping');
 });
 
@@ -260,7 +254,7 @@ test('an emote whose description is its own address is sent with its shortcode',
 
 test('an explicit Hypokrates link keeps its marker on serialise', () => {
   const doc = parse(
-    '<a data-org.matrix.msc4550.link href="https://link.sable.moe/#/@alice:example.org">DM me</a>'
+    '<a data-org.matrix.msc4550.link href="https://matrix.to/#/@alice:example.org">DM me</a>'
   );
   let mentions = 0;
   doc.descendants((node) => {

@@ -20,7 +20,7 @@ function translate(key: string): string {
 async function loadSettings() {
   vi.resetModules();
   // Desktop settings are only registered where they apply.
-  vi.stubGlobal('sableElectron', {});
+  vi.stubGlobal('hypokratesElectron', {});
   const { preferenceSpecs } = await import('#lib/settings/definitions.js');
   const { settingsCategories } = await import('#lib/settings/registry.js');
   vi.unstubAllGlobals();
@@ -103,11 +103,9 @@ function settingsMarkdown({ specs, placement }: Settings): string {
     '# Settings reference',
     '',
     'These names and values are accepted by `settingsDefaults` and `settingsLocked` in',
-    '[`config.json`](https://docs.sable.moe/installation/self-hosting/#configuration). Invalid',
-    'values are ignored, and numbers outside their range are clamped.',
+    '`config.json`. Invalid values are ignored, and numbers outside their range are clamped.',
     '',
-    '[`/.well-known/sable`](https://docs.sable.moe/installation/homeserver-configuration/)',
-    'accepts the same settings except those marked deployment only.',
+    '`/.well-known/hypokrates` accepts the same settings except those marked deployment only.',
   ];
   const accountKeys = new Set<string>(ACCOUNT_PREFERENCES);
   for (const [category, entries] of groups) {
@@ -221,7 +219,7 @@ function configSchema(settings: Settings): Schema {
 function wellKnownSchema(settings: Settings): Schema {
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
-    title: 'Hypokrates /.well-known/sable',
+    title: 'Hypokrates /.well-known/hypokrates',
     ...strict({
       $schema: { type: 'string' },
       ...policySections(settingsObject(settings, ACCOUNT_PREFERENCES), true),
@@ -278,19 +276,21 @@ describe('configuration reference', () => {
     await expect(json(schema)).toMatchFileSnapshot('../../../static/config.schema.json');
   });
 
-  it('matches the generated /.well-known/sable schema', async () => {
+  it('matches the generated /.well-known/hypokrates schema', async () => {
     const schema = wellKnownSchema(await loadSettings());
     const fields = Object.keys(RuntimeSchema.pipe[0].entries);
     const accepted = [true, {}].flatMap((value) =>
       Object.keys(
         parseAccountConfig(
           Object.fromEntries(fields.map((key) => [key, value])),
-          'https://example.org/.well-known/sable'
+          'https://example.org/.well-known/hypokrates'
         ) ?? {}
       )
     );
     const described = Object.keys(schema.properties as Schema).filter((key) => key !== '$schema');
     expect(accepted.sort()).toEqual(described.sort());
-    await expect(json(schema)).toMatchFileSnapshot('../../../static/well-known-sable.schema.json');
+    await expect(json(schema)).toMatchFileSnapshot(
+      '../../../static/well-known-hypokrates.schema.json'
+    );
   });
 });

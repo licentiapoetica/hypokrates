@@ -33,7 +33,7 @@
       );
       return parseBridgeEvents(events.flat());
     } catch (error) {
-      console.debug('[sable room] bridge state unavailable', error);
+      console.debug('[hypokrates room] bridge state unavailable', error);
       return [];
     }
   }

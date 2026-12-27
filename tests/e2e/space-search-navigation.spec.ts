@@ -40,7 +40,7 @@ test('an old saved space search opens the lobby through both the rail and the sp
   await page.addInitScript(
     ({ spaceId }) => {
       localStorage.setItem(
-        'sable-space-paths',
+        'hypokrates-space-paths',
         JSON.stringify({
           [spaceId]: `/search?q=hello&space=${encodeURIComponent(spaceId)}`,
         })

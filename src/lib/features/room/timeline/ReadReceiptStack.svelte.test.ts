@@ -48,7 +48,9 @@ const members = [
 ];
 
 test.each(['article', 'div'])('receipt avatars play only on hover inside <%s>', async (tag) => {
-  const gif = new Uint8Array(readFileSync('crates/sable-model/tests/fixtures/images/animated.gif'));
+  const gif = new Uint8Array(
+    readFileSync('crates/hypokrates-model/tests/fixtures/images/animated.gif')
+  );
   core.fetchMedia.mockResolvedValue(gif);
   vi.spyOn(globalThis, 'fetch').mockResolvedValue({
     blob: () => Promise.resolve(new Blob([gif], { type: 'image/gif' })),

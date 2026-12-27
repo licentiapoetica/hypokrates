@@ -46,7 +46,7 @@ export class RoomPermissionsData {
         this.core.rpc.room_state
           .memberListThreshold({ room_id: roomId })
           .catch((error: unknown) => {
-            console.debug('[sable room] member list settings unavailable', error);
+            console.debug('[hypokrates room] member list settings unavailable', error);
             return null;
           }),
       ]);
@@ -55,7 +55,7 @@ export class RoomPermissionsData {
       this.roleTags = tags;
       this.alwaysListedFrom = memberList;
     } catch (error) {
-      console.warn('[sable room] power levels unavailable', error);
+      console.warn('[hypokrates room] power levels unavailable', error);
       if (generation === this.#generation) this.failed = true;
     } finally {
       if (generation === this.#generation) this.loading = false;
@@ -71,7 +71,7 @@ export class RoomPermissionsData {
       });
       if (generation === this.#generation) this.founders = readFounders(events[0]);
     } catch (error) {
-      console.debug('[sable room] founders unavailable', error);
+      console.debug('[hypokrates room] founders unavailable', error);
       if (generation === this.#generation) this.founders = [];
     }
   }

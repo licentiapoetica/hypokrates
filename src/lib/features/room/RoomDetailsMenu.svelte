@@ -63,7 +63,7 @@
     try {
       await copyText(room.room_id);
     } catch (error) {
-      console.debug('[sable room] copy id failed', error);
+      console.debug('[hypokrates room] copy id failed', error);
     }
   }
 </script>

@@ -227,7 +227,7 @@ export class MessageSearch {
       this.pageFailed = false;
       this.pages += 1;
     } catch (error) {
-      console.warn('[sable search] searching messages failed', error);
+      console.warn('[hypokrates search] searching messages failed', error);
       if (generation !== this.#generation) return;
       if (quiet) {
         this.refreshAvailable = true;

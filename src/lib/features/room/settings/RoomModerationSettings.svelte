@@ -84,7 +84,7 @@
     roomId === null
       ? null
       : await loadMeowlnirConfig(core, roomId).catch((error: unknown) => {
-          console.warn('[sable room] meowlnir settings unavailable', error);
+          console.warn('[hypokrates room] meowlnir settings unavailable', error);
           return null;
         })
   );
@@ -150,7 +150,7 @@
         const saved = await updateMeowlnirEvent(core, target, eventType, change);
         if (roomId === target && config) config = { ...config, [key]: saved };
       } catch (error) {
-        console.warn('[sable room] meowlnir settings save failed', error);
+        console.warn('[hypokrates room] meowlnir settings save failed', error);
         toasts.error(i18n.t('errors.actionFailed'));
         if (roomId !== target) return;
         config = await loadMeowlnirConfig(core, target).catch(() => config);

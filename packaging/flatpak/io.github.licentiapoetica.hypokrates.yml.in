@@ -36,20 +36,20 @@ modules:
         tag: v1.2.1
         commit: 356c380ad6fecc9ce6bea1f6a77986ba67402c80
 
-  - name: sable
+  - name: hypokrates
     buildsystem: simple
     build-options:
       strip: false
       no-debuginfo: true
     build-commands:
-      - cp -a sable ${FLATPAK_DEST}/sable
-      - test -x ${FLATPAK_DEST}/sable/hypokrates
-      - install -Dm755 sable.sh ${FLATPAK_DEST}/bin/hypokrates
+      - cp -a hypokrates ${FLATPAK_DEST}/hypokrates
+      - test -x ${FLATPAK_DEST}/hypokrates/hypokrates
+      - install -Dm755 hypokrates.sh ${FLATPAK_DEST}/bin/hypokrates
       - install -Dm644 LICENSE ${FLATPAK_DEST}/share/licenses/${FLATPAK_ID}/LICENSE
-      - cp -a sable/share/. ${FLATPAK_DEST}/share/
+      - cp -a hypokrates/share/. ${FLATPAK_DEST}/share/
     sources:
       - type: archive
-        dest: sable
+        dest: hypokrates
         strip-components: 1
         url: https://github.com/licentiapoetica/hypokrates/releases/download/v@VERSION@/hypokrates-@VERSION@-x64.tar.gz
         sha256: '@SHA256_X86_64@'
@@ -61,7 +61,7 @@ modules:
           url-query: .assets[] | select(.name == "hypokrates-" + $version + "-x64.tar.gz") | .browser_download_url
           is-main-source: true
       - type: archive
-        dest: sable
+        dest: hypokrates
         strip-components: 1
         url: https://github.com/licentiapoetica/hypokrates/releases/download/v@VERSION@/hypokrates-@VERSION@-arm64.tar.gz
         sha256: '@SHA256_AARCH64@'
@@ -72,6 +72,6 @@ modules:
           version-query: .tag_name | sub("^v"; "")
           url-query: .assets[] | select(.name == "hypokrates-" + $version + "-arm64.tar.gz") | .browser_download_url
       - type: file
-        path: sable.sh
+        path: hypokrates.sh
       - type: file
         path: ../../LICENSE

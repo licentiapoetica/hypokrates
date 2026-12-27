@@ -113,7 +113,7 @@ class MediaPreviewSettings {
         if (config.media_previews) setPreference('mediaAutoLoad', config.media_previews);
       }
     } catch (error) {
-      console.debug('[sable settings] media preview settings unavailable', error);
+      console.debug('[hypokrates settings] media preview settings unavailable', error);
     }
   }
 }

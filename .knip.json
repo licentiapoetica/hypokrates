@@ -8,7 +8,7 @@
         "tests/e2e/global.setup.ts",
         "tests/e2e/global.teardown.ts",
         "tests/e2e/search-peer-live.mjs",
-        "crates/sable-node/tests/native-lifecycle.mjs"
+        "crates/hypokrates-node/tests/native-lifecycle.mjs"
       ],
       "playwright": {
         "config": [
@@ -27,7 +27,7 @@
     },
     "electron": {
       "entry": ["after-pack.mjs", "src/main.ts", "src/preload.ts", "src/core-host.ts"],
-      "ignoreUnresolved": ["./sable_node.node"]
+      "ignoreUnresolved": ["./hypokrates_node.node"]
     }
   },
   "ignoreBinaries": ["mise", "wasm-bindgen", "watchexec"],

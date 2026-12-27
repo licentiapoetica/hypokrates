@@ -48,7 +48,7 @@ export async function openGifPlayback(
     await decoder.tracks.ready;
     await decoder.completed;
   } catch (error) {
-    console.debug('[sable media] the animation could not be decoded', error);
+    console.debug('[hypokrates media] the animation could not be decoded', error);
     return null;
   }
 
@@ -78,7 +78,7 @@ export async function openGifPlayback(
           },
         };
       } catch (error) {
-        console.debug('[sable media] an animation frame could not be decoded', error);
+        console.debug('[hypokrates media] an animation frame could not be decoded', error);
         return null;
       }
     },

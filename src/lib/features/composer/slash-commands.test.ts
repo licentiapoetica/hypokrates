@@ -348,10 +348,7 @@ test('/join hands the address and its routing servers over for a preview', async
   const commands = fakeCommands();
 
   await expect(
-    runSlash(
-      '/join https://link.sable.moe/#/%23room%3Aexample.org?via=other.org',
-      context(commands)
-    )
+    runSlash('/join https://matrix.to/#/%23room%3Aexample.org?via=other.org', context(commands))
   ).resolves.toEqual({ kind: 'join', address: '#room:example.org', via: ['other.org'] });
   expect(commands.joinRoom).not.toHaveBeenCalled();
 });
@@ -360,7 +357,7 @@ test('/join takes a link on the custom link host', async () => {
   preferences.matrixLinkSelector = 'custom';
   preferences.matrixLinkCustom = 'links.example.org';
   onTestFinished(() => {
-    preferences.matrixLinkSelector = 'sable';
+    preferences.matrixLinkSelector = 'matrix';
     preferences.matrixLinkCustom = '';
   });
 

@@ -81,7 +81,7 @@ export function loadYoutubeDetails(id: string): Promise<YoutubeDetails | 'unplay
   if (cached) return cached;
   const promise = fetchDetails(id).catch((error: unknown) => {
     details.delete(id);
-    console.warn('[sable youtube embed] details unavailable', id, error);
+    console.warn('[hypokrates youtube embed] details unavailable', id, error);
     return null;
   });
   details.set(id, promise);

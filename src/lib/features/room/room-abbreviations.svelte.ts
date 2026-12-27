@@ -43,7 +43,7 @@ export class RoomAbbreviations {
     try {
       return await this.rpc.room_state.abbreviations({ room_id: roomId });
     } catch (error) {
-      console.debug('[sable room] abbreviations unavailable', error);
+      console.debug('[hypokrates room] abbreviations unavailable', error);
       return [];
     }
   }

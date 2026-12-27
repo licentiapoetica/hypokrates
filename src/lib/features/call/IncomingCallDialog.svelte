@@ -45,7 +45,7 @@
         if (!current || !member) return;
         profile = { name: member.display_name ?? incoming.sender, avatar: member.avatar_url };
       },
-      (error: unknown) => console.debug('[sable call] caller profile unavailable', error)
+      (error: unknown) => console.debug('[hypokrates call] caller profile unavailable', error)
     );
     return () => {
       current = false;

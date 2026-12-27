@@ -33,8 +33,8 @@ import {
   carriesSetting,
 } from './sync.js';
 
-export const WORKSPACE_ACCOUNT_DATA_TYPE = 'moe.sable.next.workspace';
-export const DRAFTS_ACCOUNT_DATA_TYPE = 'moe.sable.next.drafts';
+export const WORKSPACE_ACCOUNT_DATA_TYPE = 'io.github.licentiapoetica.hypokrates.workspace';
+export const DRAFTS_ACCOUNT_DATA_TYPE = 'io.github.licentiapoetica.hypokrates.drafts';
 
 const DOCUMENT_VERSION = 1;
 const DRAFT_DEBOUNCE_MS = 5000;

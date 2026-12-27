@@ -3,7 +3,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import type { CoreClient } from '#lib/core/client.svelte.js';
 import { isHexColor } from '#lib/ui/hex-color.js';
 
-const EVENT_TYPE = 'moe.sable.chat_background';
+const EVENT_TYPE = 'io.github.licentiapoetica.hypokrates.chat_background';
 
 export interface ChatBackgroundChoice {
   image: string;
@@ -41,7 +41,7 @@ export async function loadRoomBackground(core: Core, roomId: string): Promise<vo
     });
     rooms.set(id, read(content));
   } catch (error) {
-    console.debug('[sable rooms] chat background unavailable', error);
+    console.debug('[hypokrates rooms] chat background unavailable', error);
     if (!rooms.has(id)) rooms.set(id, read(null));
   }
 }

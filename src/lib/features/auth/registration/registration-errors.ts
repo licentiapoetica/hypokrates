@@ -15,7 +15,7 @@ const EXPECTED_AUTH_FAILURES = new Set([
 export function logAuthenticationFailure(operation: string, value: unknown): void {
   const error = value instanceof CoreError ? value.detail : { code: 'unexpected' };
   const log = EXPECTED_AUTH_FAILURES.has(error.code) ? console.warn : console.error;
-  log(`[sable:auth] authentication failed: ${operation} ${error.code}`, { operation, error });
+  log(`[hypokrates:auth] authentication failed: ${operation} ${error.code}`, { operation, error });
 }
 
 export function registrationError(value: unknown): string {

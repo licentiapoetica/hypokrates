@@ -144,7 +144,7 @@
           manageable.add(spaceId);
         })
         .catch((error: unknown) => {
-          console.debug('[sable room] space permissions unavailable', error);
+          console.debug('[hypokrates room] space permissions unavailable', error);
         });
     }
   }
@@ -159,7 +159,7 @@
         canInvite = permissions.can_invite;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] room permissions unavailable', error);
+        console.debug('[hypokrates room] room permissions unavailable', error);
       });
   }
 
@@ -195,12 +195,12 @@
               );
             })
             .catch((error: unknown) => {
-              console.debug('[sable room] parent space preview unavailable', error);
+              console.debug('[hypokrates room] parent space preview unavailable', error);
             });
         }
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] parent spaces unavailable', error);
+        console.debug('[hypokrates room] parent spaces unavailable', error);
       });
   }
 
@@ -223,7 +223,7 @@
   });
 
   function report(error: unknown): void {
-    console.warn('[sable room] room action failed', error);
+    console.warn('[hypokrates room] room action failed', error);
     toasts.error(i18n.t('errors.actionFailed'));
   }
 
@@ -280,7 +280,7 @@
       await copyText(room.room_id);
       toasts.info(i18n.t('common.copied'));
     } catch (error) {
-      console.debug('[sable room] copy id failed', error);
+      console.debug('[hypokrates room] copy id failed', error);
       toasts.error(i18n.t('errors.copyFailed'));
     }
   }

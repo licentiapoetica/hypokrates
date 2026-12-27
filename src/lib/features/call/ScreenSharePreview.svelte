@@ -198,7 +198,7 @@
           label={i18n.t('call.popOutScreen')}
           onclick={() =>
             void popOut().catch((error: unknown) => {
-              console.warn('[sable call] could not pop out screen share', error);
+              console.warn('[hypokrates call] could not pop out screen share', error);
             })}
         >
           <ArrowSquareOutIcon />

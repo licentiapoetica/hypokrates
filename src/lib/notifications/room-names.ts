@@ -4,7 +4,7 @@ import { appendPushEntry, type PushHistoryEntry, readPushHistory } from './push-
 
 /** A service worker has no session to ask for a room's name, so the app leaves
     the names where it can read them. */
-const DATABASE = 'sable-notifications';
+const DATABASE = 'hypokrates-notifications';
 const STORE = 'room-names';
 
 function open(): Promise<IDBDatabase> {
@@ -64,7 +64,7 @@ export async function roomName(roomId: string): Promise<string | null> {
     const stored = await transact<unknown>('readonly', (store) => store.get(roomId));
     return typeof stored === 'string' ? stored : null;
   } catch (error) {
-    console.debug('[sable notifications] room name unreadable', error);
+    console.debug('[hypokrates notifications] room name unreadable', error);
     return null;
   }
 }
@@ -80,7 +80,7 @@ export async function roomMode(roomId: string): Promise<NotificationModeView | n
     const stored = await transact<unknown>('readonly', (store) => store.get(MODE_PREFIX + roomId));
     return stored === 'all' || stored === 'mentions' || stored === 'mute' ? stored : null;
   } catch (error) {
-    console.debug('[sable notifications] room mode unreadable', error);
+    console.debug('[hypokrates notifications] room mode unreadable', error);
     return null;
   }
 }
@@ -100,7 +100,7 @@ export async function putPushContentPolicy(policy: PushContentPolicy): Promise<v
   try {
     await transact('readwrite', (store) => store.put(policy, POLICY_KEY));
   } catch (error) {
-    console.debug('[sable notifications] push content policy not stored', error);
+    console.debug('[hypokrates notifications] push content policy not stored', error);
   }
 }
 
@@ -118,7 +118,7 @@ export async function pushContentPolicy(): Promise<PushContentPolicy> {
       inAppBanners: stored?.inAppBanners === true,
     };
   } catch (error) {
-    console.debug('[sable notifications] push content policy unreadable', error);
+    console.debug('[hypokrates notifications] push content policy unreadable', error);
     return {
       content: false,
       encryptedContent: false,
@@ -143,7 +143,7 @@ export async function putPushSession(session: PushSession): Promise<void> {
   try {
     await transact('readwrite', (store) => store.put(session, SESSION_PREFIX + session.userId));
   } catch (error) {
-    console.debug('[sable notifications] push session not stored', error);
+    console.debug('[hypokrates notifications] push session not stored', error);
   }
 }
 
@@ -151,7 +151,7 @@ export async function forgetPushSession(userId: string): Promise<void> {
   try {
     await transact('readwrite', (store) => store.delete(SESSION_PREFIX + userId));
   } catch (error) {
-    console.debug('[sable notifications] push session not forgotten', error);
+    console.debug('[hypokrates notifications] push session not forgotten', error);
   }
 }
 
@@ -161,7 +161,7 @@ export async function forgetPushSessions(): Promise<void> {
       store.delete(IDBKeyRange.bound(SESSION_PREFIX, `${SESSION_PREFIX}\uffff`))
     );
   } catch (error) {
-    console.debug('[sable notifications] push sessions not forgotten', error);
+    console.debug('[hypokrates notifications] push sessions not forgotten', error);
   }
 }
 
@@ -174,7 +174,7 @@ export async function pushSession(userId: string | undefined): Promise<PushSessi
     );
     return stored.length === 1 ? readPushSession(stored[0]) : null;
   } catch (error) {
-    console.debug('[sable notifications] push session unreadable', error);
+    console.debug('[hypokrates notifications] push session unreadable', error);
     return null;
   }
 }
@@ -190,7 +190,7 @@ export async function expectPushActivation(userId: string): Promise<void> {
       store.put({ userId, at: Date.now() }, ACTIVATION_PREFIX + userId)
     );
   } catch (error) {
-    console.debug('[sable notifications] push activation not noted', error);
+    console.debug('[hypokrates notifications] push activation not noted', error);
   }
 }
 
@@ -198,7 +198,7 @@ export async function settlePushActivation(userId: string): Promise<void> {
   try {
     await transact('readwrite', (store) => store.delete(ACTIVATION_PREFIX + userId));
   } catch (error) {
-    console.debug('[sable notifications] push activation not settled', error);
+    console.debug('[hypokrates notifications] push activation not settled', error);
   }
 }
 
@@ -216,7 +216,7 @@ export async function pendingPushActivations(now: number): Promise<string[]> {
         : [];
     });
   } catch (error) {
-    console.debug('[sable notifications] push activations unreadable', error);
+    console.debug('[hypokrates notifications] push activations unreadable', error);
     return [];
   }
 }
@@ -269,7 +269,7 @@ export class RoomNameWriter {
       await this.write(batch);
       for (const [roomId, name] of batch) this.#written.set(roomId, name);
     } catch (error) {
-      console.debug('[sable notifications] room names not stored', error);
+      console.debug('[hypokrates notifications] room names not stored', error);
       for (const [roomId, name] of batch) {
         if (!this.#pending.has(roomId)) this.#pending.set(roomId, name);
       }
@@ -302,7 +302,7 @@ export async function recordPush(entry: PushHistoryEntry): Promise<void> {
       };
     });
   } catch (error) {
-    console.debug('[sable notifications] push history not recorded', error);
+    console.debug('[hypokrates notifications] push history not recorded', error);
   }
 }
 
@@ -310,7 +310,7 @@ export async function pushHistory(): Promise<PushHistoryEntry[]> {
   try {
     return readPushHistory(await transact<unknown>('readonly', (store) => store.get(HISTORY_KEY)));
   } catch (error) {
-    console.debug('[sable notifications] push history unreadable', error);
+    console.debug('[hypokrates notifications] push history unreadable', error);
     return [];
   }
 }

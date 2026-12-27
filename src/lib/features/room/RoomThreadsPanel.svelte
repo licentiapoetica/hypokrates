@@ -22,7 +22,7 @@
   title={i18n.t('timeline.threadsTitle')}
   closeLabel={i18n.t('timeline.threadsClose')}
   resizeLabel={i18n.t('timeline.threadsResize')}
-  widthKey="sable-thread-list-width"
+  widthKey="hypokrates-thread-list-width"
   width={22}
   body="flush"
   {modal}

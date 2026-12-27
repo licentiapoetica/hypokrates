@@ -17,7 +17,7 @@ export class RoomPermissions {
       if (event.type !== 'power_levels_changed') return;
       if (!this.#views.has(this.#key(event.room_id))) return;
       this.load(event.room_id).catch((error: unknown) => {
-        console.debug('[sable room] permissions unavailable', error);
+        console.debug('[hypokrates room] permissions unavailable', error);
       });
     });
   }

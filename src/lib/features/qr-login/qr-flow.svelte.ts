@@ -87,7 +87,7 @@ export class QrFlow {
     try {
       await this.core.cancelQr();
     } catch (error) {
-      console.debug('[sable qr] cancel failed', error);
+      console.debug('[hypokrates qr] cancel failed', error);
     }
   }
 
@@ -118,7 +118,7 @@ export class QrFlow {
       await action();
       return true;
     } catch (error) {
-      console.warn('[sable qr] QR sign-in step failed', error);
+      console.warn('[hypokrates qr] QR sign-in step failed', error);
       void this.cancel();
       const denied = isCoreError(error, 'denied');
       this.progress = { stage: 'failed', reason: denied ? 'wrong_code' : 'other' };

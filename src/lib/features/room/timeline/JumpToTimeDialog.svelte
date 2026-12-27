@@ -55,7 +55,7 @@
       const relation = notifiedRelation(source);
       return relation?.thread ? relation.eventId : eventId;
     } catch (error) {
-      console.debug('[sable room] jumped-to event source unavailable', error);
+      console.debug('[hypokrates room] jumped-to event source unavailable', error);
       return eventId;
     }
   }
@@ -83,7 +83,7 @@
       onOpenChange(false);
       onJump(target);
     } catch (error) {
-      console.warn('[sable room] jump to time failed', error);
+      console.warn('[hypokrates room] jump to time failed', error);
       outcome = 'failed';
     } finally {
       searching = false;

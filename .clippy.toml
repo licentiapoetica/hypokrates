@@ -5,8 +5,8 @@ allow-expect-in-tests = true
 allow-dbg-in-tests = true
 
 disallowed-methods = [
-  { path = "sable_core::lifecycle::SessionSlot::current", reason = "take the session once with `Core::signed_in`; only lifecycle code reads the slot" },
-  { path = "sable_core::lifecycle::SessionSlot::write", reason = "only lifecycle jobs publish or end a session" },
+  { path = "hypokrates_core::lifecycle::SessionSlot::current", reason = "take the session once with `Core::signed_in`; only lifecycle code reads the slot" },
+  { path = "hypokrates_core::lifecycle::SessionSlot::write", reason = "only lifecycle jobs publish or end a session" },
   { path = "matrix_sdk::ruma::events::relation::Thread::plain", reason = "build reply and thread relations with `SignedIn::outgoing_reply` so every send gets the same thread fallback" },
   { path = "matrix_sdk::ruma::events::relation::Thread::reply", reason = "build reply and thread relations with `SignedIn::outgoing_reply` so every send gets the same thread fallback" },
   { path = "matrix_sdk::ruma::events::relation::Thread::without_fallback", reason = "build reply and thread relations with `SignedIn::outgoing_reply` so every send gets the same thread fallback" },

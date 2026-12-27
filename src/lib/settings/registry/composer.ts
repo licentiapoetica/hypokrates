@@ -116,7 +116,6 @@ export const composerCategory: SettingsCategory = {
       description: 'settings.matrixLinkSelectorHint',
       type: 'select',
       options: [
-        { value: 'sable', label: 'link.sable.moe', literal: true },
         { value: 'matrix', label: 'matrix.to', literal: true },
         { value: 'custom', label: 'settings.matrixLinkSelectorCustom' },
       ],

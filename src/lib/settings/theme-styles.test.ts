@@ -16,16 +16,20 @@ describe('applyCustomTweaks', () => {
   });
 
   const styleIds = (): string[] =>
-    [...document.head.querySelectorAll('style[id^="sable-"]')].map((style) => style.id);
+    [...document.head.querySelectorAll('style[id^="hypokrates-"]')].map((style) => style.id);
 
   it('keeps tweaks after the theme whichever lands first', () => {
-    applyCustomTweaks(['.sable-button { color: red; }']);
-    applyCustomTheme('/* @sable-theme */ :root { --primary-main: #fff; }');
+    applyCustomTweaks(['.btn { color: red; }']);
+    applyCustomTheme('/* @hypokrates-theme */ :root { --primary-main: #fff; }');
 
     applyQuickCss('.btn { color: blue; }');
 
-    expect(styleIds()).toEqual(['sable-custom-theme', 'sable-custom-tweaks', 'sable-quick-css']);
-    expect(document.getElementById('sable-custom-tweaks')?.textContent).toBe(
+    expect(styleIds()).toEqual([
+      'hypokrates-custom-theme',
+      'hypokrates-custom-tweaks',
+      'hypokrates-quick-css',
+    ]);
+    expect(document.getElementById('hypokrates-custom-tweaks')?.textContent).toBe(
       '.btn { color: red; }'
     );
 
@@ -37,10 +41,14 @@ describe('applyCustomTweaks', () => {
 
   it('keeps quick CSS after styles recreated later', () => {
     applyQuickCss('.btn { color: blue; }');
-    applyCustomTweaks(['.sable-button { color: red; }']);
-    applyCustomTheme('/* @sable-theme */ :root { --primary-main: #fff; }');
+    applyCustomTweaks(['.btn { color: red; }']);
+    applyCustomTheme('/* @hypokrates-theme */ :root { --primary-main: #fff; }');
 
-    expect(styleIds()).toEqual(['sable-custom-theme', 'sable-custom-tweaks', 'sable-quick-css']);
+    expect(styleIds()).toEqual([
+      'hypokrates-custom-theme',
+      'hypokrates-custom-tweaks',
+      'hypokrates-quick-css',
+    ]);
   });
 
   it('keeps quick CSS after stylesheets added later', async () => {
@@ -51,7 +59,7 @@ describe('applyCustomTweaks', () => {
 
     await Promise.resolve();
 
-    expect(document.head.lastElementChild?.id).toBe('sable-quick-css');
+    expect(document.head.lastElementChild?.id).toBe('hypokrates-quick-css');
 
     lazy.remove();
   });

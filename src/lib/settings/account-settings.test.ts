@@ -39,9 +39,9 @@ test('each account keeps its own themes across a switch and a restart', async ()
 });
 
 test('the first account after an update keeps the settings that were in use', async () => {
-  localStorage.setItem('sable-preferences', JSON.stringify({ theme: 'dark' }));
+  localStorage.setItem('hypokrates-preferences', JSON.stringify({ theme: 'dark' }));
   localStorage.setItem(
-    'sable-custom-themes',
+    'hypokrates-custom-themes',
     JSON.stringify({ themes: [night], tweaks: [], darkThemeId: 'night', enabledTweakIds: [] })
   );
   const { settings, themes, selectSettingsAccount } = await load();
@@ -53,7 +53,7 @@ test('the first account after an update keeps the settings that were in use', as
 });
 
 test('an account added later starts from the signed-out settings, not the account in use', async () => {
-  localStorage.setItem('sable-preferences', JSON.stringify({ theme: 'dark' }));
+  localStorage.setItem('hypokrates-preferences', JSON.stringify({ theme: 'dark' }));
   const { settings, themes, selectSettingsAccount } = await load();
   selectSettingsAccount('a');
   settings.setPreference('theme', 'light');
@@ -66,7 +66,7 @@ test('an account added later starts from the signed-out settings, not the accoun
 });
 
 test('an account added later does not take the presence status the first account inherited', async () => {
-  localStorage.setItem('sable-preferences', JSON.stringify({ presenceStatusMessage: 'Away' }));
+  localStorage.setItem('hypokrates-preferences', JSON.stringify({ presenceStatusMessage: 'Away' }));
   const { settings, selectSettingsAccount } = await load();
 
   selectSettingsAccount('a');
@@ -89,9 +89,14 @@ test('an account not yet stored here starts from what it last synced', async () 
   selectSettingsAccount('a');
   settings.setPreference('theme', 'dark');
   themes.installCustomTheme(night);
-  const stored = JSON.parse(localStorage.getItem('sable-account-preferences') ?? '{}') as object;
-  localStorage.setItem('sable-account-preferences', JSON.stringify({ ...stored, b: undefined }));
-  localStorage.removeItem('sable-custom-themes:b');
+  const stored = JSON.parse(
+    localStorage.getItem('hypokrates-account-preferences') ?? '{}'
+  ) as object;
+  localStorage.setItem(
+    'hypokrates-account-preferences',
+    JSON.stringify({ ...stored, b: undefined })
+  );
+  localStorage.removeItem('hypokrates-custom-themes:b');
 
   selectSettingsAccount('b');
 

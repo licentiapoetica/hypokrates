@@ -58,7 +58,7 @@ export class RoomCosmetics {
       this.#users = new Map(found.users.map((user) => [user.user_id, user]));
       this.#spaceId = found.space_id;
     } catch (error) {
-      console.debug('[sable room] cosmetics unavailable', error);
+      console.debug('[hypokrates room] cosmetics unavailable', error);
     }
   }
 

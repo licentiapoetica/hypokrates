@@ -31,7 +31,7 @@ export async function uprightJpeg(file: Blob): Promise<Blob> {
       bitmap.close();
     }
   } catch (error) {
-    console.debug('[sable media] the jpeg could not be re-encoded upright', error);
+    console.debug('[hypokrates media] the jpeg could not be re-encoded upright', error);
     return file;
   }
 }

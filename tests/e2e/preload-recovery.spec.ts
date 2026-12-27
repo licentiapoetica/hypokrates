@@ -11,7 +11,7 @@ test('does not preload a route on hover, but still handles its error when clicke
   await expect(page.getByRole('heading', { name: 'Welcome to Hypokrates' })).toBeVisible();
   await page.getByRole('button', { name: 'More ways to sign in' }).waitFor();
   await page.evaluate(() => {
-    sessionStorage.setItem('sable:dynamic-import-reload', String(Date.now()));
+    sessionStorage.setItem('hypokrates:dynamic-import-reload', String(Date.now()));
     const link = document.createElement('a');
     link.href = '/register';
     link.textContent = 'Preload target';

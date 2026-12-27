@@ -72,8 +72,8 @@ export function usageKey(name: string): string {
 }
 
 export const COSMETIC_EVENT_TYPES = {
-  color: 'moe.sable.room.cosmetics.color',
-  pronoun: 'moe.sable.room.cosmetics.pronouns',
+  color: 'io.github.licentiapoetica.hypokrates.room.cosmetics.color',
+  pronoun: 'io.github.licentiapoetica.hypokrates.room.cosmetics.pronouns',
 } as const;
 
 function message(

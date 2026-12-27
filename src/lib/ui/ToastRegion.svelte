@@ -11,7 +11,7 @@
   let { dismissLabel }: { dismissLabel: string } = $props();
 </script>
 
-<div class="toast-region" data-sable="toast-region">
+<div class="toast-region" data-hypokrates="toast-region">
   {#each toasts.items as toast (toast.id)}
     <div
       class={['toast', `toast-${toast.tone}`]}

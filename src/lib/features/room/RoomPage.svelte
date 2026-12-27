@@ -61,7 +61,7 @@
         if (current && room.state === 'joined') unlisted = room;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] no unlisted room', error);
+        console.debug('[hypokrates room] no unlisted room', error);
       });
     return () => {
       current = false;

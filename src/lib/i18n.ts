@@ -53,7 +53,7 @@ i18next
     },
   })
   .catch((error: unknown) => {
-    console.error('[sable i18n] init failed; the UI will render raw translation keys', error);
+    console.error('[hypokrates i18n] init failed; the UI will render raw translation keys', error);
   });
 
 i18next.on('languageChanged', applyLanguage);
@@ -85,14 +85,14 @@ export async function setLanguage(value: string): Promise<void> {
 }
 
 setLanguage(initialLanguage ?? SYSTEM_LANGUAGE).catch((error: unknown) => {
-  console.error('[sable i18n] the selected language could not be loaded', error);
+  console.error('[hypokrates i18n] the selected language could not be loaded', error);
 });
 
 if (typeof window !== 'undefined') {
   window.addEventListener('languagechange', () => {
     if (preferences.language !== SYSTEM_LANGUAGE) return;
     setLanguage(SYSTEM_LANGUAGE).catch((error: unknown) => {
-      console.error('[sable i18n] the system language could not be loaded', error);
+      console.error('[hypokrates i18n] the system language could not be loaded', error);
     });
   });
 }

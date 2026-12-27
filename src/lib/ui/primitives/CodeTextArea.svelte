@@ -23,7 +23,7 @@
         if (active) highlighted = { source, html };
       })
       .catch((failure: unknown) => {
-        console.debug('[sable code] highlighting unavailable', failure);
+        console.debug('[hypokrates code] highlighting unavailable', failure);
       });
     return () => {
       active = false;

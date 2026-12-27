@@ -2,7 +2,7 @@
 
 import { beforeEach, expect, test, vi } from 'vitest';
 
-const STORAGE_KEY = 'sable-preferences';
+const STORAGE_KEY = 'hypokrates-preferences';
 
 async function loadWith(stored: Record<string, unknown>): Promise<{
   systemNotifications: boolean;

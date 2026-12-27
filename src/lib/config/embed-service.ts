@@ -6,7 +6,7 @@ export async function embedService(): Promise<string | null> {
   const service = (await runtimeConfig()).embeds.serviceUrl;
   if (service === null && !warnedMissing) {
     warnedMissing = true;
-    console.warn('[sable embeds] embeds.serviceUrl is not set');
+    console.warn('[hypokrates embeds] embeds.serviceUrl is not set');
   }
   return service;
 }

@@ -17,7 +17,7 @@ Here's a sample ActivityPub post (well, "note"), from Soliditas
   "og:title": "josie deer josie (j0lol@app.wafrn.net)",
   "og:description": "forgotten to take her meds award -josie",
   "og:site_name": "app.wafrn.net",
-  "com.sable.theme_color": "#20262e"
+  "io.github.licentiapoetica.hypokrates.theme_color": "#20262e"
 }
 ```
 
@@ -31,7 +31,7 @@ about something like this:
   "object/note:author": "josie deer josie (j0lol@app.wafrn.net)",
   "object/note:content": "forgotten to take her meds award -josie",
   "og:site_name": "app.wafrn.net",
-  "com.sable.theme_color": "#20262e"
+  "io.github.licentiapoetica.hypokrates.theme_color": "#20262e"
 }
 ```
 
@@ -208,7 +208,7 @@ site-specific data. For example, the post sent before can be specified like so:
   "note:relation": "reply",
   "note:relation:reply": "3",
   "og:site_name": "app.wafrn.net",
-  "com.sable.theme_color": "#20262e"
+  "io.github.licentiapoetica.hypokrates.theme_color": "#20262e"
 }
 ```
 

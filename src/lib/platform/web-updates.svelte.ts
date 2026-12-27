@@ -19,7 +19,7 @@ function workerVersion(worker: ServiceWorker): Promise<string | null> {
       clearTimeout(timer);
       settle(typeof event.data === 'string' ? event.data : null);
     };
-    worker.postMessage({ type: 'sable:version' }, [channel.port2]);
+    worker.postMessage({ type: 'hypokrates:version' }, [channel.port2]);
   });
 }
 

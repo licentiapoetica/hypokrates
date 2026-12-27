@@ -116,7 +116,7 @@ test('a notification tapped while its room is open moves to the event', async ({
   await page.evaluate((event) => {
     navigator.serviceWorker.dispatchEvent(
       new MessageEvent('message', {
-        data: { type: 'sable:open-room', roomId: '!room:example.test', eventId: event },
+        data: { type: 'hypokrates:open-room', roomId: '!room:example.test', eventId: event },
       })
     );
   }, eventId('3'));
@@ -143,7 +143,7 @@ test('the reveal from an OS notification recovers from an unavailable message', 
   await page.evaluate((event) => {
     navigator.serviceWorker.dispatchEvent(
       new MessageEvent('message', {
-        data: { type: 'sable:open-room', roomId: '!room:example.test', eventId: event },
+        data: { type: 'hypokrates:open-room', roomId: '!room:example.test', eventId: event },
       })
     );
   }, eventId('missing'));
@@ -177,11 +177,11 @@ test('a newer notification tap wins when an older room is listed late', async ({
   // The room list is saved when the page stops being presented, not while it is in use.
   await page.evaluate(() => document.dispatchEvent(new Event('freeze')));
   await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('sable.room-list.v2.e2e-account')))
+    .poll(() => page.evaluate(() => localStorage.getItem('hypokrates.room-list.v2.e2e-account')))
     .not.toBeNull();
   await page.evaluate(() => document.dispatchEvent(new Event('resume')));
   const room = await page.evaluate(() => {
-    const saved = localStorage.getItem('sable.room-list.v2.e2e-account');
+    const saved = localStorage.getItem('hypokrates.room-list.v2.e2e-account');
     if (saved === null) throw new Error('Room list snapshot is missing');
     const snapshot = JSON.parse(saved) as RoomListSnapshot;
     return snapshot.rooms[0];
@@ -198,7 +198,7 @@ test('a newer notification tap wins when an older room is listed late', async ({
   await page.evaluate(async () => {
     navigator.serviceWorker.dispatchEvent(
       new MessageEvent('message', {
-        data: { type: 'sable:open-room', roomId: '!room:example.test' },
+        data: { type: 'hypokrates:open-room', roomId: '!room:example.test' },
       })
     );
     await new Promise<void>((resolve) =>
@@ -212,7 +212,7 @@ test('a newer notification tap wins when an older room is listed late', async ({
   await page.evaluate(() => {
     navigator.serviceWorker.dispatchEvent(
       new MessageEvent('message', {
-        data: { type: 'sable:open-room', roomId: '!second:example.test' },
+        data: { type: 'hypokrates:open-room', roomId: '!second:example.test' },
       })
     );
   });

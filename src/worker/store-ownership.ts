@@ -1,4 +1,4 @@
-const STORE_LOCK = 'sable-core-store';
+const STORE_LOCK = 'hypokrates-core-store';
 const HUNG_OWNER_MS = 10_000;
 
 type Claim = { claimant: string };

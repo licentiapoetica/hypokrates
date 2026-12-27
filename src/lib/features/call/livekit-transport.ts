@@ -362,7 +362,7 @@ export function createLivekitTransport(options: LivekitTransportOptions): Liveki
       try {
         listener(snapshot);
       } catch (error) {
-        console.warn('[sable call] state listener failed', error);
+        console.warn('[hypokrates call] state listener failed', error);
       }
     }
   };
@@ -668,7 +668,7 @@ export function createLivekitTransport(options: LivekitTransportOptions): Liveki
         return true;
       } catch (error) {
         if (isDisposed() || generation !== screenAudioGeneration) return true;
-        console.warn('[sable screen audio] sharing failed', error);
+        console.warn('[hypokrates screen audio] sharing failed', error);
         fail('call.screen_share.audio', error);
         await stopSharingAudio();
         return false;
@@ -681,7 +681,7 @@ export function createLivekitTransport(options: LivekitTransportOptions): Liveki
     const electron = electronBridge();
     const track = room.localParticipant.getTrackPublication(Track.Source.ScreenShareAudio)?.track
       ?.mediaStreamTrack;
-    console.info('[sable screen audio] sharing', {
+    console.info('[hypokrates screen audio] sharing', {
       platform: electron?.platform ?? 'web',
       systemVersion: electron?.systemVersion,
       choice: choice?.kind ?? 'browser',

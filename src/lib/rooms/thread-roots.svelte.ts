@@ -226,7 +226,7 @@ export class ThreadRoots {
     this.previewing = enabled;
     if (enabled && this.roomId !== null && this.items.length > 0) {
       void this.hydrateLatest(this.roomId, this.generation, this.items).catch((error: unknown) => {
-        console.debug('[sable threads] reply previews unavailable', error);
+        console.debug('[hypokrates threads] reply previews unavailable', error);
       });
     }
   }
@@ -259,7 +259,7 @@ export class ThreadRoots {
     } catch (error) {
       if (generation === this.generation) {
         this.error = true;
-        console.warn('[sable threads] loading threads failed', error);
+        console.warn('[hypokrates threads] loading threads failed', error);
       }
     } finally {
       if (generation === this.generation) {
@@ -340,7 +340,7 @@ export class ThreadRoots {
           }
           if (replies.length > 0) this.countedUnread.set(next.rootId, { key: next.key, count });
         } catch (error) {
-          console.debug('[sable threads] unread count unavailable', error);
+          console.debug('[hypokrates threads] unread count unavailable', error);
         }
       }
     };

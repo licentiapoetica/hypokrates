@@ -76,6 +76,6 @@ test('logs a failed write only when given a message', () => {
   writeJson('key', 1);
   expect(warn).not.toHaveBeenCalled();
 
-  writeJson('key', 1, '[sable test] not persisted');
-  expect(warn).toHaveBeenCalledWith('[sable test] not persisted', expect.any(Error));
+  writeJson('key', 1, '[hypokrates test] not persisted');
+  expect(warn).toHaveBeenCalledWith('[hypokrates test] not persisted', expect.any(Error));
 });

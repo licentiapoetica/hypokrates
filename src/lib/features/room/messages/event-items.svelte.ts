@@ -156,7 +156,7 @@ export class EventItems {
             else this.#failures.delete(key);
           }
         } catch (error) {
-          console.debug('[sable room] event items unavailable', error);
+          console.debug('[hypokrates room] event items unavailable', error);
         }
         for (const id of missing) this.#retryLater(this.#key(roomId, id, owner), roomId, id);
       })

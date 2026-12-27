@@ -31,14 +31,14 @@ function handlers() {
     '/unused/grants.json',
     (url) => {
       const parsed = URL.parse(url ?? '');
-      return parsed?.protocol === 'sable-app:' && parsed.host === 'app';
+      return parsed?.protocol === 'hypokrates-app:' && parsed.host === 'app';
     },
     () => null
   );
   return { request, check };
 }
 
-function contents(url = 'sable-app://app/') {
+function contents(url = 'hypokrates-app://app/') {
   return { getURL: () => url, isDestroyed: () => false } as Parameters<RequestHandler>[0];
 }
 
@@ -61,7 +61,7 @@ test.skipIf(process.platform === 'darwin')(
     const callback = vi.fn();
     handlers().request(contents(), 'media', callback, {
       isMainFrame: true,
-      requestingUrl: 'sable-app://app/',
+      requestingUrl: 'hypokrates-app://app/',
       mediaTypes: ['audio'],
     });
     await vi.waitFor(() => {
@@ -83,7 +83,7 @@ test.skipIf(process.platform === 'darwin')(
     const callback = vi.fn();
     handlers().request(contents(), 'media', callback, {
       isMainFrame: true,
-      requestingUrl: 'sable-app://app/',
+      requestingUrl: 'hypokrates-app://app/',
       mediaTypes: ['audio'],
     });
     await vi.waitFor(() => {
@@ -96,7 +96,7 @@ test('allows Electron 44 display capture to reach the source picker', () => {
   const callback = vi.fn();
   handlers().request(contents(), 'media', callback, {
     isMainFrame: true,
-    requestingUrl: 'sable-app://app/',
+    requestingUrl: 'hypokrates-app://app/',
     mediaTypes: [],
   });
   expect(callback).toHaveBeenCalledWith(true);
@@ -117,7 +117,7 @@ test('a media request with missing details is still denied', () => {
   const callback = vi.fn();
   handlers().request(contents(), 'media', callback, {
     isMainFrame: true,
-    requestingUrl: 'sable-app://app/',
+    requestingUrl: 'hypokrates-app://app/',
   });
   expect(callback).toHaveBeenCalledWith(false);
 });
@@ -128,7 +128,7 @@ test.each(['audio', 'video'] as const)(
     const callback = vi.fn();
     handlers().request(contents(), 'media', callback, {
       isMainFrame: true,
-      requestingUrl: 'sable-app://app/',
+      requestingUrl: 'hypokrates-app://app/',
       mediaTypes: [type],
     });
     await vi.waitFor(() => {
@@ -145,7 +145,7 @@ test('allows the explicit display-capture permission used by newer Electron vers
   const callback = vi.fn();
   handlers().request(contents(), 'display-capture', callback, {
     isMainFrame: true,
-    requestingUrl: 'sable-app://app/',
+    requestingUrl: 'hypokrates-app://app/',
   });
   expect(callback).toHaveBeenCalledWith(true);
 });
@@ -157,12 +157,12 @@ test.each(['local-network', 'local-network-access', 'loopback-network'] as const
     const callback = vi.fn();
     request(contents(), permission, callback, {
       isMainFrame: true,
-      requestingUrl: 'sable-app://app/',
+      requestingUrl: 'hypokrates-app://app/',
     });
     expect(callback).toHaveBeenCalledWith(true);
     expect(
-      check(contents(), permission, 'sable-app://app', {
-        requestingUrl: 'sable-app://app/',
+      check(contents(), permission, 'hypokrates-app://app', {
+        requestingUrl: 'hypokrates-app://app/',
         isMainFrame: true,
       })
     ).toBe(true);
@@ -175,7 +175,7 @@ test.each(['media', 'notifications', 'display-capture', 'geolocation', 'local-ne
     const { check } = handlers();
     expect(
       check(contents(), permission, 'https://widget.example', {
-        embeddingOrigin: 'sable-app://app',
+        embeddingOrigin: 'hypokrates-app://app',
         requestingUrl: 'https://widget.example/call',
         securityOrigin: 'https://widget.example',
         isMainFrame: false,
@@ -203,10 +203,10 @@ test.each(['media', 'clipboard-sanitized-write', 'fullscreen', 'local-network'] 
 test('the app may not read the location', () => {
   const { request, check } = handlers();
   const callback = vi.fn();
-  const details = { isMainFrame: true, requestingUrl: 'sable-app://app/' };
+  const details = { isMainFrame: true, requestingUrl: 'hypokrates-app://app/' };
   request(contents(), 'geolocation', callback, details);
   expect(callback).toHaveBeenCalledWith(false);
-  expect(check(contents(), 'geolocation', 'sable-app://app', details)).toBe(false);
+  expect(check(contents(), 'geolocation', 'hypokrates-app://app', details)).toBe(false);
 });
 
 test.each(['', 'null', 'about:blank', 'data:text/html,hello', 'file:///tmp/widget.html'])(
@@ -226,15 +226,15 @@ test('rejects media requests whose security origin disagrees with the frame URL'
   const callback = vi.fn();
   const { request, check } = handlers();
   request(contents(), 'media', callback, {
-    requestingUrl: 'sable-app://app/',
+    requestingUrl: 'hypokrates-app://app/',
     securityOrigin: 'https://other.example',
     isMainFrame: true,
     mediaTypes: ['audio'],
   });
   expect(callback).toHaveBeenCalledWith(false);
   expect(
-    check(contents(), 'media', 'sable-app://app', {
-      requestingUrl: 'sable-app://app/',
+    check(contents(), 'media', 'hypokrates-app://app', {
+      requestingUrl: 'hypokrates-app://app/',
       securityOrigin: 'https://other.example',
       isMainFrame: true,
       mediaType: 'audio',
@@ -245,12 +245,12 @@ test('rejects media requests whose security origin disagrees with the frame URL'
 test('keeps app media checks and service-worker notifications available', () => {
   const { check } = handlers();
   expect(
-    check(contents(), 'media', 'sable-app://app', {
+    check(contents(), 'media', 'hypokrates-app://app', {
       isMainFrame: true,
       mediaType: 'audio',
     })
   ).toBe(true);
-  expect(check(null, 'notifications', 'sable-app://app', { isMainFrame: false })).toBe(true);
+  expect(check(null, 'notifications', 'hypokrates-app://app', { isMainFrame: false })).toBe(true);
 });
 
 test.skipIf(process.platform === 'darwin').each(['navigation', 'closed window'])(
@@ -260,12 +260,12 @@ test.skipIf(process.platform === 'darwin').each(['navigation', 'closed window'])
     let changed = false;
     const page = {
       getURL: () =>
-        changed && change === 'navigation' ? 'https://other.example/' : 'sable-app://app/',
+        changed && change === 'navigation' ? 'https://other.example/' : 'hypokrates-app://app/',
       isDestroyed: () => changed && change === 'closed window',
     } as Parameters<RequestHandler>[0];
     const callback = vi.fn();
     handlers().request(page, 'media', callback, {
-      requestingUrl: 'sable-app://app/',
+      requestingUrl: 'hypokrates-app://app/',
       isMainFrame: true,
       mediaTypes: ['audio'],
     });
@@ -288,7 +288,7 @@ test('the YouTube player may go full screen and nothing else', () => {
   expect(ask('fullscreen')).toBe(true);
   expect(ask('fullscreen', true)).toBe(false);
   expect(ask('notifications')).toBe(false);
-  const embedded = { ...details, embeddingOrigin: 'sable-app://app' };
+  const embedded = { ...details, embeddingOrigin: 'hypokrates-app://app' };
   expect(check(null, 'fullscreen', player, embedded)).toBe(true);
   expect(check(null, 'notifications', player, embedded)).toBe(false);
 });

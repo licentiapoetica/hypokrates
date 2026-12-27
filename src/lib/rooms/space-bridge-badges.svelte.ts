@@ -1,7 +1,7 @@
 import type { CoreClient } from '#lib/core/client.svelte.js';
 import { openView } from '#lib/core/view-subscription.js';
 
-export const SPACE_BRIDGE_BADGES_EVENT = 'moe.sable.space.bridge_badges';
+export const SPACE_BRIDGE_BADGES_EVENT = 'io.github.licentiapoetica.hypokrates.space.bridge_badges';
 
 export class SpaceBridgeBadges {
   hidden = $state(false);
@@ -24,7 +24,7 @@ export class SpaceBridgeBadges {
           this.hidden = changes[changes.length - 1];
         },
         failed: (error) => {
-          console.debug('[sable room] space bridge badge setting unavailable', error);
+          console.debug('[hypokrates room] space bridge badge setting unavailable', error);
         },
       });
     });

@@ -31,7 +31,7 @@
         if (alive) groupMode = group;
       },
       (error: unknown) => {
-        console.debug('[sable setup] default notification modes unavailable', error);
+        console.debug('[hypokrates setup] default notification modes unavailable', error);
       }
     );
     return () => {

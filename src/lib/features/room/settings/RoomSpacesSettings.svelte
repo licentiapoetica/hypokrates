@@ -96,7 +96,7 @@
         );
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] space parents unavailable', error);
+        console.debug('[hypokrates room] space parents unavailable', error);
       });
   });
 
@@ -127,7 +127,7 @@
         canonical: parent.spaceId === entry.spaceId,
       }));
     } catch (error) {
-      console.warn('[sable room] changing the canonical space failed', error);
+      console.warn('[hypokrates room] changing the canonical space failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     } finally {
       promoting = null;
@@ -140,7 +140,7 @@
       await joinRoom(core.rpc, entry.spaceId, entry.via);
       open(entry.spaceId);
     } catch (error) {
-      console.warn('[sable room] joining a parent space failed', error);
+      console.warn('[hypokrates room] joining a parent space failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     } finally {
       joining = null;

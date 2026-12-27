@@ -246,7 +246,7 @@ test('general settings wait for the space check, and fall back without it when i
 
   expect(await screen.findByText(/room\.settingsJoinRuleUnsettable/)).toBeInTheDocument();
   expect(screen.queryByRole('radio', { name: /room\.createJoinRuleRestricted/ })).toBeNull();
-  expect(debug).toHaveBeenCalledWith('[sable room] space parent check failed', failure);
+  expect(debug).toHaveBeenCalledWith('[hypokrates room] space parent check failed', failure);
   debug.mockRestore();
 });
 
@@ -279,7 +279,7 @@ test('abbreviations wait for the room entries, and fall back to none when they f
   render(RoomSettingsDialog, { props });
 
   expect(await screen.findByText('room.abbreviationsEmpty')).toBeInTheDocument();
-  expect(debug).toHaveBeenCalledWith('[sable room] abbreviations unavailable', failure);
+  expect(debug).toHaveBeenCalledWith('[hypokrates room] abbreviations unavailable', failure);
   debug.mockRestore();
 });
 

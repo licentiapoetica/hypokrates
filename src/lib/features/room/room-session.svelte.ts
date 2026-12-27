@@ -54,7 +54,7 @@ export class RoomDetails {
         this.pins.set(roomId, opened.pinned_event_ids);
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] room details unavailable', error);
+        console.debug('[hypokrates room] room details unavailable', error);
         if (generation === this.#generation) this.powerTags = {};
       });
     return () => {
@@ -85,7 +85,7 @@ export class RoomMemberList {
         if (current) this.alwaysListedFrom = level;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] member list settings unavailable', error);
+        console.debug('[hypokrates room] member list settings unavailable', error);
         if (current) this.alwaysListedFrom = null;
       });
     return () => {
@@ -121,7 +121,7 @@ export class RoomTombstone {
         this.body = grave.body;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] tombstone unavailable', error);
+        console.debug('[hypokrates room] tombstone unavailable', error);
       })
       .finally(() => {
         if (current) this.checked = true;

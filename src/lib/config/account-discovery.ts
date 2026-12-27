@@ -3,7 +3,7 @@ import { isRecord } from '#lib/guards.js';
 import { accountConfigUrl, parseAccountConfig, type AccountConfig } from './account-config.js';
 
 const requests = new Map<string, Promise<AccountConfig | null | undefined>>();
-const key = (accountId: string) => `sable.account-config.${accountId}`;
+const key = (accountId: string) => `hypokrates.account-config.${accountId}`;
 
 export function cachedAccountConfig(accountId: string, source: string): AccountConfig | null {
   return readJson(

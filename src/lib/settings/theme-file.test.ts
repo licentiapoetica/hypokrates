@@ -14,32 +14,37 @@ import {
 } from './theme-file';
 
 test('reads a theme header for its name and kind', () => {
-  const parsed = parseThemeFile('/*\n@sable-theme\nname: Night\nkind: dark\n*/', 'fallback');
+  const parsed = parseThemeFile('/*\n@hypokrates-theme\nname: Night\nkind: dark\n*/', 'fallback');
 
   expect(parsed).toMatchObject({ kind: 'theme', theme: { name: 'Night', kind: 'dark' } });
 });
 
 test('a tweak falls back to the file name', () => {
-  const parsed = parseThemeFile('/* @sable-tweak */ .x {}', themeFileBaseName('round.sable.css'));
+  const parsed = parseThemeFile(
+    '/* @hypokrates-tweak */ .x {}',
+    themeFileBaseName('round.hypokrates.css')
+  );
 
   expect(parsed).toMatchObject({ kind: 'tweak', tweak: { name: 'round' } });
 });
 
 test('refuses a file without a header or over the size limit', () => {
   expect(parseThemeFile('.x {}', 'plain')).toBe('header');
-  expect(parseThemeFile('/* @sable-theme */'.padEnd(MAX_THEME_FILE_BYTES + 1), 'big')).toBe('size');
+  expect(parseThemeFile('/* @hypokrates-theme */'.padEnd(MAX_THEME_FILE_BYTES + 1), 'big')).toBe(
+    'size'
+  );
 });
 
 test('reads the catalog header fields and the prefixed colour tokens', () => {
   const css = `/*
-@sable-theme
+@hypokrates-theme
 name: Accord
 author: kr0nst
 kind: dark
 contrast: high
 tags: dark, calm
 */
-.x { --sable-bg-container: #2c2d32; --sable-primary-main: #5865f2; }`;
+.x { --bg-container: #2c2d32; --primary-main: #5865f2; }`;
 
   expect(themeFileMetadata(css)).toMatchObject({
     name: 'Accord',
@@ -59,12 +64,12 @@ test.each([
   `#${'0'.repeat(80)}`,
 ])('a swatch that could reach outside the preview is refused: %s', (value) => {
   expect(safeSwatch(value)).toBe(false);
-  expect(themeSwatches(`.x { --sable-bg-container: ${value}; }`)).toEqual([]);
+  expect(themeSwatches(`.x { --bg-container: ${value}; }`)).toEqual([]);
 });
 
 test('a declaration smuggled after a colour stops at the colour', () => {
   expect(safeSwatch('red; background: url(x)')).toBe(false);
-  expect(themeSwatches('.x { --sable-bg-container: red; background: url(x); }')).toEqual(['red']);
+  expect(themeSwatches('.x { --bg-container: red; background: url(x); }')).toEqual(['red']);
 });
 
 test('a plain colour is a safe swatch', () => {
@@ -74,7 +79,7 @@ test('a plain colour is a safe swatch', () => {
 
 test('reads a theme radius for previews', () => {
   expect(themeRadius('.x { --radius: 0; }')).toBe('0');
-  expect(themeRadius('.x { --sable-radius: var(--radii-0); }')).toBe('var(--radii-0)');
+  expect(themeRadius('.x { --radius: var(--radii-0); }')).toBe('var(--radii-0)');
   expect(themeRadius('.x { --radius-inner: 2px; }', 'radius-inner')).toBe('2px');
 });
 

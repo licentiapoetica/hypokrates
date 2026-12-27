@@ -24,7 +24,7 @@
     version?: string;
   }
 
-  const DISMISSED_KEY = 'sable.dismissed-settings-changes';
+  const DISMISSED_KEY = 'hypokrates.dismissed-settings-changes';
 
   let { changes = settingsChanges, version = import.meta.env.VITE_APP_VERSION ?? '' }: Props =
     $props();

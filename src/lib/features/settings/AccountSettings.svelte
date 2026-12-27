@@ -32,7 +32,7 @@
         profileLoader.set(next);
       },
       (cause: unknown) => {
-        console.warn('[sable settings] profile refresh failed', cause);
+        console.warn('[hypokrates settings] profile refresh failed', cause);
       }
     );
   }

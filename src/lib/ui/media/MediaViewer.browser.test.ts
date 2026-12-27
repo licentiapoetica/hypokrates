@@ -85,7 +85,7 @@ async function openViewer(width: number, height: number, onClose = vi.fn()) {
 test.each(['win32', 'linux'])(
   'Electron %s offers a working Copy image toolbar action',
   async (platform) => {
-    vi.stubGlobal('sableElectron', { platform });
+    vi.stubGlobal('hypokratesElectron', { platform });
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
     const write = vi.spyOn(navigator.clipboard, 'write').mockResolvedValue(undefined);
     try {

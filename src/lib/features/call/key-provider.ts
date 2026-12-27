@@ -132,7 +132,7 @@ export class MatrixKeyProvider extends BaseKeyProvider {
       try {
         listener(snapshot);
       } catch (error) {
-        console.warn('[sable call] state listener failed', error);
+        console.warn('[hypokrates call] state listener failed', error);
       }
     }
   }

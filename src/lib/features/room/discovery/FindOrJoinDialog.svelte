@@ -98,7 +98,7 @@
           if (current) preview = next;
         })
         .catch((error: unknown) => {
-          console.debug('[sable room] preview unavailable', error);
+          console.debug('[hypokrates room] preview unavailable', error);
         })
         .finally(() => {
           if (current) previewing = false;
@@ -137,7 +137,7 @@
     try {
       await leaveTo(joinOrKnockPath(await joinOrOfferKnock(core.rpc, room.address, room.via)));
     } catch (error) {
-      console.warn('[sable room] join failed', error);
+      console.warn('[hypokrates room] join failed', error);
       failed = joinErrorMessage(error);
     } finally {
       busy = false;
@@ -160,7 +160,7 @@
       const roomId = await openDirectMessage(core, userId);
       await leaveTo(resolve('/(app)/direct/[roomId]', { roomId: roomPathParamFromId(roomId) }));
     } catch (error) {
-      console.warn('[sable direct] could not open the chat', error);
+      console.warn('[hypokrates direct] could not open the chat', error);
       failed = i18n.t('direct.failed');
     } finally {
       busy = false;

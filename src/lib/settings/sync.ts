@@ -6,7 +6,7 @@ import { compressCss, decompressCss } from './theme-compression.js';
 import { NON_SYNCABLE_KEYS, PREFERENCE_KEYS, REPLACED_SETTINGS, sanitize } from './definitions.js';
 import type { Preferences } from './definitions.js';
 
-export const SETTINGS_ACCOUNT_DATA_TYPE = 'moe.sable.next.settings';
+export const SETTINGS_ACCOUNT_DATA_TYPE = 'io.github.licentiapoetica.hypokrates.settings';
 export const SETTINGS_SYNC_VERSION = 1;
 
 const MAX_SYNCED_THEME_CSS_BYTES = 10 * 1024 * 1024;

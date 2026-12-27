@@ -10,7 +10,7 @@ import {
 } from '#lib/features/auth/registration/registration-errors.js';
 import { LEGACY_REGISTRATION_FALLBACK } from '#lib/features/auth/registration/registration-methods.js';
 
-export const LOGGED_IN_MARKER = 'sable-has-logged-in';
+export const LOGGED_IN_MARKER = 'hypokrates-has-logged-in';
 
 export function readReturningUser(storage?: Storage | null): boolean {
   try {

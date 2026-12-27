@@ -34,7 +34,7 @@ test('a webview without a service worker takes no web push', () => {
 test('Electron takes no web push even with the APIs present', () => {
   vi.stubGlobal('navigator', { serviceWorker: {} });
   vi.stubGlobal('PushManager', function PushManager() {});
-  vi.stubGlobal('sableElectron', {});
+  vi.stubGlobal('hypokratesElectron', {});
 
   expect(deliversWebPush()).toBe(false);
   expect(pushPlatform()).toBe('desktop');

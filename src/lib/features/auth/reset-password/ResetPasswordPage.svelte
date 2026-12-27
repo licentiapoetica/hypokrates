@@ -74,7 +74,7 @@
 <AuthPage
   {hasLoggedInBefore}
   status={starting || reset.step === 'checking'
-    ? i18n.t(starting ? 'common.startingSable' : 'auth.checkingProvider')
+    ? i18n.t(starting ? 'common.startingHypokrates' : 'auth.checkingProvider')
     : undefined}
 >
   <div class="reset-card-slot">

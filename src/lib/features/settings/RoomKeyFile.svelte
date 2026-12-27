@@ -64,7 +64,7 @@
         closeExport();
       }
     } catch (cause) {
-      console.warn('[sable settings] room key export failed', cause);
+      console.warn('[hypokrates settings] room key export failed', cause);
       error = t('settings.roomKeysExportFailed');
     } finally {
       exporting = false;
@@ -100,7 +100,7 @@
       notice = t('settings.roomKeysImported', { imported, count: total, total });
       closeImport();
     } catch (cause) {
-      console.warn('[sable settings] room key import failed', cause);
+      console.warn('[hypokrates settings] room key import failed', cause);
       error = importMessageFor(cause);
     } finally {
       importing = false;

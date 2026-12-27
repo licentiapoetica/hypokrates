@@ -269,7 +269,7 @@
 >
   <div
     bind:this={body}
-    data-sable="bottom-sheet"
+    data-hypokrates="bottom-sheet"
     class={[
       'sheet-body',
       {

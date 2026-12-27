@@ -116,7 +116,7 @@ export async function downloadCandidates(
 
   return saveBytes(
     zipSync(Object.fromEntries(files.map((file) => [file.name, file.bytes])), { level: 0 }),
-    `sable-emotes-${String(Date.now())}.zip`,
+    `hypokrates-emotes-${String(Date.now())}.zip`,
     'application/zip'
   );
 }

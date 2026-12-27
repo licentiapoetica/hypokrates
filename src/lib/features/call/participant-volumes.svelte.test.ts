@@ -19,7 +19,7 @@ test('plays calls at full volume until the reader picks another level', async ()
 });
 
 test('keeps the level the reader picked, including silence', async () => {
-  localStorage.setItem('sable-call-output-volume', '0');
+  localStorage.setItem('hypokrates-call-output-volume', '0');
   const volumes = await load();
 
   expect(volumes.outputVolume()).toBe(0);

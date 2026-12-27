@@ -192,6 +192,7 @@
     roomName?: string | null;
     readOnly?: boolean;
     encrypted?: boolean | null;
+    publicRoom?: boolean;
     dismissedPreviews?: readonly string[];
     onDismissPreview?: (url: string) => void;
     loadLinkPreview?: (url: string) => Promise<UrlPreviewView | null>;
@@ -225,6 +226,7 @@
     roomName = null,
     readOnly = false,
     encrypted = null,
+    publicRoom = false,
     dismissedPreviews = [],
     onDismissPreview,
     loadLinkPreview,
@@ -754,7 +756,7 @@
       }
       return true;
     } catch (cause) {
-      console.debug('[sable composer] bot command failed', cause);
+      console.debug('[hypokrates composer] bot command failed', cause);
       if (targetRoomId === roomId) error = failureText(cause);
       return false;
     } finally {
@@ -844,7 +846,7 @@
   }
 
   let shownLinks = $derived.by(() => {
-    const sources = previewSources(encrypted);
+    const sources = previewSources(encrypted, publicRoom);
     if (!sources.server && !sources.client) return [];
     return draftLinks.filter((url) => !dismissedPreviews.includes(url));
   });
@@ -1028,7 +1030,7 @@
       });
       editor.clearHistory();
     } catch (cause) {
-      console.debug('[sable composer] send failed', cause);
+      console.debug('[hypokrates composer] send failed', cause);
       if (sentEdit !== null) {
         // The restored edit refills its original text.
         await tick();
@@ -1078,7 +1080,7 @@
       editor.clearHistory();
       error = null;
     } catch (cause) {
-      console.debug('[sable composer] schedule failed', cause);
+      console.debug('[hypokrates composer] schedule failed', cause);
       await Promise.allSettled(
         delayIds.map((delayId) => core.rpc.messages.cancelScheduled({ delay_id: delayId }))
       );
@@ -1121,7 +1123,7 @@
         await onSendAttachment(target, file, {});
       });
     } catch (cause) {
-      console.debug('[sable composer] voice message failed', cause);
+      console.debug('[hypokrates composer] voice message failed', cause);
       if (target === roomId) failRetryably(cause, () => void sendVoice(file));
     } finally {
       inFlight -= 1;
@@ -1160,7 +1162,7 @@
         );
         error = null;
       } catch (cause) {
-        console.debug('[sable composer] sticker failed', cause);
+        console.debug('[hypokrates composer] sticker failed', cause);
         error = failureText(cause);
       }
       return;
@@ -1256,7 +1258,7 @@
     try {
       editor.attachVia(address, await core.rpc.rooms.viaServers({ room_id: address }), own);
     } catch (error) {
-      console.debug('[sable composer] via servers unavailable', error);
+      console.debug('[hypokrates composer] via servers unavailable', error);
     }
   }
 
@@ -1511,7 +1513,7 @@
     <div class="composer-shell">
       <div
         class="composer"
-        data-sable="composer"
+        data-hypokrates="composer"
         role="group"
         aria-label={i18n.t('timeline.messagePlaceholder')}
       >

@@ -109,7 +109,7 @@
 
 <PanelHeader
   class="room-header"
-  data-sable="room-header"
+  data-hypokrates="room-header"
   suffixToolbarLabel={i18n.t('room.actionsLabel')}
   onMainClick={phone ? onHeaderClick : undefined}
 >

@@ -27,7 +27,7 @@ test.each([
   'Failed to fetch dynamically imported module',
   'Error loading dynamically imported module',
   'Importing a module script failed.',
-  'Unable to preload CSS for https://next.sable.moe/_app/immutable/assets/TextArea.css',
+  'Unable to preload CSS for https://next.hypokrates.example/_app/immutable/assets/TextArea.css',
 ])('reloads once for %s when the build is stale', async (message) => {
   const reload = vi.fn();
   vi.stubGlobal('location', { reload });
@@ -48,13 +48,13 @@ test('does not reload for a transient failure on an unchanged build', async () =
   ).resolves.toBe(false);
 
   expect(reload).not.toHaveBeenCalled();
-  expect(sessionStorage.getItem('sable:dynamic-import-reload')).toBeNull();
+  expect(sessionStorage.getItem('hypokrates:dynamic-import-reload')).toBeNull();
 });
 
 test('does not reload again inside the recovery window', async () => {
   const reload = vi.fn();
   vi.stubGlobal('location', { reload });
-  sessionStorage.setItem('sable:dynamic-import-reload', '1000000');
+  sessionStorage.setItem('hypokrates:dynamic-import-reload', '1000000');
   vi.spyOn(Date, 'now').mockReturnValue(1_000_001);
 
   await expect(

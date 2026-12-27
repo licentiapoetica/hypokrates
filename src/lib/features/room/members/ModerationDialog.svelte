@@ -45,7 +45,7 @@
       await onConfirm(reason.trim() || null, redactEvents);
       close();
     } catch (cause) {
-      console.warn('[sable profile] moderation action failed', cause);
+      console.warn('[hypokrates profile] moderation action failed', cause);
       error = moderationErrorMessage(cause);
     } finally {
       busy = false;

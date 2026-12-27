@@ -13,7 +13,7 @@ export class Copied<T = true> {
     try {
       await copyText(text);
     } catch (error) {
-      console.debug('[sable] clipboard unavailable', error);
+      console.debug('[hypokrates] clipboard unavailable', error);
       if (toastOnError) toasts.error(i18n.t('errors.actionFailed'));
       return false;
     }

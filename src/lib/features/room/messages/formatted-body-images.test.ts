@@ -26,7 +26,7 @@ test.each([
   '<IMG SRC = "mxc://example.org/image" alt="Photo">',
 ])('defers image requests before inserting HTML: %s', (html) => {
   const deferred = images.defer(html);
-  expect(deferred).toMatch(/data-sable-src\s*=/i);
+  expect(deferred).toMatch(/data-hypokrates-src\s*=/i);
   expect(deferred).not.toMatch(/\s+src\s*=/i);
 });
 

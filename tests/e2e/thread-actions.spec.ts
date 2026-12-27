@@ -128,7 +128,7 @@ test('thread panel actions target the thread', async ({ app, page, admin, guest 
     const resize = thread.getByRole('slider', { name: en.timeline.resizeThread });
     await resize.press('ArrowRight');
     const savedWidth = await resize.getAttribute('aria-valuenow');
-    expect(await page.evaluate(() => localStorage.getItem('sable-thread-panel-width'))).toBe(
+    expect(await page.evaluate(() => localStorage.getItem('hypokrates-thread-panel-width'))).toBe(
       savedWidth
     );
   } finally {

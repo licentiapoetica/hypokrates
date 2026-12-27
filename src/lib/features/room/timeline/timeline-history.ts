@@ -334,7 +334,7 @@ export class TimelineHistoryController {
         else this.scheduleHistoryFill();
       },
       (error: unknown) => {
-        console.warn('[sable timeline] loading older messages failed', error);
+        console.warn('[hypokrates timeline] loading older messages failed', error);
         if (this.destroyed) return;
         this.historyRequestPending = false;
         this.finishHistoryFill();

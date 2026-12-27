@@ -108,7 +108,7 @@ export function createVoiceActivity(onChange: () => void): VoiceActivity {
       try {
         connect(watch);
       } catch (error) {
-        console.debug('[sable call] voice activity could not watch a track', error);
+        console.debug('[hypokrates call] voice activity could not watch a track', error);
         return;
       }
       watched.set(identity, watch);

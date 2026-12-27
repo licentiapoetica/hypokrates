@@ -16,7 +16,7 @@ test('a link on the custom link host is a join address too', () => {
   preferences.matrixLinkSelector = 'custom';
   preferences.matrixLinkCustom = 'links.example.org';
   onTestFinished(() => {
-    preferences.matrixLinkSelector = 'sable';
+    preferences.matrixLinkSelector = 'matrix';
     preferences.matrixLinkCustom = '';
   });
 

@@ -42,7 +42,7 @@ export async function listCallDevices(): Promise<{ devices: CallDevice[]; denied
       denied: all.some((device) => device.kind === 'audioinput' && device.label === ''),
     };
   } catch (error) {
-    console.debug('[sable call] could not enumerate devices', error);
+    console.debug('[hypokrates call] could not enumerate devices', error);
     return { devices: [], denied: true };
   }
 }
@@ -56,7 +56,7 @@ export async function unlockCallDevices(): Promise<string | null> {
     return null;
   } catch (error) {
     const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-    console.warn('[sable call] microphone access failed', reason);
+    console.warn('[hypokrates call] microphone access failed', reason);
     return reason;
   }
 }

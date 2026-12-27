@@ -71,7 +71,7 @@ export class RoomAttachmentsPager<K extends RoomAttachmentKind> {
       this.#cursor = page.next_batch;
       this.exhausted = page.next_batch === null;
     } catch (error) {
-      console.debug('[sable room] attachments unavailable', error);
+      console.debug('[hypokrates room] attachments unavailable', error);
       if (generation === this.#generation) this.failed = true;
     } finally {
       if (generation === this.#generation) this.loading = false;

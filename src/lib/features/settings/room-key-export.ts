@@ -2,7 +2,7 @@ import type { Rpc } from '#src/generated/protocol';
 
 import { saveBytes } from '#lib/platform/files.js';
 
-export const ROOM_KEYS_EXPORT_NAME = 'sable-keys.txt';
+export const ROOM_KEYS_EXPORT_NAME = 'hypokrates-keys.txt';
 
 export async function saveRoomKeys(
   encryption: Pick<Rpc['encryption'], 'exportRoomKeys'>,

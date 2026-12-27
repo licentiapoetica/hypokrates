@@ -24,7 +24,7 @@
   {disabled}
   {onCheckedChange}
   class="switch-root"
-  data-sable="switch"
+  data-hypokrates="switch"
   aria-label={label}
 >
   <Switch.Thumb class="switch-thumb" />

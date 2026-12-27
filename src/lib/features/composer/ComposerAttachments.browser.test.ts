@@ -49,7 +49,7 @@ test('a video chosen as a GIF says so on its thumbnail', async () => {
 
 test('a silent clip left on automatic shows that it will send as a GIF', async () => {
   const clip = new URL(
-    '../../../../crates/sable-model/tests/fixtures/clips/silent.mp4',
+    '../../../../crates/hypokrates-model/tests/fixtures/clips/silent.mp4',
     import.meta.url
   );
   const bytes = await (await fetch(clip)).blob();

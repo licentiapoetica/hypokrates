@@ -215,7 +215,7 @@
     menu = { kind: 'participant', userId, roomId, anchor: event.currentTarget };
     menuOpen = true;
     core.shownProfile(userId).catch((error: unknown) => {
-      console.debug('[sable nav] peer profile unavailable', error);
+      console.debug('[hypokrates nav] peer profile unavailable', error);
     });
   }
   const roomList = useRoomList();
@@ -498,7 +498,7 @@
      reads every {@render} of a local snippet as a void expression -->
 <section
   class="room-nav"
-  data-sable="room-list"
+  data-hypokrates="room-list"
   aria-label={listLabel}
   style:--room-nav-width={width === undefined ? undefined : String(width) + 'px'}
 >
@@ -605,7 +605,7 @@
             'room-row selection-current selection-layer',
             { unread: mentions > 0 || unread > 0 || marked },
           ]}
-          data-sable="room-list-item"
+          data-hypokrates="room-list-item"
           {href}
           style:--room-depth={collapsed ? 0 : item.depth}
           onclick={() => onNavigate?.(href)}
@@ -844,7 +844,7 @@
             },
           })}
           class="room-row room-link selection-current selection-layer"
-          data-sable="room-list-item"
+          data-hypokrates="room-list-item"
           {href}
           style:--room-depth={collapsed ? 0 : item.depth}
           onclick={() => onNavigate?.(href)}

@@ -46,7 +46,7 @@ describe('after-login path', () => {
   test('ignores an auth route and a tampered stored value', () => {
     rememberAfterLogin(new URL('https://app.example/login'));
     expect(takeAfterLogin('/rooms')).toBe('/rooms');
-    sessionStorage.setItem('sable-after-login-path', '//evil.example');
+    sessionStorage.setItem('hypokrates-after-login-path', '//evil.example');
     expect(takeAfterLogin('/rooms')).toBe('/rooms');
   });
 });

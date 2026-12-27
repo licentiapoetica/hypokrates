@@ -119,7 +119,7 @@ test('swallows notification failures', async () => {
   await vi.runAllTimersAsync();
 
   expect(debug).toHaveBeenCalledWith(
-    '[sable composer] typing notification failed',
+    '[hypokrates composer] typing notification failed',
     expect.any(Error)
   );
   debug.mockRestore();

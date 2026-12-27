@@ -1,12 +1,12 @@
 /// <reference lib="webworker" />
 
 import init, {
-  SableCore,
+  HypokratesCore,
   setLogCapture,
   setLogFilter,
   setLogHandler,
   setPanicHandler,
-} from '#src/generated/wasm/sable_wasm.js';
+} from '#src/generated/wasm/hypokrates_wasm.js';
 import { clearSession, loadSession, saveSession } from '#lib/platform/session-storage.js';
 import { installFirefoxFetchLimit } from './adaptive-fetch';
 import { createCoreWorkerBoundary } from './core-worker-boundary';
@@ -24,9 +24,9 @@ installFirefoxFetchLimit(self);
 const perf = new PerfStats();
 perf.instrument(globalThis);
 let wasmMemory: WebAssembly.Memory | undefined;
-Reflect.set(self, '__sablePerf', () => perf.snapshot(wasmMemory));
+Reflect.set(self, '__hypokratesPerf', () => perf.snapshot(wasmMemory));
 
-let started: SableCore | null = null;
+let started: HypokratesCore | null = null;
 async function stopCore(): Promise<void> {
   if (!started) return;
   await Promise.race([started.shutdown(), sleep(SHUTDOWN_LIMIT_MS)]);
@@ -47,8 +47,8 @@ const core = claimStore(() => {
       crash(message, new Error(message).stack);
     });
 
-    const instance = new SableCore(
-      'sable-next',
+    const instance = new HypokratesCore(
+      'hypokrates-core',
       () => loadSession(),
       (bytes: Uint8Array) => saveSession(bytes),
       () => clearSession(),

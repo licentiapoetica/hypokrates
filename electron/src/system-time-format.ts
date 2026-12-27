@@ -37,7 +37,9 @@ export function windowsTimeFormat(exported: string): NativeTimeFormat {
 }
 
 function macTimeFormat(): NativeTimeFormat {
-  const native = createRequire(join(__dirname, 'main.cjs'))(join(__dirname, 'sable_node.node')) as {
+  const native = createRequire(join(__dirname, 'main.cjs'))(
+    join(__dirname, 'hypokrates_node.node')
+  ) as {
     systemTimeFormat(): { hour12?: boolean; firstDay?: number };
   };
   return { locale: app.getSystemLocale(), ...native.systemTimeFormat() };
@@ -45,7 +47,7 @@ function macTimeFormat(): NativeTimeFormat {
 
 // `reg export` writes UTF-16, where `reg query` prints in the console's OEM code page.
 async function windowsRegistryFormat(): Promise<NativeTimeFormat> {
-  const dir = await mkdtemp(join(tmpdir(), 'sable-intl-'));
+  const dir = await mkdtemp(join(tmpdir(), 'hypokrates-intl-'));
   try {
     const file = join(dir, 'international.reg');
     await run('reg', ['export', 'HKCU\\Control Panel\\International', file, '/y'], {
@@ -53,7 +55,7 @@ async function windowsRegistryFormat(): Promise<NativeTimeFormat> {
     });
     return windowsTimeFormat((await readFile(file, 'utf16le')).replace(/^﻿/, ''));
   } catch (error) {
-    console.warn('[sable time] regional settings unreadable', error);
+    console.warn('[hypokrates time] regional settings unreadable', error);
     return {};
   } finally {
     await rm(dir, { recursive: true, force: true });

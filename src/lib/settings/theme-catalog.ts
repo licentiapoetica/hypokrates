@@ -95,7 +95,7 @@ export async function fetchCatalog(): Promise<{ themes: CatalogRow[]; tweaks: Ca
 
 async function describe(kind: CatalogEntry['kind'], row: CatalogRow): Promise<CatalogEntry> {
   const css = await fetchCatalogFile(row.previewUrl ?? row.fullUrl).catch((error: unknown) => {
-    console.debug('[sable themes] catalog preview unavailable', row.basename, error);
+    console.debug('[hypokrates themes] catalog preview unavailable', row.basename, error);
     return '';
   });
   return {
@@ -122,7 +122,7 @@ export async function describeCatalog(
       try {
         onEntry(await describe(kind, row));
       } catch (error) {
-        console.debug('[sable themes] catalog entry unavailable', row.basename, error);
+        console.debug('[hypokrates themes] catalog entry unavailable', row.basename, error);
       }
     }
   };

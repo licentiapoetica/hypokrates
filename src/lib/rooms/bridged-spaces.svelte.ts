@@ -3,7 +3,7 @@ import { SvelteSet } from 'svelte/reactivity';
 import { stringList } from '#lib/guards.js';
 import { readJson, writeJson } from '#lib/platform/local-json.js';
 
-const STORAGE_KEY = 'sable-bridged-spaces';
+const STORAGE_KEY = 'hypokrates-bridged-spaces';
 
 const bridged = new SvelteSet<string>(readJson(STORAGE_KEY, stringList, []));
 
@@ -18,7 +18,7 @@ export function adoptBridgedSpaces(roomIds: string[]): void {
 }
 
 function persist(): void {
-  writeJson(STORAGE_KEY, [...bridged], '[sable nav] bridged spaces not stored');
+  writeJson(STORAGE_KEY, [...bridged], '[hypokrates nav] bridged spaces not stored');
 }
 
 export function isBridgedSpace(roomId: string | null): boolean {

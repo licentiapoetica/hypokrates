@@ -81,7 +81,7 @@ export type CallTransport = {
 };
 
 export function ignoreError(error?: unknown): void {
-  console.debug('[sable call] best-effort step failed', error);
+  console.debug('[hypokrates call] best-effort step failed', error);
 }
 
 export class ScreenAudioError extends Error {

@@ -384,7 +384,7 @@ export class RoomTimeline {
     this.target = null;
     if (subscription !== null) {
       await this.core.rpc.timeline.unsubscribe({ subscription }).catch((error: unknown) => {
-        console.debug('[sable timeline] timeline not unsubscribed', error);
+        console.debug('[hypokrates timeline] timeline not unsubscribed', error);
       });
     }
   }
@@ -486,7 +486,7 @@ export class RoomTimeline {
             await this.core.rpc.timeline
               .unsubscribe({ subscription: live.subscription })
               .catch((error: unknown) => {
-                console.debug('[sable timeline] live timeline not unsubscribed', error);
+                console.debug('[hypokrates timeline] live timeline not unsubscribed', error);
               });
           }
         }
@@ -500,7 +500,7 @@ export class RoomTimeline {
       this.core.rpc.timeline
         .unsubscribe({ subscription: response.subscription })
         .catch((error: unknown) => {
-          console.debug('[sable timeline] stale timeline not unsubscribed', error);
+          console.debug('[hypokrates timeline] stale timeline not unsubscribed', error);
         });
       stopEvents();
       return;
@@ -523,7 +523,7 @@ export class RoomTimeline {
       this.core.rpc.timeline.readMarker({ room_id: roomId }),
       RPC_TIMEOUT_MS
     ).catch((error: unknown) => {
-      console.debug('[sable timeline] read marker not loaded', error);
+      console.debug('[hypokrates timeline] read marker not loaded', error);
       return null;
     });
   }
@@ -537,7 +537,7 @@ export class RoomTimeline {
         call
           .then((late) => this.core.rpc.timeline.unsubscribe({ subscription: late.subscription }))
           .catch((lateError: unknown) => {
-            console.debug('[sable timeline] late timeline not unsubscribed', lateError);
+            console.debug('[hypokrates timeline] late timeline not unsubscribed', lateError);
           });
       }
       throw error;

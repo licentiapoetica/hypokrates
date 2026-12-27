@@ -447,7 +447,10 @@
         if (active) undersizedThumbnail = shownSource;
       },
       (error: unknown) => {
-        console.debug('[sable media] the original behind a small thumbnail failed to load', error);
+        console.debug(
+          '[hypokrates media] the original behind a small thumbnail failed to load',
+          error
+        );
       }
     );
     return () => {
@@ -563,7 +566,7 @@
     if (retryWait > 0) return;
     if (undecodable) {
       await core.media.forgetMedia(requested).catch((error: unknown) => {
-        console.debug('[sable media] the undecodable media could not be forgotten', error);
+        console.debug('[hypokrates media] the undecodable media could not be forgotten', error);
       });
     }
     undecodableThumbnail = null;

@@ -5,9 +5,9 @@ const { setPanicHandler, init } = vi.hoisted(() => ({
   setPanicHandler: vi.fn<(callback: (message: string) => void) => void>(),
   init: vi.fn(() => Promise.resolve({ memory: new WebAssembly.Memory({ initial: 1 }) })),
 }));
-vi.mock('#src/generated/wasm/sable_wasm.js', () => ({
+vi.mock('#src/generated/wasm/hypokrates_wasm.js', () => ({
   default: init,
-  SableCore: class {
+  HypokratesCore: class {
     subscribeEvents() {}
   },
   setPanicHandler,
@@ -29,7 +29,7 @@ afterEach(() => {
 test('the Rust panic callback captures wasm frames synchronously inside the worker', async () => {
   vi.useFakeTimers();
   const worker = Object.assign(new EventTarget(), {
-    location: new URL('https://sable.test/core.worker.js'),
+    location: new URL('https://hypokrates.test/core.worker.js'),
     close: vi.fn(),
     onconnect: null as ((event: { ports: MessagePort[] }) => void) | null,
   });

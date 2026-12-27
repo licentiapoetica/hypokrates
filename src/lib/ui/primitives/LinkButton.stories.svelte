@@ -16,7 +16,7 @@
       },
       size: { control: 'select', options: ['small', 'medium', 'large'] },
     },
-    args: { href: 'https://sable.moe', variant: 'secondary', size: 'medium' },
+    args: { href: 'https://hypokrates.example', variant: 'secondary', size: 'medium' },
   });
 </script>
 
@@ -37,9 +37,9 @@
 
 <Story name="Variants" asChild>
   <div class="row">
-    <LinkButton href="https://sable.moe" variant="primary">Download Hypokrates</LinkButton>
-    <LinkButton href="https://sable.moe">Release notes</LinkButton>
-    <LinkButton href="https://sable.moe" variant="ghost">Privacy policy</LinkButton>
+    <LinkButton href="https://hypokrates.example" variant="primary">Download Hypokrates</LinkButton>
+    <LinkButton href="https://hypokrates.example">Release notes</LinkButton>
+    <LinkButton href="https://hypokrates.example" variant="ghost">Privacy policy</LinkButton>
   </div>
 </Story>
 

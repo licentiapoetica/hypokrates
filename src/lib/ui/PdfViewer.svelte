@@ -61,7 +61,7 @@
       })
       .catch((error: unknown) => {
         if (!active) return;
-        console.warn('[sable pdf] the document could not be loaded', error);
+        console.warn('[hypokrates pdf] the document could not be loaded', error);
         failed = true;
         loading = false;
       });
@@ -113,7 +113,7 @@
       try {
         await renderTask.promise;
       } catch (error) {
-        if (!cancelled) console.debug('[sable pdf] page render did not complete', error);
+        if (!cancelled) console.debug('[hypokrates pdf] page render did not complete', error);
       }
     })();
 

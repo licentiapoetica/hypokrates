@@ -52,7 +52,7 @@
   <div class="card">
     <ProfileCard
       displayName="Ana Costa"
-      userId="@ana:sable.moe"
+      userId="@ana:hypokrates.example"
       color="#7c5cff"
       presence="online"
       presenceLabel="Online"
@@ -72,7 +72,7 @@
   <div class="card">
     <ProfileCard
       displayName="Noor Haddad"
-      userId="@noor:sable.moe"
+      userId="@noor:hypokrates.example"
       color="#1f6f5c"
       heroColor="#1f6f5c"
       presence="busy"

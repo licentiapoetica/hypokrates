@@ -2,7 +2,7 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 
-const STORAGE_KEY = 'sable.search.recent';
+const STORAGE_KEY = 'hypokrates.search.recent';
 
 async function loadStore(stored?: unknown) {
   localStorage.clear();

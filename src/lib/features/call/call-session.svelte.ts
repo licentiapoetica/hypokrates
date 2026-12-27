@@ -843,7 +843,7 @@ export class CallSession {
       else {
         playReactionClip(sound, () => this.#client.media.fetchMedia(sound, 0, 0)).catch(
           (error: unknown) => {
-            console.warn('[sable call] reaction sound not played', error);
+            console.warn('[hypokrates call] reaction sound not played', error);
           }
         );
       }
@@ -984,7 +984,7 @@ export class CallSession {
 
   #cue(name: Parameters<typeof playSound>[0]): void {
     void playSound(name).catch((error: unknown) => {
-      console.warn('[sable call] sound not played', name, error);
+      console.warn('[hypokrates call] sound not played', name, error);
     });
   }
 

@@ -42,4 +42,4 @@ class ScreenAudioPlayer extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('sable-screen-audio-player', ScreenAudioPlayer);
+registerProcessor('hypokrates-screen-audio-player', ScreenAudioPlayer);

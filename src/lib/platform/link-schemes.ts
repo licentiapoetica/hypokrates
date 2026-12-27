@@ -1,6 +1,6 @@
 const WEB_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 
-// Mirrors BLOCKED_LINK_SCHEMES in crates/sable-model/src/html.rs.
+// Mirrors BLOCKED_LINK_SCHEMES in crates/hypokrates-model/src/html.rs.
 const BLOCKED_PROTOCOLS = new Set([
   'about:',
   'blob:',
@@ -17,7 +17,7 @@ const BLOCKED_PROTOCOLS = new Set([
   'vbscript:',
   'view-source:',
   'tauri:',
-  'sable-app:',
+  'hypokrates-app:',
 ]);
 
 export function isWebProtocol(protocol: string): boolean {

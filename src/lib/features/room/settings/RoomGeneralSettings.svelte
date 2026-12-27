@@ -87,7 +87,7 @@
     roomId === null
       ? false
       : await core.rpc.spaces.roomHasSpaceParent({ room_id: roomId }).catch((error: unknown) => {
-          console.debug('[sable room] space parent check failed', error);
+          console.debug('[hypokrates room] space parent check failed', error);
           return false;
         })
   );
@@ -125,7 +125,7 @@
       await action();
       saved = true;
     } catch (error) {
-      console.warn('[sable room] settings change failed', error);
+      console.warn('[hypokrates room] settings change failed', error);
       failed = true;
     } finally {
       saving = false;

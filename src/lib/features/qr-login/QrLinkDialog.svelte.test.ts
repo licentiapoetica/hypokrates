@@ -57,7 +57,7 @@ test('opens device approval through the authentication browser', async () => {
   await emit({ stage: 'waiting_for_auth', verification_uri: uri });
   await user.click(screen.getByRole('button', { name: 'Open the approval page' }));
 
-  expect(openExternalAuthWindow).toHaveBeenCalledWith(expect.stringMatching(/^sable-qr-/));
+  expect(openExternalAuthWindow).toHaveBeenCalledWith(expect.stringMatching(/^hypokrates-qr-/));
   expect(browser.navigate).toHaveBeenCalledExactlyOnceWith(uri);
   expect(core.cancelQr).not.toHaveBeenCalled();
 });

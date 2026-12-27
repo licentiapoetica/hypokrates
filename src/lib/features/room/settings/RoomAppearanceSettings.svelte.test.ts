@@ -118,7 +118,7 @@ test('a space admin can hide bridged networks for every member', async () => {
 
   expect(sendEvent).toHaveBeenCalledWith({
     room_id: '!space:example.org',
-    event_type: 'moe.sable.space.bridge_badges',
+    event_type: 'io.github.licentiapoetica.hypokrates.space.bridge_badges',
     state_key: '',
     content: { hidden: true },
   });

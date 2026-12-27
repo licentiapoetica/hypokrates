@@ -1,9 +1,9 @@
 [workspace]
 members = ["crates/*"]
 exclude = ["vendor"]
-# sable-wasm only compiles for wasm32 - its session store holds JS functions,
-# which are not Send. Build it with `-p sable-wasm --target wasm32-unknown-unknown`.
-default-members = ["crates/sable-core"]
+# hypokrates-wasm only compiles for wasm32 - its session store holds JS functions,
+# which are not Send. Build it with `-p hypokrates-wasm --target wasm32-unknown-unknown`.
+default-members = ["crates/hypokrates-core"]
 resolver = "3"
 
 [workspace.package]
@@ -45,7 +45,7 @@ ruma = { version = "0.18", git = "https://github.com/ruma/ruma", rev = "6a7c9050
   "unstable-msc4466",
   "unstable-msc4532",
 ] }
-sable-link-preview = { version = "0.1.0", path = "vendor/link-preview" }
+hypokrates-link-preview = { version = "0.1.0", path = "vendor/link-preview" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 serde_with = "3"
@@ -154,7 +154,7 @@ if_then_some_else_none = "deny"
 
 # The SDK and serde_json unoptimised were 70% of the CPU on a phone, measured
 # with simpleperf against a debug APK. Dependencies get the release treatment so
-# an on-device debug build is usable. `sable-core` is optimised too, but for a
+# an on-device debug build is usable. `hypokrates-core` is optimised too, but for a
 # different reason: its build script refuses opt-level 0.
 [profile.dev.package."*"]
 opt-level = 3
@@ -162,7 +162,7 @@ debug-assertions = false
 # Their symbols are what took the debug APK past 2 GB; ours are untouched.
 debug = false
 
-[profile.dev.package.sable-core]
+[profile.dev.package.hypokrates-core]
 opt-level = 1
 
 # `strip` keeps the metadata wasm-bindgen reads and wasm-opt then drops.
@@ -188,7 +188,7 @@ opt-level = "z"
 [profile.wasm-test.package."*"]
 opt-level = "z"
 
-[profile.wasm-test.package.sable-core]
+[profile.wasm-test.package.hypokrates-core]
 opt-level = "z"
 
 [profile.release]

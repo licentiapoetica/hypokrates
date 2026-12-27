@@ -60,7 +60,7 @@
     roomId === null || canEdit
       ? null
       : await core.rpc.room_state.rules({ room_id: roomId }).catch((error: unknown) => {
-          console.debug('[sable room] rules unavailable', error);
+          console.debug('[hypokrates room] rules unavailable', error);
           return null;
         })
   );
@@ -114,7 +114,7 @@
     try {
       return await core.rpc.room_state.ownRules({ room_id: target });
     } catch (error) {
-      console.warn('[sable room] rules unavailable', error);
+      console.warn('[hypokrates room] rules unavailable', error);
       return null;
     }
   }
@@ -160,7 +160,7 @@
       notify = false;
       savedNotice = true;
     } catch (error) {
-      console.warn('[sable room] rules save failed', error);
+      console.warn('[hypokrates room] rules save failed', error);
       failed = true;
     } finally {
       saving = false;

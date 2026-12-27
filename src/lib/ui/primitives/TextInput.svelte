@@ -12,7 +12,7 @@
 
 <input
   bind:value
-  data-sable="text-input"
+  data-hypokrates="text-input"
   {...rest}
   class={['form-control', 'text-input', className]}
 />

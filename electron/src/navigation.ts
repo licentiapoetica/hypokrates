@@ -11,7 +11,7 @@ export function openExternal(url: string): void {
   const parsed = URL.parse(url);
   if (!parsed || !['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol)) return;
   void shell.openExternal(url).catch((error: unknown) => {
-    console.warn('[sable links] Could not open external link', error);
+    console.warn('[hypokrates links] Could not open external link', error);
   });
 }
 

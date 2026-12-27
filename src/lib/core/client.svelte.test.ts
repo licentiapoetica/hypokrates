@@ -298,14 +298,14 @@ test('resetting caches also drops the persisted room list snapshot', async () =>
       stored.set(key, value);
     },
   });
-  stored.set(`sable.room-list.${session.account_id}`, JSON.stringify([{ room_id: '!room' }]));
+  stored.set(`hypokrates.room-list.${session.account_id}`, JSON.stringify([{ room_id: '!room' }]));
 
   try {
     await core.start();
     await core.resetCaches();
 
     expect(fake.resetCaches).toHaveBeenCalledWith([session.account_id]);
-    expect(stored.get(`sable.room-list.${session.account_id}`)).toBeUndefined();
+    expect(stored.get(`hypokrates.room-list.${session.account_id}`)).toBeUndefined();
   } finally {
     vi.unstubAllGlobals();
   }
@@ -955,7 +955,7 @@ test('a scheduled file carries the animation and GIF flags the core would set on
   try {
     const core = createCoreClient(() => fake.transport);
     const fixture = (path: string, name: string, type: string) =>
-      new File([readFileSync(`crates/sable-model/tests/fixtures/${path}`)], name, { type });
+      new File([readFileSync(`crates/hypokrates-model/tests/fixtures/${path}`)], name, { type });
 
     await core.media.scheduleAttachment(
       '!room:example.org',

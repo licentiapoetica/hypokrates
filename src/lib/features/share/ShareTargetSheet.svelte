@@ -57,7 +57,7 @@
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- roomSectionPath() resolves the route itself
       await goto(path, { replace: true });
     } catch (error) {
-      console.warn('[sable share-target] staging failed', error);
+      console.warn('[hypokrates share-target] staging failed', error);
       failed = true;
     } finally {
       staging = false;

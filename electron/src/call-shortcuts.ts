@@ -113,7 +113,9 @@ export class CallShortcuts {
   constructor(
     readonly send: (event: DesktopCallShortcutEvent) => void,
     readonly load: () => NativeModule = () =>
-      createRequire(join(__dirname, 'main.cjs'))(join(__dirname, 'sable_node.node')) as NativeModule
+      createRequire(join(__dirname, 'main.cjs'))(
+        join(__dirname, 'hypokrates_node.node')
+      ) as NativeModule
   ) {}
 
   configure(
@@ -154,7 +156,7 @@ export class CallShortcuts {
       this.#open('passive');
       return;
     } catch (error) {
-      console.debug('[sable call] passive shortcuts unavailable', error);
+      console.debug('[hypokrates call] passive shortcuts unavailable', error);
     }
     const backend = this.#wayland ? 'portal' : 'exclusive';
     this.backend = backend;
@@ -165,7 +167,7 @@ export class CallShortcuts {
     try {
       this.#open(backend);
     } catch (error) {
-      console.warn('[sable call] desktop shortcuts unavailable', error);
+      console.warn('[hypokrates call] desktop shortcuts unavailable', error);
       this.stop();
       this.send({ status: 'error' });
     }
@@ -186,7 +188,7 @@ export class CallShortcuts {
             this.send({ status: 'ready', backend });
             return;
           }
-          console.warn('[sable call] desktop shortcuts unavailable', event.error);
+          console.warn('[hypokrates call] desktop shortcuts unavailable', event.error);
           this.stop();
           this.send(event);
           return;

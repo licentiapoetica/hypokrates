@@ -64,7 +64,7 @@
       const events = await core.rpc.room_state.fullState({ room_id: listRoomId });
       if (current === run) rules = parsePolicyRules(events);
     } catch (error) {
-      console.warn('[sable room] policy list unavailable', error);
+      console.warn('[hypokrates room] policy list unavailable', error);
       if (current === run) failed = true;
     }
   }
@@ -81,7 +81,7 @@
     try {
       await joinRoom(core.rpc, listRoomId);
     } catch (error) {
-      console.warn('[sable room] joining the policy list failed', error);
+      console.warn('[hypokrates room] joining the policy list failed', error);
       toasts.error(i18n.t('room.moderationListJoinFailed'));
     } finally {
       joining = false;
@@ -95,7 +95,7 @@
       toasts.info(i18n.t('room.moderationRuleSent'));
       return true;
     } catch (error) {
-      console.warn('[sable room] meowlnir command failed', error);
+      console.warn('[hypokrates room] meowlnir command failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
       return false;
     } finally {

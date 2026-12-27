@@ -1,6 +1,6 @@
 import { readJson, removeLocalValue, writeJson } from '#lib/platform/local-json.js';
 
-const STORAGE_KEY = 'sable.search.recent';
+const STORAGE_KEY = 'hypokrates.search.recent';
 const LIMIT = 10;
 
 type Store = Record<string, string[]>;
@@ -44,5 +44,5 @@ export function clearRecentSearches(userId?: string): void {
 
 function write(byAccount: Store): void {
   state.byAccount = byAccount;
-  writeJson(STORAGE_KEY, byAccount, '[sable search] recent searches not persisted');
+  writeJson(STORAGE_KEY, byAccount, '[hypokrates search] recent searches not persisted');
 }

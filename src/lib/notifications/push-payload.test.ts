@@ -40,8 +40,10 @@ test('the wasm binding reports the room mode that silences a push', () => {
 
 test('the wasm binding reads the validation handshake and tolerates a missing body', () => {
   expect(
-    webPushValidation(JSON.stringify({ app_id: 'moe.sable.webpush', ack_token: 'tok' }))
-  ).toEqual({ app_id: 'moe.sable.webpush', ack_token: 'tok' });
+    webPushValidation(
+      JSON.stringify({ app_id: 'io.github.licentiapoetica.hypokrates.webpush', ack_token: 'tok' })
+    )
+  ).toEqual({ app_id: 'io.github.licentiapoetica.hypokrates.webpush', ack_token: 'tok' });
   expect(webPushValidation(undefined)).toBeNull();
   expect(webPushValidation('not json')).toBeNull();
 });

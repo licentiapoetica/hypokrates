@@ -77,7 +77,7 @@
         if (current) history = visibility;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] history visibility unavailable', error);
+        console.debug('[hypokrates room] history visibility unavailable', error);
         if (current) history = 'unknown';
       });
     return () => {
@@ -95,7 +95,7 @@
         if (current) noCrossSigning = status.verification === 'unknown';
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] encryption status unavailable', error);
+        console.debug('[hypokrates room] encryption status unavailable', error);
       });
     return () => {
       current = false;
@@ -121,7 +121,7 @@
           };
         })
         .catch((error: unknown) => {
-          console.debug('[sable room] invitee checks unavailable', error);
+          console.debug('[hypokrates room] invitee checks unavailable', error);
         });
     }, 400);
     return () => {
@@ -155,7 +155,7 @@
       invited = { userId: candidate, history };
       setDraft('');
     } catch (error) {
-      console.warn('[sable room] invite failed', error);
+      console.warn('[hypokrates room] invite failed', error);
       failed = true;
     } finally {
       inviting = false;

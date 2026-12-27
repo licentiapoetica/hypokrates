@@ -181,7 +181,7 @@ test('cancel and use original settle without cropping', async () => {
 test('animated images skip the cropper', async () => {
   await render(ImageCropHost);
   const animated = new URL(
-    '../../../../crates/sable-model/tests/fixtures/images/animated.gif',
+    '../../../../crates/hypokrates-model/tests/fixtures/images/animated.gif',
     import.meta.url
   );
   const gif = new File([await (await fetch(animated)).blob()], 'cat.gif', { type: 'image/gif' });

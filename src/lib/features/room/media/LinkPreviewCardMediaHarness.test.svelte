@@ -7,11 +7,12 @@
   interface Props {
     url: string;
     joinRule: RoomJoinRuleView;
+    encrypted?: boolean;
   }
 
-  let { url, joinRule }: Props = $props();
+  let { url, joinRule, encrypted = false }: Props = $props();
 
   provideRoomMediaPreviews(new RoomMediaPreviews(() => joinRule));
 </script>
 
-<LinkPreviewCard {url} encrypted={false} />
+<LinkPreviewCard {url} {encrypted} />

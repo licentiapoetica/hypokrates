@@ -51,13 +51,13 @@ pub struct PreviewData {
     pub video_width: Option<u64>,
     #[serde(rename = "og:video:height")]
     pub video_height: Option<u64>,
-    #[serde(rename = "og:video:com.sable.gif")]
+    #[serde(rename = "og:video:io.github.licentiapoetica.hypokrates.gif")]
     pub video_gif: Option<bool>,
-    #[serde(rename = "com.sable.theme_color")]
+    #[serde(rename = "io.github.licentiapoetica.hypokrates.theme_color")]
     pub theme_color: Option<String>,
-    #[serde(rename = "com.sable.card")]
+    #[serde(rename = "io.github.licentiapoetica.hypokrates.card")]
     pub card: Option<String>,
-    #[serde(rename = "com.sable.author_name")]
+    #[serde(rename = "io.github.licentiapoetica.hypokrates.author_name")]
     pub author_name: Option<String>,
     #[serde_with(skip_apply)]
     #[serde(skip)]
@@ -148,13 +148,13 @@ pub struct BundleEntry {
     pub video_width: Option<u64>,
     #[serde(rename = "og:video:height")]
     pub video_height: Option<u64>,
-    #[serde(rename = "og:video:com.sable.gif")]
+    #[serde(rename = "og:video:io.github.licentiapoetica.hypokrates.gif")]
     pub video_gif: Option<bool>,
-    #[serde(rename = "com.sable.theme_color")]
+    #[serde(rename = "io.github.licentiapoetica.hypokrates.theme_color")]
     pub theme_color: Option<String>,
-    #[serde(rename = "com.sable.card")]
+    #[serde(rename = "io.github.licentiapoetica.hypokrates.card")]
     pub card: Option<String>,
-    #[serde(rename = "com.sable.author_name")]
+    #[serde(rename = "io.github.licentiapoetica.hypokrates.author_name")]
     pub author_name: Option<String>,
     /// Writes the `og:image` and `og:video` keys of its media over the entry's own.
     #[serde(flatten)]
@@ -174,8 +174,8 @@ mod tests {
             "og:image": ["mxc://x/y"],
             "og:video": "mxc://x/v",
             "og:video:width": -1,
-            "com.sable.card": "summary",
-            "com.sable.theme_color": "#12",
+            "io.github.licentiapoetica.hypokrates.card": "summary",
+            "io.github.licentiapoetica.hypokrates.theme_color": "#12",
             "beeper:image:encryption": { "url": "mxc://x/e" },
         }))
         .unwrap_or_default();
@@ -200,7 +200,7 @@ mod tests {
     #[test]
     fn reads_the_gif_flag_of_a_video() {
         let gif = |flag: serde_json::Value| {
-            PreviewData::read(&json!({ "og:video": "mxc://x/v", "og:video:com.sable.gif": flag }))
+            PreviewData::read(&json!({ "og:video": "mxc://x/v", "og:video:io.github.licentiapoetica.hypokrates.gif": flag }))
                 .and_then(|data| data.video(|_| true))
                 .is_some_and(|video| video.gif)
         };

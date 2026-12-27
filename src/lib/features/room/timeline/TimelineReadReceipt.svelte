@@ -34,7 +34,7 @@
       lastReadEventId = eventId;
       failures = 0;
     } catch (error) {
-      console.debug('[sable timeline] read receipt failed, retrying', error);
+      console.debug('[hypokrates timeline] read receipt failed, retrying', error);
       failures += 1;
       pendingEventId ??= eventId;
     } finally {
@@ -92,7 +92,7 @@
     pendingEventId = null;
     if (!eventId || readingEventId !== null || !active || !enabled || historical) return;
     onRead(eventId).catch((error: unknown) => {
-      console.debug('[sable timeline] read receipt on leave failed', error);
+      console.debug('[hypokrates timeline] read receipt on leave failed', error);
     });
   });
 </script>

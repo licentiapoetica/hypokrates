@@ -55,7 +55,10 @@ test('adds the homeserver once it is known, or leaves it out when it cannot be r
   render(AboutSettings);
 
   await vi.waitFor(() => {
-    expect(debug).toHaveBeenCalledWith('[sable settings] homeserver info unavailable', failure);
+    expect(debug).toHaveBeenCalledWith(
+      '[hypokrates settings] homeserver info unavailable',
+      failure
+    );
   });
   expect(screen.getByRole('heading', { name: 'Options' })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Homeserver' })).not.toBeInTheDocument();
@@ -75,8 +78,8 @@ test('desktop builds show the folder Hypokrates keeps its data in', async () => 
 
 test('package-managed desktop builds expose automatic update checks', () => {
   vi.stubEnv('VITE_UPDATE_FEED', 'https://updates.example');
-  vi.stubGlobal('sableElectron', { platform: 'linux' });
-  vi.stubGlobal('__SABLE_AUTO_UPDATE__', false);
+  vi.stubGlobal('hypokratesElectron', { platform: 'linux' });
+  vi.stubGlobal('__HYPOKRATES_AUTO_UPDATE__', false);
   render(AboutSettings);
 
   expect(
@@ -85,7 +88,7 @@ test('package-managed desktop builds expose automatic update checks', () => {
 });
 
 test('a build without an update feed offers no update checks', () => {
-  vi.stubGlobal('sableElectron', { platform: 'linux' });
+  vi.stubGlobal('hypokratesElectron', { platform: 'linux' });
   render(AboutSettings);
 
   expect(

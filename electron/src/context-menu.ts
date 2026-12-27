@@ -56,7 +56,7 @@ function readMenu({
       label: 'Copy Link',
       click: () => {
         clipboard.writeText(linkURL).catch((error: unknown) => {
-          console.warn('[sable electron] link copy failed', error);
+          console.warn('[hypokrates electron] link copy failed', error);
         });
       },
     });

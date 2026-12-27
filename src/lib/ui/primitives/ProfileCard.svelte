@@ -122,7 +122,7 @@
 </script>
 
 <section
-  data-sable="profile-card"
+  data-hypokrates="profile-card"
   ondragstart={(event) => {
     event.preventDefault();
   }}

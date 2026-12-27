@@ -35,7 +35,7 @@ test('a thread side panel keeps its width beside the timeline', async ({
   scratchRoom,
 }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('sable-preferences', JSON.stringify({ threadPresentation: 'panel' }));
+    localStorage.setItem('hypokrates-preferences', JSON.stringify({ threadPresentation: 'panel' }));
   });
   const rootId = await admin.sendMessage(scratchRoom.roomId, 'Root message');
   for (const reply of ['a reply', 'another reply', 'a last reply']) {

@@ -13,7 +13,7 @@ import { toasts } from '#lib/ui/toasts.svelte.js';
 import { notificationModeLabels } from './notification-modes.js';
 import { inheritedNotificationModes, type RoomSpacesLookup } from './spaces.js';
 
-export const SPACE_NOTIFICATIONS_EVENT = 'moe.sable.space_notifications';
+export const SPACE_NOTIFICATIONS_EVENT = 'io.github.licentiapoetica.hypokrates.space_notifications';
 
 type Modes = ReadonlyMap<string, NotificationModeView>;
 
@@ -127,7 +127,7 @@ class SpaceNotifications {
           for (const roomId of roomIds) this.#tried.delete(roomId);
         })
         .catch((error: unknown) => {
-          console.warn('[sable rooms] space notification mode not applied', error);
+          console.warn('[hypokrates rooms] space notification mode not applied', error);
         });
     }
   }
@@ -186,7 +186,7 @@ class SpaceNotifications {
       const view = await core.rpc.account.spaceNotifications();
       if (generation === this.sync.generation) this.#adopt(view);
     } catch (error) {
-      console.debug('[sable rooms] space notification modes unavailable', error);
+      console.debug('[hypokrates rooms] space notification modes unavailable', error);
     } finally {
       if (generation === this.sync.generation) this.loaded = true;
     }
@@ -217,7 +217,7 @@ export async function setNotificationMode(
       label: i18n.t('common.undo'),
       onUndo: () => {
         spaceNotifications.set(room.room_id, previous, roomList).catch((error: unknown) => {
-          console.warn('[sable rooms] undoing the space notification mode failed', error);
+          console.warn('[hypokrates rooms] undoing the space notification mode failed', error);
           toasts.error(i18n.t('errors.actionFailed'));
         });
       },

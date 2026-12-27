@@ -4,7 +4,7 @@ import { preferences } from '#lib/settings/preferences.svelte.js';
 
 import { parseMatrixLink } from './matrix-link';
 
-test.each(['link.sable.moe', 'matrix.to'])('the wasm binding parses links on %s', (host) => {
+test.each(['matrix.to'])('the wasm binding parses links on %s', (host) => {
   expect(parseMatrixLink(`https://${host}/#/!room:example.org/$event`)).toEqual({
     kind: 'event',
     room_id: '!room:example.org',
@@ -17,7 +17,7 @@ test('a link on the custom host the user writes links with parses too', () => {
   preferences.matrixLinkSelector = 'custom';
   preferences.matrixLinkCustom = 'links.example.org';
   onTestFinished(() => {
-    preferences.matrixLinkSelector = 'sable';
+    preferences.matrixLinkSelector = 'matrix';
     preferences.matrixLinkCustom = '';
   });
 

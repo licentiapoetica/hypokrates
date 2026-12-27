@@ -27,10 +27,10 @@
     url: string;
     preview: UrlPreviewView;
     mediaHidden: boolean;
-    tunnel: boolean;
+    service: boolean;
   }
 
-  let { url, preview, mediaHidden, tunnel }: Props = $props();
+  let { url, preview, mediaHidden, service }: Props = $props();
   const core = useCoreClient();
   let post = $derived(preview.post);
   const revealed = new SvelteSet<'post' | 'quote'>();
@@ -92,7 +92,9 @@
             class="post-media-video"
             source={item.source}
             resolveSource={() =>
-              scrapedPostVideo(core.rpc.messages, url, key === 'quote', video, tunnel)}
+              service
+                ? scrapedPostVideo(core.rpc.messages, url, key === 'quote', video)
+                : Promise.resolve(null)}
             mime={item.mime ?? 'video/mp4'}
             filename={url}
             width={item.width}

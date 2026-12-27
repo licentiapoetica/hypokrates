@@ -37,7 +37,9 @@ afterEach(() => {
 test('says when the homeserver can read the data before offering to turn sync on', async () => {
   const { user, onComplete } = await setup();
 
-  expect(accountData).toHaveBeenCalledWith({ event_type: 'moe.sable.next.settings' });
+  expect(accountData).toHaveBeenCalledWith({
+    event_type: 'io.github.licentiapoetica.hypokrates.settings',
+  });
   expect(screen.getByText(/until then your homeserver can read them/)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Turn on sync' }));
   expect(prefs.setPreference).toHaveBeenCalledWith('settingsSync', true);

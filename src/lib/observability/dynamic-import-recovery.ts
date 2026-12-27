@@ -2,7 +2,7 @@ import { updated } from '$app/state';
 
 import { ModelAssetError } from '#lib/model/model.js';
 
-const RELOAD_KEY = 'sable:dynamic-import-reload';
+const RELOAD_KEY = 'hypokrates:dynamic-import-reload';
 const RELOAD_WINDOW_MS = 30_000;
 
 function isStaleAssetError(error: unknown): boolean {

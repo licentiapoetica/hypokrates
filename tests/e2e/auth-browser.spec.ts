@@ -32,7 +32,7 @@ test.beforeAll(async () => {
         import { openExternalAuthWindow } from '/src/lib/platform/external-auth.ts';
         const target = new URL(location.href).searchParams.get('target');
         document.querySelector('button').onclick = () => {
-          const browser = openExternalAuthWindow('sable-auth-test');
+          const browser = openExternalAuthWindow('hypokrates-auth-test');
           browser.navigate(target);
           document.addEventListener('auth-complete', () => browser.close(), { once: true });
           const channel = new BroadcastChannel('auth-browser-test');

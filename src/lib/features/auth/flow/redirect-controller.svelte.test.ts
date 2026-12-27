@@ -143,7 +143,7 @@ test('binds desktop SSO to a loopback redirect with its own state', async () => 
   await controller.launch('sso', 'oidc-github', 'login');
   const redirect = new URL(core.startSsoLogin.mock.calls[0][1] as string);
   expect(`${redirect.origin}${redirect.pathname}`).toBe(LOOPBACK);
-  expect(redirect.searchParams.get('sable_sso_state')).toBeTruthy();
+  expect(redirect.searchParams.get('hypokrates_sso_state')).toBeTruthy();
   expect(openSystemAuthUrl).toHaveBeenCalledExactlyOnceWith('https://matrix.example.org/sso');
 });
 

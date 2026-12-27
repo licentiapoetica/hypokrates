@@ -12,7 +12,7 @@
   import { i18n } from '#lib/i18n.js';
   import { roomPathParamFromId } from '#lib/rooms/room-list.svelte.js';
   import ActionCard from '#lib/ui/ActionCard.svelte';
-  import SableBrandMark from '#lib/ui/SableBrandMark.svelte';
+  import HypokratesBrandMark from '#lib/ui/HypokratesBrandMark.svelte';
   import LinkButton from '#lib/ui/primitives/LinkButton.svelte';
   import SettingsChangesCard from './SettingsChangesCard.svelte';
 
@@ -54,7 +54,7 @@
 
 <main class="home-page" aria-labelledby="home-title">
   <section class="hero">
-    <SableBrandMark />
+    <HypokratesBrandMark />
     <h1 id="home-title">
       {i18n.t(hasLoggedInBefore ? 'auth.welcomeBack' : 'auth.welcome')}
     </h1>

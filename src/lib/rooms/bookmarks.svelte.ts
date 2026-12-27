@@ -79,7 +79,7 @@ export class Bookmarks {
       this.#replace(bookmarks);
       this.#loaded = true;
     } catch (error) {
-      console.warn('[sable timeline] bookmarks unavailable', error);
+      console.warn('[hypokrates timeline] bookmarks unavailable', error);
     } finally {
       this.#inFlight = null;
     }

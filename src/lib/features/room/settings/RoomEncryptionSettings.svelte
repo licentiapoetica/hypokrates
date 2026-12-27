@@ -46,7 +46,7 @@
       await core.rpc.room_state.enableEncryption({ room_id: target });
       confirming = false;
     } catch (error) {
-      console.warn('[sable room] enabling encryption failed', error);
+      console.warn('[hypokrates room] enabling encryption failed', error);
       failed = true;
     } finally {
       enabling = false;

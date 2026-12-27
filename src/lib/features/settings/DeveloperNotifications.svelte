@@ -16,14 +16,14 @@
 
   function view(count: number): NotificationView {
     return {
-      user_id: '@sable:notification.test',
+      user_id: '@hypokrates:notification.test',
       room_id: '!notification:notification.test',
       event_id: `$notification-test-${String(count)}`,
       room_name: i18n.t('settings.developerNotificationsRoom'),
       room_avatar_url: null,
       is_direct: false,
       encrypted: false,
-      sender: '@sable:notification.test',
+      sender: '@hypokrates:notification.test',
       sender_name: 'Hypokrates',
       sender_avatar_url: null,
       body: i18n.t('settings.developerNotificationsBody', { count }),

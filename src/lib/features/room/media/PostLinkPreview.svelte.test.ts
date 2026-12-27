@@ -53,7 +53,7 @@ function preview(value: PostView): UrlPreviewView {
 
 function renderPost(value: PostView, mediaHidden = false) {
   const shown = preview(value);
-  return render(PostLinkPreview, { url: shown.url, preview: shown, mediaHidden, tunnel: false });
+  return render(PostLinkPreview, { url: shown.url, preview: shown, mediaHidden, service: true });
 }
 
 test('says which language a translated post came from', () => {

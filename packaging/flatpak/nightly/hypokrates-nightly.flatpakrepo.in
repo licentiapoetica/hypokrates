@@ -1,0 +1,9 @@
+[Flatpak Repo]
+Title=Hypokrates Nightly
+Url=@REPO_URL@
+Homepage=https://github.com/licentiapoetica/hypokrates
+Comment=Nightly builds of the Hypokrates Matrix client
+Description=Rolling nightly builds of Hypokrates, straight from the main branch. Expect breakage.
+Icon=https://github.com/licentiapoetica/hypokrates/raw/main/electron/icons/icon.png
+DefaultBranch=master
+GPGKey=@GPGKEY@

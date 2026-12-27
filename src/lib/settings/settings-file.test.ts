@@ -157,7 +157,10 @@ describe('parseSettingsFile', () => {
   });
 
   it.each([
-    ['another event type', JSON.stringify({ 'moe.sable.next.workspace': {} })],
+    [
+      'another event type',
+      JSON.stringify({ 'io.github.licentiapoetica.hypokrates.workspace': {} }),
+    ],
     ['another version', JSON.stringify({ [SETTINGS_ACCOUNT_DATA_TYPE]: { v: 99, settings: {} } })],
     ['no settings', JSON.stringify({ [SETTINGS_ACCOUNT_DATA_TYPE]: { v: SETTINGS_SYNC_VERSION } })],
     ['not an object', 'null'],

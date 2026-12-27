@@ -29,7 +29,7 @@
         if (cancelled) stop();
       })
       .catch((error: unknown) => {
-        console.debug('[sable window] the maximised state is not observable', error);
+        console.debug('[hypokrates window] the maximised state is not observable', error);
       });
 
     return () => {

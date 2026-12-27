@@ -1,9 +1,5 @@
 import type { BrandingConfig } from '#lib/config/runtime-config.js';
-import {
-  applyDeploymentTheme,
-  renameLegacyThemeIdentifiers,
-  type ResolvedTheme,
-} from '#lib/settings/theme.js';
+import { applyDeploymentTheme, type ResolvedTheme } from '#lib/settings/theme.js';
 import { parseThemeFile, safeRadius, safeSwatch } from '#lib/settings/theme-file.js';
 
 const PALETTE_TOKEN =
@@ -76,7 +72,7 @@ export async function loadLoginThemeColors(url: string, signal: AbortSignal): Pr
 
   const parsed = document.implementation.createHTMLDocument('');
   const style = parsed.createElement('style');
-  style.textContent = renameLegacyThemeIdentifiers(css);
+  style.textContent = css;
   parsed.head.append(style);
   if (!style.sheet) return '';
   const palette = document.createElement('div').style;
@@ -91,7 +87,7 @@ export async function loadLoginThemeColors(url: string, signal: AbortSignal): Pr
       const value = rule.style.getPropertyValue(token).trim();
       // A palette missing one of its colors can put unreadable text on the login form.
       if (!safe(value)) {
-        console.debug('[sable deployment] theme not previewed', url, token);
+        console.debug('[hypokrates deployment] theme not previewed', url, token);
         return '';
       }
       palette.setProperty(token, value);
@@ -105,14 +101,14 @@ async function fetchThemeCss(url: string | null, options?: RequestInit): Promise
   const response = await fetch(url, options).catch(() => null);
   if (options?.signal?.aborted) return '';
   if (!response?.ok) {
-    console.debug('[sable deployment] theme not applied', url, response?.status ?? 'offline');
+    console.debug('[hypokrates deployment] theme not applied', url, response?.status ?? 'offline');
     return '';
   }
   const text = await response.text().catch(() => null);
   if (text === null) return '';
   const file = parseThemeFile(text, url);
   if (typeof file === 'string') {
-    console.debug('[sable deployment] theme not applied', url, file);
+    console.debug('[hypokrates deployment] theme not applied', url, file);
     return '';
   }
   return file.kind === 'theme' ? file.theme.css : file.tweak.css;

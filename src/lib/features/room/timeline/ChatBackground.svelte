@@ -37,7 +37,7 @@
         if (current) url = loaded;
       })
       .catch((error: unknown) => {
-        console.debug('[sable timeline] chat background unavailable', error);
+        console.debug('[hypokrates timeline] chat background unavailable', error);
       });
     return () => {
       current = false;

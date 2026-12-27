@@ -45,7 +45,7 @@ export class TimelineUnread {
         if (!this.#disposed) this.#readEventId = eventId;
       })
       .catch((error: unknown) => {
-        console.warn('[sable timeline] loading the read marker failed', error);
+        console.warn('[hypokrates timeline] loading the read marker failed', error);
         if (!this.#disposed) this.failed = true;
       })
       .finally(() => {

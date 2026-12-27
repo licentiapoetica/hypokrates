@@ -96,7 +96,7 @@
 
       retry() {
         core.rpc.search.peerFind({}).catch((error: unknown) => {
-          console.warn('[sable search] looking for the other device failed', error);
+          console.warn('[hypokrates search] looking for the other device failed', error);
         });
       },
     };

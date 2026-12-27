@@ -14,6 +14,8 @@ The call and message sounds are by [Mae](https://mae.wtf/), under CC BY-NC 4.0. 
 ## Bundled dependencies
 
 Copied into `vendor/` at the revision Sable used. Each keeps its own license.
+In `link-preview`, the crate name and the prefix of its own preview keys were changed to Hypokrates's, and the
+code that loaded web pages was removed.
 
 | Directory         | Source                                    | Revision       | License                                   |
 | ----------------- | ----------------------------------------- | -------------- | ----------------------------------------- |

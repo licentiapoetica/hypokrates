@@ -1,4 +1,4 @@
-import { emojiRawRecords } from 'virtual:sable-emoji-data';
+import { emojiRawRecords } from 'virtual:hypokrates-emoji-data';
 
 import { graphemes } from '#lib/graphemes.js';
 

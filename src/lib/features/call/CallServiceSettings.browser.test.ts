@@ -21,7 +21,7 @@ vi.mock('$app/navigation', () => import('#lib/test-support/app-navigation.js'));
 afterEach(() => {
   applyDeploymentLocks({});
   setPreference('callServiceUrl', '');
-  localStorage.removeItem('sable-preferences');
+  localStorage.removeItem('hypokrates-preferences');
 });
 
 test.each([390, 1280])('saves and resets the fallback at %spx', async (width) => {
@@ -44,7 +44,7 @@ test.each([390, 1280])('saves and resets the fallback at %spx', async (width) =>
   expect(preferences.callServiceUrl).toBe('');
   await userEvent.click(apply);
   await expect.poll(() => preferences.callServiceUrl).toBe('https://rtc.example.org/livekit/jwt');
-  const stored = JSON.parse(localStorage.getItem('sable-preferences') ?? '{}') as {
+  const stored = JSON.parse(localStorage.getItem('hypokrates-preferences') ?? '{}') as {
     callServiceUrl?: string;
   };
   expect(stored.callServiceUrl).toBe('https://rtc.example.org/livekit/jwt');

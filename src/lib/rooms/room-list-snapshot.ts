@@ -1,7 +1,7 @@
 import type { RoomBadgeView, RoomListItemView, RoomSectionView } from '#src/generated/protocol';
 
-const KEY_PREFIX = 'sable.room-list.v2.';
-const LEGACY_KEY_PREFIX = 'sable.room-list.';
+const KEY_PREFIX = 'hypokrates.room-list.v2.';
+const LEGACY_KEY_PREFIX = 'hypokrates.room-list.';
 
 export interface RoomListSnapshot {
   rooms: RoomListItemView[];
@@ -12,7 +12,7 @@ export interface RoomListSnapshot {
 }
 
 function storage(): Storage | null {
-  if (import.meta.env.VITE_SABLE_SERVER_URL) return null;
+  if (import.meta.env.VITE_HYPOKRATES_SERVER_URL) return null;
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {

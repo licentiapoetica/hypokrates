@@ -612,7 +612,9 @@ test('an image sent as octet-stream is served with its own type', async () => {
 });
 
 test('only an animatable image small enough to copy is checked for frames', () => {
-  const gif = new Uint8Array(readFileSync('crates/sable-model/tests/fixtures/images/animated.gif'));
+  const gif = new Uint8Array(
+    readFileSync('crates/hypokrates-model/tests/fixtures/images/animated.gif')
+  );
 
   expect(animatedImage('image/gif', gif)).toBe(true);
   expect(animatedImage('video/mp4', gif)).toBeNull();

@@ -243,7 +243,10 @@ test('native activation work is not acknowledged a second time by JavaScript', (
     | ((message: { message: string; nativeActivation: boolean }) => void)
     | undefined;
   handler?.({
-    message: JSON.stringify({ app_id: 'moe.sable.webpush', ack_token: 'token' }),
+    message: JSON.stringify({
+      app_id: 'io.github.licentiapoetica.hypokrates.webpush',
+      ack_token: 'token',
+    }),
     nativeActivation: true,
   });
   expect(mocks.ackWebPusher).not.toHaveBeenCalled();
@@ -484,7 +487,7 @@ test.each([
   }
   const requestAttention = vi.fn();
   vi.stubGlobal('Notification', BrowserNotification);
-  vi.stubGlobal('sableElectron', { platform, requestAttention });
+  vi.stubGlobal('hypokratesElectron', { platform, requestAttention });
   preferences.systemNotifications = true;
   const notifications = center();
 
@@ -514,7 +517,7 @@ test.each(['browser', 'electron'])(
     const showWindow = vi.fn();
     vi.stubGlobal('focus', focus);
     if (platform === 'electron')
-      vi.stubGlobal('sableElectron', { showWindow, requestAttention: vi.fn() });
+      vi.stubGlobal('hypokratesElectron', { showWindow, requestAttention: vi.fn() });
     preferences.systemNotifications = true;
     const open = vi.fn();
     const notifications = center(open);

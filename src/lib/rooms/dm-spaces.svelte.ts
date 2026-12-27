@@ -3,7 +3,7 @@ import type { DmSpaceLink } from '#src/generated/protocol';
 import type { CoreClient } from '#lib/core/client.svelte.js';
 import { AccountDataSync } from '#lib/core/account-data-sync.js';
 
-export const DM_SPACES_EVENT = 'moe.sable.dm_spaces';
+export const DM_SPACES_EVENT = 'io.github.licentiapoetica.hypokrates.dm_spaces';
 
 type Links = ReadonlyMap<string, readonly string[]>;
 
@@ -60,7 +60,7 @@ class DmSpaces {
       const links = await core.rpc.account.dmSpaces();
       if (generation === this.sync.generation) this.links = toLinks(links);
     } catch (error) {
-      console.debug('[sable rooms] private DM spaces unavailable', error);
+      console.debug('[hypokrates rooms] private DM spaces unavailable', error);
     }
   }
 }

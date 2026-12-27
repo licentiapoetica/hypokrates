@@ -63,8 +63,8 @@ it('stores each list under its own key and reads them back', async () => {
   setUnreadDot(room, 'show');
   setUnreadDot('!hidden:example.org', 'hide');
 
-  expect(JSON.parse(localStorage.getItem('sable-shown-rooms') ?? 'null')).toEqual([room]);
-  expect(JSON.parse(localStorage.getItem('sable-quiet-rooms') ?? 'null')).toEqual([
+  expect(JSON.parse(localStorage.getItem('hypokrates-shown-rooms') ?? 'null')).toEqual([room]);
+  expect(JSON.parse(localStorage.getItem('hypokrates-quiet-rooms') ?? 'null')).toEqual([
     '!hidden:example.org',
   ]);
 

@@ -40,7 +40,7 @@ export function writeWindowState(path: string, state: WindowState): void {
     mkdirSync(dirname(path), { recursive: true });
     writeFileAtomicSync(path, JSON.stringify(state));
   } catch (error) {
-    console.error('[sable window] could not save the window state', error);
+    console.error('[hypokrates window] could not save the window state', error);
   }
 }
 

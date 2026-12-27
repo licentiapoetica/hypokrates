@@ -107,7 +107,7 @@
   async function find(): Promise<void> {
     finding = true;
     await core.rpc.search.peerFind({}).catch((error: unknown) => {
-      console.warn('[sable search] looking for the other device failed', error);
+      console.warn('[hypokrates search] looking for the other device failed', error);
     });
     finding = false;
   }
@@ -115,7 +115,7 @@
   async function reset(): Promise<void> {
     resetting = true;
     await core.rpc.search.peerReset({}).catch((error: unknown) => {
-      console.warn('[sable search] resetting search sharing failed', error);
+      console.warn('[hypokrates search] resetting search sharing failed', error);
     });
     resetting = false;
   }

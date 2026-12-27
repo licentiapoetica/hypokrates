@@ -13,8 +13,8 @@ beforeEach(() => {
   preferences.autoUpdateCheck = true;
   vi.stubEnv('VITE_APP_VERSION', '1.2.3');
   vi.stubEnv('VITE_UPDATE_FEED', 'https://updates.example');
-  vi.stubGlobal('__SABLE_AUTO_UPDATE__', false);
-  vi.stubGlobal('sableElectron', { platform: 'linux', latestVersion });
+  vi.stubGlobal('__HYPOKRATES_AUTO_UPDATE__', false);
+  vi.stubGlobal('hypokratesElectron', { platform: 'linux', latestVersion });
   latestVersion.mockResolvedValue('1.3.0');
 });
 

@@ -97,7 +97,7 @@
     title: 'Message/Preview/Post link preview card',
     component: PostLinkPreview,
     tags: ['autodocs'],
-    args: { url: preview.url, preview, mediaHidden: false, tunnel: false },
+    args: { url: preview.url, preview, mediaHidden: false, service: false },
     beforeEach: () => {
       const previous = preferences.urlPreviews;
       preferences.urlPreviews = true;

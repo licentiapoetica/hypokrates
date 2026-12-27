@@ -35,7 +35,7 @@
         child_ids: targets,
       });
     } catch (error) {
-      console.warn('[sable room] child permission sync failed', error);
+      console.warn('[hypokrates room] child permission sync failed', error);
       result = { updated: 0, skipped: targets.length };
     } finally {
       syncing = false;

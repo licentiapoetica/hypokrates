@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 async function loadWith(stored: Record<string, unknown> = {}) {
-  localStorage.setItem('sable-preferences', JSON.stringify(stored));
+  localStorage.setItem('hypokrates-preferences', JSON.stringify(stored));
   return import('./preferences.svelte.js');
 }
 
@@ -30,7 +30,7 @@ test('switching account defaults restores deployment defaults without storing po
   expect(settings.preferences.theme).toBe('light');
   expect(settings.preferences.urlPreviews).toBe(true);
   settings.setPreference('hideTypingIndicators', true);
-  const stored: unknown = JSON.parse(localStorage.getItem('sable-preferences') ?? '{}');
+  const stored: unknown = JSON.parse(localStorage.getItem('hypokrates-preferences') ?? '{}');
   expect(stored).not.toHaveProperty('theme');
   expect(stored).not.toHaveProperty('urlPreviews');
 
@@ -88,7 +88,7 @@ test('account locks and defaults stay out of settings sync and persisted user ch
   const settings = await loadWith({ sendReadReceipts: true });
   settings.applyAccountPreferences({ theme: 'dark' }, { sendReadReceipts: false });
   settings.setPreference('urlPreviews', true);
-  expect(JSON.parse(localStorage.getItem('sable-preferences') ?? '{}')).toMatchObject({
+  expect(JSON.parse(localStorage.getItem('hypokrates-preferences') ?? '{}')).toMatchObject({
     sendReadReceipts: true,
     urlPreviews: true,
   });
@@ -113,7 +113,7 @@ test('an account can hide read receipts without persisting that policy to anothe
   settings.setPreference('hideReadReceipts', false);
   expect(settings.preferences.hideReadReceipts).toBe(true);
   settings.setPreference('urlPreviews', true);
-  expect(JSON.parse(localStorage.getItem('sable-preferences') ?? '{}')).toMatchObject({
+  expect(JSON.parse(localStorage.getItem('hypokrates-preferences') ?? '{}')).toMatchObject({
     hideReadReceipts: false,
   });
   settings.applyAccountPreferences({}, {});

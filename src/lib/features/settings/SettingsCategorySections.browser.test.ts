@@ -22,11 +22,11 @@ afterEach(async () => {
   await page.viewport(414, 800);
   setPreference('textScale', 1);
   setPreference('emoticonToEmoji', false);
-  localStorage.removeItem('sable-preferences');
+  localStorage.removeItem('hypokrates-preferences');
 });
 
 function storedTextScale(): number | undefined {
-  const stored = JSON.parse(localStorage.getItem('sable-preferences') ?? '{}') as {
+  const stored = JSON.parse(localStorage.getItem('hypokrates-preferences') ?? '{}') as {
     textScale?: number;
   };
   return stored.textScale;
@@ -67,7 +67,7 @@ test('the emoticon conversion setting is off by default and persists its choice'
   await expect.element(toggle).toBeChecked();
   await expect
     .poll(() => {
-      const stored = JSON.parse(localStorage.getItem('sable-preferences') ?? '{}') as {
+      const stored = JSON.parse(localStorage.getItem('hypokrates-preferences') ?? '{}') as {
         emoticonToEmoji?: boolean;
       };
       return stored.emoticonToEmoji;

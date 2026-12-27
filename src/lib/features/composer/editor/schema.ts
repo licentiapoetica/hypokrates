@@ -264,8 +264,8 @@ export const composerSchema = new Schema({
       atom: true,
       group: 'inline',
       selectable: true,
-      parseDOM: [{ tag: 'span[data-sable-room-ping]' }],
-      toDOM: () => ['span', { 'data-sable-room-ping': '' }, ROOM_PING],
+      parseDOM: [{ tag: 'span[data-hypokrates-room-ping]' }],
+      toDOM: () => ['span', { 'data-hypokrates-room-ping': '' }, ROOM_PING],
     },
     emoticon: {
       inline: true,

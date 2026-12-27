@@ -6,7 +6,7 @@ export const STATUS_FIELD = 'org.matrix.msc4426.status';
 export const BANNER_FIELD = 'chat.commet.profile_banner';
 export const BANNER_FIELD_STABLE = 'm.banner_url';
 export const BIO_FIELD = 'gay.fomx.biography';
-export const LEGACY_BIO_FIELDS = ['moe.sable.app.bio', 'chat.commet.profile_bio'];
+export const LEGACY_BIO_FIELDS = ['chat.commet.profile_bio'];
 export const LEGACY_STATUS_FIELDS = ['chat.commet.profile_status', 'm.status'];
 
 export const MAX_DISPLAY_NAME_LENGTH = 255;

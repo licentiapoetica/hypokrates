@@ -32,7 +32,7 @@ export function markRoomsRead(
         fully_read: true,
       })
       .catch((error: unknown) => {
-        console.warn('[sable nav] mark as read failed', error);
+        console.warn('[hypokrates nav] mark as read failed', error);
       });
   }
 }
@@ -42,6 +42,6 @@ export function markRoomUnread(
   timeline: Pick<Rpc['timeline'], 'markUnread'>
 ): void {
   void timeline.markUnread({ room_id: roomId, read_marker: null }).catch((error: unknown) => {
-    console.warn('[sable nav] mark as unread failed', error);
+    console.warn('[hypokrates nav] mark as unread failed', error);
   });
 }

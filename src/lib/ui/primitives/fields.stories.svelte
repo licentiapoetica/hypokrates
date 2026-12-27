@@ -17,7 +17,7 @@
 
   const homeservers = [
     { value: 'matrix.org', label: 'matrix.org' },
-    { value: 'sable.moe', label: 'sable.moe' },
+    { value: 'hypokrates.example', label: 'hypokrates.example' },
     { value: 'mozilla.org', label: 'mozilla.org' },
     { value: 'kde.org', label: 'kde.org' },
   ];

@@ -25,7 +25,7 @@ const { createElectronFrameworkSupport } = builderRequire(
 for (const flavor of ['stable', 'nightly']) {
   for (const format of ['deb', 'rpm']) {
     test(`${flavor} ${format} launcher and install hook`, async (t) => {
-      const directory = await mkdtemp(join(tmpdir(), 'sable-electron-launcher-'));
+      const directory = await mkdtemp(join(tmpdir(), 'hypokrates-electron-launcher-'));
       t.after(() => rm(directory, { recursive: true, force: true }));
       const appOutDir = join(directory, 'app');
       await mkdir(join(appOutDir, 'resources'), { recursive: true });
@@ -72,7 +72,7 @@ for (const flavor of ['stable', 'nightly']) {
 for (const electronPlatformName of ['win32', 'linux']) {
   for (const flavor of ['stable', 'nightly']) {
     test(`${flavor} ${electronPlatformName} packaging keeps Chromium locales`, async (t) => {
-      const appOutDir = await mkdtemp(join(tmpdir(), 'sable-electron-locales-'));
+      const appOutDir = await mkdtemp(join(tmpdir(), 'hypokrates-electron-locales-'));
       t.after(() => rm(appOutDir, { recursive: true, force: true }));
       const locales = [
         'en-US.pak',
@@ -109,7 +109,7 @@ for (const electronPlatformName of ['win32', 'linux']) {
   }
 
   test(`${electronPlatformName} packaging requires en-US.pak`, async (t) => {
-    const appOutDir = await mkdtemp(join(tmpdir(), 'sable-electron-locales-'));
+    const appOutDir = await mkdtemp(join(tmpdir(), 'hypokrates-electron-locales-'));
     t.after(() => rm(appOutDir, { recursive: true, force: true }));
     await mkdir(join(appOutDir, 'locales'));
     await writeFile(join(appOutDir, 'locales', 'fr.pak'), 'French');

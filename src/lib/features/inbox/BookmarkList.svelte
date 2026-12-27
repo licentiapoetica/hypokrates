@@ -47,7 +47,7 @@
       await bookmarks.toggle(bookmark.room_id, bookmark.event_id);
       return true;
     } catch (error) {
-      console.warn('[sable inbox] updating the bookmark failed', error);
+      console.warn('[hypokrates inbox] updating the bookmark failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
       return false;
     }

@@ -29,7 +29,7 @@ interface NativeCore {
 }
 
 interface NativeModule {
-  SableCore: new (dataDir: string, logFilter: string | null) => NativeCore;
+  HypokratesCore: new (dataDir: string, logFilter: string | null) => NativeCore;
   setLogHandler(notify: (line: string) => void): void;
   setLogCapture(enabled: boolean): void;
   setLogFilter(filter: string | null): void;
@@ -39,26 +39,26 @@ interface NativeModule {
 
 const EVENT_BACKLOG_LIMIT = 4096;
 
-const dataDir = process.env.SABLE_DATA_DIR;
-if (!dataDir) throw new Error('SABLE_DATA_DIR is not set');
-const identifier = process.env.SABLE_IDENTIFIER;
-if (!identifier) throw new Error('SABLE_IDENTIFIER is not set');
+const dataDir = process.env.HYPOKRATES_DATA_DIR;
+if (!dataDir) throw new Error('HYPOKRATES_DATA_DIR is not set');
+const identifier = process.env.HYPOKRATES_IDENTIFIER;
+if (!identifier) throw new Error('HYPOKRATES_IDENTIFIER is not set');
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const native = require('./sable_node.node') as NativeModule;
+const native = require('./hypokrates_node.node') as NativeModule;
 function keyringFailure(service: string, directory: string): string | null {
   try {
-    native.installKeyring(service, directory, process.env.SABLE_LOG ?? null);
+    native.installKeyring(service, directory, process.env.HYPOKRATES_LOG ?? null);
     return null;
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
 }
 
-const pinnedLogFilter = process.env.SABLE_LOG !== undefined;
+const pinnedLogFilter = process.env.HYPOKRATES_LOG !== undefined;
 
 function serve(directory: string): void {
-  const instance = new native.SableCore(directory, process.env.SABLE_LOG ?? null);
+  const instance = new native.HypokratesCore(directory, process.env.HYPOKRATES_LOG ?? null);
   void instance.restore();
 
   function unwrap<T>(promise: Promise<T>): Promise<T> {
@@ -169,7 +169,7 @@ function serve(directory: string): void {
 
 const failure = keyringFailure(identifier, dataDir);
 if (failure === null) {
-  const proxy = process.env.SABLE_PROXY;
+  const proxy = process.env.HYPOKRATES_PROXY;
   if (proxy) native.setProxy(coreProxy(proxy));
   serve(dataDir);
 } else {

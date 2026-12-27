@@ -11,7 +11,7 @@ import {
 
 function installElectron(platform: string, maximized = false) {
   const unsubscribe = vi.fn();
-  (globalThis as { sableElectron?: unknown }).sableElectron = {
+  (globalThis as { hypokratesElectron?: unknown }).hypokratesElectron = {
     platform,
     isWindowMaximized: () => Promise.resolve(maximized),
     onWindowMaximized: () => unsubscribe,
@@ -20,7 +20,7 @@ function installElectron(platform: string, maximized = false) {
 }
 
 afterEach(() => {
-  delete (globalThis as { sableElectron?: unknown }).sableElectron;
+  delete (globalThis as { hypokratesElectron?: unknown }).hypokratesElectron;
 });
 
 test.each([
@@ -81,7 +81,7 @@ test.each([
 test('Electron hidden-to-tray notifications can be subscribed and removed', () => {
   const unsubscribe = vi.fn();
   const onWindowHiddenToTray = vi.fn().mockReturnValue(unsubscribe);
-  vi.stubGlobal('sableElectron', { platform: 'win32', onWindowHiddenToTray });
+  vi.stubGlobal('hypokratesElectron', { platform: 'win32', onWindowHiddenToTray });
   const hidden = vi.fn();
   const stop = watchHiddenToTray(hidden);
   expect(onWindowHiddenToTray).toHaveBeenCalledWith(hidden);

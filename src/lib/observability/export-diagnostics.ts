@@ -9,6 +9,6 @@ export async function exportDiagnosticsBundle(
 ): Promise<SaveOutcome> {
   const systemInfo = collectSystemInfo();
   const bundle = buildDiagnosticsBundle(entries, systemInfo);
-  const filename = `sable-diagnostics-${String(Date.now())}.json`;
+  const filename = `hypokrates-diagnostics-${String(Date.now())}.json`;
   return saveBytes(new TextEncoder().encode(bundle), filename, 'application/json');
 }

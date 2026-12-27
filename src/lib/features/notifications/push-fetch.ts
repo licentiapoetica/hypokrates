@@ -234,7 +234,7 @@ export async function fetchDeviceActivity(
 ): Promise<unknown> {
   return get(
     fetcher,
-    `user/${encodeURIComponent(fetcher.session.userId)}/account_data/moe.sable.device_activity`
+    `user/${encodeURIComponent(fetcher.session.userId)}/account_data/io.github.licentiapoetica.hypokrates.device_activity`
   );
 }
 
@@ -299,7 +299,7 @@ async function request(
     );
     return { status: response.status, body: response.ok ? await response.json() : null };
   } catch (error) {
-    console.debug('[sable notifications] push request failed', path, error);
+    console.debug('[hypokrates notifications] push request failed', path, error);
     return { status: null, body: null };
   }
 }
@@ -327,7 +327,7 @@ export async function acknowledgeWebPusher(
       if (response.ok) return true;
       if (response.status < 500) return false;
     } catch (error) {
-      console.debug('[sable notifications] web push ack failed', error);
+      console.debug('[hypokrates notifications] web push ack failed', error);
     }
     if (attempt === ACK_ATTEMPTS) return false;
     await pause(1000 * attempt);
@@ -350,7 +350,7 @@ async function thumbnail(fetcher: PushFetcher, mxc: string): Promise<string | un
     const type = response.headers.get('content-type') ?? 'image/png';
     return `data:${type};base64,${uint8ArrayToBase64(new Uint8Array(await response.arrayBuffer()))}`;
   } catch (error) {
-    console.debug('[sable notifications] push thumbnail failed', error);
+    console.debug('[hypokrates notifications] push thumbnail failed', error);
     return undefined;
   }
 }

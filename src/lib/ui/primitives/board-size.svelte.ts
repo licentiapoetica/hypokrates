@@ -5,7 +5,7 @@ export interface BoardSize {
   height: number;
 }
 
-const storageKey = 'sable.composer.boardSize';
+const storageKey = 'hypokrates.composer.boardSize';
 
 const state = $state<{ size: BoardSize | null }>({ size: load() });
 
@@ -26,7 +26,7 @@ export function readBoardSize(): BoardSize | null {
 
 export function writeBoardSize(size: BoardSize): void {
   state.size = size;
-  writeJson(storageKey, size, '[sable board] size not persisted');
+  writeJson(storageKey, size, '[hypokrates board] size not persisted');
 }
 
 export function trackBoardSize(element: HTMLElement): () => void {

@@ -62,7 +62,7 @@
       })
       .catch((error: unknown) => {
         if (!active) return;
-        console.warn('[sable pdf] the preview could not be rendered', error);
+        console.warn('[hypokrates pdf] the preview could not be rendered', error);
         failed = true;
       });
 

@@ -71,7 +71,7 @@
     error = null;
     const outcome = await saveBytes(
       new TextEncoder().encode(`${recoveryKey}\n`),
-      'sable-recovery-key.txt',
+      'hypokrates-recovery-key.txt',
       'text/plain'
     );
     if (outcome === 'saved') kept = 'downloaded';

@@ -17,7 +17,7 @@ export async function isMeowlnirRoom(core: CoreClient, roomId: string): Promise<
     );
     return found.some(isRecord);
   } catch (error) {
-    console.debug('[sable room] meowlnir settings unavailable', error);
+    console.debug('[hypokrates room] meowlnir settings unavailable', error);
     return false;
   }
 }

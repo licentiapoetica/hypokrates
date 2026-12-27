@@ -100,11 +100,11 @@ export type BotCommandParameter = {
 	description: string | null,
 	optional: boolean,
 	default_value: ArgumentValue | null,
-	/**  `moe.sable.flag`: the option name the bot's own parser expects. */
+	/**  `io.github.licentiapoetica.hypokrates.flag`: the option name the bot's own parser expects. */
 	flag: string | null,
-	/**  `moe.sable.multiline`: the value can span several lines. */
+	/**  `io.github.licentiapoetica.hypokrates.multiline`: the value can span several lines. */
 	multiline: boolean,
-	/**  `moe.sable.prefill`: what the client fills in first, `environment` or `platform`. */
+	/**  `io.github.licentiapoetica.hypokrates.prefill`: what the client fills in first, `environment` or `platform`. */
 	prefill: string | null,
 };
 
@@ -3047,7 +3047,6 @@ export type Rpc = {
 	url: string,
 	client?: boolean,
 	service?: string | null,
-	tunnel?: boolean,
 }) => Promise<UrlPreviewView | null>;
     preparePreviewImages: (params: {
 	room_id: string,

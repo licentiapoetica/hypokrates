@@ -20,7 +20,7 @@ export function serverSupport(core: CoreClient): ServerSupportView | null {
       (view) => loaded.set(account, view),
       (error: unknown) => {
         requested.delete(account);
-        console.debug('[sable] server support unavailable', error);
+        console.debug('[hypokrates] server support unavailable', error);
       }
     );
   }

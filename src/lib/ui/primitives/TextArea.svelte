@@ -13,7 +13,7 @@
 
 <textarea
   bind:value
-  data-sable="text-area"
+  data-hypokrates="text-area"
   {...rest}
   class={['form-control', 'text-area', { 'form-control-error': error }, className]}></textarea>
 

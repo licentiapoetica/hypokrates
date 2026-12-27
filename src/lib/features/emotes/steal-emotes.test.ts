@@ -170,7 +170,7 @@ test('several emotes download as one zip, and a repeated shortcode is suffixed',
   ]);
 
   const [bytes, filename, mime] = vi.mocked(saveBytes).mock.calls[0] ?? [];
-  expect(filename).toMatch(/^sable-emotes-\d+\.zip$/u);
+  expect(filename).toMatch(/^hypokrates-emotes-\d+\.zip$/u);
   expect(mime).toBe('application/zip');
   expect(Object.keys(unzipSync(bytes))).toEqual(['wave.png', 'wave-1.png']);
 });

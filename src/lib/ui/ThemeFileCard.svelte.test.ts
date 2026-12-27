@@ -9,11 +9,11 @@ import { customThemes, replaceCustomThemes } from '#lib/settings/custom-themes.s
 import ThemeFileCard from './ThemeFileCard.svelte';
 
 const THEME = `/*
-@sable-theme
+@hypokrates-theme
 name: Night Owl
 kind: dark
 */
-:root { --sable-bg-container: #101018; --sable-primary-main: #7c5cff; }`;
+:root { --bg-container: #101018; --primary-main: #7c5cff; }`;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -33,7 +33,10 @@ test('previews a shared theme and installs it once confirmed', async () => {
     vi.fn(() => Promise.resolve(new Response(THEME)))
   );
   const user = userEvent.setup();
-  const { container } = render(ThemeFileCard, { src: 'blob:theme', name: 'night-owl.sable.css' });
+  const { container } = render(ThemeFileCard, {
+    src: 'blob:theme',
+    name: 'night-owl.hypokrates.css',
+  });
   expect(await screen.findByText('Night Owl')).toBeInTheDocument();
   expect(container.querySelectorAll('.swatch')).toHaveLength(2);
 
@@ -51,7 +54,7 @@ test('previews a shared theme and installs it once confirmed', async () => {
 test('shows nothing for a css file that is not a theme', async () => {
   const fetch = vi.fn(() => Promise.resolve(new Response('.x { color: red }')));
   vi.stubGlobal('fetch', fetch);
-  render(ThemeFileCard, { src: 'blob:plain', name: 'plain.sable.css' });
+  render(ThemeFileCard, { src: 'blob:plain', name: 'plain.hypokrates.css' });
   await vi.waitFor(() => {
     expect(fetch).toHaveBeenCalled();
   });

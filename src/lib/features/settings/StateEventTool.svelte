@@ -59,7 +59,7 @@
       });
       sent = true;
     } catch (failure) {
-      console.warn('[sable settings] state event rejected', failure);
+      console.warn('[hypokrates settings] state event rejected', failure);
       error = 'failed';
     } finally {
       sending = false;

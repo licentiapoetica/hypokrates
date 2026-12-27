@@ -48,7 +48,7 @@
 
     function fail(current: number, error: unknown): void {
       if (stopped || current !== generation) return;
-      console.warn('[sable settings] QR camera startup failed', error);
+      console.warn('[hypokrates settings] QR camera startup failed', error);
       generation += 1;
       stopStream();
       failed = true;

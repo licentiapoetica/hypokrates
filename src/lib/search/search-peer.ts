@@ -9,7 +9,7 @@ import {
 import { reportSearchPeerConnection, selectedRoute } from '#lib/search/search-peer-diagnostics.js';
 
 // Messages and their framing are described in docs/search-sharing.md.
-const CHANNEL = 'sable-search-v1';
+const CHANNEL = 'hypokrates-search-v1';
 const CHUNK_BYTES = 16 * 1024;
 const NEGOTIATION_MS = 20_000;
 const IDLE_MS = 120_000;
@@ -67,7 +67,7 @@ export function watchSearchPeers(core: SearchPeerCore, options: SearchPeerOption
     };
     const locks = (navigator as { locks?: LockManager }).locks;
     const running = locks
-      ? locks.request(`sable-search-peer:${account}`, { signal: pending.signal }, start)
+      ? locks.request(`hypokrates-search-peer:${account}`, { signal: pending.signal }, start)
       : start();
     void running.catch(() => {}).finally(finished);
   };
@@ -264,7 +264,7 @@ function connectSearchPeers(
     discovering = true;
     void Promise.all([refreshServers(), rpc.peerStart({})])
       .catch((error: unknown) => {
-        console.debug('[sable search] search sharing could not start', error);
+        console.debug('[hypokrates search] search sharing could not start', error);
       })
       .finally(() => {
         discovering = false;

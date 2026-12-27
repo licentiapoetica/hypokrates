@@ -36,7 +36,12 @@ import DeveloperPushRules from './DeveloperPushRules.svelte';
 const ruleset = {
   override: [{ rule_id: '.m.rule.master', default: true, enabled: false, actions: [] }],
   underride: [
-    { rule_id: 'moe.sable.shape.message.!a:b', default: false, enabled: true, actions: [] },
+    {
+      rule_id: 'io.github.licentiapoetica.hypokrates.shape.message.!a:b',
+      default: false,
+      enabled: true,
+      actions: [],
+    },
   ],
 };
 
@@ -77,7 +82,7 @@ test('server default rules cannot be deleted', async () => {
 });
 
 test('actions are written through the push rules API', async () => {
-  await opened('moe.sable.shape');
+  await opened('io.github.licentiapoetica.hypokrates.shape');
   const field = document.getElementById('developer-push-rule-actions') as HTMLTextAreaElement;
   await fireEvent.input(field, { target: { value: '["notify"]' } });
   await fireEvent.submit(field.closest('form') as HTMLFormElement);
@@ -85,13 +90,13 @@ test('actions are written through the push rules API', async () => {
 
   expect(setPushRuleActions).toHaveBeenCalledWith({
     kind: 'underride',
-    rule_id: 'moe.sable.shape.message.!a:b',
+    rule_id: 'io.github.licentiapoetica.hypokrates.shape.message.!a:b',
     actions: ['notify'],
   });
 });
 
 test('actions that are not a JSON array are refused locally', async () => {
-  await opened('moe.sable.shape');
+  await opened('io.github.licentiapoetica.hypokrates.shape');
   const field = document.getElementById('developer-push-rule-actions') as HTMLTextAreaElement;
   await fireEvent.input(field, { target: { value: '{"notify": true}' } });
   await fireEvent.submit(field.closest('form') as HTMLFormElement);
@@ -102,14 +107,14 @@ test('actions that are not a JSON array are refused locally', async () => {
 });
 
 test('custom rules can be deleted', async () => {
-  await opened('moe.sable.shape');
+  await opened('io.github.licentiapoetica.hypokrates.shape');
 
   expect(screen.getByRole('button', { name: 'Delete rule' })).toBeTruthy();
 });
 
 test('a refused toggle reloads the rules and resets the switch', async () => {
   setPushRuleEnabled.mockRejectedValue(new Error('refused'));
-  await opened('moe.sable.shape');
+  await opened('io.github.licentiapoetica.hypokrates.shape');
   const calls = pushRules.mock.calls.length;
 
   await fireEvent.click(screen.getByRole('switch'));
@@ -120,10 +125,15 @@ test('a refused toggle reloads the rules and resets the switch', async () => {
 });
 
 test('a rule change from elsewhere reloads the list', async () => {
-  await opened('moe.sable.shape');
+  await opened('io.github.licentiapoetica.hypokrates.shape');
   pushRules.mockResolvedValue({
     underride: [
-      { rule_id: 'moe.sable.shape.message.!a:b', default: false, enabled: false, actions: [] },
+      {
+        rule_id: 'io.github.licentiapoetica.hypokrates.shape.message.!a:b',
+        default: false,
+        enabled: false,
+        actions: [],
+      },
     ],
   });
 

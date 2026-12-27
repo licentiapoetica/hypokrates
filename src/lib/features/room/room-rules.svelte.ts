@@ -83,7 +83,7 @@ export class RoomRules {
           this.#apply(changes[changes.length - 1]);
         },
         failed: (error) => {
-          console.debug('[sable room] rules unavailable', error);
+          console.debug('[hypokrates room] rules unavailable', error);
         },
       });
     });

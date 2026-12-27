@@ -16,7 +16,7 @@ export async function readImageInfo(file: File): Promise<PackImageInfoView | nul
     bitmap.close();
     return info;
   } catch (error) {
-    console.debug('[sable emotes] the image dimensions could not be read', error);
+    console.debug('[hypokrates emotes] the image dimensions could not be read', error);
     return base;
   }
 }

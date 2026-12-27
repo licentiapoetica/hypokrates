@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 
-import init, { serve } from '#src/generated/wasm/sable_search_worker.js';
+import init, { serve } from '#src/generated/wasm/hypokrates_search_worker.js';
 
 declare const self: DedicatedWorkerGlobalScope;
 

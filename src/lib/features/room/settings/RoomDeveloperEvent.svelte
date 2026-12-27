@@ -48,7 +48,7 @@
       await core.rpc.messages.sendRawEvent({ room_id: roomId, event_type: type, content: parsed });
       outcome = 'sent';
     } catch (error) {
-      console.warn('[sable room] message event rejected', error);
+      console.warn('[hypokrates room] message event rejected', error);
       outcome = 'failed';
     } finally {
       sending = false;

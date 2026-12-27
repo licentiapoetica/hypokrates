@@ -83,7 +83,7 @@
   let composer = $state<ConversationComposer>();
   let timelineList = $state<TimelineList>();
   let panel = $state<HTMLElement>();
-  const widthStorageKey = 'sable-thread-panel-width';
+  const widthStorageKey = 'hypokrates-thread-panel-width';
   const storedWidth = Number.parseFloat(readText(widthStorageKey) ?? '');
   let width = $state(Number.isFinite(storedWidth) ? clampThreadPanelWidth(storedWidth) : 27.5);
   const swipe = new SwipeBack({
@@ -135,7 +135,7 @@
         return;
       await timeline.start(roomId, target);
     })().catch((error: unknown) => {
-      console.debug('[sable thread] linked reply unavailable', error);
+      console.debug('[hypokrates thread] linked reply unavailable', error);
     });
     return () => {
       navigation.abort();

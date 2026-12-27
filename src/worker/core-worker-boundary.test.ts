@@ -498,7 +498,7 @@ test('a panic forwards the wasm stack to every page', () => {
   const second = new FakePort();
   boundary.connect(first);
   boundary.connect(second);
-  const stack = 'Error: panic\n    at sable.wasm:wasm-function[12]:0x1234';
+  const stack = 'Error: panic\n    at hypokrates.wasm:wasm-function[12]:0x1234';
   boundary.handlePanic('panic', stack);
 
   expect(first.messages).toEqual([{ panic: { message: 'panic', stack } }]);
@@ -517,14 +517,14 @@ test('WASM logs are batched to every connected port', () => {
   boundary.connect(first);
   boundary.connect(second);
 
-  boundary.handleLog('INFO sable_core: sync started\n');
-  boundary.handleLog('INFO sable_core: sync caught up\n');
+  boundary.handleLog('INFO hypokrates_core: sync started\n');
+  boundary.handleLog('INFO hypokrates_core: sync caught up\n');
   const firstBatch = first.messages;
   expect(second.messages).toEqual([]);
   vi.advanceTimersByTime(250);
 
   expect(firstBatch).toEqual([
-    { logs: ['INFO sable_core: sync started', 'INFO sable_core: sync caught up'] },
+    { logs: ['INFO hypokrates_core: sync started', 'INFO hypokrates_core: sync caught up'] },
   ]);
   expect(second.messages).toEqual(firstBatch);
 });
@@ -536,7 +536,7 @@ test('the lines after a log entry stay attached to it', () => {
   boundary.connect(port);
 
   boundary.handleLog(
-    'ERROR matrix_sdk_ui::sync_service: Error while processing encryption in sync service: Some(\n    Http(\n        timeout,\n    ),\n)\nINFO sable_core: next'
+    'ERROR matrix_sdk_ui::sync_service: Error while processing encryption in sync service: Some(\n    Http(\n        timeout,\n    ),\n)\nINFO hypokrates_core: next'
   );
   vi.advanceTimersByTime(250);
 
@@ -544,7 +544,7 @@ test('the lines after a log entry stay attached to it', () => {
     {
       logs: [
         'ERROR matrix_sdk_ui::sync_service: Error while processing encryption in sync service: Some(\n    Http(\n        timeout,\n    ),\n)',
-        'INFO sable_core: next',
+        'INFO hypokrates_core: next',
       ],
     },
   ]);
@@ -556,11 +556,13 @@ test('a line the core marked as reported starts its own entry', () => {
   const port = new FakePort();
   boundary.connect(port);
 
-  boundary.handleLog('ERROR matrix_sdk: first(\n    detail,\n)\n\u001eERROR sable_core: second');
+  boundary.handleLog(
+    'ERROR matrix_sdk: first(\n    detail,\n)\n\u001eERROR hypokrates_core: second'
+  );
   vi.advanceTimersByTime(250);
 
   expect(port.messages).toEqual([
-    { logs: ['ERROR matrix_sdk: first(\n    detail,\n)', '\u001eERROR sable_core: second'] },
+    { logs: ['ERROR matrix_sdk: first(\n    detail,\n)', '\u001eERROR hypokrates_core: second'] },
   ]);
 });
 
@@ -639,7 +641,7 @@ test('a debugLogs request toggles WASM capture and clears buffered logs', () => 
   const port = new FakePort();
   boundary.connect(port);
 
-  boundary.handleLog('INFO sable_core: sync started');
+  boundary.handleLog('INFO hypokrates_core: sync started');
   port.onmessage?.({ data: { debugLogs: false } } as MessageEvent<WorkerRequest>);
   vi.advanceTimersByTime(250);
 

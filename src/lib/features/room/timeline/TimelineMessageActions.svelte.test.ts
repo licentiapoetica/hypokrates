@@ -547,7 +547,7 @@ test('a touch context menu on a Matrix link shows its actual destination', async
 test('offers to add a message inline emote to your own pack', async () => {
   // The SDK sanitises `data-mx-emoticon` away before the core sees the message.
   const html =
-    '<img src="mxc://sable.moe/As8m" alt=":neocat_amogus:" title=":neocat_amogus:" height="32"> ';
+    '<img src="mxc://hypokrates.example/As8m" alt=":neocat_amogus:" title=":neocat_amogus:" height="32"> ';
   const emoteItem = withRowFields({
     ...item(false),
     content: {

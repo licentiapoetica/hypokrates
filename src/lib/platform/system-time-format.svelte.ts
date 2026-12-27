@@ -60,7 +60,7 @@ async function read(): Promise<void> {
   try {
     native = await nativeTimeFormat();
   } catch (error) {
-    console.debug('[sable time] system time format unavailable', error);
+    console.debug('[hypokrates time] system time format unavailable', error);
   }
   const next = resolveTimeFormat(native);
   if (next.hour12 !== format.hour12 || next.firstDay !== format.firstDay) format = next;

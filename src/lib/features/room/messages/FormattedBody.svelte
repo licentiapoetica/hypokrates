@@ -431,7 +431,7 @@
       (await core.rpc.rooms.preview({ address: link.room_id, via: splitVia(anchor.href).via }).then(
         (preview) => preview.name,
         (error: unknown) => {
-          console.debug('[sable timeline] link room preview unavailable', error);
+          console.debug('[hypokrates timeline] link room preview unavailable', error);
           return null;
         }
       ));
@@ -443,7 +443,7 @@
             .then(
               ([item]) => (item ? replyPreviewBody(item.content).replace(/\s+/g, ' ').trim() : ''),
               (error: unknown) => {
-                console.debug('[sable timeline] link event preview unavailable', error);
+                console.debug('[hypokrates timeline] link event preview unavailable', error);
                 return '';
               }
             )
@@ -512,7 +512,7 @@
     const html = await import('#lib/ui/code-highlight.js')
       .then(({ highlightCode }) => highlightCode(source, language))
       .catch((error: unknown) => {
-        console.debug('[sable code] highlighter chunk unavailable', error);
+        console.debug('[hypokrates code] highlighter chunk unavailable', error);
         return null;
       });
     // The row may have scrolled out of the virtualiser while the grammar loaded.

@@ -1,6 +1,6 @@
 import { MessageChannelMain, type MessagePortMain, type UtilityProcess } from 'electron';
 
-export const MEDIA_SCHEME = 'sable-media';
+export const MEDIA_SCHEME = 'hypokrates-media';
 
 type Reply = {
   id: number;

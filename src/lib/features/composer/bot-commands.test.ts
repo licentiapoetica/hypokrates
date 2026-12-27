@@ -297,7 +297,7 @@ describe('prefillDrafts', () => {
       {
         key: 'environment',
         schema: { schema_type: 'primitive', type: 'string' },
-        'moe.sable.prefill': 'environment',
+        'io.github.licentiapoetica.hypokrates.prefill': 'environment',
       },
       {
         key: 'platforms',
@@ -306,7 +306,7 @@ describe('prefillDrafts', () => {
           items: { schema_type: 'union', variants: [{ schema_type: 'literal', value: 'macOS' }] },
         },
         optional: true,
-        'moe.sable.prefill': 'platform',
+        'io.github.licentiapoetica.hypokrates.prefill': 'platform',
       },
     ],
   });
@@ -333,7 +333,7 @@ describe('prefillDrafts', () => {
         {
           key: 'platforms',
           schema: { schema_type: 'union', variants: [{ schema_type: 'literal', value: 'Linux' }] },
-          'moe.sable.prefill': 'platform',
+          'io.github.licentiapoetica.hypokrates.prefill': 'platform',
         },
       ],
     });

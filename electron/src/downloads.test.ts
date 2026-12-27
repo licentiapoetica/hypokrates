@@ -7,7 +7,7 @@ import { writeDownload } from './downloads';
 
 let directory: string;
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'sable-download-'));
+  directory = await mkdtemp(join(tmpdir(), 'hypokrates-download-'));
 });
 afterEach(async () => {
   await rm(directory, { recursive: true, force: true });

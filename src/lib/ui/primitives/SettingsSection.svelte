@@ -29,7 +29,7 @@
 
 <section
   class={['settings-section', className]}
-  data-sable="settings-section"
+  data-hypokrates="settings-section"
   aria-labelledby={headingId}
 >
   <header class="settings-section-header">

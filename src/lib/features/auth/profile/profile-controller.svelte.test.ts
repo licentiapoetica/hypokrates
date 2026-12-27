@@ -151,7 +151,7 @@ test('a field typed before the profile arrives is kept', async () => {
 test('a status save deletes the legacy status keys the profile still carries', async () => {
   const { profile, core } = controller({
     status: { text: 'around', emoji: '🌴' },
-    legacy_fields: ['chat.commet.profile_status', 'm.status', 'moe.sable.app.bio'],
+    legacy_fields: ['chat.commet.profile_status', 'm.status', 'chat.commet.profile_bio'],
   });
   await profile.load();
 
@@ -165,7 +165,7 @@ test('a status save deletes the legacy status keys the profile still carries', a
   expect(core.setProfileField).toHaveBeenCalledWith('chat.commet.profile_status', null);
   expect(core.setProfileField).toHaveBeenCalledWith('m.status', null);
   expect(core.setProfileField).not.toHaveBeenCalledWith('org.matrix.msc4426.status', null);
-  expect(core.setProfileField).not.toHaveBeenCalledWith('moe.sable.app.bio', null);
+  expect(core.setProfileField).not.toHaveBeenCalledWith('chat.commet.profile_bio', null);
 });
 
 test('a half-typed name colour is not saved', async () => {

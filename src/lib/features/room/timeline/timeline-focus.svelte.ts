@@ -80,7 +80,7 @@ export class TimelineFocus<T> {
       if (current() && this.deps.timeline().error === null)
         await engine.jumpTo(key, 'center', smooth, navigation.signal);
     } catch (error) {
-      console.warn('[sable timeline] positioning the focused event failed', error);
+      console.warn('[hypokrates timeline] positioning the focused event failed', error);
     } finally {
       if (this.#navigation === navigation) this.filling = false;
     }

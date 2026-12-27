@@ -209,7 +209,7 @@
       onExit?.();
       toasts.info(i18n.t('timeline.batchCopied', { count }));
     } catch (error: unknown) {
-      console.debug('[sable timeline] copy messages failed', error);
+      console.debug('[hypokrates timeline] copy messages failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     }
   }

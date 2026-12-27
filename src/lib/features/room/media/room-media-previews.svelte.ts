@@ -31,7 +31,7 @@ export class RoomMediaPreviews {
       const config = await mediaPreviewSettings.roomConfig(roomId);
       if (generation === this.generation) this.room = config;
     } catch (error) {
-      console.debug('[sable room] room media preview settings unavailable', error);
+      console.debug('[hypokrates room] room media preview settings unavailable', error);
     }
   }
 }

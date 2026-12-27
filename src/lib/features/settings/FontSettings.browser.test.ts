@@ -25,7 +25,7 @@ afterEach(() => {
   applyFontFamilyMono('');
   applyCustomTheme(undefined);
   applyQuickCss('');
-  localStorage.removeItem('sable-preferences');
+  localStorage.removeItem('hypokrates-preferences');
 });
 
 test('mobile: follows the device font without entering its name', async () => {
@@ -44,7 +44,7 @@ test('mobile: follows the device font without entering its name', async () => {
     .element(screen.getByRole('button', { name: 'Regular font', exact: true }))
     .toHaveTextContent('System');
   expect(screen.getByRole('textbox').elements()).toHaveLength(0);
-  const stored = JSON.parse(localStorage.getItem('sable-preferences') ?? '{}') as {
+  const stored = JSON.parse(localStorage.getItem('hypokrates-preferences') ?? '{}') as {
     fontFamily?: string;
   };
   expect(stored.fontFamily).toBe('system-ui');

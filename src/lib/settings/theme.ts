@@ -16,34 +16,10 @@ export function applyTheme(mode: ThemeMode, systemPrefersDark: boolean): void {
   root.style.colorScheme = theme;
 }
 
-const LEGACY_CLASS_ALIASES: Record<string, string> = {
-  avatar: 'avatar-root',
-  button: 'btn',
-  current: 'selection-current',
-  highlight: 'selection-highlight',
-  menu: 'menu-surface',
-  open: 'selection-open',
-  progress: 'progress-track',
-  switch: 'switch-root',
-};
-
-export function renameLegacyThemeIdentifiers(css: string): string {
-  return css
-    .replace(/--sable-([a-z0-9-]+)/g, (_, name: string) =>
-      name === 'shadow' ? '--shadow-color' : `--${name}`
-    )
-    .replace(/--font-secondary(?![a-z0-9-])/g, '--font-family')
-    .replace(/--font-monospace(?![a-z0-9-])/g, '--font-family-mono')
-    .replace(/\.sable-([a-z0-9-]+)/g, (_, name: string) => {
-      if (LEGACY_CLASS_ALIASES[name]) return `.${LEGACY_CLASS_ALIASES[name]}`;
-      return name.startsWith('button-') ? `.btn-${name.slice('button-'.length)}` : `.${name}`;
-    });
-}
-
-const DEPLOYMENT_STYLE_ID = 'sable-deployment-theme';
-const THEME_STYLE_ID = 'sable-custom-theme';
-const TWEAK_STYLE_ID = 'sable-custom-tweaks';
-const QUICK_CSS_STYLE_ID = 'sable-quick-css';
+const DEPLOYMENT_STYLE_ID = 'hypokrates-deployment-theme';
+const THEME_STYLE_ID = 'hypokrates-custom-theme';
+const TWEAK_STYLE_ID = 'hypokrates-custom-tweaks';
+const QUICK_CSS_STYLE_ID = 'hypokrates-quick-css';
 
 let customThemed = false;
 let deploymentThemed = false;
@@ -67,7 +43,7 @@ export function applyCustomTheme(css: string | undefined): void {
       THEME_STYLE_ID,
       document.getElementById(TWEAK_STYLE_ID) ?? document.getElementById(QUICK_CSS_STYLE_ID)
     );
-  setCss(style, renameLegacyThemeIdentifiers(css));
+  setCss(style, css);
 }
 
 export function applyDeploymentTheme(css: string): void {
@@ -85,7 +61,7 @@ export function applyDeploymentTheme(css: string): void {
         document.getElementById(TWEAK_STYLE_ID) ??
         document.getElementById(QUICK_CSS_STYLE_ID)
     );
-  setCss(style, renameLegacyThemeIdentifiers(css));
+  setCss(style, css);
 }
 
 export function applyCustomTweaks(css: readonly string[]): void {
@@ -97,7 +73,7 @@ export function applyCustomTweaks(css: readonly string[]): void {
 
   const style =
     existing ?? createStyle(TWEAK_STYLE_ID, document.getElementById(QUICK_CSS_STYLE_ID));
-  setCss(style, css.map(renameLegacyThemeIdentifiers).join('\n'));
+  setCss(style, css.join('\n'));
 }
 
 export function applyFontFamily(family: string): void {

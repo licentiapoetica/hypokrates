@@ -207,14 +207,14 @@ test('persists which folders are open and forgets ones that are gone', async () 
 
   sidebar.toggleFolder('f');
   expect(sidebar.openFolders.has('f')).toBe(true);
-  expect(localStorage.getItem('sable-open-space-folders')).toBe('["f"]');
+  expect(localStorage.getItem('hypokrates-open-space-folders')).toBe('["f"]');
 
   const restored = new SpaceSidebar();
   expect(restored.openFolders.has('f')).toBe(true);
 
   sidebar.write([{ kind: 'space', room_id: '!a:example.org' }]);
   expect(sidebar.openFolders.has('f')).toBe(false);
-  expect(localStorage.getItem('sable-open-space-folders')).toBe('[]');
+  expect(localStorage.getItem('hypokrates-open-space-folders')).toBe('[]');
 });
 
 test('collapses every open folder at once', () => {
@@ -225,7 +225,7 @@ test('collapses every open folder at once', () => {
   sidebar.collapseAllFolders();
 
   expect(sidebar.openFolders.size).toBe(0);
-  expect(localStorage.getItem('sable-open-space-folders')).toBe('[]');
+  expect(localStorage.getItem('hypokrates-open-space-folders')).toBe('[]');
 });
 
 test('drops its subscription and layout on stop', async () => {

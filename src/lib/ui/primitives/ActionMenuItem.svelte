@@ -53,7 +53,7 @@
     type="button"
     {role}
     class={classes}
-    data-sable="menu-item"
+    data-hypokrates="menu-item"
     {disabled}
     aria-checked={checked}
     onclick={select}
@@ -63,7 +63,7 @@
 {:else}
   <DropdownMenu.Item class={classes} {disabled} {closeOnSelect} onSelect={select}>
     {#snippet child({ props })}
-      <div {...props} {role} data-sable="menu-item" aria-checked={checked}>
+      <div {...props} {role} data-hypokrates="menu-item" aria-checked={checked}>
         {@render children()}
       </div>
     {/snippet}

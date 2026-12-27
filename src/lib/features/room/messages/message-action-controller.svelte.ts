@@ -154,7 +154,7 @@ export class MessageActionExecutor {
         );
         reportSave(outcome);
       } catch (error) {
-        console.warn('[sable timeline] media download failed', error);
+        console.warn('[hypokrates timeline] media download failed', error);
         toasts.error(t('errors.actionFailed'));
       }
     };
@@ -165,7 +165,7 @@ export class MessageActionExecutor {
         if (outcome === 'failed') toasts.error(t('errors.actionFailed'));
         if (outcome === 'saved') confirmSaved();
       } catch (error) {
-        console.warn('[sable timeline] emote download failed', error);
+        console.warn('[hypokrates timeline] emote download failed', error);
         toasts.error(t('errors.actionFailed'));
       }
     }
@@ -174,7 +174,7 @@ export class MessageActionExecutor {
       try {
         await pinnedEvents.toggle(roomId, eventId);
       } catch (error) {
-        console.warn('[sable timeline] pin failed', error);
+        console.warn('[hypokrates timeline] pin failed', error);
         toasts.error(pinErrorMessage(error));
       }
     }
@@ -183,7 +183,7 @@ export class MessageActionExecutor {
       try {
         await bookmarks.toggle(roomId, eventId);
       } catch (error) {
-        console.warn('[sable timeline] bookmark failed', error);
+        console.warn('[hypokrates timeline] bookmark failed', error);
         toasts.error(t('errors.actionFailed'));
       }
     }
@@ -197,7 +197,7 @@ export class MessageActionExecutor {
         });
         dialogs.open(item, { kind: 'source', source, encrypted, original, encryption });
       } catch (error) {
-        console.warn('[sable timeline] source unavailable', error);
+        console.warn('[hypokrates timeline] source unavailable', error);
         toasts.error(t('errors.actionFailed'));
       }
     }
@@ -239,7 +239,7 @@ export class MessageActionExecutor {
             return failed(t('timeline.redactedNotReceived'));
         }
       } catch (error) {
-        console.warn('[sable timeline] redacted content unavailable', error);
+        console.warn('[hypokrates timeline] redacted content unavailable', error);
         return failed(
           isCoreError(error, 'denied') ? t('timeline.redactedDenied') : t('errors.actionFailed')
         );
@@ -254,7 +254,7 @@ export class MessageActionExecutor {
         });
         dialogs.open(item, { kind: 'edit-history', versions, senderTimezone });
       } catch (error) {
-        console.warn('[sable timeline] edit history unavailable', error);
+        console.warn('[hypokrates timeline] edit history unavailable', error);
         toasts.error(t('errors.actionFailed'));
       }
     }
@@ -266,7 +266,7 @@ export class MessageActionExecutor {
           event_id: redactionId,
         });
       } catch (error) {
-        console.warn('[sable timeline] removing the deletion reason failed', error);
+        console.warn('[hypokrates timeline] removing the deletion reason failed', error);
         toasts.error(t('errors.actionFailed'));
       }
     }
@@ -279,7 +279,7 @@ export class MessageActionExecutor {
           thread_root: item.thread_root,
         });
       } catch (error) {
-        console.warn('[sable timeline] removing link previews failed', error);
+        console.warn('[hypokrates timeline] removing link previews failed', error);
         toasts.error(t('errors.actionFailed'));
       }
     }
@@ -290,7 +290,7 @@ export class MessageActionExecutor {
         await writeClipboard(policy.body);
         toasts.info(t('common.copied'));
       } catch (error) {
-        console.debug('[sable timeline] copy message failed', error);
+        console.debug('[hypokrates timeline] copy message failed', error);
         toasts.error(t('errors.actionFailed'));
       }
     }

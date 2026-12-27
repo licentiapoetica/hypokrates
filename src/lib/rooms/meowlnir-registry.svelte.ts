@@ -14,8 +14,8 @@ import {
 } from './meowlnir-config.js';
 import { isMeowlnirRoom, loadMeowlnirConfig, type MeowlnirConfig } from './meowlnir.svelte.js';
 
-const STORAGE_KEY = 'sable-meowlnir-rooms';
-const PROBED_KEY = 'sable-meowlnir-probed';
+const STORAGE_KEY = 'hypokrates-meowlnir-rooms';
+const PROBED_KEY = 'hypokrates-meowlnir-probed';
 const PROBES_AT_ONCE = 4;
 
 export interface MeowlnirList {
@@ -63,7 +63,7 @@ function current(): MeowlnirRoom[] {
 function store(next: MeowlnirRoom[]): void {
   if (JSON.stringify(next) === JSON.stringify(current())) return;
   known = next;
-  writeJson(STORAGE_KEY, next, '[sable room] meowlnir rooms not stored');
+  writeJson(STORAGE_KEY, next, '[hypokrates room] meowlnir rooms not stored');
 }
 
 function without(roomId: string, userId: string): MeowlnirRoom[] {
@@ -113,7 +113,7 @@ async function sync(core: CoreClient, roomId: string, userId: string): Promise<v
       forgetMeowlnirRoom(roomId, userId);
     else rememberMeowlnirRoom(roomId, userId, config);
   } catch (error) {
-    console.debug('[sable room] meowlnir room not refreshed', roomId, error);
+    console.debug('[hypokrates room] meowlnir room not refreshed', roomId, error);
   }
 }
 
@@ -197,7 +197,7 @@ export async function discoverMeowlnirRooms(
             await probe(core, room_id, userId);
             seen.add(room_id);
           } catch (error) {
-            console.debug('[sable room] meowlnir probe failed', room_id, error);
+            console.debug('[hypokrates room] meowlnir probe failed', room_id, error);
           }
         })
       );

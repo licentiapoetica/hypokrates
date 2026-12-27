@@ -2,7 +2,7 @@ import { SvelteSet } from 'svelte/reactivity';
 
 import { readJson, writeJson } from '#lib/platform/local-json.js';
 
-const STORAGE_KEY = 'sable-ungrouped-favourites';
+const STORAGE_KEY = 'hypokrates-ungrouped-favourites';
 
 const ungrouped = new SvelteSet<string>(readJson(STORAGE_KEY, parseUngroupedFavourites, []));
 
@@ -22,7 +22,7 @@ export function adoptUngroupedFavourites(views: string[]): void {
 }
 
 function persist(): void {
-  writeJson(STORAGE_KEY, [...ungrouped], '[sable nav] favourite grouping not stored');
+  writeJson(STORAGE_KEY, [...ungrouped], '[hypokrates nav] favourite grouping not stored');
 }
 
 export function groupsFavourites(view: string): boolean {

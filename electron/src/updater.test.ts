@@ -45,7 +45,9 @@ test('package-managed Linux installs do not configure or check the self-update f
   expect(supportsAutoUpdate()).toBe(false);
   registerUpdater(() => true);
   expect(mocks.setFeedURL).not.toHaveBeenCalled();
-  const handler = mocks.handle.mock.calls.find(([channel]) => channel === 'sable-update-check');
+  const handler = mocks.handle.mock.calls.find(
+    ([channel]) => channel === 'hypokrates-update-check'
+  );
   expect(handler).toBeDefined();
   expect(await handler?.[1]({ senderFrame: {} })).toBeNull();
   expect(mocks.checkForUpdates).not.toHaveBeenCalled();
@@ -65,7 +67,7 @@ test('a build without a feed never looks for updates', async () => {
   registerUpdater(() => true);
   expect(mocks.setFeedURL).not.toHaveBeenCalled();
   const handler = mocks.handle.mock.calls.find(
-    ([channel]) => channel === 'sable-update-latest-version'
+    ([channel]) => channel === 'hypokrates-update-latest-version'
   );
   expect(await handler?.[1]({ senderFrame: {} })).toBeNull();
   expect(fetch).not.toHaveBeenCalled();
@@ -94,7 +96,9 @@ test('MAS builds do not configure or check for updates', async () => {
   expect(supportsAutoUpdate()).toBe(false);
   registerUpdater(() => true);
   expect(mocks.setFeedURL).not.toHaveBeenCalled();
-  const handler = mocks.handle.mock.calls.find(([channel]) => channel === 'sable-update-check');
+  const handler = mocks.handle.mock.calls.find(
+    ([channel]) => channel === 'hypokrates-update-check'
+  );
   expect(handler).toBeDefined();
   expect(await handler?.[1]({ senderFrame: {} })).toBeNull();
   expect(mocks.checkForUpdates).not.toHaveBeenCalled();
@@ -120,7 +124,7 @@ test.each([
     }
   );
   const handler = mocks.handle.mock.calls.find(
-    ([channel]) => channel === 'sable-update-latest-version'
+    ([channel]) => channel === 'hypokrates-update-latest-version'
   );
   expect(await handler?.[1]({ senderFrame: {} })).toBe('2.1.0');
   expect(fetch).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`/download/${feed}$`)), {
@@ -140,7 +144,7 @@ test('Flatpak waits for its remote to have the update before reporting it', asyn
     }
   );
   const handler = mocks.handle.mock.calls.find(
-    ([channel]) => channel === 'sable-update-latest-version'
+    ([channel]) => channel === 'hypokrates-update-latest-version'
   );
   expect(await handler?.[1]({ senderFrame: {} })).toBeNull();
   expect(fetch).not.toHaveBeenCalled();
@@ -154,7 +158,7 @@ test('self-updating builds leave the latest version to the updater', async () =>
   vi.stubGlobal('fetch', fetch);
   registerUpdater(() => true);
   const handler = mocks.handle.mock.calls.find(
-    ([channel]) => channel === 'sable-update-latest-version'
+    ([channel]) => channel === 'hypokrates-update-latest-version'
   );
   expect(await handler?.[1]({ senderFrame: {} })).toBeNull();
   expect(fetch).not.toHaveBeenCalled();
@@ -166,9 +170,9 @@ test('an rpm or deb install reports the latest release instead of installing it'
     vi.fn(() => Promise.resolve(new Response('version: 2.4.0\nfiles: []\n')))
   );
   registerUpdater(() => true);
-  const check = mocks.handle.mock.calls.find(([channel]) => channel === 'sable-update-check');
+  const check = mocks.handle.mock.calls.find(([channel]) => channel === 'hypokrates-update-check');
   const latest = mocks.handle.mock.calls.find(
-    ([channel]) => channel === 'sable-update-latest-version'
+    ([channel]) => channel === 'hypokrates-update-latest-version'
   );
   expect(await check?.[1]({ senderFrame: {} })).toBeNull();
   expect(mocks.checkForUpdates).not.toHaveBeenCalled();
@@ -178,14 +182,14 @@ test('an rpm or deb install reports the latest release instead of installing it'
 test.each(['gentoo', 'nix'])(
   'a %s install leaves update notices to its repository',
   async (type) => {
-    const resources = mkdtempSync(join(tmpdir(), 'sable-updater-'));
+    const resources = mkdtempSync(join(tmpdir(), 'hypokrates-updater-'));
     writeFileSync(join(resources, 'package-type'), `${type}\n`);
     mocks.app.getAppPath = () => join(resources, 'app.asar');
     const fetch = vi.fn(() => Promise.resolve(new Response('version: 2.4.0\nfiles: []\n')));
     vi.stubGlobal('fetch', fetch);
     registerUpdater(() => true);
     const latest = mocks.handle.mock.calls.find(
-      ([channel]) => channel === 'sable-update-latest-version'
+      ([channel]) => channel === 'hypokrates-update-latest-version'
     );
     expect(await latest?.[1]({ senderFrame: {} })).toBeNull();
     expect(fetch).not.toHaveBeenCalled();

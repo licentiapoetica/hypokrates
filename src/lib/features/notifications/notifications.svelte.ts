@@ -313,7 +313,7 @@ export class NotificationCenter {
     });
     if (chime) {
       void playNotificationSound('notification').catch((error: unknown) => {
-        console.warn('[sable notification sound] failed', error);
+        console.warn('[hypokrates notification sound] failed', error);
       });
     }
 
@@ -448,7 +448,7 @@ const fallbackIcon = (): string => faviconUrl() ?? '/favicon.png';
 
 function failed(what: string): (error: unknown) => void {
   return (error) => {
-    console.debug(`[sable notifications] ${what} failed`, error);
+    console.debug(`[hypokrates notifications] ${what} failed`, error);
   };
 }
 

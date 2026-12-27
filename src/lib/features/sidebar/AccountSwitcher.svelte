@@ -78,7 +78,7 @@
       await core.switchAccount(accountId);
       await goto(resolve('/(app)/rooms'));
     } catch (cause) {
-      console.warn('[sable nav] switching account failed', cause);
+      console.warn('[hypokrates nav] switching account failed', cause);
       toasts.error(i18n.t('nav.switchAccountFailed'));
     } finally {
       switching = false;

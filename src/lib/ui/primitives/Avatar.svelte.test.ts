@@ -38,18 +38,18 @@ test('paints the colour on the fallback, never on the root', () => {
 });
 
 test('derives the fallback colour from the id when the caller names none', () => {
-  render(Avatar, { name: 'Hypokrates', id: '@sable:example.org' });
+  render(Avatar, { name: 'Hypokrates', id: '@hypokrates:example.org' });
 
-  expect(fallback()?.style.background).toBe(identityColor('@sable:example.org'));
+  expect(fallback()?.style.background).toBe(identityColor('@hypokrates:example.org'));
   expect(fallback()?.style.color).toBe('var(--avatar-identity-on-plate)');
 });
 
 test('tints the picture box until the picture paints, and never the root', () => {
   render(Avatar, {
-    props: { src: 'mxc://example.org/avatar', name: 'Hypokrates', id: '@sable:example.org' },
+    props: { src: 'mxc://example.org/avatar', name: 'Hypokrates', id: '@hypokrates:example.org' },
   });
 
-  expect(picture()?.style.background).toBe(identityColor('@sable:example.org'));
+  expect(picture()?.style.background).toBe(identityColor('@hypokrates:example.org'));
   expect(root().style.background).toBe('');
   expect(fallback()?.style.display).toBe('none');
 });
@@ -58,7 +58,7 @@ test('a picture the media layer cannot fetch falls back to the initials at once'
   vi.useFakeTimers();
   core.fetchMedia.mockRejectedValue(new Error('gone'));
   render(Avatar, {
-    props: { src: 'mxc://example.org/gone', name: 'Hypokrates', id: '@sable:example.org' },
+    props: { src: 'mxc://example.org/gone', name: 'Hypokrates', id: '@hypokrates:example.org' },
   });
 
   await vi.advanceTimersByTimeAsync(0);
@@ -72,7 +72,7 @@ test('shows the initials while a transient failure retries, then the picture', a
     .mockRejectedValueOnce(new Error('temporary failure'))
     .mockResolvedValueOnce(new Uint8Array([1]));
   render(Avatar, {
-    props: { src: 'mxc://example.org/retrying', name: 'Hypokrates', id: '@sable:example.org' },
+    props: { src: 'mxc://example.org/retrying', name: 'Hypokrates', id: '@hypokrates:example.org' },
   });
 
   await vi.advanceTimersByTimeAsync(0);
@@ -212,7 +212,7 @@ test('add button when openable prop is set to true', () => {
     props: {
       src: 'mxc://example.org/avatar',
       name: 'Hypokrates',
-      id: '@sable:example.org',
+      id: '@hypokrates:example.org',
       openable: true,
     },
   });
@@ -225,7 +225,7 @@ test("don't add button when openable prop is set to false", () => {
     props: {
       src: 'mxc://example.org/avatar',
       name: 'Hypokrates',
-      id: '@sable:example.org',
+      id: '@hypokrates:example.org',
       openable: false,
     },
   });

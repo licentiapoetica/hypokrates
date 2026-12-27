@@ -9,10 +9,10 @@ const tag = process.argv[2] ?? 'v26.9.0';
 const repository = 'https://forgejo.ellis.link/continuwuation/continuwuity.git';
 const output = join(import.meta.dirname, '../../src/lib/features/composer/admin-commands.json');
 const dump = join(import.meta.dirname, 'admin-commands-dump.rs');
-const restrictions = join(import.meta.dirname, 'sable_admin_commands/restrictions.rs');
+const restrictions = join(import.meta.dirname, 'hypokrates_admin_commands/restrictions.rs');
 const checkout = join(
   process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'),
-  'sable',
+  'hypokrates',
   `continuwuity-${tag}`
 );
 
@@ -32,17 +32,20 @@ Object.assign(xtask.dependencies, {
 });
 await writeFile(manifest, stringify(xtask));
 await mkdir(join(checkout, 'xtask/examples'), { recursive: true });
-await copyFile(dump, join(checkout, 'xtask/examples/sable_admin_commands.rs'));
-await mkdir(join(checkout, 'xtask/examples/sable_admin_commands'), { recursive: true });
-await copyFile(restrictions, join(checkout, 'xtask/examples/sable_admin_commands/restrictions.rs'));
+await copyFile(dump, join(checkout, 'xtask/examples/hypokrates_admin_commands.rs'));
+await mkdir(join(checkout, 'xtask/examples/hypokrates_admin_commands'), { recursive: true });
+await copyFile(
+  restrictions,
+  join(checkout, 'xtask/examples/hypokrates_admin_commands/restrictions.rs')
+);
 
 execFileSync(
   'cargo',
-  ['build', '--quiet', '-p', 'conduwuit', '-p', 'xtask', '--example', 'sable_admin_commands'],
+  ['build', '--quiet', '-p', 'conduwuit', '-p', 'xtask', '--example', 'hypokrates_admin_commands'],
   { cwd: checkout, stdio: 'inherit' }
 );
 const generated = JSON.parse(
-  execFileSync(join(checkout, 'target/debug/examples/sable_admin_commands'), [checkout], {
+  execFileSync(join(checkout, 'target/debug/examples/hypokrates_admin_commands'), [checkout], {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   })

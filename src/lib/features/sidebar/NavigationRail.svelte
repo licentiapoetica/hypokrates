@@ -892,7 +892,7 @@
 
 <nav
   class="rail"
-  data-sable="space-rail"
+  data-hypokrates="space-rail"
   aria-label={i18n.t('nav.navigation')}
   oncontextmenu={mouseContextMenu(openDisplayMenu)}
 >

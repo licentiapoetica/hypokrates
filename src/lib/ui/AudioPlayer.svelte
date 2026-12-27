@@ -112,7 +112,7 @@
           try {
             player?.play();
           } catch (err) {
-            console.warn("[sable media] audio playback couldn't start: ", err);
+            console.warn("[hypokrates media] audio playback couldn't start: ", err);
           }
         } else {
           player?.pause();

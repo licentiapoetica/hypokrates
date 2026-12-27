@@ -134,7 +134,7 @@ test('warns about missing pipewire-pulse without blocking native PipeWire audio'
 });
 
 test('selects application audio by ID without the system-routing workaround', async () => {
-  vi.stubGlobal('sableElectron', { platform: 'linux' });
+  vi.stubGlobal('hypokratesElectron', { platform: 'linux' });
   platform.listScreenAudioApps.mockResolvedValue(['stream-1', 'stream-2']);
   platform.labels = { 'stream-1': 'Firefox (Music)', 'stream-2': 'Firefox (Video)' };
   const { onShare, user } = open();

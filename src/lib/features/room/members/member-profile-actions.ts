@@ -25,7 +25,7 @@ export class MemberProfileActions {
       await copyText(text);
       toasts.info(t('common.copied'));
     } catch (error) {
-      console.debug('[sable profile] clipboard unavailable', error);
+      console.debug('[hypokrates profile] clipboard unavailable', error);
       toasts.error(t('errors.actionFailed'));
     }
   }
@@ -34,7 +34,7 @@ export class MemberProfileActions {
     try {
       await navigator.share({ url, title });
     } catch (error) {
-      console.debug('[sable profile] share dismissed', error);
+      console.debug('[hypokrates profile] share dismissed', error);
     }
   }
 

@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 function stubElectron(bridge: Partial<ElectronBridge>): void {
-  vi.stubGlobal('sableElectron', bridge satisfies Partial<ElectronBridge>);
+  vi.stubGlobal('hypokratesElectron', bridge satisfies Partial<ElectronBridge>);
 }
 
 test.each([
@@ -51,7 +51,7 @@ test('the media type comes from the extension, which the path does not carry', (
 });
 
 test('an archive and an animated png carry the type their handler needs', () => {
-  expect(mimeFromName('sable-emotes-1.zip')).toBe('application/zip');
+  expect(mimeFromName('hypokrates-emotes-1.zip')).toBe('application/zip');
   expect(mimeFromName('wave.apng')).toBe('image/apng');
 });
 

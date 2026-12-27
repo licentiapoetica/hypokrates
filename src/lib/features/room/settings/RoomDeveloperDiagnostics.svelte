@@ -59,7 +59,7 @@
         if (current) readState = state;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] unread diagnostics unavailable', error);
+        console.debug('[hypokrates room] unread diagnostics unavailable', error);
       });
     return () => {
       current = false;
@@ -75,7 +75,7 @@
       const eventId = (content as { event_id?: unknown } | null)?.event_id;
       return typeof eventId === 'string' ? eventId : null;
     } catch (error) {
-      console.debug('[sable room] read marker unavailable', error);
+      console.debug('[hypokrates room] read marker unavailable', error);
       return null;
     }
   }
@@ -85,7 +85,7 @@
       await copyText(text);
       toasts.info(i18n.t('common.copied'));
     } catch (error) {
-      console.warn('[sable room] copy failed', error);
+      console.warn('[hypokrates room] copy failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     }
   }

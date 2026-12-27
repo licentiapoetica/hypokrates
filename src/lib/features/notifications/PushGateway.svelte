@@ -44,7 +44,7 @@
     try {
       serverPush = (await core.rpc.push.webPusherSupport()) !== null;
     } catch (error) {
-      console.warn('[sable notifications] server push support check failed', error);
+      console.warn('[hypokrates notifications] server push support check failed', error);
       serverPush = false;
     }
   }

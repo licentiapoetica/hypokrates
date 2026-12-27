@@ -34,7 +34,7 @@ export class PinnedEvents {
       if (generation !== this.#generation) return;
       this.#replace(ids);
     } catch (error) {
-      console.warn('[sable timeline] pinned events unavailable', error);
+      console.warn('[hypokrates timeline] pinned events unavailable', error);
     }
   }
 

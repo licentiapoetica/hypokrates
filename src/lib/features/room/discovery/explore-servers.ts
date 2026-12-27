@@ -1,6 +1,6 @@
 import type { Rpc } from '#src/generated/protocol';
 
-export const ADDED_SERVERS_ACCOUNT_DATA_TYPE = 'moe.sable.added_servers';
+export const ADDED_SERVERS_ACCOUNT_DATA_TYPE = 'io.github.licentiapoetica.hypokrates.added_servers';
 
 const SERVER_NAME = /^(?:\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.-]+)(?::\d{1,5})?$/;
 

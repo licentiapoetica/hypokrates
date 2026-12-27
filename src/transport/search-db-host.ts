@@ -5,7 +5,7 @@
  * tab, which starts a worker of its own and hands the core a new channel.
  */
 
-export const SEARCH_DATABASE_LOCK = 'sable-search-db';
+export const SEARCH_DATABASE_LOCK = 'hypokrates-search-db';
 
 export interface SearchWorker {
   postMessage(message: { port: MessagePort }, transfer: Transferable[]): void;
@@ -45,7 +45,7 @@ export function createSearchDatabaseHost(deps: SearchDatabaseHostDeps): SearchDa
       worker = deps.spawn();
       handOver();
     } catch (error) {
-      console.error('[sable search] the search database worker could not start', error);
+      console.error('[hypokrates search] the search database worker could not start', error);
     }
     // Held until the tab ends, which is what hands the lock on.
     return new Promise<never>(() => {});

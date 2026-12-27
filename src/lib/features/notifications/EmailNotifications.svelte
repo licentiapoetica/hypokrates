@@ -32,7 +32,7 @@
 
   onMount(() => {
     reload().catch((error: unknown) => {
-      console.warn('[sable notifications] loading email notifications failed', error);
+      console.warn('[hypokrates notifications] loading email notifications failed', error);
       if (alive) failure = 'load';
     });
     return () => {
@@ -52,7 +52,7 @@
       else await core.rpc.push.removePusher({ pushkey: address, app_id: EMAIL_APP_ID });
       await reload();
     } catch (error) {
-      console.warn('[sable notifications] changing email notifications failed', error);
+      console.warn('[hypokrates notifications] changing email notifications failed', error);
       if (alive) failure = 'change';
     } finally {
       if (alive) busy = false;

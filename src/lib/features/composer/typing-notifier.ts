@@ -36,7 +36,7 @@ export class TypingNotifier {
 
   #send(roomId: string, typing: boolean): void {
     this.notify(roomId, typing).catch((error: unknown) => {
-      console.debug('[sable composer] typing notification failed', error);
+      console.debug('[hypokrates composer] typing notification failed', error);
     });
   }
 }

@@ -31,7 +31,7 @@ export class RoomReadActions {
     void this.core.rpc.timeline
       .setFullyRead({ room_id: roomId, event_id: eventId })
       .catch((error: unknown) => {
-        console.warn('[sable room] moving the read marker failed', error);
+        console.warn('[hypokrates room] moving the read marker failed', error);
       });
   };
 
@@ -41,14 +41,14 @@ export class RoomReadActions {
     void this.core.rpc.timeline
       .markUnread({ room_id: this.roomId(), read_marker: readMarker })
       .catch((error: unknown) => {
-        console.warn('[sable room] mark as unread failed', error);
+        console.warn('[hypokrates room] mark as unread failed', error);
         toasts.error(i18n.t('errors.actionFailed'));
       });
   };
 
   markRoomRead = (): void => {
     void this.markAllRead().catch((error: unknown) => {
-      console.warn('[sable room] mark as read failed', error);
+      console.warn('[hypokrates room] mark as read failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     });
   };
@@ -73,7 +73,7 @@ export class RoomReadActions {
     void this.core.rpc.timeline
       .markUnread({ room_id: this.roomId(), read_marker: null })
       .catch((error: unknown) => {
-        console.warn('[sable room] mark as unread failed', error);
+        console.warn('[hypokrates room] mark as unread failed', error);
         toasts.error(i18n.t('errors.actionFailed'));
       });
   };

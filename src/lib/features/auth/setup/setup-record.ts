@@ -2,7 +2,7 @@ import type { CoreClient } from '#lib/core/client.svelte.js';
 
 import { ACCOUNT_STEPS, type AccountStep, type SetupStep } from './setup-plan';
 
-export const ONBOARDING_ACCOUNT_DATA_TYPE = 'moe.sable.next.onboarding';
+export const ONBOARDING_ACCOUNT_DATA_TYPE = 'io.github.licentiapoetica.hypokrates.onboarding';
 
 const STEPS: ReadonlySet<SetupStep> = new Set([
   'device',
@@ -24,7 +24,7 @@ export interface SetupRecord {
 }
 
 export function setupRecordKey(userId: string, deviceId: string): string {
-  return `sable-setup:${userId}:${deviceId}`;
+  return `hypokrates-setup:${userId}:${deviceId}`;
 }
 
 function stepList(value: unknown): SetupStep[] | null {
@@ -66,7 +66,7 @@ export function writeSetupRecord(
     storage.setItem(key, JSON.stringify(record));
   } catch (error) {
     /* The in-memory setup record remains usable. */
-    console.debug('[sable setup] setup record not persisted', error);
+    console.debug('[hypokrates setup] setup record not persisted', error);
   }
 }
 

@@ -96,7 +96,7 @@
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        console.debug('[sable call] lobby camera preview failed', error);
+        console.debug('[hypokrates call] lobby camera preview failed', error);
         stream = undefined;
         cameraFailed = true;
       });

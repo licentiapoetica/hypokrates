@@ -7,10 +7,10 @@ Svelte class names are scoped per build and change when components are refactore
 against them in Quick CSS, custom themes and tweaks stop matching without warning. The hooks below
 are stable. Removing or renaming one is a deliberate change that updates this document.
 
-Each hook is a `data-sable` attribute on the element it marks:
+Each hook is a `data-hypokrates` attribute on the element it marks:
 
 ```css
-[data-sable='message'] {
+[data-hypokrates='message'] {
   border-radius: var(--radius);
 }
 ```

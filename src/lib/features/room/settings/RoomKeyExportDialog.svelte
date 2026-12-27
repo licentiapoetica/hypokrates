@@ -36,7 +36,7 @@
         core.rpc.encryption,
         passphrase,
         roomId,
-        'sable-room-keys.txt'
+        'hypokrates-room-keys.txt'
       );
       if (outcome === 'failed') failed = true;
       else if (outcome === 'saved') {
@@ -45,7 +45,7 @@
         reset();
       }
     } catch (error) {
-      console.warn('[sable room] room key export failed', error);
+      console.warn('[hypokrates room] room key export failed', error);
       failed = true;
     } finally {
       exporting = false;

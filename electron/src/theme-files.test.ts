@@ -7,18 +7,18 @@ import { readThemeFile } from './theme-files';
 
 let directory: string;
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'sable-theme-'));
+  directory = await mkdtemp(join(tmpdir(), 'hypokrates-theme-'));
 });
 afterEach(async () => {
   await rm(directory, { recursive: true, force: true });
 });
 
 test('reads a theme only when it changed', async () => {
-  const path = join(directory, 'matugen.sable.css');
-  await writeFile(path, '/* @sable-theme */');
+  const path = join(directory, 'matugen.hypokrates.css');
+  await writeFile(path, '/* @hypokrates-theme */');
 
   const first = await readThemeFile(path, null);
-  expect(first?.css).toBe('/* @sable-theme */');
+  expect(first?.css).toBe('/* @hypokrates-theme */');
   expect(await readThemeFile(path, first?.modified ?? 0)).toBeNull();
   expect(await readThemeFile(path, (first?.modified ?? 0) - 1)).not.toBeNull();
 });

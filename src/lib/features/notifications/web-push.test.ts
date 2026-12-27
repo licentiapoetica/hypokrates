@@ -45,7 +45,7 @@ import {
 import { writeText } from '#lib/platform/local-json.js';
 
 const shipped = {
-  gateway: 'https://sygnal.sable.moe/_matrix/push/v1/notify',
+  gateway: 'https://sygnal.hypokrates.example/_matrix/push/v1/notify',
   appId: 'io.github.licentiapoetica.hypokrates.sygnal',
   vapid: 'cd2ON9yidLJ-CC_AmKKNgcTpgsHiueDBxPmyBZFTfik',
 };
@@ -298,7 +298,7 @@ test('a server pusher left under the gateway app id is replaced', async () => {
   mocks.activeServiceWorker.mockResolvedValue(registration(SERVER_KEY));
   const legacy = { gateway: null, appId: shipped.appId, vapid: SERVER_KEY };
   writeText(
-    'sable-push-endpoint',
+    'hypokrates-push-endpoint',
     registrationMarker('account-a', ENDPOINT, legacy, false, 'Hypokrates')
   );
 

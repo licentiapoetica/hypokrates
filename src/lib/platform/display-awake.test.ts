@@ -34,7 +34,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 test('asks the electron shell to hold and release the display', () => {
   const keepDisplayAwake = vi.fn();
-  vi.stubGlobal('sableElectron', { keepDisplayAwake });
+  vi.stubGlobal('hypokratesElectron', { keepDisplayAwake });
   const release = holdDisplayAwake();
   release();
   expect(keepDisplayAwake.mock.calls).toEqual([[true], [false]]);

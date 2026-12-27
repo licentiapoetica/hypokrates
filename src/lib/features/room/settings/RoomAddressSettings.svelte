@@ -70,7 +70,7 @@
     try {
       const [local, published] = await Promise.all([
         core.rpc.rooms.aliases({ room_id: target }).catch((error: unknown): string[] => {
-          console.debug('[sable room] local aliases unavailable', error);
+          console.debug('[hypokrates room] local aliases unavailable', error);
           return [];
         }),
         core.rpc.rooms.canonicalAlias({ room_id: target }),
@@ -82,7 +82,7 @@
       canonical = published.alias;
       alternatives = published.alt_aliases;
     } catch (error) {
-      console.debug('[sable room] addresses unavailable', error);
+      console.debug('[hypokrates room] addresses unavailable', error);
     }
   }
 
@@ -102,7 +102,7 @@
       await action();
       await load();
     } catch (error) {
-      console.warn(`[sable room] ${label} failed`, error);
+      console.warn(`[hypokrates room] ${label} failed`, error);
       outcome = 'failed';
     } finally {
       busy = false;

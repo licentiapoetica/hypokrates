@@ -50,7 +50,7 @@ test('a pending draft upload is not reused for the next account', async () => {
   await vi.advanceTimersByTimeAsync(10_000);
   expect(setSealedAccountData).toHaveBeenCalledTimes(1);
   expect(setSealedAccountData).toHaveBeenCalledWith({
-    event_type: 'moe.sable.next.drafts',
+    event_type: 'io.github.licentiapoetica.hypokrates.drafts',
     content: { v: 1, drafts: { [room]: { text: 'B only' } } },
   });
   stopB();

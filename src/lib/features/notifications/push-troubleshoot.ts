@@ -93,7 +93,7 @@ async function reactivated(
       await deps.wait(LOOPBACK_POLL_MS);
     }
   } catch (error) {
-    console.warn('[sable notifications] reactivating the pusher failed', error);
+    console.warn('[hypokrates notifications] reactivating the pusher failed', error);
   }
   return null;
 }
@@ -106,7 +106,7 @@ async function loopback(
   try {
     push = await deps.sendDiagnostic(pusher.pushkey, pusher.app_id);
   } catch (error) {
-    console.warn('[sable notifications] diagnostic push failed', error);
+    console.warn('[hypokrates notifications] diagnostic push failed', error);
     return { check: 'loopback', state: 'fail', message: 'settings.troubleshootLoopbackFailed' };
   }
   switch (push.kind) {
@@ -175,7 +175,7 @@ export async function* troubleshoot(deps: TroubleshootDeps): AsyncGenerator<Trou
   try {
     pushers = await deps.pushers();
   } catch (error) {
-    console.warn('[sable notifications] reading pushers failed', error);
+    console.warn('[hypokrates notifications] reading pushers failed', error);
     yield { check: 'pusher', state: 'fail', message: 'settings.troubleshootPusherUnreadable' };
     yield* skipped('gateway', 'settings.troubleshootNotApplicable');
     return;

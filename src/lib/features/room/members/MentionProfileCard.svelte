@@ -146,7 +146,7 @@
         invitedMember = members.find((entry) => entry.user_id === targetUserId) ?? null;
       })
       .catch((error: unknown) => {
-        console.debug('[sable profile] invited member unavailable', error);
+        console.debug('[hypokrates profile] invited member unavailable', error);
       });
   });
 
@@ -283,7 +283,7 @@
           : i18n.t('timeline.profileUnblocked', { name })
       );
     } catch (error) {
-      console.warn('[sable profile] could not change ignore state', error);
+      console.warn('[hypokrates profile] could not change ignore state', error);
       toasts.error(i18n.t('errors.actionFailed'));
     }
   }
@@ -297,7 +297,7 @@
       void action(roomId, userId).then(
         () => toasts.info(done(name)),
         (error: unknown) => {
-          console.warn('[sable profile] moderation action failed', error);
+          console.warn('[hypokrates profile] moderation action failed', error);
           toasts.error(moderationErrorMessage(error));
         }
       );
@@ -340,7 +340,7 @@
         toasts.info(i18n.t('timeline.profileRoleChanged', { name, role }));
       },
       (error: unknown) => {
-        console.warn('[sable profile] power level change failed', error);
+        console.warn('[hypokrates profile] power level change failed', error);
         toasts.error(i18n.t('errors.actionFailed'));
       }
     );
@@ -363,7 +363,7 @@
       await afterOverlayPops();
       await goto(resolve('/(app)/direct/[roomId]', { roomId: roomPathParamFromId(dmId) }));
     } catch (error) {
-      console.warn('[sable profile] could not open a chat', error);
+      console.warn('[hypokrates profile] could not open a chat', error);
       sendFailed = step;
       if (variant === 'popover') toasts.error(i18n.t('timeline.openChatFailed'));
     } finally {

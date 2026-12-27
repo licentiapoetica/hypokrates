@@ -53,7 +53,7 @@
       try {
         await core.rpc.rooms.leave({ room_id: id });
       } catch (error) {
-        console.warn('[sable room] leave failed', error);
+        console.warn('[hypokrates room] leave failed', error);
         failures.push(roomList.labelFor(id));
       }
     }

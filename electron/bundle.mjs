@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const out = join(here, 'dist');
-const addons = process.platform === 'freebsd' ? ['sable_node'] : ['sable_node', 'sable_audiofox'];
+const addons =
+  process.platform === 'freebsd' ? ['hypokrates_node'] : ['hypokrates_node', 'hypokrates_audiofox'];
 
 export function addonsBuilt() {
   return addons.every((name) => existsSync(join(out, `${name}.node`)));
@@ -72,14 +73,14 @@ export function bundleOptions() {
     platform: 'node',
     format: 'cjs',
     target: 'node24',
-    external: ['electron', './sable_node.node'],
+    external: ['electron', './hypokrates_node.node'],
     define: {
-      __SABLE_CSP__: JSON.stringify(policy),
-      __SABLE_IDENTIFIER__: JSON.stringify(
-        process.env.SABLE_IDENTIFIER ?? 'io.github.licentiapoetica.hypokrates.next'
+      __HYPOKRATES_CSP__: JSON.stringify(policy),
+      __HYPOKRATES_IDENTIFIER__: JSON.stringify(
+        process.env.HYPOKRATES_IDENTIFIER ?? 'io.github.licentiapoetica.hypokrates.next'
       ),
       'process.env.VITE_UPDATE_FEED': JSON.stringify(process.env.VITE_UPDATE_FEED ?? ''),
-      __SABLE_APP_VERSION__: JSON.stringify(appVersion),
+      __HYPOKRATES_APP_VERSION__: JSON.stringify(appVersion),
     },
     sourcemap: true,
   };

@@ -3,7 +3,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import { readJson, writeJson } from '#lib/platform/local-json.js';
 import type { ShowRoomIcon } from '#lib/settings/definitions.js';
 
-const STORAGE_KEY = 'sable-room-appearance';
+const STORAGE_KEY = 'hypokrates-room-appearance';
 const MODES: readonly ShowRoomIcon[] = ['always', 'sometimes', 'collapsed', 'never'];
 
 const overrides = new SvelteMap<string, ShowRoomIcon>(load());
@@ -32,7 +32,7 @@ export function adoptRoomIconOverrides(entries: [string, ShowRoomIcon][]): void 
 }
 
 function persist(): void {
-  writeJson(STORAGE_KEY, Object.fromEntries(overrides), '[sable room] appearance not stored');
+  writeJson(STORAGE_KEY, Object.fromEntries(overrides), '[hypokrates room] appearance not stored');
 }
 
 export function roomIconOverride(roomId: string | null): ShowRoomIcon | null {

@@ -45,7 +45,7 @@
       await copyText(text.trim());
       copied = true;
     } catch (failure) {
-      console.debug('[sable] clipboard unavailable', failure);
+      console.debug('[hypokrates] clipboard unavailable', failure);
     }
   }
 
@@ -56,7 +56,7 @@
       await action();
       window.location.reload();
     } catch (failure) {
-      console.warn('[sable] recovery from the error page failed', failure);
+      console.warn('[hypokrates] recovery from the error page failed', failure);
       recovering = false;
       recoveryFailed = true;
       confirmingReset = false;

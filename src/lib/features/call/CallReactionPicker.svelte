@@ -20,7 +20,7 @@
     try {
       await session.sendReaction(reaction);
     } catch (error) {
-      console.warn('[sable call] reaction not sent', error);
+      console.warn('[hypokrates call] reaction not sent', error);
       toasts.error(i18n.t('call.reactionFailed'));
     }
   }

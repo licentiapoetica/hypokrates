@@ -13,7 +13,7 @@ const query = vi.hoisted(() => {
 });
 
 afterEach(() => {
-  delete window.__sableAndroidSystemTheme;
+  delete window.__hypokratesAndroidSystemTheme;
   query.matches = false;
 });
 
@@ -37,7 +37,7 @@ function webTheme(dark: boolean): void {
 }
 
 test('Android ignores oscillating WebView theme queries', () => {
-  window.__sableAndroidSystemTheme = { isDarkMode: () => true };
+  window.__hypokratesAndroidSystemTheme = { isDarkMode: () => true };
   const seen = track();
 
   for (const dark of [true, false, true, false]) webTheme(dark);
@@ -48,12 +48,12 @@ test('Android ignores oscillating WebView theme queries', () => {
 
 test('Android follows native configuration changes in both directions', () => {
   let dark = false;
-  window.__sableAndroidSystemTheme = { isDarkMode: () => dark };
+  window.__hypokratesAndroidSystemTheme = { isDarkMode: () => dark };
   const seen = track();
 
   for (const next of [true, false]) {
     dark = next;
-    window.dispatchEvent(new Event('sable:system-theme-changed'));
+    window.dispatchEvent(new Event('hypokrates:system-theme-changed'));
     flushSync();
   }
 

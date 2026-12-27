@@ -155,7 +155,7 @@
     try {
       return blurhashDataUrl(blurhash, BLURHASH_POSTER_WIDTH, posterHeight) ?? undefined;
     } catch (error) {
-      console.debug('[sable media] the blurhash poster could not be decoded', error);
+      console.debug('[hypokrates media] the blurhash poster could not be decoded', error);
       return undefined;
     }
   });

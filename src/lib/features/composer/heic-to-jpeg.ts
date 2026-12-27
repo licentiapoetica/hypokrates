@@ -30,7 +30,7 @@ export async function jpegFromHeic(file: File): Promise<File> {
       bitmap.close();
     }
   } catch (error) {
-    console.debug('[sable media] the heic could not be re-encoded as jpeg', error);
+    console.debug('[hypokrates media] the heic could not be re-encoded as jpeg', error);
     return file;
   }
 }

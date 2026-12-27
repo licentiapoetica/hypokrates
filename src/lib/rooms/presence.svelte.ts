@@ -98,7 +98,7 @@ export class PresenceStore {
       const userIds = [...this.#pending];
       this.#pending.clear();
       void this.#core?.rpc.account.fetchPresence({ user_ids: userIds }).catch((error: unknown) => {
-        console.debug('[sable presence] presence not fetched', error);
+        console.debug('[hypokrates presence] presence not fetched', error);
       });
     }, FETCH_DELAY_MS);
   }

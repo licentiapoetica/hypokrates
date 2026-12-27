@@ -32,7 +32,7 @@
       const bytes = new Uint8Array(await picture.arrayBuffer());
       onImage(await core.media.uploadMedia(picture.type, bytes));
     } catch (error) {
-      console.warn('[sable settings] chat background upload failed', error);
+      console.warn('[hypokrates settings] chat background upload failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     } finally {
       uploading = false;

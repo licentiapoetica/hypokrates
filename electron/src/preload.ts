@@ -22,174 +22,183 @@ type ScreenSharePick = (sources: ScreenShareCandidate[]) => Promise<string | nul
 let screenSharePick: ScreenSharePick | null = null;
 
 contextBridge.exposeInMainWorld(
-  '__SABLE_AUTO_UPDATE__',
-  !process.argv.includes('--sable-disable-auto-update')
+  '__HYPOKRATES_AUTO_UPDATE__',
+  !process.argv.includes('--hypokrates-disable-auto-update')
 );
 
-ipcRenderer.on('sable-pick-screen', (_event, request: number, sources: ScreenShareCandidate[]) => {
-  const pick = screenSharePick ?? (() => Promise.resolve(null));
-  void pick(sources)
-    .catch(() => null)
-    .then((id) => {
-      ipcRenderer.send('sable-screen-picked', request, id);
-    });
-});
+ipcRenderer.on(
+  'hypokrates-pick-screen',
+  (_event, request: number, sources: ScreenShareCandidate[]) => {
+    const pick = screenSharePick ?? (() => Promise.resolve(null));
+    void pick(sources)
+      .catch(() => null)
+      .then((id) => {
+        ipcRenderer.send('hypokrates-screen-picked', request, id);
+      });
+  }
+);
 
-contextBridge.exposeInMainWorld('sableElectron', {
+contextBridge.exposeInMainWorld('hypokratesElectron', {
   setCallShortcuts: (bindings: DesktopCallShortcut[]) =>
-    ipcRenderer.invoke('sable-call-shortcuts', bindings) as Promise<void>,
+    ipcRenderer.invoke('hypokrates-call-shortcuts', bindings) as Promise<void>,
   onCallShortcut: (callback: (event: DesktopCallShortcutEvent) => void) => {
     const listener = (_event: IpcRendererEvent, value: DesktopCallShortcutEvent) => {
       callback(value);
     };
-    ipcRenderer.on('sable-call-shortcut', listener);
+    ipcRenderer.on('hypokrates-call-shortcut', listener);
     return () => {
-      ipcRenderer.removeListener('sable-call-shortcut', listener);
+      ipcRenderer.removeListener('hypokrates-call-shortcut', listener);
     };
   },
   platform: process.platform,
   systemVersion: process.getSystemVersion(),
-  screenAudioAvailable: process.argv.includes('--sable-screen-audio'),
-  autostartAvailable: process.argv.includes('--sable-autostart'),
-  wayland: process.argv.includes('--sable-wayland'),
+  screenAudioAvailable: process.argv.includes('--hypokrates-screen-audio'),
+  autostartAvailable: process.argv.includes('--hypokrates-autostart'),
+  wayland: process.argv.includes('--hypokrates-wayland'),
   setBadge: (count: number, overlay: string | null) =>
-    ipcRenderer.invoke('sable-badge', count, overlay) as Promise<void>,
+    ipcRenderer.invoke('hypokrates-badge', count, overlay) as Promise<void>,
   setTaskbarProgress: (progress: number, mode: 'normal' | 'error') => {
-    ipcRenderer.send('sable-taskbar-progress', progress, mode);
+    ipcRenderer.send('hypokrates-taskbar-progress', progress, mode);
   },
   keepDisplayAwake: (on: boolean) => {
-    ipcRenderer.send('sable-keep-display-awake', on);
+    ipcRenderer.send('hypokrates-keep-display-awake', on);
   },
   setTrayCall: (call: 'quiet' | 'speaking' | null) => {
-    ipcRenderer.send('sable-tray-call', call);
+    ipcRenderer.send('hypokrates-tray-call', call);
   },
   onCaptureApps: (callback: (running: boolean) => void) => {
     const listener = (_event: IpcRendererEvent, running: boolean) => {
       callback(running);
     };
-    ipcRenderer.on('sable-capture-apps', listener);
-    ipcRenderer.send('sable-capture-apps-watch', true);
+    ipcRenderer.on('hypokrates-capture-apps', listener);
+    ipcRenderer.send('hypokrates-capture-apps-watch', true);
     return () => {
-      ipcRenderer.removeListener('sable-capture-apps', listener);
-      ipcRenderer.send('sable-capture-apps-watch', false);
+      ipcRenderer.removeListener('hypokrates-capture-apps', listener);
+      ipcRenderer.send('hypokrates-capture-apps-watch', false);
     };
   },
   setShellMenu: (entries: unknown) =>
-    ipcRenderer.invoke('sable-shell-menu', entries) as Promise<void>,
+    ipcRenderer.invoke('hypokrates-shell-menu', entries) as Promise<void>,
   requestAttention: () => {
-    ipcRenderer.send('sable-request-attention');
+    ipcRenderer.send('hypokrates-request-attention');
   },
-  clearWebCaches: () => ipcRenderer.invoke('sable-clear-web-caches') as Promise<void>,
-  dataDir: () => ipcRenderer.invoke('sable-data-dir') as Promise<string | null>,
-  systemTimeFormat: () => ipcRenderer.invoke('sable-system-time-format') as Promise<unknown>,
+  clearWebCaches: () => ipcRenderer.invoke('hypokrates-clear-web-caches') as Promise<void>,
+  dataDir: () => ipcRenderer.invoke('hypokrates-data-dir') as Promise<string | null>,
+  systemTimeFormat: () => ipcRenderer.invoke('hypokrates-system-time-format') as Promise<unknown>,
   onSystemTimeFormatChanged: (callback: () => void) => {
     const listener = () => {
       callback();
     };
-    ipcRenderer.on('sable-system-time-format-changed', listener);
+    ipcRenderer.on('hypokrates-system-time-format-changed', listener);
     return () => {
-      ipcRenderer.removeListener('sable-system-time-format-changed', listener);
+      ipcRenderer.removeListener('hypokrates-system-time-format-changed', listener);
     };
   },
   applyWindowSettings: (settings: unknown) =>
-    ipcRenderer.invoke('sable-apply-window-settings', settings) as Promise<{
+    ipcRenderer.invoke('hypokrates-apply-window-settings', settings) as Promise<{
       trayAvailable: boolean;
     } | null>,
   minimizeWindow: () => {
-    ipcRenderer.send('sable-window-minimize');
+    ipcRenderer.send('hypokrates-window-minimize');
   },
   showWindow: () => {
-    ipcRenderer.send('sable-window-show');
+    ipcRenderer.send('hypokrates-window-show');
   },
   toggleMaximizeWindow: () => {
-    ipcRenderer.send('sable-window-toggle-maximize');
+    ipcRenderer.send('hypokrates-window-toggle-maximize');
   },
   closeWindow: () => {
-    ipcRenderer.send('sable-window-close');
+    ipcRenderer.send('hypokrates-window-close');
   },
-  isWindowMaximized: () => ipcRenderer.invoke('sable-window-is-maximized') as Promise<boolean>,
+  isWindowMaximized: () => ipcRenderer.invoke('hypokrates-window-is-maximized') as Promise<boolean>,
   onWindowHiddenToTray: (callback: () => void) => {
     const listener = () => {
       callback();
     };
-    ipcRenderer.on('sable-window-hidden-to-tray', listener);
+    ipcRenderer.on('hypokrates-window-hidden-to-tray', listener);
     return () => {
-      ipcRenderer.removeListener('sable-window-hidden-to-tray', listener);
+      ipcRenderer.removeListener('hypokrates-window-hidden-to-tray', listener);
     };
   },
   onWindowMaximized: (callback: (maximized: boolean) => void) => {
     const listener = (_event: IpcRendererEvent, maximized: boolean) => {
       callback(maximized);
     };
-    ipcRenderer.on('sable-window-maximized', listener);
+    ipcRenderer.on('hypokrates-window-maximized', listener);
     return () => {
-      ipcRenderer.removeListener('sable-window-maximized', listener);
+      ipcRenderer.removeListener('hypokrates-window-maximized', listener);
     };
   },
   applySettings: (settings: unknown) => {
-    ipcRenderer.send('sable-apply-settings', settings);
+    ipcRenderer.send('hypokrates-apply-settings', settings);
   },
-  takeDeepLinks: () => ipcRenderer.invoke('sable-take-deep-links') as Promise<string[]>,
+  takeDeepLinks: () => ipcRenderer.invoke('hypokrates-take-deep-links') as Promise<string[]>,
   openAuthInSystemBrowser: (url: string) =>
-    ipcRenderer.invoke('sable-auth-external', url) as Promise<void>,
-  startAuthLoopback: () => ipcRenderer.invoke('sable-auth-loopback-start') as Promise<string>,
-  closeAuthLoopback: () => ipcRenderer.invoke('sable-auth-loopback-close') as Promise<void>,
+    ipcRenderer.invoke('hypokrates-auth-external', url) as Promise<void>,
+  startAuthLoopback: () => ipcRenderer.invoke('hypokrates-auth-loopback-start') as Promise<string>,
+  closeAuthLoopback: () => ipcRenderer.invoke('hypokrates-auth-loopback-close') as Promise<void>,
   onDeepLinks: (callback: (urls: string[]) => void) => {
     const listener = (_event: IpcRendererEvent, urls: string[]) => {
       callback(urls);
     };
-    ipcRenderer.on('sable-deep-links', listener);
-    ipcRenderer.send('sable-deep-links-listening');
+    ipcRenderer.on('hypokrates-deep-links', listener);
+    ipcRenderer.send('hypokrates-deep-links-listening');
     return () => {
-      ipcRenderer.removeListener('sable-deep-links', listener);
+      ipcRenderer.removeListener('hypokrates-deep-links', listener);
     };
   },
   screenAudioApps: () =>
-    ipcRenderer.invoke('sable-screen-audio-apps') as Promise<ScreenAudioListing>,
+    ipcRenderer.invoke('hypokrates-screen-audio-apps') as Promise<ScreenAudioListing>,
   startScreenAudio: (selection: unknown) =>
-    ipcRenderer.invoke('sable-screen-audio-start', selection) as Promise<string>,
+    ipcRenderer.invoke('hypokrates-screen-audio-start', selection) as Promise<string>,
   startScreenAudioStream: (selection: unknown) =>
-    ipcRenderer.invoke('sable-screen-audio-stream-start', selection) as Promise<void>,
+    ipcRenderer.invoke('hypokrates-screen-audio-stream-start', selection) as Promise<void>,
   onScreenAudioFrames: (callback: (data: ArrayBuffer) => void) => {
     const listener = (_event: IpcRendererEvent, data: Uint8Array) => {
       callback(new Uint8Array(data).buffer);
     };
-    ipcRenderer.on('sable-screen-audio-frames', listener);
+    ipcRenderer.on('hypokrates-screen-audio-frames', listener);
     return () => {
-      ipcRenderer.removeListener('sable-screen-audio-frames', listener);
+      ipcRenderer.removeListener('hypokrates-screen-audio-frames', listener);
     };
   },
-  stopScreenAudio: () => ipcRenderer.invoke('sable-screen-audio-stop') as Promise<void>,
-  unmuteScreenAudio: () => ipcRenderer.invoke('sable-screen-audio-unmute') as Promise<void>,
+  stopScreenAudio: () => ipcRenderer.invoke('hypokrates-screen-audio-stop') as Promise<void>,
+  unmuteScreenAudio: () => ipcRenderer.invoke('hypokrates-screen-audio-unmute') as Promise<void>,
   pickFiles: (request: PickFilesRequest) =>
-    ipcRenderer.invoke('sable-pick-files', request) as Promise<PickedFile[] | null>,
+    ipcRenderer.invoke('hypokrates-pick-files', request) as Promise<PickedFile[] | null>,
   pickThemeFiles: () =>
-    ipcRenderer.invoke('sable-pick-theme-files') as Promise<ThemeFileSnapshot[]>,
+    ipcRenderer.invoke('hypokrates-pick-theme-files') as Promise<ThemeFileSnapshot[]>,
   readThemeFile: (path: string, since: number | null) =>
-    ipcRenderer.invoke('sable-read-theme-file', path, since) as Promise<ThemeFileSnapshot | null>,
+    ipcRenderer.invoke(
+      'hypokrates-read-theme-file',
+      path,
+      since
+    ) as Promise<ThemeFileSnapshot | null>,
   saveFile: (request: SaveFileRequest) =>
-    ipcRenderer.invoke('sable-save-file', request) as Promise<{ path: string } | null>,
+    ipcRenderer.invoke('hypokrates-save-file', request) as Promise<{ path: string } | null>,
   shareFile: (request: PickedFile) =>
-    ipcRenderer.invoke('sable-share-file', request) as Promise<void>,
-  openAppLink: (url: string) => ipcRenderer.invoke('sable-open-app-link', url) as Promise<void>,
+    ipcRenderer.invoke('hypokrates-share-file', request) as Promise<void>,
+  openAppLink: (url: string) =>
+    ipcRenderer.invoke('hypokrates-open-app-link', url) as Promise<void>,
   checkForUpdate: () =>
-    ipcRenderer.invoke('sable-update-check') as Promise<{
+    ipcRenderer.invoke('hypokrates-update-check') as Promise<{
       version: string;
       notes: string | undefined;
     } | null>,
-  latestVersion: () => ipcRenderer.invoke('sable-update-latest-version') as Promise<string | null>,
+  latestVersion: () =>
+    ipcRenderer.invoke('hypokrates-update-latest-version') as Promise<string | null>,
   downloadUpdate: async (onProgress: (percent: number) => void) => {
     const listener = (_event: IpcRendererEvent, percent: number) => {
       onProgress(percent);
     };
-    ipcRenderer.on('sable-update-progress', listener);
+    ipcRenderer.on('hypokrates-update-progress', listener);
     try {
-      await ipcRenderer.invoke('sable-update-download');
+      await ipcRenderer.invoke('hypokrates-update-download');
     } finally {
-      ipcRenderer.removeListener('sable-update-progress', listener);
+      ipcRenderer.removeListener('hypokrates-update-progress', listener);
     }
   },
-  installUpdate: () => ipcRenderer.invoke('sable-update-install') as Promise<void>,
+  installUpdate: () => ipcRenderer.invoke('hypokrates-update-install') as Promise<void>,
   onScreenSharePick: (pick: ScreenSharePick) => {
     screenSharePick = pick;
     return () => {
@@ -199,11 +208,11 @@ contextBridge.exposeInMainWorld('sableElectron', {
 });
 
 window.addEventListener('message', (event) => {
-  if (event.source !== window || event.data !== 'sable-core-connect') return;
+  if (event.source !== window || event.data !== 'hypokrates-core-connect') return;
   if (event.ports.length !== 1) return;
-  ipcRenderer.postMessage('sable-core-connect', null, [...event.ports]);
+  ipcRenderer.postMessage('hypokrates-core-connect', null, [...event.ports]);
 });
 
-ipcRenderer.on('sable-core-exit', (_event, message: string) => {
-  window.postMessage({ sableCoreExit: message }, window.location.origin);
+ipcRenderer.on('hypokrates-core-exit', (_event, message: string) => {
+  window.postMessage({ hypokratesCoreExit: message }, window.location.origin);
 });

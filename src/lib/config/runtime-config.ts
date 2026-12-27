@@ -142,7 +142,8 @@ function withDefaultAt(homeservers: HomeserversConfig, index: unknown): Homeserv
 export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
   const result = v.safeParse(RuntimeSchema, raw);
   if (result.success) return result.output;
-  if (raw !== null) console.warn('[sable config] invalid config.json', v.flatten(result.issues));
+  if (raw !== null)
+    console.warn('[hypokrates config] invalid config.json', v.flatten(result.issues));
   return EMPTY_RUNTIME_CONFIG;
 }
 
@@ -155,7 +156,7 @@ export function runtimeConfig(): Promise<RuntimeConfig> {
     .then((response) => (response.ok ? (response.json() as Promise<unknown>) : null))
     .then(parseRuntimeConfig)
     .catch((error: unknown) => {
-      console.debug('[sable config] runtime config unavailable', error);
+      console.debug('[hypokrates config] runtime config unavailable', error);
       loading = null;
       return EMPTY_RUNTIME_CONFIG;
     });

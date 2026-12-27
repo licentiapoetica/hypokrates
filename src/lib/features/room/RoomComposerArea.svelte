@@ -64,7 +64,7 @@
         if (alive) schedulingSupported = supported;
       })
       .catch((error: unknown) => {
-        console.debug('[sable composer] scheduling support unknown', error);
+        console.debug('[hypokrates composer] scheduling support unknown', error);
       });
     return () => {
       alive = false;

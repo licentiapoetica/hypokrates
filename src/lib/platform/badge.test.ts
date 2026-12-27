@@ -9,7 +9,7 @@ afterEach(() => {
 
 it('sends the count to Electron without the web Badging API', async () => {
   const setBadge = vi.fn().mockResolvedValue(undefined);
-  vi.stubGlobal('sableElectron', {
+  vi.stubGlobal('hypokratesElectron', {
     platform: 'linux',
     setBadge,
   } satisfies Pick<ElectronBridge, 'platform' | 'setBadge'>);

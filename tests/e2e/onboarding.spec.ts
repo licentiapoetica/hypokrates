@@ -109,7 +109,7 @@ test('a fresh unverified login walks setup through to done', async ({
     expect.arrayContaining(['notifications.set_default_mode', 'account.set_data'])
   );
   const pending = await page.evaluate(() =>
-    Object.keys(localStorage).filter((key) => key.startsWith('sable-setup:'))
+    Object.keys(localStorage).filter((key) => key.startsWith('hypokrates-setup:'))
   );
   expect(pending).toEqual([]);
 
@@ -153,7 +153,7 @@ test('About runs setup again on mobile', async ({ auth, page, freshLogin }) => {
 
   await expect(page).toHaveURL(/\/rooms$/);
   const pending = await page.evaluate(() =>
-    Object.keys(localStorage).filter((key) => key.startsWith('sable-setup:'))
+    Object.keys(localStorage).filter((key) => key.startsWith('hypokrates-setup:'))
   );
   expect(pending).toEqual([]);
 });

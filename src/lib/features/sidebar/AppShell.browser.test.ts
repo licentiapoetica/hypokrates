@@ -40,7 +40,7 @@ afterEach(async () => {
   document.documentElement.style.removeProperty('--safe-area-inset-left');
   document.documentElement.style.removeProperty('--safe-area-inset-right');
   document.documentElement.style.removeProperty('--safe-area-inset-bottom');
-  localStorage.removeItem('sable-room-navigation-width');
+  localStorage.removeItem('hypokrates-room-navigation-width');
   await page.viewport(414, 800);
 });
 

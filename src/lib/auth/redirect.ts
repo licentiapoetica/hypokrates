@@ -40,12 +40,12 @@ export function createRedirectUri(
   nonce: string
 ): string {
   const url = new URL(baseUrl);
-  if (loginType === 'sso') url.searchParams.set('sable_sso_state', nonce);
+  if (loginType === 'sso') url.searchParams.set('hypokrates_sso_state', nonce);
   return url.toString();
 }
 
 export function nativeRedirectUri(loginType: RedirectLoginType): string {
-  if (__SABLE_STABLE__) {
+  if (__HYPOKRATES_STABLE__) {
     return loginType === 'oidc'
       ? 'io.github.licentiapoetica.hypokrates:/login'
       : 'hypokrates://login';
@@ -58,8 +58,8 @@ export function nativeRedirectUri(loginType: RedirectLoginType): string {
 export function callbackChannelName(callbackUrl: string, windowName: string): string {
   const url = new URL(callbackUrl);
   const parameters = callbackParameters(url);
-  const state = parameters.get('state') ?? url.searchParams.get('sable_sso_state');
-  return `sable-auth-callback:${state ?? windowName}`;
+  const state = parameters.get('state') ?? url.searchParams.get('hypokrates_sso_state');
+  return `hypokrates-auth-callback:${state ?? windowName}`;
 }
 
 export function scrubbedCallbackPath(callbackUrl: string): string {

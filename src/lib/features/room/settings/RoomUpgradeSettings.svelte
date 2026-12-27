@@ -153,7 +153,7 @@
         tombstoneBody = grave.body;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] room create unreadable', error);
+        console.debug('[hypokrates room] room create unreadable', error);
       });
   });
 
@@ -172,7 +172,7 @@
       try {
         versions = await core.rpc.rooms.versions();
       } catch (error) {
-        console.warn('[sable room] room versions unavailable', error);
+        console.warn('[hypokrates room] room versions unavailable', error);
         failed = true;
         return;
       }
@@ -231,7 +231,7 @@
             await core.rpc.spaces.add({ space_id: spaceId, room_id: next, suggested: null });
           await core.rpc.spaces.remove({ space_id: spaceId, room_id: id });
         } catch (error) {
-          console.warn('[sable room] could not move the space listing', spaceId, error);
+          console.warn('[hypokrates room] could not move the space listing', spaceId, error);
         }
       })
     );
@@ -268,7 +268,7 @@
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- roomPath() resolves the route itself
       await goto(roomPath(next));
     } catch (error) {
-      console.warn('[sable room] upgrade failed', error);
+      console.warn('[hypokrates room] upgrade failed', error);
       failed = true;
     } finally {
       upgrading = false;

@@ -18,7 +18,7 @@ function entry(
   return {
     kind,
     basename: name.toLowerCase(),
-    fullUrl: `https://example.org/${name}.sable.css`,
+    fullUrl: `https://example.org/${name}.hypokrates.css`,
     meta: {
       name,
       author: null,
@@ -72,12 +72,12 @@ test('the search matches the name, the author and the tags', () => {
 });
 
 test.each([
-  'http://themes.example/main/night.sable.css',
-  'https://themes.example/other/night.sable.css',
-  'https://evil.example/night.sable.css',
-  'https://themes.example/main/night.sable.css?track=1',
-  'https://user:pass@themes.example/main/x.sable.css',
-  'https://themes.example/main/../other/x.sable.css',
+  'http://themes.example/main/night.hypokrates.css',
+  'https://themes.example/other/night.hypokrates.css',
+  'https://evil.example/night.hypokrates.css',
+  'https://themes.example/main/night.hypokrates.css?track=1',
+  'https://user:pass@themes.example/main/x.hypokrates.css',
+  'https://themes.example/main/../other/x.hypokrates.css',
   'data:text/css,.x{}',
   'javascript:alert(1)',
   42,
@@ -86,7 +86,7 @@ test.each([
 });
 
 test('a catalogue file in the catalogue repository is accepted', () => {
-  const url = 'https://themes.example/main/themes/night.sable.css';
+  const url = 'https://themes.example/main/themes/night.hypokrates.css';
   expect(catalogFileUrl(url)).toBe(url);
 });
 

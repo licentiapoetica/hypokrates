@@ -24,7 +24,7 @@ test.each([
   ['1.2.3', null, false],
 ])('a packaged desktop build on %s compares against %s', async (current, latest, newer) => {
   vi.stubEnv('VITE_APP_VERSION', current);
-  vi.stubGlobal('sableElectron', { latestVersion: () => Promise.resolve(latest) });
+  vi.stubGlobal('hypokratesElectron', { latestVersion: () => Promise.resolve(latest) });
 
   const { checkForPackagedUpdate } = await load();
 
@@ -36,8 +36,8 @@ test.each([
   ['darwin', false, false],
   ['win32', true, true],
 ])('desktop checks on %s with self updates %s are %s', async (platform, automatic, supported) => {
-  vi.stubGlobal('sableElectron', { platform });
-  vi.stubGlobal('__SABLE_AUTO_UPDATE__', automatic);
+  vi.stubGlobal('hypokratesElectron', { platform });
+  vi.stubGlobal('__HYPOKRATES_AUTO_UPDATE__', automatic);
 
   const { supportsDesktopUpdateChecks } = await load();
 

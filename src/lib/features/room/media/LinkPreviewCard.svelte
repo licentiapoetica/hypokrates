@@ -10,12 +10,7 @@
   import { i18n } from '#lib/i18n.js';
 
   import { GIF_PLAYBACK, hasPreviewData, imageMimeFromUrl, isGifPreview } from './link-preview.js';
-  import {
-    previewSources,
-    resolveUrlPreview,
-    shownLinkPreviews,
-    usesTunnel,
-  } from './link-preview-cache';
+  import { previewSources, resolveUrlPreview, shownLinkPreviews } from './link-preview-cache';
   import { findLinkPresentation } from './link-presentations';
   import { hasRoomMediaPreviews, useRoomMediaPreviews } from './room-media-previews.svelte.js';
   import { mediaViewerState } from '#lib/ui/media/media-viewer-state.svelte.js';
@@ -31,8 +26,7 @@
   let preview = $state<UrlPreviewView | null>(null);
   let resolvedUrl: string | null = null;
   const roomMedia = hasRoomMediaPreviews() ? useRoomMediaPreviews() : null;
-  let sources = $derived(previewSources(encrypted));
-  let tunnel = $derived(usesTunnel(encrypted, roomMedia?.isPublic ?? false));
+  let sources = $derived(previewSources(encrypted, roomMedia?.isPublic ?? false));
 
   $effect(() => {
     if (bundled !== null && hasPreviewData(bundled)) {
@@ -50,7 +44,7 @@
     let cancelled = false;
     const wanted = url;
     if (resolvedUrl !== wanted) preview = null;
-    void resolveUrlPreview(core.rpc.messages, wanted, sources, tunnel).then((result) => {
+    void resolveUrlPreview(core.rpc.messages, wanted, sources).then((result) => {
       if (cancelled) return;
       preview = result;
       resolvedUrl = wanted;
@@ -114,7 +108,7 @@
 <!-- An each block holds its item through teardown, where a getter reading `preview` would see null. -->
 {#each shown as view, index (index)}
   {#if Presentation && !(collapsed && (view.title !== null || view.description !== null))}
-    <Presentation {url} preview={view} {mediaHidden} {tunnel} />
+    <Presentation {url} preview={view} {mediaHidden} service={sources.client} />
   {:else if view.video && !mediaHidden && view.title === null && view.site_name === null}
     <MediaContent
       class="link-preview-inline"

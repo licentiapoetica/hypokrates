@@ -72,11 +72,11 @@ test('exports only once the passphrase is confirmed, then saves the armored file
   await user.type(screen.getByLabelText('Confirm passphrase'), 't');
   await user.click(submit);
 
-  expect(await screen.findByRole('status')).toHaveTextContent('sable-keys.txt');
+  expect(await screen.findByRole('status')).toHaveTextContent('hypokrates-keys.txt');
   expect(exportRoomKeys).toHaveBeenCalledWith({ passphrase: 'secret' });
   const [bytes, filename, mime] = files.saveBytes.mock.calls[0];
   expect(new TextDecoder().decode(bytes)).toBe(EXPORT);
-  expect([filename, mime]).toEqual(['sable-keys.txt', 'text/plain']);
+  expect([filename, mime]).toEqual(['hypokrates-keys.txt', 'text/plain']);
   expect(screen.queryByLabelText('Passphrase')).not.toBeInTheDocument();
 });
 

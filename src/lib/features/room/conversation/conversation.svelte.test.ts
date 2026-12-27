@@ -386,10 +386,7 @@ test('a sent reply is not restored', async () => {
 test('/join opens the room preview instead of joining', async () => {
   const { conversation, sendMessage } = setup([], '@kris:example.org');
 
-  await conversation.sendMessage(
-    ROOM,
-    '/join https://link.sable.moe/#/!abc:example.org?via=one.org'
-  );
+  await conversation.sendMessage(ROOM, '/join https://matrix.to/#/!abc:example.org?via=one.org');
 
   expect(findOrJoinState.open).toBe(true);
   expect(parseJoinAddress(findOrJoinState.initial)).toEqual({

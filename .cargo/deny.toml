@@ -5,8 +5,8 @@ version = 2
 yanked = "warn"
 unmaintained = "workspace"
 ignore = [
-  { id = "RUSTSEC-2023-0071", reason = "openidconnect uses RSA to verify provider signatures with public keys; Sable does not perform RSA private-key operations" },
-  { id = "RUSTSEC-2026-0502", reason = "needs a crafted database and WAL pair, and Sable only opens databases it wrote in its own data directory. The fix needs rusqlite 0.42, which the matrix-sdk-sqlite fork does not accept yet" },
+  { id = "RUSTSEC-2023-0071", reason = "openidconnect uses RSA to verify provider signatures with public keys; Hypokrates does not perform RSA private-key operations" },
+  { id = "RUSTSEC-2026-0502", reason = "needs a crafted database and WAL pair, and Hypokrates only opens databases it wrote in its own data directory. The fix needs rusqlite 0.42, which the matrix-sdk-sqlite fork does not accept yet" },
 ]
 
 [licenses]
@@ -101,7 +101,7 @@ skip = [
   { crate = "web_atoms@0.2.6", reason = "ruma-html uses web_atoms 0.2 while ammonia uses 0.3" },
   { crate = "windows-sys@0.52.0", reason = "ring and platform dependencies have incompatible windows-sys requirements" },
   { crate = "windows-sys@0.61.2", reason = "async dependencies require windows-sys 0.61" },
-  { crate = "windows-sys@0.59.0", reason = "nu-ansi-term, via tracing-subscriber, requires windows-sys 0.59 while sable-core uses 0.101" },
+  { crate = "windows-sys@0.59.0", reason = "nu-ansi-term, via tracing-subscriber, requires windows-sys 0.59 while hypokrates-core uses 0.101" },
   { crate = "cssparser@0.36.0", reason = "lol_html requires cssparser 0.36 while ammonia uses a newer version" },
   { crate = "windows-core@0.62.2", reason = "transitive dependencies require windows-core 0.62 while generator uses 0.100" },
   { crate = "windows-implement@0.60.2", reason = "paired with windows-core 0.61 and 0.62" },
@@ -112,7 +112,7 @@ skip = [
   { crate = "windows-strings@0.5.1", reason = "paired with windows-core 0.62" },
   { crate = "zbus@5.19.0", reason = "ashpd and keyring require zbus 5 while notify-rust uses 6" },
   { crate = "zbus_macros@5.19.0", reason = "paired with zbus 5.19.0" },
-  { crate = "secret-service@5.2.0", reason = "zbus-secret-service-keyring-store requires secret-service 5 while sable-core uses 6" },
+  { crate = "secret-service@5.2.0", reason = "zbus-secret-service-keyring-store requires secret-service 5 while hypokrates-core uses 6" },
 ]
 skip-tree = []
 

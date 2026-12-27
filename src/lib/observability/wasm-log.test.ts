@@ -11,9 +11,9 @@ import {
 const REMOVE_7 =
   'ERROR room_updates_task{room_id="!a:b.org"}:remove_events: matrix_sdk: failed to remove duplicated events: The item index is invalid: `7`';
 const UTD_UNKNOWN =
-  'WARN sable_core::utd: unable to decrypt a message reported=true cause=Unknown age="before_this_device" own_identity_trusted=true same_homeserver=true backup=Enabled backup_lookup="imported" account_cross_signed=true device_cross_signed=true megolm_session="c1d4ace413de"';
+  'WARN hypokrates_core::utd: unable to decrypt a message reported=true cause=Unknown age="before_this_device" own_identity_trusted=true same_homeserver=true backup=Enabled backup_lookup="imported" account_cross_signed=true device_cross_signed=true megolm_session="c1d4ace413de"';
 const UTD_BEFORE_JOIN =
-  'WARN sable_core::utd: unable to decrypt a message reported=true cause=SentBeforeWeJoined age="before_this_device" own_identity_trusted=true same_homeserver=false backup=Enabled backup_lookup="not_in_backup" megolm_session="2213949a9c1d" sender_device="0a1b2c3d4e5f"';
+  'WARN hypokrates_core::utd: unable to decrypt a message reported=true cause=SentBeforeWeJoined age="before_this_device" own_identity_trusted=true same_homeserver=false backup=Enabled backup_lookup="not_in_backup" megolm_session="2213949a9c1d" sender_device="0a1b2c3d4e5f"';
 const olm = (errors: string) =>
   `WARN receive_to_device_event{sender="@a:b.org"}: matrix_sdk_crypto::olm::account: Failed to decrypt a non-pre-key message with all available sessions errors_by_olm_session=${errors}`;
 const REMOVE_29 =
@@ -21,21 +21,23 @@ const REMOVE_29 =
 
 describe('wasmLogLevel', () => {
   test('reads a level written without a leading timestamp', () => {
-    expect(wasmLogLevel('ERROR sable_core: boom')).toBe('error');
-    expect(wasmLogLevel('WARN sable_core: careful')).toBe('warn');
-    expect(wasmLogLevel('INFO sable_core: hello')).toBe('info');
-    expect(wasmLogLevel('DEBUG sable_core: noise')).toBe('info');
+    expect(wasmLogLevel('ERROR hypokrates_core: boom')).toBe('error');
+    expect(wasmLogLevel('WARN hypokrates_core: careful')).toBe('warn');
+    expect(wasmLogLevel('INFO hypokrates_core: hello')).toBe('info');
+    expect(wasmLogLevel('DEBUG hypokrates_core: noise')).toBe('info');
   });
 
   test('does not read a level out of the message', () => {
-    expect(wasmLogLevel('INFO sable_core: an ERROR was handled')).toBe('info');
+    expect(wasmLogLevel('INFO hypokrates_core: an ERROR was handled')).toBe('info');
   });
 });
 
 describe('wasmErrorTitle', () => {
   test('drops the level and scrubs identifiers', () => {
-    const title = wasmErrorTitle('ERROR sable_core: no event $abcdefghijkl for @alice:example.org');
-    expect(title.startsWith('sable_core:')).toBe(true);
+    const title = wasmErrorTitle(
+      'ERROR hypokrates_core: no event $abcdefghijkl for @alice:example.org'
+    );
+    expect(title.startsWith('hypokrates_core:')).toBe(true);
     expect(title).not.toContain('$abcdefghijkl');
     expect(title).not.toContain('@alice:example.org');
   });
@@ -75,13 +77,15 @@ describe('wasmErrorFingerprint', () => {
 
   test('keeps unrelated failures apart', () => {
     expect(wasmErrorFingerprint(REMOVE_7)).not.toBe(
-      wasmErrorFingerprint('ERROR sable_core: Event not found in timeline')
+      wasmErrorFingerprint('ERROR hypokrates_core: Event not found in timeline')
     );
   });
 
   test('groups undecryptable messages whatever their fields say', () => {
     expect(wasmErrorFingerprint(UTD_UNKNOWN)).toBe(wasmErrorFingerprint(UTD_BEFORE_JOIN));
-    expect(wasmErrorFingerprint(UTD_UNKNOWN)).toBe('sable_core::utd: unable to decrypt a message');
+    expect(wasmErrorFingerprint(UTD_UNKNOWN)).toBe(
+      'hypokrates_core::utd: unable to decrypt a message'
+    );
   });
 
   test('groups olm failures whatever sessions failed and how', () => {
@@ -102,7 +106,7 @@ describe('wasmErrorFingerprint', () => {
 describe('wasmLogFields', () => {
   test('splits the fields from the message and unquotes their values', () => {
     expect(wasmLogFields(UTD_BEFORE_JOIN)).toEqual({
-      message: 'sable_core::utd: unable to decrypt a message',
+      message: 'hypokrates_core::utd: unable to decrypt a message',
       fields: {
         cause: 'SentBeforeWeJoined',
         age: 'before_this_device',
@@ -126,10 +130,10 @@ describe('wasmLogFields', () => {
   test('reads dotted keys and leaves a message without fields alone', () => {
     expect(
       wasmLogFields(
-        'ERROR sable_core::errors: the server returned an error: [400 / M_UNKNOWN] failed body.server=Some("example.org") context="public_rooms"'
+        'ERROR hypokrates_core::errors: the server returned an error: [400 / M_UNKNOWN] failed body.server=Some("example.org") context="public_rooms"'
       )
     ).toEqual({
-      message: 'sable_core::errors: the server returned an error: [400 / M_UNKNOWN] failed',
+      message: 'hypokrates_core::errors: the server returned an error: [400 / M_UNKNOWN] failed',
       fields: { 'body.server': 'Some("example.org")', context: 'public_rooms' },
     });
     expect(wasmLogFields(REMOVE_7)).toEqual({ message: wasmErrorTitle(REMOVE_7), fields: {} });
@@ -138,11 +142,11 @@ describe('wasmLogFields', () => {
   test('finds the fields after a URL whose redaction takes its closing bracket', () => {
     expect(
       wasmLogFields(
-        'ERROR sable_core::errors: error sending request for url (https://hs.example.org/_matrix/client/v3/rooms/!r:hs.example.org/typing/@u:hs.example.org) log_id="e19" context="set_typing"'
+        'ERROR hypokrates_core::errors: error sending request for url (https://hs.example.org/_matrix/client/v3/rooms/!r:hs.example.org/typing/@u:hs.example.org) log_id="e19" context="set_typing"'
       )
     ).toEqual({
       message:
-        'sable_core::errors: error sending request for url (https://[HOMESERVER]/_matrix/client/v3/rooms/![ROOM_ID]/typing/@[USER_ID]',
+        'hypokrates_core::errors: error sending request for url (https://[HOMESERVER]/_matrix/client/v3/rooms/![ROOM_ID]/typing/@[USER_ID]',
       fields: { log_id: 'e19', context: 'set_typing' },
     });
   });
@@ -150,8 +154,8 @@ describe('wasmLogFields', () => {
 
 describe('readCoreLine', () => {
   test('reads the mark the core puts on a line it reports', () => {
-    expect(readCoreLine('\u001eERROR sable_core: boom')).toEqual({
-      text: 'ERROR sable_core: boom',
+    expect(readCoreLine('\u001eERROR hypokrates_core: boom')).toEqual({
+      text: 'ERROR hypokrates_core: boom',
       reported: true,
     });
   });
@@ -168,8 +172,8 @@ describe('wasmErrorTitle on a reported warning', () => {
   test('keeps the marker field out of the title', () => {
     expect(
       wasmErrorTitle(
-        'WARN sable_core::utd: unable to decrypt a message reported=true cause=Unknown'
+        'WARN hypokrates_core::utd: unable to decrypt a message reported=true cause=Unknown'
       )
-    ).toBe('sable_core::utd: unable to decrypt a message cause=Unknown');
+    ).toBe('hypokrates_core::utd: unable to decrypt a message cause=Unknown');
   });
 });

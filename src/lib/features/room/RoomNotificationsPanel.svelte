@@ -24,7 +24,7 @@
   title={i18n.t('inbox.notifications')}
   closeLabel={i18n.t('room.notificationsClose')}
   resizeLabel={i18n.t('room.notificationsResize')}
-  widthKey="sable-room-notifications-width"
+  widthKey="hypokrates-room-notifications-width"
   width={22}
   body="flush"
   {modal}

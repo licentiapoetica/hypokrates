@@ -8,8 +8,8 @@ import { parseThemeFile } from './theme-file.js';
 
 import type { ResolvedTheme } from './theme.js';
 
-const STORAGE_KEY = 'sable-custom-themes';
-const FILE_LINKS_KEY = 'sable-theme-files';
+const STORAGE_KEY = 'hypokrates-custom-themes';
+const FILE_LINKS_KEY = 'hypokrates-theme-files';
 const FILE_POLL_MS = 1000;
 
 export type CustomTheme = {
@@ -138,7 +138,7 @@ function readFileLinks(value: unknown): Record<string, ThemeFileLink> {
 let fileLinks = readJson(FILE_LINKS_KEY, readFileLinks, {});
 
 function persistFileLinks(): void {
-  writeJson(fileLinksKey, fileLinks, '[sable themes] theme files not persisted');
+  writeJson(fileLinksKey, fileLinks, '[hypokrates themes] theme files not persisted');
 }
 
 function pruneFileLinks(): void {
@@ -150,7 +150,7 @@ function pruneFileLinks(): void {
 }
 
 function persist(): void {
-  writeJson(storageKey, customThemes, '[sable themes] themes not persisted');
+  writeJson(storageKey, customThemes, '[hypokrates themes] themes not persisted');
   pruneFileLinks();
 }
 
@@ -189,7 +189,7 @@ async function pollThemeFiles(): Promise<void> {
         persistFileLinks();
         reloadThemeFile(id, file.css);
       } catch (error) {
-        console.debug('[sable themes] theme file not read', path, error);
+        console.debug('[hypokrates themes] theme file not read', path, error);
       }
     })
   );
@@ -312,7 +312,7 @@ async function fillCatalogThemes(): Promise<void> {
       try {
         fetched[entry.id] = await fetchCatalogFile(entry.source ?? '');
       } catch (error) {
-        console.debug('[sable themes] catalog theme not fetched', entry.name, error);
+        console.debug('[hypokrates themes] catalog theme not fetched', entry.name, error);
       }
     })
   );
@@ -354,7 +354,7 @@ async function refreshCatalogThemes(): Promise<void> {
       try {
         fetched[entry.id] = await fetchCatalogFile(entry.source ?? '', true);
       } catch (error) {
-        console.debug('[sable themes] catalog theme not updated', entry.name, error);
+        console.debug('[hypokrates themes] catalog theme not updated', entry.name, error);
       }
     })
   );

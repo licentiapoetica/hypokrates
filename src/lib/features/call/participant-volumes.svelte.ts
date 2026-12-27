@@ -1,7 +1,7 @@
 import { readJson, readText, writeJson, writeText } from '#lib/platform/local-json.js';
 
-const STORAGE_KEY = 'sable-call-volumes';
-const OUTPUT_KEY = 'sable-call-output-volume';
+const STORAGE_KEY = 'hypokrates-call-volumes';
+const OUTPUT_KEY = 'hypokrates-call-output-volume';
 
 export const MAX_PARTICIPANT_VOLUME = 2;
 
@@ -54,5 +54,5 @@ export function setParticipantVolume(userId: string, volume: number): void {
 }
 
 function persist(): void {
-  writeJson(STORAGE_KEY, volumes, '[sable call] participant volumes not persisted');
+  writeJson(STORAGE_KEY, volumes, '[hypokrates call] participant volumes not persisted');
 }

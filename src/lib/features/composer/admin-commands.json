@@ -138,7 +138,7 @@
                 ]
               },
               "key": "logout",
-              "moe.sable.flag": "--logout",
+              "io.github.licentiapoetica.hypokrates.flag": "--logout",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -176,7 +176,7 @@
             },
             {
               "key": "convert_to_local_account",
-              "moe.sable.flag": "--convert-to-local-account",
+              "io.github.licentiapoetica.hypokrates.flag": "--convert-to-local-account",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -242,7 +242,7 @@
           "parameters": [
             {
               "key": "no_leave_rooms",
-              "moe.sable.flag": "--no-leave-rooms",
+              "io.github.licentiapoetica.hypokrates.flag": "--no-leave-rooms",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -272,7 +272,7 @@
                 ]
               },
               "key": "no_leave_rooms",
-              "moe.sable.flag": "--no-leave-rooms",
+              "io.github.licentiapoetica.hypokrates.flag": "--no-leave-rooms",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -288,7 +288,7 @@
                 ]
               },
               "key": "force",
-              "moe.sable.flag": "--force",
+              "io.github.licentiapoetica.hypokrates.flag": "--force",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -777,7 +777,7 @@
             },
             {
               "key": "yes_i_want_to_do_this",
-              "moe.sable.flag": "--yes-i-want-to-do-this",
+              "io.github.licentiapoetica.hypokrates.flag": "--yes-i-want-to-do-this",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -809,7 +809,7 @@
             },
             {
               "key": "yes_i_want_to_do_this",
-              "moe.sable.flag": "--yes-i-want-to-do-this",
+              "io.github.licentiapoetica.hypokrates.flag": "--yes-i-want-to-do-this",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -853,7 +853,7 @@
                 ]
               },
               "key": "max_uses",
-              "moe.sable.flag": "--max-uses",
+              "io.github.licentiapoetica.hypokrates.flag": "--max-uses",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -869,7 +869,7 @@
                 ]
               },
               "key": "max_age",
-              "moe.sable.flag": "--max-age",
+              "io.github.licentiapoetica.hypokrates.flag": "--max-age",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -885,7 +885,7 @@
                 ]
               },
               "key": "immortal",
-              "moe.sable.flag": "--immortal",
+              "io.github.licentiapoetica.hypokrates.flag": "--immortal",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -901,7 +901,7 @@
                 ]
               },
               "key": "once",
-              "moe.sable.flag": "--once",
+              "io.github.licentiapoetica.hypokrates.flag": "--once",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1006,7 +1006,7 @@
                 ]
               },
               "key": "exclude_disabled",
-              "moe.sable.flag": "--exclude-disabled",
+              "io.github.licentiapoetica.hypokrates.flag": "--exclude-disabled",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1022,7 +1022,7 @@
                 ]
               },
               "key": "exclude_banned",
-              "moe.sable.flag": "--exclude-banned",
+              "io.github.licentiapoetica.hypokrates.flag": "--exclude-banned",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1038,7 +1038,7 @@
                 ]
               },
               "key": "include_empty",
-              "moe.sable.flag": "--include-empty",
+              "io.github.licentiapoetica.hypokrates.flag": "--include-empty",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1054,7 +1054,7 @@
                 ]
               },
               "key": "no_details",
-              "moe.sable.flag": "--no-details",
+              "io.github.licentiapoetica.hypokrates.flag": "--no-details",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1087,7 +1087,7 @@
                     ]
                   },
                   "key": "local_only",
-                  "moe.sable.flag": "--local-only",
+                  "io.github.licentiapoetica.hypokrates.flag": "--local-only",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -1191,7 +1191,7 @@
                     ]
                   },
                   "key": "no_details",
-                  "moe.sable.flag": "--no-details",
+                  "io.github.licentiapoetica.hypokrates.flag": "--no-details",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -1219,7 +1219,7 @@
                     ]
                   },
                   "key": "force",
-                  "moe.sable.flag": "--force",
+                  "io.github.licentiapoetica.hypokrates.flag": "--force",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -1537,7 +1537,7 @@
           "parameters": [
             {
               "key": "force",
-              "moe.sable.flag": "--force",
+              "io.github.licentiapoetica.hypokrates.flag": "--force",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1582,7 +1582,7 @@
                 ]
               },
               "key": "mxc",
-              "moe.sable.flag": "--mxc",
+              "io.github.licentiapoetica.hypokrates.flag": "--mxc",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1598,7 +1598,7 @@
                 ]
               },
               "key": "event_id",
-              "moe.sable.flag": "--event-id",
+              "io.github.licentiapoetica.hypokrates.flag": "--event-id",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1641,7 +1641,7 @@
                 ]
               },
               "key": "before",
-              "moe.sable.flag": "--before",
+              "io.github.licentiapoetica.hypokrates.flag": "--before",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1657,7 +1657,7 @@
                 ]
               },
               "key": "after",
-              "moe.sable.flag": "--after",
+              "io.github.licentiapoetica.hypokrates.flag": "--after",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1673,7 +1673,7 @@
                 ]
               },
               "key": "yes_i_want_to_delete_local_media",
-              "moe.sable.flag": "--yes-i-want-to-delete-local-media",
+              "io.github.licentiapoetica.hypokrates.flag": "--yes-i-want-to-delete-local-media",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1716,7 +1716,7 @@
                 ]
               },
               "key": "yes_i_want_to_delete_local_media",
-              "moe.sable.flag": "--yes-i-want-to-delete-local-media",
+              "io.github.licentiapoetica.hypokrates.flag": "--yes-i-want-to-delete-local-media",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1765,7 +1765,7 @@
             },
             {
               "key": "server",
-              "moe.sable.flag": "--server",
+              "io.github.licentiapoetica.hypokrates.flag": "--server",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1775,7 +1775,7 @@
             {
               "fi.mau.default_value": 10000,
               "key": "timeout",
-              "moe.sable.flag": "--timeout",
+              "io.github.licentiapoetica.hypokrates.flag": "--timeout",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1804,7 +1804,7 @@
             },
             {
               "key": "server",
-              "moe.sable.flag": "--server",
+              "io.github.licentiapoetica.hypokrates.flag": "--server",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1814,7 +1814,7 @@
             {
               "fi.mau.default_value": 10000,
               "key": "timeout",
-              "moe.sable.flag": "--timeout",
+              "io.github.licentiapoetica.hypokrates.flag": "--timeout",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1824,7 +1824,7 @@
             {
               "fi.mau.default_value": 800,
               "key": "width",
-              "moe.sable.flag": "--width",
+              "io.github.licentiapoetica.hypokrates.flag": "--width",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1834,7 +1834,7 @@
             {
               "fi.mau.default_value": 800,
               "key": "height",
-              "moe.sable.flag": "--height",
+              "io.github.licentiapoetica.hypokrates.flag": "--height",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -1871,7 +1871,7 @@
                 ]
               },
               "key": "all",
-              "moe.sable.flag": "--all",
+              "io.github.licentiapoetica.hypokrates.flag": "--all",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -2074,7 +2074,7 @@
                 ]
               },
               "key": "force",
-              "moe.sable.flag": "--force",
+              "io.github.licentiapoetica.hypokrates.flag": "--force",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -2141,7 +2141,7 @@
             },
             {
               "key": "notary",
-              "moe.sable.flag": "--notary",
+              "io.github.licentiapoetica.hypokrates.flag": "--notary",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -2150,7 +2150,7 @@
             },
             {
               "key": "query",
-              "moe.sable.flag": "--query",
+              "io.github.licentiapoetica.hypokrates.flag": "--query",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -2219,7 +2219,7 @@
                 ]
               },
               "key": "reset",
-              "moe.sable.flag": "--reset",
+              "io.github.licentiapoetica.hypokrates.flag": "--reset",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -2351,7 +2351,7 @@
             },
             {
               "key": "no_cache",
-              "moe.sable.flag": "--no-cache",
+              "io.github.licentiapoetica.hypokrates.flag": "--no-cache",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -2403,7 +2403,7 @@
             },
             {
               "key": "map",
-              "moe.sable.flag": "--map",
+              "io.github.licentiapoetica.hypokrates.flag": "--map",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -2431,7 +2431,7 @@
             },
             {
               "key": "level",
-              "moe.sable.flag": "--level",
+              "io.github.licentiapoetica.hypokrates.flag": "--level",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -2466,7 +2466,7 @@
           "parameters": [
             {
               "key": "room_id",
-              "moe.sable.flag": "--room-id",
+              "io.github.licentiapoetica.hypokrates.flag": "--room-id",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -2475,7 +2475,7 @@
             },
             {
               "key": "name",
-              "moe.sable.flag": "--name",
+              "io.github.licentiapoetica.hypokrates.flag": "--name",
               "optional": true,
               "schema": {
                 "schema_type": "primitive",
@@ -3031,7 +3031,7 @@
                 },
                 {
                   "key": "limit",
-                  "moe.sable.flag": "--limit",
+                  "io.github.licentiapoetica.hypokrates.flag": "--limit",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -3122,7 +3122,7 @@
               "parameters": [
                 {
                   "key": "appservice_id",
-                  "moe.sable.flag": "--appservice-id",
+                  "io.github.licentiapoetica.hypokrates.flag": "--appservice-id",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -3131,7 +3131,7 @@
                 },
                 {
                   "key": "server_name",
-                  "moe.sable.flag": "--server-name",
+                  "io.github.licentiapoetica.hypokrates.flag": "--server-name",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -3140,7 +3140,7 @@
                 },
                 {
                   "key": "user_id",
-                  "moe.sable.flag": "--user-id",
+                  "io.github.licentiapoetica.hypokrates.flag": "--user-id",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -3149,7 +3149,7 @@
                 },
                 {
                   "key": "push_key",
-                  "moe.sable.flag": "--push-key",
+                  "io.github.licentiapoetica.hypokrates.flag": "--push-key",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -3165,7 +3165,7 @@
               "parameters": [
                 {
                   "key": "appservice_id",
-                  "moe.sable.flag": "--appservice-id",
+                  "io.github.licentiapoetica.hypokrates.flag": "--appservice-id",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -3174,7 +3174,7 @@
                 },
                 {
                   "key": "server_name",
-                  "moe.sable.flag": "--server-name",
+                  "io.github.licentiapoetica.hypokrates.flag": "--server-name",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -3183,7 +3183,7 @@
                 },
                 {
                   "key": "user_id",
-                  "moe.sable.flag": "--user-id",
+                  "io.github.licentiapoetica.hypokrates.flag": "--user-id",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -3192,7 +3192,7 @@
                 },
                 {
                   "key": "push_key",
-                  "moe.sable.flag": "--push-key",
+                  "io.github.licentiapoetica.hypokrates.flag": "--push-key",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -3570,7 +3570,7 @@
                 },
                 {
                   "key": "overrides",
-                  "moe.sable.flag": "--overrides",
+                  "io.github.licentiapoetica.hypokrates.flag": "--overrides",
                   "optional": true,
                   "schema": {
                     "schema_type": "union",
@@ -3603,7 +3603,7 @@
                 },
                 {
                   "key": "all",
-                  "moe.sable.flag": "--all",
+                  "io.github.licentiapoetica.hypokrates.flag": "--all",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -4085,7 +4085,7 @@
                     ]
                   },
                   "key": "limit",
-                  "moe.sable.flag": "--limit",
+                  "io.github.licentiapoetica.hypokrates.flag": "--limit",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -4136,7 +4136,7 @@
                     ]
                   },
                   "key": "limit",
-                  "moe.sable.flag": "--limit",
+                  "io.github.licentiapoetica.hypokrates.flag": "--limit",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -4189,7 +4189,7 @@
               "parameters": [
                 {
                   "key": "map",
-                  "moe.sable.flag": "--map",
+                  "io.github.licentiapoetica.hypokrates.flag": "--map",
                   "optional": true,
                   "schema": {
                     "items": {
@@ -4201,7 +4201,7 @@
                 },
                 {
                   "key": "start",
-                  "moe.sable.flag": "--start",
+                  "io.github.licentiapoetica.hypokrates.flag": "--start",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -4210,7 +4210,7 @@
                 },
                 {
                   "key": "stop",
-                  "moe.sable.flag": "--stop",
+                  "io.github.licentiapoetica.hypokrates.flag": "--stop",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -4219,7 +4219,7 @@
                 },
                 {
                   "key": "from",
-                  "moe.sable.flag": "--from",
+                  "io.github.licentiapoetica.hypokrates.flag": "--from",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -4228,7 +4228,7 @@
                 },
                 {
                   "key": "into",
-                  "moe.sable.flag": "--into",
+                  "io.github.licentiapoetica.hypokrates.flag": "--into",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -4244,7 +4244,7 @@
                     ]
                   },
                   "key": "parallelism",
-                  "moe.sable.flag": "--parallelism",
+                  "io.github.licentiapoetica.hypokrates.flag": "--parallelism",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",
@@ -4253,7 +4253,7 @@
                 },
                 {
                   "key": "exhaustive",
-                  "moe.sable.flag": "--exhaustive",
+                  "io.github.licentiapoetica.hypokrates.flag": "--exhaustive",
                   "optional": true,
                   "schema": {
                     "schema_type": "primitive",

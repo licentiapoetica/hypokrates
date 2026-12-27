@@ -47,14 +47,14 @@ import {
 } from '#lib/notifications/room-names.js';
 import { loadModel, ModelAssetError } from '#lib/model/model.js';
 import type { WorkerMessage } from '#lib/notifications/worker-message.js';
-import modelWasm from '#src/generated/wasm/sable_model_bg.wasm?url';
+import modelWasm from '#src/generated/wasm/hypokrates_model_bg.wasm?url';
 import type { PushFetchView } from '#src/generated/protocol';
 import { roomsToReconcile } from './read-reconcile.js';
 
 const worker = globalThis.self as unknown as ServiceWorkerGlobalScope;
 
 // A worker from an older deploy must not depend on assets the next deploy removed.
-const MODEL_CACHE = `sable-model-${version}`;
+const MODEL_CACHE = `hypokrates-model-${version}`;
 
 function supportsModelCache(): boolean {
   return worker.location.protocol === 'https:' || worker.location.protocol === 'http:';
@@ -101,7 +101,7 @@ worker.addEventListener('activate', (event) => {
       .then((names) =>
         Promise.all(
           names
-            .filter((name) => name.startsWith('sable-model-') && name !== MODEL_CACHE)
+            .filter((name) => name.startsWith('hypokrates-model-') && name !== MODEL_CACHE)
             .map((name) => caches.delete(name))
         )
       )
@@ -139,7 +139,7 @@ async function showFallback(): Promise<void> {
   await record('FALLBACK_SHOWN');
   await worker.registration.showNotification(await workerAppName(), {
     body: 'New message',
-    tag: 'sable-fallback',
+    tag: 'hypokrates-fallback',
     icon: favicon,
     badge: favicon,
   });
@@ -175,7 +175,7 @@ async function acknowledge(validation: WebPushValidation): Promise<void> {
   const clients = await worker.clients.matchAll({ type: 'window', includeUncontrolled: true });
   for (const client of clients) {
     client.postMessage({
-      type: 'sable:webpush-ack',
+      type: 'hypokrates:webpush-ack',
       appId: validation.app_id,
       ackToken: validation.ack_token,
     } satisfies WorkerMessage);
@@ -194,9 +194,9 @@ async function acknowledgeFor(userId: string, validation: WebPushValidation): Pr
 
 worker.addEventListener('message', (event) => {
   const message = event.data as { type?: unknown } | undefined;
-  if (message?.type === 'sable:skip-waiting') event.waitUntil(worker.skipWaiting());
-  if (message?.type === 'sable:share-take') event.waitUntil(handShares());
-  if (message?.type === 'sable:version') event.ports[0]?.postMessage(version);
+  if (message?.type === 'hypokrates:skip-waiting') event.waitUntil(worker.skipWaiting());
+  if (message?.type === 'hypokrates:share-take') event.waitUntil(handShares());
+  if (message?.type === 'hypokrates:version') event.ports[0]?.postMessage(version);
 });
 
 interface StashedShare {
@@ -249,7 +249,7 @@ async function handShares(): Promise<void> {
     if (!client) return;
     shares.delete(id);
     client.postMessage({
-      type: 'sable:share',
+      type: 'hypokrates:share',
       text: share.text,
       files: share.files,
     } satisfies WorkerMessage);
@@ -273,7 +273,7 @@ async function present(pushed: PushNotification | undefined): Promise<void> {
 
   if (pushed.unread !== null && 'setAppBadge' in navigator) {
     await navigator.setAppBadge(pushed.unread).catch((error: unknown) => {
-      console.debug('[sable service-worker] app badge not set', error);
+      console.debug('[hypokrates service-worker] app badge not set', error);
     });
   }
   if (pushed.unread === 0 && pushed.event_id === null && (await pushContentPolicy()).clearOnRead) {
@@ -443,7 +443,7 @@ async function decryptInTab(
         settle(readPushFetch(event.data));
       };
       client.postMessage(
-        { type: 'sable:push-event', roomId, eventId, userId } satisfies WorkerMessage,
+        { type: 'hypokrates:push-event', roomId, eventId, userId } satisfies WorkerMessage,
         [channel.port2]
       );
     });
@@ -543,7 +543,7 @@ async function callAction(
   const client = clients.at(0);
   if (client) {
     client.postMessage({
-      type: 'sable:call-action',
+      type: 'hypokrates:call-action',
       outcome,
       roomId,
       userId,
@@ -567,7 +567,7 @@ async function inviteAction(
   const client = clients.at(0);
   if (client) {
     client.postMessage({
-      type: 'sable:invite-action',
+      type: 'hypokrates:invite-action',
       outcome,
       roomId,
       userId,
@@ -583,7 +583,7 @@ async function openInvites(userId: string | undefined): Promise<void> {
   const client = clients.at(0);
   if (client) {
     client.postMessage({
-      type: 'sable:open-invites',
+      type: 'hypokrates:open-invites',
       userId: userId ?? null,
     } satisfies WorkerMessage);
     await client.focus();
@@ -606,7 +606,7 @@ async function open(
   if (client) {
     if (roomId !== undefined) {
       client.postMessage({
-        type: 'sable:open-room',
+        type: 'hypokrates:open-room',
         roomId,
         userId: userId ?? null,
         eventId: eventId ?? null,
@@ -626,7 +626,7 @@ worker.addEventListener('pushsubscriptionchange', (event) => {
   event.waitUntil(
     worker.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients)
-        client.postMessage({ type: 'sable:push-resubscribe' } satisfies WorkerMessage);
+        client.postMessage({ type: 'hypokrates:push-resubscribe' } satisfies WorkerMessage);
     })
   );
 });

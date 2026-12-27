@@ -40,7 +40,7 @@ async function closePresented(
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
 
   const registration = await navigator.serviceWorker.getRegistration().catch((error: unknown) => {
-    console.debug('[sable notifications] service worker registration unavailable', error);
+    console.debug('[hypokrates notifications] service worker registration unavailable', error);
     return undefined;
   });
   if (registration === undefined || !('getNotifications' in registration)) return;

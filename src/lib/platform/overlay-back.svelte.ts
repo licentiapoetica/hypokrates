@@ -63,7 +63,7 @@ async function pushEntry(depth: number): Promise<boolean> {
     await setPageState({ ...untrack(() => page.state), overlay: depth });
     return true;
   } catch (error) {
-    console.warn('[sable overlay] the back guard could not hold a history entry', error);
+    console.warn('[hypokrates overlay] the back guard could not hold a history entry', error);
     return false;
   } finally {
     pushing -= 1;

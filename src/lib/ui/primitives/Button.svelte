@@ -19,7 +19,7 @@
 </script>
 
 <BitsButton.Root
-  data-sable="button"
+  data-hypokrates="button"
   {...rest}
   {type}
   disabled={disabled || loading}

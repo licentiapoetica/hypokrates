@@ -31,8 +31,8 @@ export type DebugLogEntry = {
 
 const MAX_ENTRIES = 1000;
 const TRIM_SLACK = 200;
-const ENABLED_KEY = 'sable_internal_debug';
-const DISABLED_CATEGORIES_KEY = 'sable-debug-disabled-categories';
+const ENABLED_KEY = 'hypokrates_internal_debug';
+const DISABLED_CATEGORIES_KEY = 'hypokrates-debug-disabled-categories';
 const consoleMethods = ['error', 'warn', 'info', 'debug'] as const;
 
 type ConsoleMethod = (typeof consoleMethods)[number];

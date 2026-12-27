@@ -60,7 +60,7 @@ export class NotificationOpener {
       session = await selecting;
     } catch (error) {
       if (generation !== this.generation) return 'superseded';
-      console.warn('[sable notifications] account not switched', error);
+      console.warn('[hypokrates notifications] account not switched', error);
       return 'switch_failed';
     }
     if (generation !== this.generation) return 'superseded';

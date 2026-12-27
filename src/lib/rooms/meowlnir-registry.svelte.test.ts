@@ -99,7 +99,7 @@ test('opening a management room as a moderator records it, and survives a reload
   await noteRoomOpened(core, MANAGEMENT, ME, true);
 
   expect(meowlnirFor('!lobby:example.org', ME)?.roomId).toBe(MANAGEMENT);
-  expect(JSON.parse(localStorage.getItem('sable-meowlnir-rooms') ?? '[]')).toHaveLength(1);
+  expect(JSON.parse(localStorage.getItem('hypokrates-meowlnir-rooms') ?? '[]')).toHaveLength(1);
 });
 
 test('rooms the account does not moderate are never asked for Meowlnir settings', async () => {

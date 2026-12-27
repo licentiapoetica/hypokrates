@@ -141,14 +141,14 @@
     approvalError = false;
     try {
       const previous = approvalBrowser;
-      const browser = openExternalAuthWindow(`sable-qr-${crypto.randomUUID()}`);
+      const browser = openExternalAuthWindow(`hypokrates-qr-${crypto.randomUUID()}`);
       if (!browser) throw new Error('Authentication popup was blocked');
       approvalBrowser = browser;
       await previous?.close();
       await browser.navigate(url);
     } catch (error) {
       closeApproval();
-      console.warn('[sable qr] approval browser failed', error);
+      console.warn('[hypokrates qr] approval browser failed', error);
       approvalError = true;
     } finally {
       openingApproval = false;

@@ -98,11 +98,11 @@ test.afterAll(async () => {
 test('production bootstrap keeps custom themes and font preferences', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      'sable-preferences',
+      'hypokrates-preferences',
       JSON.stringify({ theme: 'dark', fontFamily: 'Arial' })
     );
     localStorage.setItem(
-      'sable-custom-themes',
+      'hypokrates-custom-themes',
       JSON.stringify({
         themes: [
           { id: 'csp', name: 'CSP', kind: 'dark', css: 'body.remote-theme{--csp-theme:loaded}' },
@@ -270,7 +270,7 @@ test('notification worker retains permissions and responds after startup', async
         channel.port1.close();
         done(event.data);
       };
-      worker.postMessage({ type: 'sable:version' }, [channel.port2]);
+      worker.postMessage({ type: 'hypokrates:version' }, [channel.port2]);
     });
     let count: number | null = null;
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {

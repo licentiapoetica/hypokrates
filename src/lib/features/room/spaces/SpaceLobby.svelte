@@ -127,7 +127,7 @@
   let topicRoom = $state.raw<HierarchyRoomView | null>(null);
   let joinAllOn = $state(false);
   const joinQueue = new JoinQueue((roomId, error) => {
-    console.warn('[sable lobby] join failed', error);
+    console.warn('[hypokrates lobby] join failed', error);
     joinErrors.set(roomId, joinErrorMessage(error));
   });
 
@@ -288,7 +288,7 @@
     for (const roomId of permissionTargets) {
       if (untrack(() => roomPermissions.get(roomId))) continue;
       roomPermissions.load(roomId).catch((error: unknown) => {
-        console.debug('[sable lobby] permissions unavailable', error);
+        console.debug('[hypokrates lobby] permissions unavailable', error);
       });
     }
   });
@@ -363,7 +363,7 @@
         via: edge?.origin_server_ts === 0 ? edge.via : null,
       });
     } catch (error) {
-      console.warn('[sable lobby] suggestion not saved', error);
+      console.warn('[hypokrates lobby] suggestion not saved', error);
       suggestedOverrides = suggestedOverrides.filter((candidate) => candidate !== override);
       toasts.error(i18n.t('room.lobbySuggestedFailed'));
     }
@@ -380,7 +380,7 @@
         await core.rpc.spaces.add({ space_id: parentId, room_id: roomId, suggested });
       } catch (error) {
         failures += 1;
-        console.warn('[sable lobby] room not added', error);
+        console.warn('[hypokrates lobby] room not added', error);
       }
     }
     if (failures > 0) toasts.error(i18n.t('room.lobbyAddFailed', { count: failures }));
@@ -449,7 +449,7 @@
     try {
       await trackedJoin(child, via, parentId, action);
     } catch (error) {
-      console.warn('[sable lobby] join failed', error);
+      console.warn('[hypokrates lobby] join failed', error);
       joinErrors.set(child.room_id, joinErrorMessage(error));
     }
   }
@@ -481,7 +481,7 @@
       hierarchy.forgetChild(parentId, entry.room.room_id);
       removed.add(entry.key);
     } catch (error) {
-      console.warn('[sable lobby] remove failed', error);
+      console.warn('[hypokrates lobby] remove failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     }
   }
@@ -496,7 +496,7 @@
       });
       hierarchy.forgetChild(section.owner_id, section.parent_id);
     } catch (error) {
-      console.warn('[sable lobby] remove failed', error);
+      console.warn('[hypokrates lobby] remove failed', error);
       hierarchy.fail();
     }
   }
@@ -505,7 +505,7 @@
     try {
       await core.rpc.spaces.add({ space_id: target, room_id: roomId, suggested: null });
     } catch (error) {
-      console.warn('[sable lobby] move failed', error);
+      console.warn('[hypokrates lobby] move failed', error);
       hierarchy.fail();
       return;
     }
@@ -519,7 +519,7 @@
         }
       }
     } catch (error) {
-      console.warn('[sable lobby] move left the room in both spaces', error);
+      console.warn('[hypokrates lobby] move left the room in both spaces', error);
       hierarchy.fail();
     }
   }
@@ -575,7 +575,7 @@
         });
       }
     } catch (error) {
-      console.warn('[sable lobby] reorder failed', error);
+      console.warn('[hypokrates lobby] reorder failed', error);
       hierarchy.fail();
       overrides = overrides.filter((override) => override.parentId !== parentId);
     }

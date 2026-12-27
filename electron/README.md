@@ -17,9 +17,9 @@ Build the web assets with `pnpm build`, then run
 `pnpm --dir electron package --linux`, `--mac` or `--win`. On FreeBSD, `--linux dir -c.electronDist=/usr/local/share/electron45` packages
 against the system Electron.
 Set `VERSION` to override the root package version. macOS builds include a DMG and an update ZIP.
-For a stable package, build the web assets and package with `SABLE_BUILD_FLAVOR=stable`.
+For a stable package, build the web assets and package with `HYPOKRATES_BUILD_FLAVOR=stable`.
 
-To build `Hypokrates Sandboxed`, run `SABLE_BUILD_FLAVOR=stable pnpm build`, then
+To build `Hypokrates Sandboxed`, run `HYPOKRATES_BUILD_FLAVOR=stable pnpm build`, then
 `pnpm --dir electron package --sandboxed --mac`. It uses the MAS runtime with App Sandbox
 and Hardened Runtime. Signing requires the team's Developer ID Application certificate;
 pass `-c.mac.identity=YOUR_TEAM_ID` to use another team.
@@ -30,7 +30,7 @@ a new DMG. It shares stable's link schemes; macOS must route links to the app yo
 using.
 
 `package.mjs` picks `electron-builder.stable.yml` or `electron-builder.nightly.yml`, both
-extending `electron-builder.yml`, from `SABLE_BUILD_FLAVOR`: only `stable` builds the stable
+extending `electron-builder.yml`, from `HYPOKRATES_BUILD_FLAVOR`: only `stable` builds the stable
 package. Stable builds use the identity (`io.github.licentiapoetica.hypokrates`) and its data directory;
 nightlies use (`io.github.licentiapoetica.hypokrates.next.nightly`) and install alongside
 stable as `Hypokrates Nightly`.
@@ -60,7 +60,7 @@ Pass Chromium's `--proxy-server` switch:
 
 ```sh
 # Linux
-sable --proxy-server=socks5://127.0.0.1:9050
+hypokrates --proxy-server=socks5://127.0.0.1:9050
 # macOS
 open -a Hypokrates --args --proxy-server=socks5://127.0.0.1:9050
 # Windows

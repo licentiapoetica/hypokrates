@@ -26,7 +26,7 @@
   provideMessageDialogs(new MessageDialogs());
   provideMessageMenu(new OpenMessageMenu());
 
-  const previewRoomId = '!timeline-preview:sable.local';
+  const previewRoomId = '!timeline-preview:hypokrates.local';
   const previewUserId = '@you:preview.invalid';
   const previewAlexId = '@alex:preview.invalid';
   const baseTs = Date.now() - 90_000;

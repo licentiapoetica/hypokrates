@@ -56,7 +56,7 @@ async function cachedNotificationValue<T>(page: Page, key: string): Promise<T | 
   return page.evaluate(
     (id) =>
       new Promise<T | undefined>((resolve, reject) => {
-        const open = indexedDB.open('sable-notifications', 1);
+        const open = indexedDB.open('hypokrates-notifications', 1);
         open.onerror = () => {
           reject(open.error ?? new Error('notification cache unavailable'));
         };

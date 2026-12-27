@@ -25,7 +25,7 @@ test('a waiting web bundle is announced in the browser', async () => {
 });
 
 test('the desktop app leaves updates to its own alert', async () => {
-  vi.stubGlobal('sableElectron', { platform: 'linux' });
+  vi.stubGlobal('hypokratesElectron', { platform: 'linux' });
   render(Harness);
 
   webUpdateState.generation += 1;

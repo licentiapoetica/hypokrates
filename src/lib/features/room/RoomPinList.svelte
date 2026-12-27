@@ -50,7 +50,7 @@
 
   function onUnpin(eventId: string): void {
     pins.unpin(roomId, eventId).catch((error: unknown) => {
-      console.warn('[sable room] unpin failed', error);
+      console.warn('[hypokrates room] unpin failed', error);
       toasts.error(pinErrorMessage(error));
     });
   }

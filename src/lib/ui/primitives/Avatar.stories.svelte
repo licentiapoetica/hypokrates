@@ -29,7 +29,7 @@
     <Avatar initials="EL" alt="Erwan Leboucher" />
     <Avatar initials="?" alt="Unknown" />
     <Avatar id="@erwan:example.org" name="Erwan Leboucher" alt="Erwan Leboucher" />
-    <Avatar id="@sable:example.org" initials="SB" alt="Hypokrates" />
+    <Avatar id="@hypokrates:example.org" initials="SB" alt="Hypokrates" />
   </div>
 </Story>
 

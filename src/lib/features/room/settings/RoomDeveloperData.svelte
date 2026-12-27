@@ -43,7 +43,7 @@
         $state.snapshot(levels)
       );
     } catch (error) {
-      console.warn('[sable room] collecting debug data failed', error);
+      console.warn('[hypokrates room] collecting debug data failed', error);
       failed = true;
     } finally {
       loading = false;
@@ -56,13 +56,13 @@
 
   async function download(): Promise<void> {
     failed = false;
-    const filename = `sable-${room.room_kind === 'space' ? 'space' : 'room'}-data-${String(Date.now())}.json`;
+    const filename = `hypokrates-${room.room_kind === 'space' ? 'space' : 'room'}-data-${String(Date.now())}.json`;
     try {
       const outcome = await saveBytes(new TextEncoder().encode(data), filename, 'application/json');
       failed = outcome === 'failed';
       if (outcome === 'saved') confirmSaved();
     } catch (error) {
-      console.warn('[sable room] saving debug data failed', error);
+      console.warn('[hypokrates room] saving debug data failed', error);
       failed = true;
     }
   }

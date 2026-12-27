@@ -128,7 +128,7 @@
         if (!cancelled) roomVersions = result;
       })
       .catch((error: unknown) => {
-        if (!cancelled) console.warn('[sable room] room versions unavailable', error);
+        if (!cancelled) console.warn('[hypokrates room] room versions unavailable', error);
       });
     return () => {
       cancelled = true;
@@ -249,7 +249,7 @@
         await goto(resolve('/(app)/rooms/[roomId]', { roomId: target }));
       }
     } catch (error) {
-      console.warn('[sable room] create failed', error);
+      console.warn('[hypokrates room] create failed', error);
       failed = true;
     } finally {
       submitting = false;

@@ -59,9 +59,9 @@ test('displays the core ranking and refreshes it when history changes', async ()
 });
 
 test('passes old local history to the core for migration', async () => {
-  localStorage.setItem('sable-recent-reactions', JSON.stringify([['🐈', 4]]));
+  localStorage.setItem('hypokrates-recent-reactions', JSON.stringify([['🐈', 4]]));
   localStorage.setItem(
-    'sable.composer.recentEmotes',
+    'hypokrates.composer.recentEmotes',
     JSON.stringify(['mxc://example.org/wave', '🔥', 3])
   );
   const fixture = setup();
@@ -70,8 +70,8 @@ test('passes old local history to the core for migration', async () => {
     recent: ['mxc://example.org/wave', '🔥'],
   });
   await vi.waitFor(() => {
-    expect(localStorage.getItem('sable-recent-reactions')).toBeNull();
-    expect(localStorage.getItem('sable.composer.recentEmotes')).toBeNull();
+    expect(localStorage.getItem('hypokrates-recent-reactions')).toBeNull();
+    expect(localStorage.getItem('hypokrates.composer.recentEmotes')).toBeNull();
   });
 });
 

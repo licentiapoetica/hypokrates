@@ -45,7 +45,7 @@
     try {
       pending = parseSettingsFile(await file.text(), preferences, customThemes);
     } catch (cause) {
-      console.warn('[sable settings] the settings file could not be read', cause);
+      console.warn('[hypokrates settings] the settings file could not be read', cause);
       error = i18n.t('settings.settingsImportInvalid');
     }
   }

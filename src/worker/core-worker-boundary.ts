@@ -84,7 +84,7 @@ export function createCoreWorkerBoundary(
     void core
       .then((instance) => instance.setActive(true))
       .catch((error: unknown) => {
-        console.debug('[sable worker] sync activity not applied', error);
+        console.debug('[hypokrates worker] sync activity not applied', error);
       });
   }
 
@@ -105,7 +105,7 @@ export function createCoreWorkerBoundary(
         );
       })
       .catch((error: unknown) => {
-        console.debug('[sable worker] foreground not applied', error);
+        console.debug('[hypokrates worker] foreground not applied', error);
       });
   }
 
@@ -126,7 +126,7 @@ export function createCoreWorkerBoundary(
           ).timeline.unsubscribe({ subscription });
         } catch (error) {
           // The owner is gone, so cleanup errors cannot be reported to a page.
-          console.debug('[sable worker] closed port subscription not released', error);
+          console.debug('[hypokrates worker] closed port subscription not released', error);
         }
       }
     });
@@ -464,7 +464,7 @@ export function createCoreWorkerBoundary(
           try {
             err = JSON.parse(payload) as RpcError;
           } catch {
-            console.error('[sable worker] core rejected with a non-protocol error', cause);
+            console.error('[hypokrates worker] core rejected with a non-protocol error', cause);
           }
         }
         if (ports.has(port)) port.postMessage({ id, err });

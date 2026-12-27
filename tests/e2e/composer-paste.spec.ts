@@ -55,7 +55,7 @@ test.describe('pasting a URL', () => {
       test.setTimeout(90_000);
       await page.addInitScript(() => {
         localStorage.setItem(
-          'sable-preferences',
+          'hypokrates-preferences',
           JSON.stringify({
             urlPreviews: true,
             encryptedUrlPreviews: true,

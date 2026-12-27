@@ -1,6 +1,6 @@
-const AFTER_LOGIN_KEY = 'sable-after-login-path';
+const AFTER_LOGIN_KEY = 'hypokrates-after-login-path';
 const AUTH_SEGMENTS = new Set(['login', 'register', 'reset-password', 'setup']);
-const ORIGIN = 'https://sable.invalid';
+const ORIGIN = 'https://hypokrates.invalid';
 
 export function afterLoginPath(value: string): string | null {
   if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null;

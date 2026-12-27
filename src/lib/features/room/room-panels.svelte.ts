@@ -2,7 +2,7 @@ import { createContext, untrack } from 'svelte';
 
 import { readText, writeText } from '#lib/platform/local-json.js';
 
-const membersStorageKey = 'sable-members-open';
+const membersStorageKey = 'hypokrates-members-open';
 let desktopMembersPreferred = readText(membersStorageKey) !== 'false';
 
 function preferDesktopMembers(open: boolean): void {
@@ -10,7 +10,7 @@ function preferDesktopMembers(open: boolean): void {
   writeText(membersStorageKey, String(open));
 }
 
-const threadsStorageKey = 'sable-threads-open';
+const threadsStorageKey = 'hypokrates-threads-open';
 let desktopThreadsPreferred = readText(threadsStorageKey) === 'true';
 
 function preferDesktopThreads(open: boolean): void {

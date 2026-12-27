@@ -19,11 +19,11 @@ extraResources:
     filter:
       - '**/*'
       - '!**/*.map'
-      - '!**/sable_wasm_bg-*.wasm'
+      - '!**/hypokrates_wasm_bg-*.wasm'
   - from: icons/icon.png
-    to: sable-tray.png
+    to: hypokrates-tray.png
   - from: icons/icon.ico
-    to: sable-tray.ico
+    to: hypokrates-tray.ico
 
 npmRebuild: false
 afterPack: ./after-pack.mjs

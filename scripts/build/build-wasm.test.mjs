@@ -22,7 +22,7 @@ test(
   'bindgen locking stays fresh during child processes and releases on failure',
   { timeout: 20_000 },
   async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'sable-wasm-lock-'));
+    const directory = await mkdtemp(join(tmpdir(), 'hypokrates-wasm-lock-'));
     const bin = join(directory, 'bin');
     const output = join(directory, 'wasm');
     const log = join(directory, 'calls');
@@ -45,14 +45,14 @@ if (command === 'wasm-bindgen') {
  const out = args[args.indexOf('--out-dir') + 1];
  const name = args[args.indexOf('--out-name') + 1];
  if (process.env.FAIL_BINDGEN) process.exit(1);
- if (name === 'sable_wasm') {
+ if (name === 'hypokrates_wasm') {
   fs.appendFileSync(process.env.CALLS, 'start ' + process.env.BUILD_ID + '\\n');
  }
  setTimeout(() => {
   fs.mkdirSync(out, {recursive:true});
   fs.writeFileSync(path.join(out, name + '_bg.wasm'), Buffer.from([0,97,115,109,1,0,0,0]));
-  if (name === 'sable_wasm') fs.appendFileSync(process.env.CALLS, 'end ' + process.env.BUILD_ID + '\\n');
- }, name === 'sable_wasm' ? Number(process.env.BINDGEN_DELAY || 0) : 0);
+  if (name === 'hypokrates_wasm') fs.appendFileSync(process.env.CALLS, 'end ' + process.env.BUILD_ID + '\\n');
+ }, name === 'hypokrates_wasm' ? Number(process.env.BINDGEN_DELAY || 0) : 0);
 }
 if (command === 'wasm-opt') {
  if (args[0] === '--print-features') console.log('--enable-reference-types --enable-multivalue --enable-bulk-memory');
@@ -69,7 +69,7 @@ if (command === 'wasm-opt') {
           env: {
             ...process.env,
             PATH: `${bin}${delimiter}${process.env.PATH}`,
-            SABLE_WASM_OUTPUT: output,
+            HYPOKRATES_WASM_OUTPUT: output,
             CALLS: log,
             BUILD_ID: id,
             ...extra,
@@ -118,7 +118,7 @@ if (command === 'wasm-opt') {
 );
 
 test('release WASM is optimised, nameless and reproducible', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'sable-wasm-symbols-'));
+  const directory = await mkdtemp(join(tmpdir(), 'hypokrates-wasm-symbols-'));
   const bin = join(directory, 'bin');
   const output = join(directory, 'wasm');
   const log = join(directory, 'calls');
@@ -171,8 +171,8 @@ if (command === 'wasm-opt') {
         env: {
           ...process.env,
           PATH: `${bin}${delimiter}${process.env.PATH}`,
-          SABLE_WASM_OUTPUT: output,
-          SABLE_WASM_NAMES: '0',
+          HYPOKRATES_WASM_OUTPUT: output,
+          HYPOKRATES_WASM_NAMES: '0',
           CALLS: log,
         },
         stdio: ['ignore', 'ignore', 'pipe'],
@@ -180,7 +180,7 @@ if (command === 'wasm-opt') {
       });
     const result = build();
     assert.equal(result.status, 0, result.stderr);
-    const modules = ['sable_wasm', 'sable_model', 'sable_search_worker'];
+    const modules = ['hypokrates_wasm', 'hypokrates_model', 'hypokrates_search_worker'];
     for (const name of modules) {
       const shipped = new WebAssembly.Module(await readFile(join(output, `${name}_bg.wasm`)));
       assert.equal(typeof new WebAssembly.Instance(shipped).exports.run, 'function');
@@ -195,7 +195,7 @@ if (command === 'wasm-opt') {
     assert.equal(optimizations.length, modules.length);
     assert.ok(optimizations.every((call) => !call.args.includes('-g')));
     const artifacts = modules.map((name) => `${name}_bg.wasm`);
-    artifacts.push('sable_wasm_version.js');
+    artifacts.push('hypokrates_wasm_version.js');
     const readArtifacts = () => Promise.all(artifacts.map((name) => readFile(join(output, name))));
     const expected = await readArtifacts();
     await rm(output, { recursive: true });

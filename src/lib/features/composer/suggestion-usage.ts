@@ -5,7 +5,7 @@ interface Usage {
   at: number;
 }
 
-const STORAGE_KEY = 'sable.composer.suggestionUsage';
+const STORAGE_KEY = 'hypokrates.composer.suggestionUsage';
 const MAX_ENTRIES = 200;
 const HALF_LIFE_MS = 14 * 24 * 60 * 60 * 1000;
 const FORGET_BELOW = 0.05;

@@ -23,7 +23,7 @@ export function hardwareVideoEncoders(): Promise<ProbedVideoCodec[]> {
     const results = await Promise.all(
       PROBED_CODECS.map((codec) =>
         encodesInHardware(codec).catch((error: unknown) => {
-          console.debug('[sable calls] encoder probe failed', codec, error);
+          console.debug('[hypokrates calls] encoder probe failed', codec, error);
           return false;
         })
       )

@@ -91,7 +91,7 @@
         draft = { ...next };
         base = { ...next };
       },
-      onError: (failure) => console.warn('[sable space] profile unavailable', failure),
+      onError: (failure) => console.warn('[hypokrates space] profile unavailable', failure),
     }
   );
   let levels = $derived<RoomPowerLevelsView | null>(profileLoader.data?.levels ?? null);
@@ -194,7 +194,7 @@
       base = $state.snapshot(draft);
       setAvatar(null);
     } catch (failure) {
-      console.warn('[sable space] profile not saved', failure);
+      console.warn('[hypokrates space] profile not saved', failure);
       actionError = t('room.settingsFailed');
     } finally {
       saving = false;
@@ -221,7 +221,7 @@
         });
         progress = { ...progress, done: progress.done + 1 };
       } catch (failure) {
-        console.warn('[sable space] look not applied to a room', failure);
+        console.warn('[hypokrates space] look not applied to a room', failure);
         progress = { ...progress, failed: progress.failed + 1 };
       }
       applied = progress;

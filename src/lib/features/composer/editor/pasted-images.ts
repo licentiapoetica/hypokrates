@@ -28,7 +28,7 @@ async function fileFromSource(source: string, index: number): Promise<File | nul
     const suffix = index === 0 ? '' : `-${index + 1}`;
     return new File([blob], `pasted-image${suffix}.${extension}`, { type: blob.type });
   } catch (error) {
-    console.debug('[sable composer] pasted image unavailable', error);
+    console.debug('[hypokrates composer] pasted image unavailable', error);
     return null;
   }
 }

@@ -100,7 +100,7 @@ async function decodableHeic(blob: Blob): Promise<Blob> {
       const { heicTo } = await import('heic-to/csp');
       return await heicTo({ blob, type: 'image/jpeg', quality: 0.92 });
     } catch (error) {
-      console.debug('[sable media] the heic could not be decoded', error);
+      console.debug('[hypokrates media] the heic could not be decoded', error);
       return blob;
     }
   }
@@ -120,7 +120,7 @@ function measure(key: string, type: string, blob: Blob): Promise<void> | null {
       bitmap.close();
     })
     .catch((error: unknown) => {
-      console.debug('[sable media] the aspect ratio could not be measured', error);
+      console.debug('[hypokrates media] the aspect ratio could not be measured', error);
     });
 }
 
@@ -358,7 +358,7 @@ function measureUrl(key: string, url: string): Promise<void> | null {
       }
     })
     .catch((error: unknown) => {
-      console.debug('[sable media] the aspect ratio could not be measured', error);
+      console.debug('[hypokrates media] the aspect ratio could not be measured', error);
     });
 }
 

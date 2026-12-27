@@ -4,7 +4,7 @@ import ts from 'typescript';
 import type { Plugin } from 'vite';
 
 const MODEL_ID = '#lib/model/model.js';
-const MODEL_STUB = '\0sable-model-stub';
+const MODEL_STUB = '\0hypokrates-model-stub';
 const RPC_SHAPES = 'virtual:rpc-shapes';
 const RPC_SHAPES_ID = '\0rpc-shapes';
 const root = new URL('../', import.meta.url);
@@ -115,7 +115,7 @@ function rpcShapes(): RpcShapes {
 
 export function generatedMocks(): Plugin {
   return {
-    name: 'sable-generated-mocks',
+    name: 'hypokrates-generated-mocks',
     enforce: 'pre',
     resolveId(id) {
       if (id === MODEL_ID) return MODEL_STUB;

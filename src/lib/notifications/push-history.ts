@@ -9,7 +9,7 @@ export interface PushHistoryEntry {
 }
 
 export const PUSH_HISTORY_LIMIT = 200;
-export const DIAGNOSTIC_EVENT_PREFIX = '$sable-diagnostic-';
+export const DIAGNOSTIC_EVENT_PREFIX = '$hypokrates-diagnostic-';
 
 export function isDiagnosticPush(notification: PushNotification): boolean {
   return notification.event_id?.startsWith(DIAGNOSTIC_EVENT_PREFIX) ?? false;

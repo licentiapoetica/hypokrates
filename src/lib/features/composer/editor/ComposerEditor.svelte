@@ -258,7 +258,7 @@
     font-variant-ligatures: none;
   }
 
-  .editor :global([data-sable-room-ping]) {
+  .editor :global([data-hypokrates-room-ping]) {
     background: var(--warn-container);
     border-radius: var(--radius-pill);
     color: var(--warn-on-container);

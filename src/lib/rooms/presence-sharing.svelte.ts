@@ -70,7 +70,7 @@ class PresenceSharing {
       this.view = view;
       this.version += 1;
     } catch (error) {
-      console.debug('[sable presence] presence sharing unavailable', error);
+      console.debug('[hypokrates presence] presence sharing unavailable', error);
     }
   }
 }

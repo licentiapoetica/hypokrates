@@ -136,7 +136,7 @@
   function fetchFile(): void {
     startedSource = source;
     void loadMediaUrl(core, source, 0, 0, mime).then(save, (error: unknown) => {
-      console.warn('[sable media] the file could not be fetched', error);
+      console.warn('[hypokrates media] the file could not be fetched', error);
     });
   }
 

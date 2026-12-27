@@ -19,7 +19,7 @@
     titleSize?: 'h1' | 'h2';
     subtitle?: string;
     onMainClick?: () => void;
-    'data-sable'?: string;
+    'data-hypokrates'?: string;
   }
 
   let {
@@ -62,7 +62,7 @@
   {/if}
 {/snippet}
 
-<header class={['panel-header', className]} data-sable="panel-header" {...rest}>
+<header class={['panel-header', className]} data-hypokrates="panel-header" {...rest}>
   {#if prefix}
     <div class="prefix">{@render prefix()}</div>
   {/if}

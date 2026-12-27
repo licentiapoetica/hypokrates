@@ -16,7 +16,7 @@ const root = join(here, '..');
 const STOP_TIMEOUT_MS = 10_000;
 
 // Its own data directory, keyring entries and instance lock, so it can run beside the real app.
-process.env.SABLE_IDENTIFIER ??= 'io.github.licentiapoetica.hypokrates.dev';
+process.env.HYPOKRATES_IDENTIFIER ??= 'io.github.licentiapoetica.hypokrates.dev';
 
 // The SvelteKit and Vite configs resolve paths from the working directory.
 process.chdir(root);
@@ -24,7 +24,7 @@ process.chdir(root);
 const args = process.argv.slice(2);
 const rebuildCore = args.includes('--core');
 const electronArgs = args.filter((arg) => arg !== '--core');
-if (rebuildCore || !existsSync('src/generated/wasm/sable_model.js')) {
+if (rebuildCore || !existsSync('src/generated/wasm/hypokrates_model.js')) {
   execFileSync(process.execPath, ['scripts/build/build-wasm.mjs'], { stdio: 'inherit' });
 }
 if (rebuildCore || !addonsBuilt()) buildAddons();
@@ -42,7 +42,7 @@ function start() {
   const child = spawn(electron, ['.', ...electronArgs], {
     cwd: here,
     stdio: 'inherit',
-    env: { ...process.env, SABLE_DEV_URL: url },
+    env: { ...process.env, HYPOKRATES_DEV_URL: url },
   });
   app = child;
   child.once('error', (error) => {

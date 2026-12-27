@@ -304,7 +304,7 @@
   }
   function loadFuture(manual = false): void {
     void requestFuture(manual).catch((error: unknown) => {
-      console.warn('[sable timeline] loading newer messages failed', error);
+      console.warn('[hypokrates timeline] loading newer messages failed', error);
     });
   }
   const focus = new TimelineFocus<RowValue>({
@@ -661,7 +661,7 @@
         }
       }
     } catch (error) {
-      console.warn('[sable timeline] opening the timeline failed', error);
+      console.warn('[hypokrates timeline] opening the timeline failed', error);
       pagination.exhausted = false;
     } finally {
       filling = false;
@@ -700,7 +700,7 @@
     try {
       pagination.exhausted = await requestFill();
     } catch (error) {
-      console.warn('[sable timeline] loading older messages failed', error);
+      console.warn('[hypokrates timeline] loading older messages failed', error);
     } finally {
       refillPending = false;
     }
@@ -790,7 +790,7 @@
             pagination.exhausted = end;
           })
           .catch((error: unknown) => {
-            console.warn('[sable timeline] loading history from the keyboard failed', error);
+            console.warn('[hypokrates timeline] loading history from the keyboard failed', error);
           });
       }
       return;
@@ -938,7 +938,7 @@
   }
   function retryLive(): void {
     void resumeLive().catch((error: unknown) => {
-      console.warn('[sable timeline] resuming the live timeline failed', error);
+      console.warn('[hypokrates timeline] resuming the live timeline failed', error);
     });
   }
   async function jumpToLiveEnd(): Promise<void> {
@@ -979,7 +979,7 @@
     try {
       await onRequestUnread(target);
     } catch (error) {
-      console.warn('[sable timeline] loading the notified event failed', error);
+      console.warn('[hypokrates timeline] loading the notified event failed', error);
       return false;
     } finally {
       switchingToUnread = false;
@@ -1095,7 +1095,7 @@
       await engine.update(entries);
       if (current()) await engine.jumpTo(target.key, 'start', false, navigation.signal);
     } catch (error) {
-      console.warn('[sable timeline] jump to unread failed', error);
+      console.warn('[hypokrates timeline] jump to unread failed', error);
       if (current()) unreadError = 'jump';
     } finally {
       if (unreadNavigation === navigation) jumpingUnread = false;
@@ -1113,7 +1113,7 @@
         followingRead = windowState.pinned;
       }
     } catch (error) {
-      console.warn('[sable timeline] mark as read failed', error);
+      console.warn('[hypokrates timeline] mark as read failed', error);
       if (!disposed) unreadError = 'read';
     } finally {
       if (!disposed) markingRead = false;
@@ -1326,7 +1326,7 @@
 
 <div
   class={['timeline-content', `spacing-${preferences.messageSpacing}`]}
-  data-sable="timeline"
+  data-hypokrates="timeline"
   style={timelineLayoutStyle(preferences.messageSpacing)}
   {@attach attachTimelineKeys}
 >

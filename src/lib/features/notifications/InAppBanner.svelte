@@ -177,7 +177,7 @@
       draft = '';
       replying = false;
     } catch (error) {
-      console.warn('[sable notifications] banner reply failed', error);
+      console.warn('[hypokrates notifications] banner reply failed', error);
       failed = true;
     } finally {
       sending = false;

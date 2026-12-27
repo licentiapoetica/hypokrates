@@ -9,7 +9,7 @@ import { toasts } from '#lib/ui/toasts.svelte.js';
 
 import { isFolder, layoutSpaceIds, sameLayout, type SidebarItem } from './sidebar-layout.js';
 
-const OPEN_FOLDERS_KEY = 'sable-open-space-folders';
+const OPEN_FOLDERS_KEY = 'hypokrates-open-space-folders';
 
 function loadOpenFolders(): string[] {
   return readJson(
@@ -49,7 +49,7 @@ export class SpaceSidebar {
       const items = await core.rpc.spaces.sidebar();
       if (generation === this.generation && revision === this.revision) this.setItems(items);
     } catch (error) {
-      console.debug('[sable nav] space layout unavailable', error);
+      console.debug('[hypokrates nav] space layout unavailable', error);
     }
   }
 
@@ -82,7 +82,7 @@ export class SpaceSidebar {
         if (this.pending === pending) pending.stored = true;
       },
       (error: unknown) => {
-        console.warn('[sable nav] space layout not saved', error);
+        console.warn('[hypokrates nav] space layout not saved', error);
         toasts.error(t('errors.actionFailed'));
         if (this.pending !== pending) return;
 
@@ -146,7 +146,11 @@ export class SpaceSidebar {
   }
 
   private persistOpenFolders(): void {
-    writeJson(OPEN_FOLDERS_KEY, [...this.openFolders], '[sable nav] open folders not persisted');
+    writeJson(
+      OPEN_FOLDERS_KEY,
+      [...this.openFolders],
+      '[hypokrates nav] open folders not persisted'
+    );
   }
 }
 

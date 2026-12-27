@@ -84,29 +84,29 @@ import {
   writeWindowState,
 } from './window-state';
 
-declare const __SABLE_CSP__: Record<string, string>;
-declare const __SABLE_IDENTIFIER__: string;
-declare const __SABLE_APP_VERSION__: string;
+declare const __HYPOKRATES_CSP__: Record<string, string>;
+declare const __HYPOKRATES_IDENTIFIER__: string;
+declare const __HYPOKRATES_APP_VERSION__: string;
 
 ignoreBrokenPipes([process.stdout, process.stderr]);
 
-const IDENTIFIER = process.env.SABLE_IDENTIFIER ?? __SABLE_IDENTIFIER__;
+const IDENTIFIER = process.env.HYPOKRATES_IDENTIFIER ?? __HYPOKRATES_IDENTIFIER__;
 const callShortcuts = new CallShortcuts((event) => {
   if (mainWindow && !mainWindow.isDestroyed())
-    mainWindow.webContents.send('sable-call-shortcut', event);
+    mainWindow.webContents.send('hypokrates-call-shortcut', event);
 });
 let desktopAppId: string | undefined;
 let accessibilityPrompted = false;
-const SCHEME = 'sable-app';
+const SCHEME = 'hypokrates-app';
 const DEEP_LINK_SCHEMES = deepLinkSchemes(IDENTIFIER);
 const APP_ORIGIN = `${SCHEME}://app`;
-const USER_AGENT = `Hypokrates/${__SABLE_APP_VERSION__}`;
+const USER_AGENT = `Hypokrates/${__HYPOKRATES_APP_VERSION__}`;
 
 // Call libraries inspect navigator.userAgent to select Chromium workarounds.
 app.userAgentFallback = `${USER_AGENT} ${app.userAgentFallback}`;
 
-const devUrl = process.env.SABLE_DEV_URL;
-const distDir = resolve(app.getAppPath(), process.env.SABLE_DIST ?? '../dist');
+const devUrl = process.env.HYPOKRATES_DEV_URL;
+const distDir = resolve(app.getAppPath(), process.env.HYPOKRATES_DIST ?? '../dist');
 const bundleVersionFile = join(distDir, '_app', 'version.json');
 const startedBundle = readBundleVersion();
 // Not process.resourcesPath: Nix runs app.asar with the shared nixpkgs Electron.
@@ -209,7 +209,7 @@ async function pagePolicy(file: string): Promise<string> {
   const cached = pagePolicies.get(file);
   if (cached) return cached;
   const html = await readFile(file, 'utf8');
-  const computed = cspHeader(__SABLE_CSP__, inlineScripts(html));
+  const computed = cspHeader(__HYPOKRATES_CSP__, inlineScripts(html));
   pagePolicies.set(file, computed);
   return computed;
 }
@@ -247,7 +247,7 @@ async function serveApp(request: Request): Promise<Response> {
     'Content-Type': type === 'text/html' || type === 'text/plain' ? `${type}; charset=utf-8` : type,
     'Content-Security-Policy': target.endsWith('.html')
       ? await pagePolicy(target)
-      : cspHeader(__SABLE_CSP__),
+      : cspHeader(__HYPOKRATES_CSP__),
     'Document-Policy': 'js-profiling',
   });
   // Not `net.fetch`: one network loader per module exhausts Chromium's pool on first load.
@@ -296,7 +296,7 @@ function showMainWindow(): void {
 function trayIconPath(): string {
   const extension = process.platform === 'win32' ? 'ico' : 'png';
   return app.isPackaged
-    ? join(resourcesDir, `sable-tray.${extension}`)
+    ? join(resourcesDir, `hypokrates-tray.${extension}`)
     : join(app.getAppPath(), `icons/icon.${extension}`);
 }
 
@@ -325,7 +325,7 @@ function isCustomTitleBarRequested(value: unknown): boolean {
 
 function persistSettings(): void {
   void writeJson(settingsPath, settings).catch((error: unknown) => {
-    console.error('[sable settings] could not save settings', error);
+    console.error('[hypokrates settings] could not save settings', error);
   });
 }
 
@@ -345,7 +345,7 @@ const pendingDeepLinks = deepLinksIn(process.argv, DEEP_LINK_SCHEMES);
 
 function deliverDeepLinks(urls: string[]): void {
   if (urls.length === 0) return;
-  if (mainWindow && pageListening) mainWindow.webContents.send('sable-deep-links', urls);
+  if (mainWindow && pageListening) mainWindow.webContents.send('hypokrates-deep-links', urls);
   else pendingDeepLinks.push(...urls);
 }
 
@@ -354,7 +354,7 @@ const authLoopback = new AuthLoopback((url) => {
   showMainWindow();
 });
 
-ipcMain.handle('sable-auth-external', async (event, url: string) => {
+ipcMain.handle('hypokrates-auth-external', async (event, url: string) => {
   if (!isAppFrame(event.senderFrame) || event.sender !== mainWindow?.webContents) {
     throw new Error('Invalid authentication origin');
   }
@@ -365,24 +365,24 @@ ipcMain.handle('sable-auth-external', async (event, url: string) => {
   await shell.openExternal(url);
 });
 
-ipcMain.handle('sable-auth-loopback-start', (event) => {
+ipcMain.handle('hypokrates-auth-loopback-start', (event) => {
   if (!isAppFrame(event.senderFrame) || event.sender !== mainWindow?.webContents) {
     throw new Error('Invalid authentication origin');
   }
   return authLoopback.start();
 });
 
-ipcMain.handle('sable-auth-loopback-close', (event) => {
+ipcMain.handle('hypokrates-auth-loopback-close', (event) => {
   if (isAppFrame(event.senderFrame) && event.sender === mainWindow?.webContents) {
     authLoopback.close();
   }
 });
 
-ipcMain.handle('sable-take-deep-links', (event) =>
+ipcMain.handle('hypokrates-take-deep-links', (event) =>
   isAppFrame(event.senderFrame) ? pendingDeepLinks.splice(0) : []
 );
 
-ipcMain.on('sable-deep-links-listening', (event) => {
+ipcMain.on('hypokrates-deep-links-listening', (event) => {
   if (isAppFrame(event.senderFrame)) pageListening = true;
 });
 
@@ -395,13 +395,13 @@ function startCore(): UtilityProcess {
     stdio: ['ignore', 'pipe', 'pipe'],
     env: {
       ...process.env,
-      SABLE_DATA_DIR: dataDir,
-      SABLE_IDENTIFIER: IDENTIFIER,
-      SABLE_PROXY: app.commandLine.hasSwitch('no-proxy-server')
+      HYPOKRATES_DATA_DIR: dataDir,
+      HYPOKRATES_IDENTIFIER: IDENTIFIER,
+      HYPOKRATES_PROXY: app.commandLine.hasSwitch('no-proxy-server')
         ? ''
         : app.commandLine.getSwitchValue('proxy-server'),
       ...(app.commandLine.getSwitchValue('password-store') === 'basic' && {
-        SABLE_SECRET_STORE: 'files',
+        HYPOKRATES_SECRET_STORE: 'files',
       }),
     },
   });
@@ -440,7 +440,7 @@ function startCore(): UtilityProcess {
     process.stderr.write(chunk);
   });
   const panic = captureCorePanic(child.stderr).catch((error: unknown) => {
-    console.error('[sable core] could not read stderr', error);
+    console.error('[hypokrates core] could not read stderr', error);
     return undefined;
   });
 
@@ -448,7 +448,10 @@ function startCore(): UtilityProcess {
     if (core === child) core = null;
     void Promise.race([panic, delay(PANIC_GRACE_MS, undefined, { ref: false })]).then((message) => {
       if (quitting || !mainWindow || mainWindow.isDestroyed()) return;
-      mainWindow.webContents.send('sable-core-exit', message ?? `core exited with code ${code}`);
+      mainWindow.webContents.send(
+        'hypokrates-core-exit',
+        message ?? `core exited with code ${code}`
+      );
     });
   });
 
@@ -459,7 +462,7 @@ app.on('web-contents-created', (_event, contents) => {
   contents.setWebRTCIPHandlingPolicy(settings.webRtcIpPolicy);
 });
 
-ipcMain.on('sable-apply-settings', (event, value: unknown) => {
+ipcMain.on('hypokrates-apply-settings', (event, value: unknown) => {
   if (!isAppFrame(event.senderFrame)) return;
   const next = { ...sanitize(value), customTitleBar: settings.customTitleBar };
   if (JSON.stringify(next) === JSON.stringify(settings)) return;
@@ -469,7 +472,7 @@ ipcMain.on('sable-apply-settings', (event, value: unknown) => {
       IDENTIFIER,
       join(app.getPath('appData'), 'autostart')
     ).catch((error: unknown) => {
-      console.error('[sable autostart] could not update the login item', error);
+      console.error('[hypokrates autostart] could not update the login item', error);
     });
   }
   settings = next;
@@ -479,7 +482,7 @@ ipcMain.on('sable-apply-settings', (event, value: unknown) => {
   }
 });
 
-ipcMain.handle('sable-badge', (event, count: unknown, overlay: unknown) => {
+ipcMain.handle('hypokrates-badge', (event, count: unknown, overlay: unknown) => {
   if (!isAppFrame(event.senderFrame) || !Number.isInteger(count) || (count as number) < 0) return;
   const unread = count as number;
   desktopTray.setUnread(unread > 0);
@@ -496,28 +499,28 @@ ipcMain.handle('sable-badge', (event, count: unknown, overlay: unknown) => {
   }
 });
 
-ipcMain.on('sable-taskbar-progress', (event, progress: unknown, mode: unknown) => {
+ipcMain.on('hypokrates-taskbar-progress', (event, progress: unknown, mode: unknown) => {
   const value = isAppFrame(event.senderFrame) ? parseTaskbarProgress(progress, mode) : null;
   if (value) windowOf(event)?.setProgressBar(value.progress, { mode: value.mode });
 });
 
 const displayAwake = new DisplayAwake(powerSaveBlocker);
 
-ipcMain.on('sable-keep-display-awake', (event, on: unknown) => {
+ipcMain.on('hypokrates-keep-display-awake', (event, on: unknown) => {
   if (isAppFrame(event.senderFrame) && typeof on === 'boolean') displayAwake.set(on);
 });
 
-ipcMain.on('sable-tray-call', (event, call: unknown) => {
+ipcMain.on('hypokrates-tray-call', (event, call: unknown) => {
   if (!isAppFrame(event.senderFrame)) return;
   if (call === null || call === 'quiet' || call === 'speaking') desktopTray.setCall(call);
 });
 
 const captureApps = new CaptureAppMonitor(listProcessNames, (running) => {
   if (mainWindow && !mainWindow.isDestroyed())
-    mainWindow.webContents.send('sable-capture-apps', running);
+    mainWindow.webContents.send('hypokrates-capture-apps', running);
 });
 
-ipcMain.on('sable-capture-apps-watch', (event, on: unknown) => {
+ipcMain.on('hypokrates-capture-apps-watch', (event, on: unknown) => {
   if (
     isAppFrame(event.senderFrame) &&
     event.sender === mainWindow?.webContents &&
@@ -555,32 +558,32 @@ function applyShellMenu(entries: ShellMenuEntry[]): void {
   }
 }
 
-ipcMain.handle('sable-shell-menu', (event, value: unknown) => {
+ipcMain.handle('hypokrates-shell-menu', (event, value: unknown) => {
   const entries = isAppFrame(event.senderFrame) ? parseShellMenu(value) : null;
   if (entries) applyShellMenu(entries);
 });
 
-ipcMain.on('sable-request-attention', (event) => {
+ipcMain.on('hypokrates-request-attention', (event) => {
   const window = windowOf(event);
   if (window && !window.isFocused()) window.flashFrame(true);
 });
 
-ipcMain.handle('sable-clear-web-caches', async (event) => {
+ipcMain.handle('hypokrates-clear-web-caches', async (event) => {
   if (!isAppFrame(event.senderFrame)) return;
   await event.sender.session.clearCache();
   await event.sender.session.clearCodeCaches({});
 });
 
-ipcMain.handle('sable-data-dir', (event) => (isAppFrame(event.senderFrame) ? dataDir : null));
+ipcMain.handle('hypokrates-data-dir', (event) => (isAppFrame(event.senderFrame) ? dataDir : null));
 
-ipcMain.handle('sable-system-time-format', (event) =>
+ipcMain.handle('hypokrates-system-time-format', (event) =>
   isAppFrame(event.senderFrame) ? systemTimeFormat() : {}
 );
 
 function systemTimeFormatChanged(): void {
   forgetSystemTimeFormat();
   if (mainWindow && !mainWindow.isDestroyed())
-    mainWindow.webContents.send('sable-system-time-format-changed');
+    mainWindow.webContents.send('hypokrates-system-time-format-changed');
 }
 
 const WM_SETTINGCHANGE = 0x001a;
@@ -592,7 +595,7 @@ function settingChanged(): void {
   settingChangeTimer = setTimeout(systemTimeFormatChanged, 500);
 }
 
-ipcMain.handle('sable-call-shortcuts', (event, bindings: unknown) => {
+ipcMain.handle('hypokrates-call-shortcuts', (event, bindings: unknown) => {
   if (
     !isAppFrame(event.senderFrame) ||
     event.sender !== mainWindow?.webContents ||
@@ -616,7 +619,7 @@ ipcMain.handle('sable-call-shortcuts', (event, bindings: unknown) => {
   }
 });
 
-ipcMain.handle('sable-apply-window-settings', (event, value: unknown) => {
+ipcMain.handle('hypokrates-apply-window-settings', (event, value: unknown) => {
   if (!isAppFrame(event.senderFrame)) return null;
   desktopWindowSettings = sanitizeDesktopWindowSettings(value);
   setCustomTitleBar(isCustomTitleBarRequested(value));
@@ -627,20 +630,23 @@ function windowOf(event: IpcMainEvent | IpcMainInvokeEvent): BrowserWindow | nul
   return isAppFrame(event.senderFrame) ? BrowserWindow.fromWebContents(event.sender) : null;
 }
 
-ipcMain.on('sable-window-minimize', (event) => windowOf(event)?.minimize());
-ipcMain.on('sable-window-show', (event) => {
+ipcMain.on('hypokrates-window-minimize', (event) => windowOf(event)?.minimize());
+ipcMain.on('hypokrates-window-show', (event) => {
   if (isAppFrame(event.senderFrame)) showMainWindow();
 });
-ipcMain.on('sable-window-toggle-maximize', (event) => {
+ipcMain.on('hypokrates-window-toggle-maximize', (event) => {
   const window = windowOf(event);
   if (!window) return;
   if (window.isMaximized()) window.unmaximize();
   else window.maximize();
 });
-ipcMain.on('sable-window-close', (event) => windowOf(event)?.close());
-ipcMain.handle('sable-window-is-maximized', (event) => windowOf(event)?.isMaximized() ?? false);
+ipcMain.on('hypokrates-window-close', (event) => windowOf(event)?.close());
+ipcMain.handle(
+  'hypokrates-window-is-maximized',
+  (event) => windowOf(event)?.isMaximized() ?? false
+);
 
-ipcMain.on('sable-core-connect', (event) => {
+ipcMain.on('hypokrates-core-connect', (event) => {
   if (
     event.ports.length !== 1 ||
     !isAppFrame(event.senderFrame) ||
@@ -677,11 +683,11 @@ function createWindow(): BrowserWindow {
       contextIsolation: true,
       backgroundThrottling: false,
       additionalArguments: [
-        ...(supportsAutoUpdate() ? [] : ['--sable-disable-auto-update']),
-        ...(screenAudioAvailable ? ['--sable-screen-audio'] : []),
-        ...(autostartAvailable() ? ['--sable-autostart'] : []),
+        ...(supportsAutoUpdate() ? [] : ['--hypokrates-disable-auto-update']),
+        ...(screenAudioAvailable ? ['--hypokrates-screen-audio'] : []),
+        ...(autostartAvailable() ? ['--hypokrates-autostart'] : []),
         ...(isWayland && app.commandLine.getSwitchValue('ozone-platform') !== 'x11'
-          ? ['--sable-wayland']
+          ? ['--hypokrates-wayland']
           : []),
       ],
     },
@@ -734,7 +740,7 @@ function createWindow(): BrowserWindow {
     else hideToTray(window);
   });
   const reportMaximized = () => {
-    window.webContents.send('sable-window-maximized', window.isMaximized());
+    window.webContents.send('hypokrates-window-maximized', window.isMaximized());
   };
   window.on('maximize', reportMaximized);
   window.on('unmaximize', reportMaximized);
@@ -820,39 +826,39 @@ function createWindow(): BrowserWindow {
 let nextPickRequest = 1;
 const pendingPicks = new Map<number, (id: string | null) => void>();
 
-ipcMain.on('sable-screen-picked', (event, request: unknown, id: unknown) => {
+ipcMain.on('hypokrates-screen-picked', (event, request: unknown, id: unknown) => {
   if (!isAppFrame(event.senderFrame) || typeof request !== 'number') return;
   pendingPicks.get(request)?.(typeof id === 'string' ? id : null);
   pendingPicks.delete(request);
 });
 
-ipcMain.handle('sable-screen-audio-apps', (event) =>
+ipcMain.handle('hypokrates-screen-audio-apps', (event) =>
   isAppFrame(event.senderFrame) ? screenAudio.listApps() : { apps: [], status: 'unavailable' }
 );
 
-ipcMain.handle('sable-screen-audio-start', (event, selection: unknown) => {
+ipcMain.handle('hypokrates-screen-audio-start', (event, selection: unknown) => {
   if (!isAppFrame(event.senderFrame)) throw new Error('not the app');
   return screenAudio.start(selection);
 });
 
-ipcMain.handle('sable-screen-audio-stream-start', (event, selection: unknown) => {
+ipcMain.handle('hypokrates-screen-audio-stream-start', (event, selection: unknown) => {
   const frame = event.senderFrame;
   if (!frame || !isAppFrame(frame) || !screenAudioAvailable)
     throw new Error('screen audio is unavailable');
   return screenAudio.startStream(selection, (data) => {
-    if (!frame.isDestroyed() && !frame.detached) frame.send('sable-screen-audio-frames', data);
+    if (!frame.isDestroyed() && !frame.detached) frame.send('hypokrates-screen-audio-frames', data);
   });
 });
 
-ipcMain.handle('sable-screen-audio-stop', (event) => {
+ipcMain.handle('hypokrates-screen-audio-stop', (event) => {
   if (isAppFrame(event.senderFrame)) screenAudio.stop();
 });
 
-ipcMain.handle('sable-screen-audio-unmute', (event) => {
+ipcMain.handle('hypokrates-screen-audio-unmute', (event) => {
   if (isAppFrame(event.senderFrame)) screenAudio.unmute();
 });
 
-ipcMain.handle('sable-pick-files', async (event, request: unknown) => {
+ipcMain.handle('hypokrates-pick-files', async (event, request: unknown) => {
   if (!isAppFrame(event.senderFrame)) return null;
   const { filters, multiple } = (request ?? {}) as Partial<PickFilesRequest>;
   const window = BrowserWindow.fromWebContents(event.sender);
@@ -872,7 +878,7 @@ ipcMain.handle('sable-pick-files', async (event, request: unknown) => {
   return picked;
 });
 
-ipcMain.handle('sable-pick-theme-files', async (event) => {
+ipcMain.handle('hypokrates-pick-theme-files', async (event) => {
   if (!isAppFrame(event.senderFrame)) return [];
   const window = BrowserWindow.fromWebContents(event.sender);
   const options: OpenDialogOptions = {
@@ -892,12 +898,12 @@ ipcMain.handle('sable-pick-theme-files', async (event) => {
   return picked;
 });
 
-ipcMain.handle('sable-read-theme-file', (event, path: unknown, since: unknown) => {
+ipcMain.handle('hypokrates-read-theme-file', (event, path: unknown, since: unknown) => {
   if (!isAppFrame(event.senderFrame) || typeof path !== 'string') return null;
   return readThemeFile(path, typeof since === 'number' ? since : null);
 });
 
-ipcMain.handle('sable-save-file', async (event, request: unknown) => {
+ipcMain.handle('hypokrates-save-file', async (event, request: unknown) => {
   if (!isAppFrame(event.senderFrame)) return null;
   const { name, bytes, filters, askLocation } = (request ?? {}) as Partial<SaveFileRequest>;
   if (typeof name !== 'string' || !(bytes instanceof Uint8Array)) return null;
@@ -918,14 +924,14 @@ ipcMain.handle('sable-save-file', async (event, request: unknown) => {
   return { path: filePath };
 });
 
-ipcMain.handle('sable-share-file', async (event, request: unknown) => {
+ipcMain.handle('hypokrates-share-file', async (event, request: unknown) => {
   if (!isAppFrame(event.senderFrame)) throw new Error('Invalid share origin');
   const window = BrowserWindow.fromWebContents(event.sender);
   if (!window) throw new Error('No share window');
   await shareFile(window, app.getPath('userData'), request);
 });
 
-ipcMain.handle('sable-open-app-link', async (event, url: unknown) => {
+ipcMain.handle('hypokrates-open-app-link', async (event, url: unknown) => {
   if (!isAppFrame(event.senderFrame)) throw new Error('Invalid link origin');
   await openAppLink(url);
 });
@@ -943,7 +949,7 @@ function pickScreenSource(sources: DesktopCapturerSource[]): Promise<string | nu
     name,
     thumbnail: thumbnail.toDataURL(),
   }));
-  mainWindow.webContents.send('sable-pick-screen', request, candidates);
+  mainWindow.webContents.send('hypokrates-pick-screen', request, candidates);
   return new Promise((resolve) => {
     pendingPicks.set(request, resolve);
   });
@@ -955,7 +961,7 @@ async function chooseShareSource(): Promise<DesktopCapturerSource | undefined> {
   const sources = await desktopCapturer
     .getSources({ types: ['screen', 'window'], thumbnailSize })
     .catch((error: unknown) => {
-      console.error('[sable screen share] could not list sources', error);
+      console.error('[hypokrates screen share] could not list sources', error);
       return [];
     });
   if (process.platform === 'darwin') {
@@ -993,7 +999,7 @@ function registerScreenShare(): void {
         callback(source ? screenShareStreams(source, request.audioRequested) : null);
       },
       (error: unknown) => {
-        console.error('[sable screen share] could not select a source', error);
+        console.error('[hypokrates screen share] could not select a source', error);
         callback(null);
       }
     );

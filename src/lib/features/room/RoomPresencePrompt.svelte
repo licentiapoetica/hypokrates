@@ -33,7 +33,7 @@
         if (current === run) prompt = next;
       })
       .catch((error: unknown) => {
-        console.debug('[sable presence] presence prompt unavailable', error);
+        console.debug('[hypokrates presence] presence prompt unavailable', error);
       });
   });
 
@@ -45,7 +45,7 @@
       await core.rpc.rooms.answerPresencePrompt({ prompt: asked, share });
       prompt = null;
     } catch (error) {
-      console.warn('[sable presence] presence prompt answer not saved', error);
+      console.warn('[hypokrates presence] presence prompt answer not saved', error);
       toasts.error(i18n.t('errors.actionFailed'));
     } finally {
       answering = null;

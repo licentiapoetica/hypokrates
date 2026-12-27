@@ -70,36 +70,33 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test.each(['link.sable.moe', 'matrix.to'])(
-  'opens %s links through the room-level handler',
-  async (host) => {
-    const onMatrixLink = vi.fn();
-    const onDocumentClick = vi.fn();
-    document.addEventListener('click', onDocumentClick);
-    render(FormattedBody, {
-      props: {
-        html: `<a href="https://${host}/#/!room:example.org/$event">Message</a>`,
-        onMatrixLink,
-      },
-    });
-    await tick();
+test.each(['matrix.to'])('opens %s links through the room-level handler', async (host) => {
+  const onMatrixLink = vi.fn();
+  const onDocumentClick = vi.fn();
+  document.addEventListener('click', onDocumentClick);
+  render(FormattedBody, {
+    props: {
+      html: `<a href="https://${host}/#/!room:example.org/$event">Message</a>`,
+      onMatrixLink,
+    },
+  });
+  await tick();
 
-    await user.click(link());
+  await user.click(link());
 
-    expect(onMatrixLink).toHaveBeenCalledWith(
-      { kind: 'event', room_id: '!room:example.org', event_id: '$event' },
-      expect.any(HTMLAnchorElement)
-    );
-    expect(onDocumentClick).not.toHaveBeenCalled();
-    document.removeEventListener('click', onDocumentClick);
-  }
-);
+  expect(onMatrixLink).toHaveBeenCalledWith(
+    { kind: 'event', room_id: '!room:example.org', event_id: '$event' },
+    expect.any(HTMLAnchorElement)
+  );
+  expect(onDocumentClick).not.toHaveBeenCalled();
+  document.removeEventListener('click', onDocumentClick);
+});
 
 test('opens links on the custom link host through the room-level handler', async () => {
   preferences.matrixLinkSelector = 'custom';
   preferences.matrixLinkCustom = 'links.example.org';
   onTestFinished(() => {
-    preferences.matrixLinkSelector = 'sable';
+    preferences.matrixLinkSelector = 'matrix';
     preferences.matrixLinkCustom = '';
   });
   const onMatrixLink = vi.fn();
@@ -208,7 +205,8 @@ test('keeps the author text on a user mention when asked to', async () => {
 });
 
 test('turns a room permalink whose label is its href into a room mention', async () => {
-  const url = 'https://matrix.to/#/!6DYBIzUfDoKmqk53wyRqcod2G7LTcR9fEm9XBfaenNI?via=sable.moe';
+  const url =
+    'https://matrix.to/#/!6DYBIzUfDoKmqk53wyRqcod2G7LTcR9fEm9XBfaenNI?via=hypokrates.example';
   render(FormattedBody, {
     props: { html: `<a href="${url}">${url}</a>` },
   });
@@ -221,7 +219,7 @@ test('turns a room permalink whose label is its href into a room mention', async
 
 test('renders an explicitly authored MSC4550 room event permalink as a channel link', async () => {
   const url =
-    'https://matrix.to/#/%23general%3Asable.moe/%24gM49XZzifAGMXXiossf5RM7J-bkDgaw6rluT0Q2du3Q';
+    'https://matrix.to/#/%23general%3Ahypokrates.example/%24gM49XZzifAGMXXiossf5RM7J-bkDgaw6rluT0Q2du3Q';
   render(FormattedBody, {
     props: {
       html: `<a href="${url}" data-org.matrix.msc4550.link="">${url}</a>`,
@@ -229,7 +227,7 @@ test('renders an explicitly authored MSC4550 room event permalink as a channel l
   });
   await tick();
 
-  const anchor = screen.getByRole('link', { name: '#general:sable.moe' });
+  const anchor = screen.getByRole('link', { name: '#general:hypokrates.example' });
   expect(anchor).toHaveAttribute('data-matrix-link', 'event');
   expect(anchor.querySelector('.link-chip-icon')).toBeInTheDocument();
 });
@@ -255,7 +253,8 @@ test('keeps the emoji span out of the copied text', async () => {
 
 test('resolves a room permalink name through its via server', async () => {
   core.rpc.rooms.preview.mockResolvedValue({ name: 'Hypokrates' } as RoomPreviewView);
-  const url = 'https://matrix.to/#/!6DYBIzUfDoKmqk53wyRqcod2G7LTcR9fEm9XBfaenNI?via=sable.moe';
+  const url =
+    'https://matrix.to/#/!6DYBIzUfDoKmqk53wyRqcod2G7LTcR9fEm9XBfaenNI?via=hypokrates.example';
   render(FormattedBody, {
     props: { html: `<a href="${url}">${url}</a>` },
   });
@@ -263,7 +262,7 @@ test('resolves a room permalink name through its via server', async () => {
   expect(await screen.findByRole('link', { name: '#Hypokrates' })).toBeInTheDocument();
   expect(core.rpc.rooms.preview).toHaveBeenCalledWith({
     address: '!6DYBIzUfDoKmqk53wyRqcod2G7LTcR9fEm9XBfaenNI',
-    via: ['sable.moe'],
+    via: ['hypokrates.example'],
   });
 });
 
@@ -275,7 +274,8 @@ test('uses the local room-list name before requesting a preview', async () => {
       name: 'Hypokrates',
     },
   ];
-  const url = 'https://matrix.to/#/!6DYBIzUfDoKmqk53wyRqcod2G7LTcR9fEm9XBfaenNI?via=sable.moe';
+  const url =
+    'https://matrix.to/#/!6DYBIzUfDoKmqk53wyRqcod2G7LTcR9fEm9XBfaenNI?via=hypokrates.example';
   render(FormattedBody, {
     props: { html: `<a href="${url}">${url}</a>` },
   });
@@ -493,7 +493,7 @@ test('defers an mxc emoticon source until its Blob URL is ready', async () => {
 
   const image = screen.getByRole('img', { name: ':party:' });
   expect(image).not.toHaveAttribute('src');
-  expect(image).toHaveAttribute('data-sable-src', 'mxc://example.org/delayed');
+  expect(image).toHaveAttribute('data-hypokrates-src', 'mxc://example.org/delayed');
 });
 
 async function paintedEmote(
@@ -866,7 +866,7 @@ test.each([
   ['https://example.com/a', 'click here', 'https://example.com/a'],
   ['https://matrix.to/#/%23elsewhere:example.org', 'click here', '#elsewhere:example.org'],
   ['matrix:u/alice:example.org', '@alice', '@alice:example.org'],
-  ['https://link.sable.moe/#/!room:example.org/$event', 'click here', '!room:example.org/$event'],
+  ['https://matrix.to/#/!room:example.org/$event', 'click here', '!room:example.org/$event'],
 ])('shows the actual destination of %s on hover', async (href, label, destination) => {
   render(FormattedBodyHarness, {
     props: { html: `<p><a href="${href}"><strong>click here</strong></a></p>`, entries: [] },

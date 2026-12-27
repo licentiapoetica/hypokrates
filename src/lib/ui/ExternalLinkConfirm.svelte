@@ -28,7 +28,7 @@
       return;
     }
     void openAppLink(href).catch((error: unknown) => {
-      console.warn('[sable links] app link unavailable', href, error);
+      console.warn('[hypokrates links] app link unavailable', href, error);
     });
   }
 </script>

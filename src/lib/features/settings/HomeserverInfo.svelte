@@ -13,7 +13,7 @@
   const core = useCoreClient();
   const versionCopied = new Copied();
   const info = await core.rpc.session.homeserverInfo().catch((error: unknown) => {
-    console.debug('[sable settings] homeserver info unavailable', error);
+    console.debug('[hypokrates settings] homeserver info unavailable', error);
     return null;
   });
 </script>

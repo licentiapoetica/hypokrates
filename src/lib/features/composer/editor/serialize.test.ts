@@ -46,7 +46,7 @@ test('a labelled link on the custom link host stays a link in plain mode', () =>
   preferences.matrixLinkSelector = 'custom';
   preferences.matrixLinkCustom = 'links.example.org';
   onTestFinished(() => {
-    preferences.matrixLinkSelector = 'sable';
+    preferences.matrixLinkSelector = 'matrix';
     preferences.matrixLinkCustom = '';
   });
 
@@ -56,7 +56,7 @@ test('a labelled link on the custom link host stays a link in plain mode', () =>
 });
 
 test('a bare link to one event is sent as its matrix: URI and not marked explicit', () => {
-  const href = 'https://link.sable.moe/#/!room:example.org/$event';
+  const href = 'https://matrix.to/#/!room:example.org/$event';
   const uri = 'matrix:roomid/room:example.org/e/event';
 
   expect(serializeComposer(parseMatrixHtml(`<a href="${href}">${href}</a>`)).formatted).toBe(
@@ -65,7 +65,7 @@ test('a bare link to one event is sent as its matrix: URI and not marked explici
 });
 
 test('matrix links are sent as written when conversion is off', () => {
-  const href = 'https://link.sable.moe/#/!room:example.org/$event';
+  const href = 'https://matrix.to/#/!room:example.org/$event';
   const written = `<a href="${href}">${href}</a>`;
 
   expect(serializeComposer(parseMatrixHtml(`<a href="${href}">${href}</a>`), false).formatted).toBe(

@@ -13,7 +13,7 @@ export class FormattedBodyImages {
   defer(html: string): string {
     return html.replace(
       /(<img\b(?:[^>"']|"[^"]*"|'[^']*')*?)\s+src\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,
-      '$1 data-sable-src=$2'
+      '$1 data-hypokrates-src=$2'
     );
   }
 
@@ -94,13 +94,13 @@ export class FormattedBodyImages {
           );
           return;
         }
-        console.warn('[sable media] inline image unavailable', source, error);
+        console.warn('[hypokrates media] inline image unavailable', source, error);
         image.replaceWith(this.fallbackLabel(image, emoticon));
       });
   }
 
   #source(image: HTMLImageElement): string {
-    return image.dataset.sableSrc ?? image.getAttribute('src') ?? '';
+    return image.dataset.hypokratesSrc ?? image.getAttribute('src') ?? '';
   }
 
   #isEmoticon(image: HTMLImageElement): boolean {

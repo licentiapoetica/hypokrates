@@ -8,7 +8,7 @@ import { flushWrites, flushWritesBeforeQuit, writeJson } from './persistence';
 let directory: string;
 
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'sable-persistence-'));
+  directory = await mkdtemp(join(tmpdir(), 'hypokrates-persistence-'));
 });
 
 afterEach(async () => {

@@ -22,31 +22,26 @@ export function loadUrlPreview(
   messages: Pick<Rpc['messages'], 'urlPreview'>,
   url: string,
   client: boolean,
-  service: string | null = null,
-  tunnel = false
+  service: string | null = null
 ): Promise<UrlPreviewView | null> {
   if (!client && !homeserverPreviews) return Promise.resolve(null);
 
-  const key = client
-    ? `${tunnel ? 'tunnel' : 'client'}:${service ?? ''}:${url}`
-    : `homeserver:${url}`;
+  const key = client ? `client:${service ?? ''}:${url}` : `homeserver:${url}`;
   const cached = previews.get(key);
   if (cached) return cached;
 
-  const params = client
-    ? { url, client, service, ...(tunnel ? { tunnel } : {}) }
-    : { url, service: null };
+  const params = client ? { url, client, service } : { url, service: null };
   const request = messages.urlPreview(params).catch((error: unknown) => {
     if (!client && isCoreError(error, 'unsupported')) {
       homeserverPreviews = false;
     }
-    console.warn('[sable link preview] unavailable', url, error);
+    console.warn('[hypokrates link preview] unavailable', url, error);
     return null;
   });
   const promise = new Promise<UrlPreviewView | null>((resolve) => {
     const timer = setTimeout(() => {
       previews.delete(key);
-      console.warn('[sable link preview] timed out', url);
+      console.warn('[hypokrates link preview] timed out', url);
       resolve(null);
     }, PREVIEW_TIMEOUT_MS);
     void request.then((preview) => {
@@ -73,26 +68,21 @@ export interface PreviewSources {
   client: boolean;
 }
 
-export function previewSources(encrypted: boolean | null): PreviewSources {
+/** Only a public room that is not encrypted lets the preview service see its links. */
+export function previewSources(encrypted: boolean | null, publicRoom: boolean): PreviewSources {
   return {
     server: encrypted === false ? preferences.urlPreviews : preferences.encryptedUrlPreviews,
-    client: preferences.clientEmbeds && (encrypted === false || preferences.encryptedClientEmbeds),
+    client: preferences.clientEmbeds && encrypted === false && publicRoom,
   };
-}
-
-/** Only a public room that is not encrypted lets the preview service see the whole link. */
-export function usesTunnel(encrypted: boolean | null, publicRoom: boolean): boolean {
-  return encrypted !== false || !publicRoom;
 }
 
 export async function resolveUrlPreview(
   messages: Pick<Rpc['messages'], 'urlPreview'>,
   url: string,
-  sources: PreviewSources,
-  tunnel = false
+  sources: PreviewSources
 ): Promise<UrlPreviewView | null> {
   const service = sources.client ? await embedService() : null;
-  const fromClient = service ? await loadUrlPreview(messages, url, true, service, tunnel) : null;
+  const fromClient = service ? await loadUrlPreview(messages, url, true, service) : null;
   if (fromClient !== null || !sources.server || !homeserverCanPreview(url)) return fromClient;
   return loadUrlPreview(messages, url, false);
 }
@@ -101,10 +91,9 @@ export async function scrapedPostVideo(
   messages: Pick<Rpc['messages'], 'urlPreview'>,
   url: string,
   quote: boolean,
-  index: number,
-  tunnel: boolean
+  index: number
 ): Promise<string | null> {
-  const preview = await loadUrlPreview(messages, url, true, await embedService(), tunnel);
+  const preview = await loadUrlPreview(messages, url, true, await embedService());
   const post = quote ? preview?.post?.quote : preview?.post;
   const videos = post?.media.filter((media) => media.kind !== 'image') ?? [];
   return videos[index]?.source ?? null;

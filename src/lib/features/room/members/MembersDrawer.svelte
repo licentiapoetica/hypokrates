@@ -42,7 +42,7 @@
   let filter = $state<MembershipFilter>('join');
   let width = $state<number | null>(null);
 
-  const WIDTH_STORAGE_KEY = 'sable-members-drawer-width';
+  const WIDTH_STORAGE_KEY = 'hypokrates-members-drawer-width';
   const DEFAULT_WIDTH = 266;
   const MIN_WIDTH = 224;
   const MAX_WIDTH = 640;
@@ -75,7 +75,7 @@
   in:panelIn|global={{ modal, stage }}
   out:panelOut|global={{ modal, stage }}
   class={['members-drawer', { compact }]}
-  data-sable="member-list"
+  data-hypokrates="member-list"
   aria-label={title}
   data-focus-region="panel"
   style:width={width === null ? undefined : `${width}px`}

@@ -1,6 +1,6 @@
 import type { Rpc } from '#src/generated/protocol';
 
-const CUSTOM_REACTIONS_EVENT = 'moe.sable.call_reactions';
+const CUSTOM_REACTIONS_EVENT = 'io.github.licentiapoetica.hypokrates.call_reactions';
 
 export type CustomReaction = {
   name: string;

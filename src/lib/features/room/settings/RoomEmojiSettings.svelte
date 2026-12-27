@@ -78,7 +78,7 @@
       if (current !== run) return;
       packs = loaded;
     } catch (error) {
-      console.warn('[sable room] image packs unavailable', error);
+      console.warn('[hypokrates room] image packs unavailable', error);
       if (current === run) failed = true;
     } finally {
       if (current === run) loading = false;
@@ -102,7 +102,7 @@
       await changed();
       newPackName = '';
     } catch (error) {
-      console.warn('[sable room] pack creation failed', error);
+      console.warn('[hypokrates room] pack creation failed', error);
       failed = true;
     } finally {
       busy = false;
@@ -120,7 +120,7 @@
       await changed();
       if (viewing === pack.id) viewing = null;
     } catch (error) {
-      console.warn('[sable room] pack removal failed', error);
+      console.warn('[hypokrates room] pack removal failed', error);
       failed = true;
     } finally {
       busy = false;
@@ -149,7 +149,7 @@
         state_keys: targets.map((pack) => pack.id),
       });
     } catch (error) {
-      console.warn('[sable room] legacy packs not updated', error);
+      console.warn('[hypokrates room] legacy packs not updated', error);
       failed = true;
     } finally {
       await changed();

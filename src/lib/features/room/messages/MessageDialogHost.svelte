@@ -86,7 +86,7 @@
 
   function failed(action: string): (error: unknown) => void {
     return (error) => {
-      console.warn(`[sable timeline] ${action} failed`, error);
+      console.warn(`[hypokrates timeline] ${action} failed`, error);
       toasts.error(i18n.t('errors.actionFailed'));
     };
   }

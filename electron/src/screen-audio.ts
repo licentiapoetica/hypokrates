@@ -33,7 +33,7 @@ function venmic(): PatchBay | null {
     const { PatchBay } = load(join(__dirname, `venmic-${process.arch}.node`)) as Venmic;
     patchBay = new PatchBay();
   } catch (error) {
-    console.error('[sable screen audio] venmic did not load', error);
+    console.error('[hypokrates screen audio] venmic did not load', error);
   }
   return patchBay;
 }
@@ -57,7 +57,7 @@ export async function listApps(): Promise<ScreenAudioListing> {
   try {
     return await audiofox.listApps();
   } catch (error) {
-    console.error('[sable screen audio] Audiofox did not load', error);
+    console.error('[hypokrates screen audio] Audiofox did not load', error);
     const message = error instanceof Error ? error.message : String(error);
     return {
       apps: [],

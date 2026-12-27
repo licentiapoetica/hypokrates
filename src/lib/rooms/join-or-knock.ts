@@ -25,7 +25,7 @@ export async function joinOrOfferKnock(
   } catch (joinError) {
     if (isBanned(joinError)) throw joinError;
     const preview = await rpc.rooms.preview({ address, via: [...via] }).catch((error: unknown) => {
-      console.debug('[sable room] preview unavailable', error);
+      console.debug('[hypokrates room] preview unavailable', error);
       return null;
     });
     if (preview?.join_rule === 'knock' || preview?.join_rule === 'knock_restricted') {

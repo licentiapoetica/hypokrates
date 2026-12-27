@@ -63,7 +63,7 @@ function archiveName(drafts: PackDraft[]): string {
   const [first] = drafts;
   const named = drafts.length === 1 ? first.name : '';
   const slug = named.replaceAll(/[^a-zA-Z0-9_-]+/gu, '-').replaceAll(/^-+|-+$/gu, '');
-  return `sable-emotes-${slug === '' ? String(Date.now()) : slug}.zip`;
+  return `hypokrates-emotes-${slug === '' ? String(Date.now()) : slug}.zip`;
 }
 
 export async function buildArchive(

@@ -8,7 +8,7 @@
   import BellSlashIcon from 'phosphor-svelte/lib/BellSlashIcon';
   import { i18n } from '#lib/i18n.js';
   import EmptyState from '#lib/ui/primitives/EmptyState.svelte';
-  import SableBrandMark from '#lib/ui/SableBrandMark.svelte';
+  import HypokratesBrandMark from '#lib/ui/HypokratesBrandMark.svelte';
   import { ALERT_MODULES, useAlertProviders } from './alerts.js';
 
   interface Props {
@@ -39,7 +39,7 @@
 
 <div class="alert-list">
   <div class={['header', { blur: isDrawer }]}>
-    <SableBrandMark class="alert-brand" />
+    <HypokratesBrandMark class="alert-brand" />
     <h3>{i18n.t('nav.alerts')}</h3>
   </div>
   <div class="banners">

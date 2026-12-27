@@ -8,7 +8,8 @@ export interface LinkPresentationProps {
   url: string;
   preview: UrlPreviewView;
   mediaHidden: boolean;
-  tunnel: boolean;
+  /** Whether this room may ask the preview service. */
+  service: boolean;
 }
 
 type LinkPresentation = Component<LinkPresentationProps>;

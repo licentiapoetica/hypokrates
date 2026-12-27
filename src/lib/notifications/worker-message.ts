@@ -2,24 +2,29 @@ import { isRecord } from '#lib/guards.js';
 
 export type WorkerMessage =
   | {
-      type: 'sable:push-event';
+      type: 'hypokrates:push-event';
       roomId: string;
       eventId: string;
       userId: string;
     }
-  | { type: 'sable:push-resubscribe' }
-  | { type: 'sable:webpush-ack'; appId: string; ackToken: string }
-  | { type: 'sable:open-invites'; userId: string | null }
-  | { type: 'sable:invite-action'; roomId: string; userId: string; outcome: 'accept' | 'decline' }
+  | { type: 'hypokrates:push-resubscribe' }
+  | { type: 'hypokrates:webpush-ack'; appId: string; ackToken: string }
+  | { type: 'hypokrates:open-invites'; userId: string | null }
   | {
-      type: 'sable:call-action';
+      type: 'hypokrates:invite-action';
+      roomId: string;
+      userId: string;
+      outcome: 'accept' | 'decline';
+    }
+  | {
+      type: 'hypokrates:call-action';
       roomId: string;
       userId: string;
       eventId: string | null;
       outcome: 'answer' | 'decline';
     }
-  | { type: 'sable:open-room'; roomId: string; userId: string | null; eventId: string | null }
-  | { type: 'sable:share'; text: string; files: File[] };
+  | { type: 'hypokrates:open-room'; roomId: string; userId: string | null; eventId: string | null }
+  | { type: 'hypokrates:share'; text: string; files: File[] };
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null);
 
@@ -30,30 +35,30 @@ export function parseWorkerMessage(data: unknown): WorkerMessage | null {
   const eventId = text(data.eventId);
   const { outcome } = data;
   switch (data.type) {
-    case 'sable:push-event':
+    case 'hypokrates:push-event':
       return roomId !== null && eventId !== null && userId !== null
         ? { type: data.type, roomId, eventId, userId }
         : null;
-    case 'sable:push-resubscribe':
+    case 'hypokrates:push-resubscribe':
       return { type: data.type };
-    case 'sable:webpush-ack': {
+    case 'hypokrates:webpush-ack': {
       const appId = text(data.appId);
       const ackToken = text(data.ackToken);
       return appId && ackToken ? { type: data.type, appId, ackToken } : null;
     }
-    case 'sable:open-invites':
+    case 'hypokrates:open-invites':
       return { type: data.type, userId };
-    case 'sable:invite-action':
+    case 'hypokrates:invite-action':
       return roomId !== null && userId !== null && (outcome === 'accept' || outcome === 'decline')
         ? { type: data.type, roomId, userId, outcome }
         : null;
-    case 'sable:call-action':
+    case 'hypokrates:call-action':
       return roomId !== null && userId !== null && (outcome === 'answer' || outcome === 'decline')
         ? { type: data.type, roomId, userId, eventId, outcome }
         : null;
-    case 'sable:open-room':
+    case 'hypokrates:open-room':
       return roomId !== null ? { type: data.type, roomId, userId, eventId } : null;
-    case 'sable:share':
+    case 'hypokrates:share':
       return {
         type: data.type,
         text: text(data.text) ?? '',

@@ -14,7 +14,7 @@ type Results = Partial<Record<TroubleshootCheck, TroubleshootResult>>;
 
 const gatewayPusher: RegisteredPusherView = {
   pushkey: 'key',
-  app_id: 'moe.sable',
+  app_id: 'moe.hypokrates',
   kind: 'http',
   device_display_name: 'Browser',
   activated: null,
@@ -33,12 +33,12 @@ function deps(overrides: Partial<TroubleshootDeps> = {}): TroubleshootDeps {
     pushers: () => Promise.resolve([gatewayPusher]),
     pingGateway: () => Promise.resolve(true),
     sendDiagnostic: () =>
-      Promise.resolve({ kind: 'sent', event_id: '$sable-diagnostic-1', accepted: true }),
+      Promise.resolve({ kind: 'sent', event_id: '$hypokrates-diagnostic-1', accepted: true }),
     history: () => {
       polls += 1;
       const arrived: PushHistoryEntry[] =
         polls > 1
-          ? [{ at: 1, outcome: 'DIAGNOSTIC_RECEIVED', eventId: '$sable-diagnostic-1' }]
+          ? [{ at: 1, outcome: 'DIAGNOSTIC_RECEIVED', eventId: '$hypokrates-diagnostic-1' }]
           : [];
       return Promise.resolve(arrived);
     },

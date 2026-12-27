@@ -43,7 +43,7 @@ export class MediaViewerActions {
       }
       await navigator.share({ title: name, text: name });
     } catch (error) {
-      console.debug('[sable viewer] share dismissed', error);
+      console.debug('[hypokrates viewer] share dismissed', error);
     }
   }
 
@@ -56,7 +56,7 @@ export class MediaViewerActions {
       });
       toasts.info(this.messages().copied);
     } catch (error) {
-      console.debug('[sable viewer] copy failed', error);
+      console.debug('[hypokrates viewer] copy failed', error);
       toasts.error(
         error instanceof ClipboardFocusLost
           ? this.messages().copyInterrupted

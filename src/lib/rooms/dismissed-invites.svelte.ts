@@ -1,7 +1,7 @@
 import type { CoreClient } from '#lib/core/client.svelte.js';
 import { AccountDataSync } from '#lib/core/account-data-sync.js';
 
-export const DISMISSED_INVITES_EVENT = 'moe.sable.dismissed_invites';
+export const DISMISSED_INVITES_EVENT = 'io.github.licentiapoetica.hypokrates.dismissed_invites';
 
 class DismissedInvites {
   roomIds = $state.raw<ReadonlySet<string>>(new Set());
@@ -38,7 +38,7 @@ class DismissedInvites {
       const roomIds = await core.rpc.account.dismissedInvites();
       if (generation === this.sync.generation) this.roomIds = new Set(roomIds);
     } catch (error) {
-      console.debug('[sable room] dismissed invites unavailable', error);
+      console.debug('[hypokrates room] dismissed invites unavailable', error);
     }
   }
 

@@ -32,7 +32,7 @@ function fetchLevel(
       cursor = next.next_batch;
       if (cursor === null) break;
     }
-    if (cursor !== null) console.warn('[sable lobby] level truncated', levelId);
+    if (cursor !== null) console.warn('[hypokrates lobby] level truncated', levelId);
     cachedLevels.set(key, { rooms, fetchedAt: Date.now() });
     return rooms;
   })().finally(() => {
@@ -173,7 +173,7 @@ export class SpaceHierarchyLoader {
       this.#publish();
     } catch (error) {
       if (generation !== this.#generation) return;
-      console.warn('[sable lobby] hierarchy unavailable', levelId, error);
+      console.warn('[hypokrates lobby] hierarchy unavailable', levelId, error);
       if (!refreshing) {
         if (levelId === this.#spaceId) this.failed = true;
         else this.failedLevels.add(levelId);

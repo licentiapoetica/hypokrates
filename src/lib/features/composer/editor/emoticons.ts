@@ -1,6 +1,6 @@
 import escapeStringRegexp from 'escape-string-regexp';
 import { InputRule } from 'prosemirror-inputrules';
-import { emoticonEntries } from 'virtual:sable-emoji-data';
+import { emoticonEntries } from 'virtual:hypokrates-emoji-data';
 
 import { composerSchema } from './schema';
 

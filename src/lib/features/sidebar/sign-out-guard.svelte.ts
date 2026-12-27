@@ -32,7 +32,7 @@ export class SignOutGuard {
     try {
       risk = signOutRisk(await this.#core.rpc.encryption.signOutSafety());
     } catch (error) {
-      console.warn('[sable nav] sign-out safety check failed', error);
+      console.warn('[hypokrates nav] sign-out safety check failed', error);
       risk = 'unknown';
     } finally {
       this.checking = false;

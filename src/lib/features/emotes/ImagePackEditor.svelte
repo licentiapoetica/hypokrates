@@ -254,7 +254,7 @@
       await onApply?.({ ...$state.snapshot(saved), avatar_url: avatarUrl });
       if (draft !== null) draft = { ...draft, avatar_url: avatarUrl };
     } catch (error) {
-      console.warn('[sable emotes] the pack avatar could not be saved', error);
+      console.warn('[hypokrates emotes] the pack avatar could not be saved', error);
       failed = true;
     } finally {
       avatarUploading = false;
@@ -272,7 +272,7 @@
       if (outcome === 'failed') transferFailed = 'export';
       if (outcome === 'saved') confirmSaved();
     } catch (error) {
-      console.warn('[sable emotes] the pack could not be exported', error);
+      console.warn('[hypokrates emotes] the pack could not be exported', error);
       transferFailed = 'export';
     } finally {
       busy = false;
@@ -311,7 +311,7 @@
         images: [...current.images, ...added],
       });
     } catch (error) {
-      console.warn('[sable emotes] the pack file could not be read', error);
+      console.warn('[hypokrates emotes] the pack file could not be read', error);
       transferFailed = 'import';
     } finally {
       busy = false;
@@ -339,7 +339,7 @@
       dropPending(pending);
       return true;
     } catch (error) {
-      console.warn('[sable emotes] the pack could not be saved', error);
+      console.warn('[hypokrates emotes] the pack could not be saved', error);
       failed = true;
       return false;
     } finally {

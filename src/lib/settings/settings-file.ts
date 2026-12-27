@@ -32,7 +32,7 @@ export function settingsFileJson(current: Preferences, themes: StoredThemes): st
 }
 
 export function settingsFileName(now = new Date()): string {
-  return `sable-settings-${now.toISOString().slice(0, 10)}.json`;
+  return `hypokrates-settings-${now.toISOString().slice(0, 10)}.json`;
 }
 
 export function parseSettingsFile(

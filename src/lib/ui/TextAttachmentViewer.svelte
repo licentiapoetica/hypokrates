@@ -61,7 +61,7 @@
         if (active) text = body;
       })
       .catch((error: unknown) => {
-        console.debug('[sable media] the text attachment could not be read', error);
+        console.debug('[hypokrates media] the text attachment could not be read', error);
       });
 
     return () => {

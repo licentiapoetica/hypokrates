@@ -43,7 +43,7 @@
       const { mime, bytes } = await uprightImageBytes(cropped);
       icon = await core.media.uploadMedia(mime, bytes);
     } catch (error) {
-      console.warn('[sable nav] icon upload failed', error);
+      console.warn('[hypokrates nav] icon upload failed', error);
       failed = true;
     } finally {
       busy = false;
@@ -57,7 +57,7 @@
       await target?.save(icon);
       close(false);
     } catch (error) {
-      console.warn('[sable nav] icon not saved', error);
+      console.warn('[hypokrates nav] icon not saved', error);
       failed = true;
     } finally {
       busy = false;

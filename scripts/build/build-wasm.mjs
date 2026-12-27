@@ -9,16 +9,16 @@ import { sha256 } from '../lib/download.mjs';
 
 const { release } = parseArgs({ options: { release: { type: 'boolean' } } }).values;
 const profile = release ? 'wasm-release' : 'wasm-dev';
-const keepNames = release && process.env.SABLE_WASM_NAMES === '1';
+const keepNames = release && process.env.HYPOKRATES_WASM_NAMES === '1';
 const cargoArgs = [
   'build',
   '--locked',
   '--package',
-  'sable-wasm',
+  'hypokrates-wasm',
   '--package',
-  'sable-model-wasm',
+  'hypokrates-model-wasm',
   '--package',
-  'sable-search-worker',
+  'hypokrates-search-worker',
   '--target',
   'wasm32-unknown-unknown',
   '--profile',
@@ -50,7 +50,7 @@ async function releaseEnvironment() {
   flags.push(
     `--remap-path-prefix=${cargoHome}=/cargo`,
     `--remap-path-prefix=${(await capture('rustc', ['--print', 'sysroot'])).trim()}=/rust`,
-    `--remap-path-prefix=${process.cwd()}=/sable`
+    `--remap-path-prefix=${process.cwd()}=/hypokrates`
   );
 
   return { ...process.env, CARGO_ENCODED_RUSTFLAGS: flags.join('\x1f') };
@@ -79,7 +79,7 @@ if (cli.trim() !== `wasm-bindgen ${version}`) {
 await run('cargo', cargoArgs, release ? await releaseEnvironment() : undefined);
 
 const built = `${await targetDirectory()}/wasm32-unknown-unknown/${profile}`;
-const output = process.env.SABLE_WASM_OUTPUT ?? 'src/generated/wasm';
+const output = process.env.HYPOKRATES_WASM_OUTPUT ?? 'src/generated/wasm';
 
 async function bindgen(input, name, { optimize, features = [] }) {
   const wasm = `${output}/${name}_bg.wasm`;
@@ -126,17 +126,17 @@ const unlockOutput = await lock(output, {
 });
 
 try {
-  const generated = await bindgen('sable_wasm.wasm', 'sable_wasm', {
+  const generated = await bindgen('hypokrates_wasm.wasm', 'hypokrates_wasm', {
     optimize: ['-O3', '--gufa', '-O3'],
     features: ['reference-types', 'multivalue', 'bulk-memory'],
   });
-  writeFileSync(`${output}/sable_wasm_version.js`, `export default '${sha256(generated)}';\n`);
+  writeFileSync(`${output}/hypokrates_wasm_version.js`, `export default '${sha256(generated)}';\n`);
 
-  await bindgen('sable_model_wasm.wasm', 'sable_model', {
+  await bindgen('hypokrates_model_wasm.wasm', 'hypokrates_model', {
     optimize: ['-Oz'],
   });
 
-  await bindgen('sable_search_worker.wasm', 'sable_search_worker', {
+  await bindgen('hypokrates_search_worker.wasm', 'hypokrates_search_worker', {
     optimize: ['-Oz'],
   });
 } finally {

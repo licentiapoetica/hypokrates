@@ -47,7 +47,7 @@
       names = {};
       open = false;
     } catch (error) {
-      console.warn('[sable emotes] the emote could not be added', error);
+      console.warn('[hypokrates emotes] the emote could not be added', error);
       failed = true;
     } finally {
       busy = false;

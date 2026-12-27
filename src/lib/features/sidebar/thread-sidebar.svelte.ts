@@ -100,7 +100,7 @@ export class ThreadSidebar {
         this.apply(changes);
       },
       failed: (error) => {
-        console.debug('[sable threads] sidebar unavailable', error);
+        console.debug('[hypokrates threads] sidebar unavailable', error);
       },
     });
   }
@@ -198,7 +198,7 @@ export class ThreadSidebar {
     this.scheduleExpiry();
     if (preferences.showActiveThreadsInSidebar && this.isDismissed(roomId, rootId)) {
       this.setDismissed(roomId, rootId, false).catch((error: unknown) => {
-        console.debug('[sable threads] restoring dismissed thread failed', error);
+        console.debug('[hypokrates threads] restoring dismissed thread failed', error);
       });
     }
   }
@@ -313,7 +313,7 @@ export class ThreadSidebar {
           include_active: includeActive,
         })
         .catch((error: unknown) => {
-          console.debug('[sable threads] discovery not requested', error);
+          console.debug('[hypokrates threads] discovery not requested', error);
           for (const [roomId] of roomIds) this.requested.delete(roomId);
         });
     }
@@ -388,7 +388,7 @@ export function saveThreadSidebarAction(
   context: string
 ): void {
   void work?.catch((error: unknown) => {
-    console.warn(`[sable threads] ${context} could not be saved`, error);
+    console.warn(`[hypokrates threads] ${context} could not be saved`, error);
     toasts.error(i18n.t(failKey));
   });
 }

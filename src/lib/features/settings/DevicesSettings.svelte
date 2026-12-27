@@ -225,7 +225,7 @@
         });
         if (managementUrl) await openExternalAuthUrl(managementUrl);
       } catch (cause) {
-        console.warn('[sable settings] device removal failed', cause);
+        console.warn('[hypokrates settings] device removal failed', cause);
         failed.push(deviceName(devices.find((device) => device.device_id === deviceId)));
       }
     }
@@ -245,7 +245,7 @@
       deleting = deviceId;
       return;
     }
-    const authWindow = openExternalAuthWindow(`sable-device-${crypto.randomUUID()}`);
+    const authWindow = openExternalAuthWindow(`hypokrates-device-${crypto.randomUUID()}`);
     if (!authWindow) {
       actionError = t('settings.actionFailed');
       return;

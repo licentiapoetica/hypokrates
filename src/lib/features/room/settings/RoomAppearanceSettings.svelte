@@ -99,7 +99,7 @@
         if (!stale) roomMedia = config.media_previews ?? null;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] room media settings unavailable', error);
+        console.debug('[hypokrates room] room media settings unavailable', error);
       });
     return () => {
       stale = true;
@@ -117,7 +117,7 @@
     if (!target) return;
     spaceBadges.hidden = hidden;
     setSpaceHidesBridgeBadges(core, target, hidden).catch((error: unknown) => {
-      console.warn('[sable room] changing the space bridge badges failed', error);
+      console.warn('[hypokrates room] changing the space bridge badges failed', error);
       spaceBadges.hidden = !hidden;
       toasts.error(i18n.t('errors.actionFailed'));
     });

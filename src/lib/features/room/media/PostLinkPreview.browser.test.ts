@@ -61,7 +61,7 @@ test.each([
     url: preview.url,
     preview,
     mediaHidden: false,
-    tunnel: false,
+    service: false,
   });
 
   const box = screen.container.querySelector(frame)?.getBoundingClientRect();

@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: '.',
-  testMatch: process.env.SABLE_E2E_MATCH ?? [
+  testMatch: process.env.HYPOKRATES_E2E_MATCH ?? [
     'timeline-stability.spec.ts',
     'timeline-anchoring.spec.ts',
     'timeline-unread.spec.ts',

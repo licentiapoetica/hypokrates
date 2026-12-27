@@ -1,4 +1,4 @@
-# Session lifecycle in sable-core
+# Session lifecycle in hypokrates-core
 
 How the core changes which account is signed in without deadlocks or cross-account mix-ups.
 

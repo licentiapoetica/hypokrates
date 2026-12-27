@@ -19,7 +19,7 @@
       await core.switchAccount(accountId);
       await goto(resolve('/(app)/rooms'));
     } catch (error) {
-      console.warn('[sable auth] switching account failed', error);
+      console.warn('[hypokrates auth] switching account failed', error);
       switchFailed = true;
     } finally {
       switching = false;
@@ -33,7 +33,7 @@
       await goto(resolve(`login?${query}`));
       core.beginSignInRecovery();
     } catch (error) {
-      console.warn('[sable auth] opening sign-in failed', error);
+      console.warn('[hypokrates auth] opening sign-in failed', error);
       switchFailed = true;
     } finally {
       switching = false;

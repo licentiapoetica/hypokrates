@@ -66,7 +66,7 @@
         failed = false;
       })
       .catch((error: unknown) => {
-        console.warn('[sable notifications] loading mention settings failed', error);
+        console.warn('[hypokrates notifications] loading mention settings failed', error);
         if (alive) failed = true;
       });
 
@@ -83,7 +83,7 @@
     if (current) current = { ...current, [key]: mode };
 
     void core.rpc.notifications.setMentionNotifications({ rule, mode }).catch((error: unknown) => {
-      console.warn('[sable notifications] saving mention setting failed', error);
+      console.warn('[hypokrates notifications] saving mention setting failed', error);
       failed = true;
       settingsChanges.version += 1;
     });

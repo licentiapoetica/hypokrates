@@ -2,7 +2,7 @@ import { once } from 'node:events';
 import { createInterface } from 'node:readline';
 
 type ErrorSource = Pick<NodeJS.WritableStream, 'on'>;
-const PANIC_MARKER = 'SABLE_CORE_PANIC ';
+const PANIC_MARKER = 'HYPOKRATES_CORE_PANIC ';
 
 export function ignoreBrokenPipes(streams: readonly ErrorSource[]): void {
   for (const stream of streams) {

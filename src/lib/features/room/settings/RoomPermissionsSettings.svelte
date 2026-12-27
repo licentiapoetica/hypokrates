@@ -154,7 +154,7 @@
         level,
       });
     } catch (error) {
-      console.warn('[sable room] permission change failed', error);
+      console.warn('[hypokrates room] permission change failed', error);
       data.failed = true;
     } finally {
       saving = false;
@@ -183,7 +183,7 @@
       data.roleTags = next.tags;
       syncConfirm = false;
     } catch (error) {
-      console.warn('[sable room] permission sync failed', error);
+      console.warn('[hypokrates room] permission sync failed', error);
       syncFailed = true;
     } finally {
       syncing = false;
@@ -205,7 +205,7 @@
       });
       memberListChanged();
     } catch (error) {
-      console.warn('[sable room] member list settings not saved', error);
+      console.warn('[hypokrates room] member list settings not saved', error);
       data.alwaysListedFrom = previous;
       memberListFailed = true;
     } finally {
@@ -321,7 +321,7 @@
       editingLevel = null;
       editingNewRole = false;
     } catch (error) {
-      console.warn('[sable room] role tag save failed', error);
+      console.warn('[hypokrates room] role tag save failed', error);
       roleFailed = true;
     } finally {
       roleSaving = false;
@@ -343,7 +343,7 @@
       });
       editingLevel = null;
     } catch (error) {
-      console.warn('[sable room] role tag remove failed', error);
+      console.warn('[hypokrates room] role tag remove failed', error);
       roleFailed = true;
     } finally {
       roleSaving = false;
@@ -361,7 +361,7 @@
       const { mime, bytes } = await uprightImageBytes(file);
       roleIconDraft = await core.media.uploadMedia(mime, bytes);
     } catch (error) {
-      console.warn('[sable room] role icon upload failed', error);
+      console.warn('[hypokrates room] role icon upload failed', error);
       roleFailed = true;
     } finally {
       iconUploading = false;

@@ -62,7 +62,7 @@ export function closeAction(
 }
 
 export function hideToTray(window: BrowserWindow): void {
-  window.webContents.send('sable-window-hidden-to-tray');
+  window.webContents.send('hypokrates-window-hidden-to-tray');
   window.hide();
 }
 
@@ -172,7 +172,7 @@ export class DesktopTray {
       return true;
     } catch (error) {
       this.destroy();
-      console.error('[sable tray] could not create the tray icon', error);
+      console.error('[hypokrates tray] could not create the tray icon', error);
       return false;
     }
   }

@@ -18,22 +18,22 @@ import CustomThemes from './CustomThemes.svelte';
 import { CATALOG_URL } from '#lib/settings/theme-catalog.js';
 
 const FILES = 'https://themes.example/main/';
-const NIGHT_URL = `${FILES}themes/night.sable.css`;
+const NIGHT_URL = `${FILES}themes/night.hypokrates.css`;
 const NIGHT = `/*
-@sable-theme
+@hypokrates-theme
 name: Night
 author: ana
 kind: dark
 */
-.x { --sable-bg-container: #101018; }`;
+.x { --bg-container: #101018; }`;
 
-const DAWN_URL = `${FILES}themes/dawn.sable.css`;
+const DAWN_URL = `${FILES}themes/dawn.hypokrates.css`;
 const DAWN = `/*
-@sable-theme
+@hypokrates-theme
 name: Dawn
 kind: light
 */
-.x { --sable-bg-container: #fdf6e3; }`;
+.x { --bg-container: #fdf6e3; }`;
 
 const fetched: string[] = [];
 
@@ -44,11 +44,15 @@ function respond(url: string): Response {
       themes: [
         {
           basename: 'night',
-          previewUrl: `${FILES}themes/night.preview.sable.css`,
+          previewUrl: `${FILES}themes/night.preview.hypokrates.css`,
           fullUrl: NIGHT_URL,
         },
         { basename: 'dawn', previewUrl: null, fullUrl: DAWN_URL },
-        { basename: 'elsewhere', previewUrl: null, fullUrl: 'https://evil.example/x.sable.css' },
+        {
+          basename: 'elsewhere',
+          previewUrl: null,
+          fullUrl: 'https://evil.example/x.hypokrates.css',
+        },
       ],
       tweaks: [],
     });
@@ -156,7 +160,7 @@ test('keeps the selected installed theme first in the scrollable list', () => {
       id: `dark-${String(index + 1)}`,
       name: `Dark ${String(index + 1)}`,
       kind: 'dark' as const,
-      css: `/* @sable-theme */ .x { --radius: ${index === 4 ? '0' : '8px'}; --radius-inner: 2px; }`,
+      css: `/* @hypokrates-theme */ .x { --radius: ${index === 4 ? '0' : '8px'}; --radius-inner: 2px; }`,
     })),
     tweaks: [],
     lightThemeId: null,
@@ -175,9 +179,9 @@ test('keeps the selected installed theme first in the scrollable list', () => {
 test('lists each slot by theme kind, keeping a cross-kind choice', () => {
   replaceCustomThemes({
     themes: [
-      { id: 'dawn', name: 'Dawn', kind: 'light', css: '/* @sable-theme */' },
-      { id: 'night', name: 'Night', kind: 'dark', css: '/* @sable-theme */' },
-      { id: 'dusk', name: 'Dusk', kind: 'dark', css: '/* @sable-theme */' },
+      { id: 'dawn', name: 'Dawn', kind: 'light', css: '/* @hypokrates-theme */' },
+      { id: 'night', name: 'Night', kind: 'dark', css: '/* @hypokrates-theme */' },
+      { id: 'dusk', name: 'Dusk', kind: 'dark', css: '/* @hypokrates-theme */' },
     ],
     tweaks: [],
     lightThemeId: 'dusk',
@@ -244,7 +248,7 @@ test('tapping a card previews it without installing, and Use installs it', async
 
 test('undo of back-to-back installs reverts only those installs', async () => {
   replaceCustomThemes({
-    themes: [{ id: 'mine', name: 'Mine', kind: 'dark', css: '/* @sable-theme */' }],
+    themes: [{ id: 'mine', name: 'Mine', kind: 'dark', css: '/* @hypokrates-theme */' }],
     tweaks: [],
     lightThemeId: null,
     darkThemeId: 'mine',
@@ -271,7 +275,7 @@ test('undo of back-to-back installs reverts only those installs', async () => {
 
 test('removing a theme offers an undo that restores it to its slot', async () => {
   replaceCustomThemes({
-    themes: [{ id: 'night', name: 'Night', kind: 'dark', css: '/* @sable-theme */' }],
+    themes: [{ id: 'night', name: 'Night', kind: 'dark', css: '/* @hypokrates-theme */' }],
     tweaks: [],
     lightThemeId: null,
     darkThemeId: 'night',
@@ -292,8 +296,8 @@ test('removing a theme offers an undo that restores it to its slot', async () =>
 test('arrow keys move the choice within a slot and Delete removes the focused theme', async () => {
   replaceCustomThemes({
     themes: [
-      { id: 'night', name: 'Night', kind: 'dark', css: '/* @sable-theme */' },
-      { id: 'dusk', name: 'Dusk', kind: 'dark', css: '/* @sable-theme */' },
+      { id: 'night', name: 'Night', kind: 'dark', css: '/* @hypokrates-theme */' },
+      { id: 'dusk', name: 'Dusk', kind: 'dark', css: '/* @hypokrates-theme */' },
     ],
     tweaks: [],
     lightThemeId: null,

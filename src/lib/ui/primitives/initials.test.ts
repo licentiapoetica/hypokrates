@@ -8,8 +8,8 @@ test('upper-cases the first glyph', () => {
 
 test('skips the matrix sigil rather than rendering it', () => {
   expect(toInitials('@kris:example.org')).toBe('K');
-  expect(toInitials('#sable:sable.moe')).toBe('S');
-  expect(toInitials('!abc:sable.moe')).toBe('A');
+  expect(toInitials('#hypokrates:hypokrates.example')).toBe('H');
+  expect(toInitials('!abc:hypokrates.example')).toBe('A');
 });
 
 test('keeps an astral glyph whole', () => {
@@ -22,7 +22,7 @@ test('falls back to a question mark when there is nothing to show', () => {
 });
 
 test('takes more than one glyph when asked', () => {
-  expect(toInitials('sable emotes', 2)).toBe('SA');
+  expect(toInitials('hypokrates emotes', 2)).toBe('HY');
 });
 
 test('keeps a multi-code-point grapheme whole', () => {

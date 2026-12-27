@@ -23,13 +23,15 @@ test.each(['not a URL', '', 'https://['])('rejects malformed URL %j without thro
   expect(openExternal).not.toHaveBeenCalled();
 });
 
-test.each(['file:///etc/passwd', 'javascript:alert(1)', 'data:text/html,test', 'sable-app://app/'])(
-  'does not send %s to the OS',
-  (url) => {
-    openLink(url);
-    expect(openExternal).not.toHaveBeenCalled();
-  }
-);
+test.each([
+  'file:///etc/passwd',
+  'javascript:alert(1)',
+  'data:text/html,test',
+  'hypokrates-app://app/',
+])('does not send %s to the OS', (url) => {
+  openLink(url);
+  expect(openExternal).not.toHaveBeenCalled();
+});
 
 test.each(['https://example.org/', 'http://localhost/', 'mailto:user@example.org', 'tel:+123456'])(
   'opens an allowed external URL %s',
@@ -44,7 +46,7 @@ test('a confirmed app link reaches the OS', async () => {
   expect(openExternal).toHaveBeenCalledExactlyOnceWith('discord://-/channels/1/2');
 });
 
-test.each(['file:///etc/passwd', 'javascript:alert(1)', 'sable-app://app/', 'ms-msdt:/id', 7])(
+test.each(['file:///etc/passwd', 'javascript:alert(1)', 'hypokrates-app://app/', 'ms-msdt:/id', 7])(
   'a confirmed link to %s is still refused',
   async (url) => {
     await expect(openAppLink(url)).rejects.toThrow();
@@ -53,9 +55,9 @@ test.each(['file:///etc/passwd', 'javascript:alert(1)', 'sable-app://app/', 'ms-
 );
 
 test('compares the full app origin rather than a URL prefix', () => {
-  expect(originOf('sable-app://app/room')).toBe('sable-app://app');
-  expect(originOf('sable-app://app.evil.test/')).not.toBe('sable-app://app');
-  expect(originOf('https://app/')).not.toBe('sable-app://app');
+  expect(originOf('hypokrates-app://app/room')).toBe('hypokrates-app://app');
+  expect(originOf('hypokrates-app://app.evil.test/')).not.toBe('hypokrates-app://app');
+  expect(originOf('https://app/')).not.toBe('hypokrates-app://app');
 });
 
 test('handles OS link-opening failures', async () => {

@@ -16,7 +16,7 @@ afterEach(() => {
 
 function stubElectron(launchLinks: string[]): (urls: string[]) => void {
   let deliver: (urls: string[]) => void = () => {};
-  vi.stubGlobal('sableElectron', {
+  vi.stubGlobal('hypokratesElectron', {
     takeDeepLinks: () => Promise.resolve(launchLinks.splice(0)),
     onDeepLinks: (callback) => {
       deliver = callback;

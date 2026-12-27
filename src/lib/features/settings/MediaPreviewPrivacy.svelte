@@ -13,7 +13,7 @@
 
   function save(next: MediaPreviewConfig): void {
     mediaPreviewSettings.set(next).catch((error: unknown) => {
-      console.warn('[sable settings] media preview settings not saved', error);
+      console.warn('[hypokrates settings] media preview settings not saved', error);
       toasts.error(i18n.t('errors.actionFailed'));
     });
   }

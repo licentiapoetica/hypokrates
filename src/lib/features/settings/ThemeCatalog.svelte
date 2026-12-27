@@ -109,7 +109,7 @@
         entries = [...entries, entry];
       });
     } catch (reason) {
-      console.debug('[sable themes] catalog unavailable', reason);
+      console.debug('[hypokrates themes] catalog unavailable', reason);
       failed = true;
     } finally {
       loading = false;

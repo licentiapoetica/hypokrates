@@ -47,7 +47,7 @@
       }
       wakeLock = lock;
     } catch (cause) {
-      console.debug('[sable composer] screen wake lock unavailable', cause);
+      console.debug('[hypokrates composer] screen wake lock unavailable', cause);
     }
   }
 
@@ -98,7 +98,7 @@
     try {
       createRecorder = await loadVoiceRecorder();
     } catch (cause) {
-      console.debug('[sable composer] voice encoder unavailable', cause);
+      console.debug('[hypokrates composer] voice encoder unavailable', cause);
       if (cancelled()) return;
       status = 'unavailable';
       onDenied?.();
@@ -110,7 +110,7 @@
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (cause) {
       if (cancelled()) return;
-      console.debug('[sable composer] microphone permission denied', cause);
+      console.debug('[hypokrates composer] microphone permission denied', cause);
       status = 'denied';
       onDenied?.();
       return;
@@ -148,7 +148,7 @@
       };
       recorder.start();
     } catch (cause) {
-      console.debug('[sable composer] voice recording unavailable', cause);
+      console.debug('[hypokrates composer] voice recording unavailable', cause);
       teardown();
       status = 'unavailable';
       onDenied?.();

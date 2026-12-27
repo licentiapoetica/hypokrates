@@ -13,9 +13,9 @@ function stubIndexedDB(existing: string[] | null) {
     room_info: new Map([['!room:example.org', 'cached room']]),
     custom: new Map<string, unknown>([
       ['marker', 'cached'],
-      ['sable.search.rooms', '["!room:example.org"]'],
-      ['sable.search.chunk.!room:example.org.0', 'older documents'],
-      ['sable.search.crawl', 'older-page'],
+      ['hypokrates.search.rooms', '["!room:example.org"]'],
+      ['hypokrates.search.chunk.!room:example.org.0', 'older documents'],
+      ['hypokrates.search.crawl', 'older-page'],
       ['sliding_sync_store::room-list', 'stale'],
     ]),
   };
@@ -117,23 +117,23 @@ function fakeCryptoDatabase(cleared: IDBKeyRange[]) {
 
 test('removes the rebuildable stores but keeps the session, crypto stores and search index', async () => {
   const { deleted } = stubIndexedDB([
-    'sable-next-session',
-    'sable-next-account-a1',
-    'sable-next-account-a1::matrix-sdk-state',
-    'sable-next-account-a1::event_cache',
-    'sable-next-account-a1::media',
-    'sable-next-account-a1::sable-search',
-    'sable-next-account-a1::matrix-sdk-crypto',
-    'sable-next-account-a1::matrix-sdk-crypto-meta',
+    'hypokrates-core-session',
+    'hypokrates-core-account-a1',
+    'hypokrates-core-account-a1::matrix-sdk-state',
+    'hypokrates-core-account-a1::event_cache',
+    'hypokrates-core-account-a1::media',
+    'hypokrates-core-account-a1::hypokrates-search',
+    'hypokrates-core-account-a1::matrix-sdk-crypto',
+    'hypokrates-core-account-a1::matrix-sdk-crypto-meta',
     'unrelated-database',
   ]);
 
   await resetWebStorage();
 
   expect(deleted).toEqual([
-    'sable-next-account-a1',
-    'sable-next-account-a1::event_cache',
-    'sable-next-account-a1::media',
+    'hypokrates-core-account-a1',
+    'hypokrates-core-account-a1::event_cache',
+    'hypokrates-core-account-a1::media',
   ]);
 });
 
@@ -141,7 +141,7 @@ test('clears the HTTP caches too', async () => {
   stubIndexedDB([]);
   const cleared: string[] = [];
   vi.stubGlobal('caches', {
-    keys: () => Promise.resolve(['sable-media', 'workbox-precache']),
+    keys: () => Promise.resolve(['hypokrates-media', 'workbox-precache']),
     delete: (name: string) => {
       cleared.push(name);
       return Promise.resolve(true);
@@ -150,14 +150,14 @@ test('clears the HTTP caches too', async () => {
 
   await resetWebStorage();
 
-  expect(cleared).toEqual(['sable-media', 'workbox-precache']);
+  expect(cleared).toEqual(['hypokrates-media', 'workbox-precache']);
 });
 
 test('keeps the model the service worker cached for its own build', async () => {
   stubIndexedDB([]);
   const cleared: string[] = [];
   vi.stubGlobal('caches', {
-    keys: () => Promise.resolve(['sable-media', 'sable-model-2.3.8']),
+    keys: () => Promise.resolve(['hypokrates-media', 'hypokrates-model-2.3.8']),
     delete: (name: string) => {
       cleared.push(name);
       return Promise.resolve(true);
@@ -166,7 +166,7 @@ test('keeps the model the service worker cached for its own build', async () => 
 
   await resetWebStorage();
 
-  expect(cleared).toEqual(['sable-media']);
+  expect(cleared).toEqual(['hypokrates-media']);
 });
 
 test('derives every account store when database listing is unavailable', async () => {
@@ -175,52 +175,56 @@ test('derives every account store when database listing is unavailable', async (
   await resetWebStorage(['a1']);
 
   expect(deleted).toEqual([
-    'sable-next',
-    'sable-next::event_cache',
-    'sable-next::media',
-    'sable-next-account-a1',
-    'sable-next-account-a1::event_cache',
-    'sable-next-account-a1::media',
+    'hypokrates-core',
+    'hypokrates-core::event_cache',
+    'hypokrates-core::media',
+    'hypokrates-core-account-a1',
+    'hypokrates-core-account-a1::event_cache',
+    'hypokrates-core-account-a1::media',
   ]);
 });
 
 test('keeps legacy search documents and checkpoints in the SDK state database', async () => {
-  const { state, deleted } = stubIndexedDB(['sable-next-account-a1::matrix-sdk-state']);
+  const { state, deleted } = stubIndexedDB(['hypokrates-core-account-a1::matrix-sdk-state']);
 
   await resetWebStorage(['a1']);
 
   expect(deleted).toEqual([]);
   expect(state.room_info.size).toBe(0);
   expect([...state.custom]).toEqual([
-    ['sable.search.rooms', '["!room:example.org"]'],
-    ['sable.search.chunk.!room:example.org.0', 'older documents'],
-    ['sable.search.crawl', 'older-page'],
+    ['hypokrates.search.rooms', '["!room:example.org"]'],
+    ['hypokrates.search.chunk.!room:example.org.0', 'older documents'],
+    ['hypokrates.search.crawl', 'older-page'],
   ]);
 });
 
 test('lists unconverted legacy rooms before clearing their cached membership', async () => {
-  const { state } = stubIndexedDB(['sable-next-account-a1::matrix-sdk-state']);
+  const { state } = stubIndexedDB(['hypokrates-core-account-a1::matrix-sdk-state']);
   state.custom.set(
-    'sable.search.rooms',
+    'hypokrates.search.rooms',
     Array.from(zlibSync(new TextEncoder().encode('["!room:example.org"]')))
   );
-  state.custom.set('sable.search.documents.!legacy:example.org', 'legacy documents');
+  state.custom.set('hypokrates.search.documents.!legacy:example.org', 'legacy documents');
 
   await resetWebStorage(['a1']);
 
   expect(state.room_info.size).toBe(0);
-  expect(state.custom.get('sable.search.documents.!legacy:example.org')).toBe('legacy documents');
+  expect(state.custom.get('hypokrates.search.documents.!legacy:example.org')).toBe(
+    'legacy documents'
+  );
   expect(
     JSON.parse(
-      new TextDecoder().decode(Uint8Array.from(state.custom.get('sable.search.rooms') as number[]))
+      new TextDecoder().decode(
+        Uint8Array.from(state.custom.get('hypokrates.search.rooms') as number[])
+      )
     )
   ).toEqual(['!room:example.org', '!legacy:example.org']);
 });
 
 test('drops the sliding sync position the crypto store keeps', async () => {
   const { cleared } = stubIndexedDB([
-    'sable-next-account-a1::matrix-sdk-state',
-    'sable-next-account-a1::matrix-sdk-crypto',
+    'hypokrates-core-account-a1::matrix-sdk-state',
+    'hypokrates-core-account-a1::matrix-sdk-crypto',
   ]);
 
   await resetWebStorage();
@@ -230,29 +234,29 @@ test('drops the sliding sync position the crypto store keeps', async () => {
 
 test('deletes every store of the signed-out account, crypto included', async () => {
   const { deleted } = stubIndexedDB([
-    'sable-next-session',
-    'sable-next',
-    'sable-next-account-a1',
-    'sable-next-account-a1::matrix-sdk-state',
-    'sable-next-account-a1::event_cache',
-    'sable-next-account-a1::media',
-    'sable-next-account-a1::sable-search',
-    'sable-next-account-a1::matrix-sdk-crypto',
-    'sable-next-account-a1::matrix-sdk-crypto-meta',
-    'sable-next-account-a10::matrix-sdk-state',
-    'sable-next-account-a2::matrix-sdk-crypto',
+    'hypokrates-core-session',
+    'hypokrates-core',
+    'hypokrates-core-account-a1',
+    'hypokrates-core-account-a1::matrix-sdk-state',
+    'hypokrates-core-account-a1::event_cache',
+    'hypokrates-core-account-a1::media',
+    'hypokrates-core-account-a1::hypokrates-search',
+    'hypokrates-core-account-a1::matrix-sdk-crypto',
+    'hypokrates-core-account-a1::matrix-sdk-crypto-meta',
+    'hypokrates-core-account-a10::matrix-sdk-state',
+    'hypokrates-core-account-a2::matrix-sdk-crypto',
   ]);
 
   await deleteAccountWebStorage('a1');
 
   expect(deleted).toEqual([
-    'sable-next-account-a1',
-    'sable-next-account-a1::matrix-sdk-state',
-    'sable-next-account-a1::event_cache',
-    'sable-next-account-a1::media',
-    'sable-next-account-a1::sable-search',
-    'sable-next-account-a1::matrix-sdk-crypto',
-    'sable-next-account-a1::matrix-sdk-crypto-meta',
+    'hypokrates-core-account-a1',
+    'hypokrates-core-account-a1::matrix-sdk-state',
+    'hypokrates-core-account-a1::event_cache',
+    'hypokrates-core-account-a1::media',
+    'hypokrates-core-account-a1::hypokrates-search',
+    'hypokrates-core-account-a1::matrix-sdk-crypto',
+    'hypokrates-core-account-a1::matrix-sdk-crypto-meta',
   ]);
 });
 
@@ -262,13 +266,13 @@ test('derives the account stores when database listing is unavailable', async ()
   await deleteAccountWebStorage('a1');
 
   expect(deleted).toEqual([
-    'sable-next-account-a1',
-    'sable-next-account-a1::matrix-sdk-state',
-    'sable-next-account-a1::event_cache',
-    'sable-next-account-a1::media',
-    'sable-next-account-a1::sable-search',
-    'sable-next-account-a1::matrix-sdk-crypto',
-    'sable-next-account-a1::matrix-sdk-crypto-meta',
+    'hypokrates-core-account-a1',
+    'hypokrates-core-account-a1::matrix-sdk-state',
+    'hypokrates-core-account-a1::event_cache',
+    'hypokrates-core-account-a1::media',
+    'hypokrates-core-account-a1::hypokrates-search',
+    'hypokrates-core-account-a1::matrix-sdk-crypto',
+    'hypokrates-core-account-a1::matrix-sdk-crypto-meta',
   ]);
 });
 import { zlibSync } from 'fflate';

@@ -91,7 +91,7 @@
         animatedSrc = source;
       }
     } catch (error) {
-      console.debug('[sable media] the avatar could not be checked for animation', error);
+      console.debug('[hypokrates media] the avatar could not be checked for animation', error);
     }
   }
 
@@ -114,7 +114,7 @@
   <div
     {@attach playOnHover}
     class={['avatar-root', `avatar-${size}`, className]}
-    data-sable="avatar"
+    data-hypokrates="avatar"
     aria-hidden={decorative ? 'true' : undefined}
     role={decorative ? undefined : 'img'}
     aria-label={decorative ? undefined : accessibleLabel}

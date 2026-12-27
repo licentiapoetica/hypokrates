@@ -209,7 +209,7 @@
         await cropImage(file, { rect: sourceRect(view, frame), rotation, maxEdge: config.maxEdge })
       );
     } catch (error) {
-      console.warn('[sable media] the image could not be cropped', error);
+      console.warn('[hypokrates media] the image could not be cropped', error);
       failed = true;
       busy = false;
     }

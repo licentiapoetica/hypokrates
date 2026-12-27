@@ -79,7 +79,7 @@
         failed = false;
       })
       .catch((error: unknown) => {
-        console.warn('[sable notifications] loading default modes failed', error);
+        console.warn('[hypokrates notifications] loading default modes failed', error);
         if (alive) failed = true;
       });
     void core.rpc.notifications.eventNotifications().then(
@@ -87,7 +87,7 @@
         if (alive) events = view;
       },
       (error: unknown) => {
-        console.warn('[sable notifications] loading event settings failed', error);
+        console.warn('[hypokrates notifications] loading event settings failed', error);
         if (alive) failed = true;
       }
     );
@@ -95,7 +95,8 @@
       (value) => {
         if (alive) muted = value;
       },
-      (error: unknown) => console.warn('[sable notifications] loading master mute failed', error)
+      (error: unknown) =>
+        console.warn('[hypokrates notifications] loading master mute failed', error)
     );
 
     return () => {
@@ -111,7 +112,7 @@
         settingsChanges.version += 1;
       },
       (error: unknown) => {
-        console.warn('[sable notifications] saving default mode failed', error);
+        console.warn('[hypokrates notifications] saving default mode failed', error);
         failed = true;
         settingsChanges.version += 1;
       }
@@ -122,7 +123,7 @@
     muted = value;
 
     void core.rpc.notifications.setMasterMute({ muted: value }).catch((error: unknown) => {
-      console.warn('[sable notifications] saving master mute failed', error);
+      console.warn('[hypokrates notifications] saving master mute failed', error);
       failed = true;
       settingsChanges.version += 1;
     });
@@ -132,7 +133,7 @@
     if (events) events = { ...events, [event]: enabled };
 
     void core.rpc.notifications.setEventNotification({ event, enabled }).catch((error: unknown) => {
-      console.warn('[sable notifications] saving event setting failed', error);
+      console.warn('[hypokrates notifications] saving event setting failed', error);
       failed = true;
       settingsChanges.version += 1;
     });

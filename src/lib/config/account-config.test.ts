@@ -3,9 +3,11 @@ import { accountConfigUrl, mergeAccountConfig, parseAccountConfig } from './acco
 import { parseRuntimeConfig } from './runtime-config.js';
 
 test('uses the Matrix domain origin, preserving ports', () => {
-  expect(accountConfigUrl('example.org:8448')).toBe('https://example.org:8448/.well-known/sable');
+  expect(accountConfigUrl('example.org:8448')).toBe(
+    'https://example.org:8448/.well-known/hypokrates'
+  );
   expect(accountConfigUrl('https://example.org/api/')).toBe(
-    'https://example.org/.well-known/sable'
+    'https://example.org/.well-known/hypokrates'
   );
   expect(accountConfigUrl('http://example.org')).toBeNull();
   expect(accountConfigUrl('https://user:pass@example.org')).toBeNull();
@@ -24,7 +26,7 @@ test('filters account fields and resolves asset URLs', () => {
         disableAccountSwitcher: true,
         pushNotificationDetails: {},
       },
-      'https://example.org/.well-known/sable'
+      'https://example.org/.well-known/hypokrates'
     )
   ).toEqual({
     branding: {
@@ -50,7 +52,7 @@ test('preserves omitted fields and accepts false overrides', () => {
       auth: { disableRegistration: false },
       settingsLocked: { urlPreviews: true },
     },
-    'https://example.org/.well-known/sable'
+    'https://example.org/.well-known/hypokrates'
   );
   const merged = mergeAccountConfig(base, account);
   expect(merged.branding.appName).toBe('Local');
@@ -62,9 +64,9 @@ test('preserves omitted fields and accepts false overrides', () => {
 
 test('an account theme replaces the deployment light and dark themes', () => {
   const base = parseRuntimeConfig({
-    branding: { lightThemeUrl: '/light.sable.css', darkThemeUrl: '/dark.sable.css' },
+    branding: { lightThemeUrl: '/light.hypokrates.css', darkThemeUrl: '/dark.hypokrates.css' },
   });
-  const source = 'https://example.org/.well-known/sable';
+  const source = 'https://example.org/.well-known/hypokrates';
   const themed = mergeAccountConfig(
     base,
     parseAccountConfig({ branding: { themeUrl: '/a.css' } }, source)
@@ -78,5 +80,5 @@ test('an account theme replaces the deployment light and dark themes', () => {
     base,
     parseAccountConfig({ branding: { appName: 'A' } }, source)
   );
-  expect(unthemed.branding.darkThemeUrl).toBe('/dark.sable.css');
+  expect(unthemed.branding.darkThemeUrl).toBe('/dark.hypokrates.css');
 });

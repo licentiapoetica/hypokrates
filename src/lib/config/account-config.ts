@@ -71,7 +71,7 @@ export function accountConfigUrl(server: string): string | null {
   try {
     const url = new URL(server.includes('://') ? server : `https://${server}`);
     if (url.protocol !== 'https:' || url.username || url.password) return null;
-    return new URL('/.well-known/sable', url.origin).href;
+    return new URL('/.well-known/hypokrates', url.origin).href;
   } catch {
     return null;
   }

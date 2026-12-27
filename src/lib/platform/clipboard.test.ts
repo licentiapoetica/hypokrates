@@ -33,7 +33,7 @@ test('Wayland reports a copy that lost focus before the write landed', async () 
   write.mockReturnValueOnce(pending.promise);
   const target = new EventTarget();
   vi.stubGlobal('window', target);
-  vi.stubGlobal('sableElectron', { wayland: true });
+  vi.stubGlobal('hypokratesElectron', { wayland: true });
   const copying = copyImage(png);
   target.dispatchEvent(new Event('blur'));
   pending.resolve(undefined);
@@ -42,7 +42,7 @@ test('Wayland reports a copy that lost focus before the write landed', async () 
 
 test('Wayland copies that keep focus succeed', async () => {
   vi.stubGlobal('window', new EventTarget());
-  vi.stubGlobal('sableElectron', { wayland: true });
+  vi.stubGlobal('hypokratesElectron', { wayland: true });
   await expect(copyImage(png)).resolves.toBeUndefined();
 });
 
@@ -51,7 +51,7 @@ test('losing focus does not fail the copy off Wayland', async () => {
   write.mockReturnValueOnce(pending.promise);
   const target = new EventTarget();
   vi.stubGlobal('window', target);
-  vi.stubGlobal('sableElectron', { wayland: false });
+  vi.stubGlobal('hypokratesElectron', { wayland: false });
   const copying = copyImage(png);
   target.dispatchEvent(new Event('blur'));
   pending.resolve(undefined);

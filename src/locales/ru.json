@@ -612,7 +612,7 @@
     "moreOptions": "Дополнительные параметры",
     "save": "Сохранить",
     "selectAll": "Выбрать всё",
-    "startingSable": "Запуск Hypokrates…"
+    "startingHypokrates": "Запуск Hypokrates…"
   },
   "settings": {
     "status": "Статус",
@@ -976,7 +976,6 @@
     "urlPreviews": "Предпросмотр ссылок на стороне сервера",
     "themeFileCards": "Показывать карточки установки для файлов тем",
     "encryptedUrlPreviewsHint": "Отправляет ссылки из зашифрованных комнат на сервер для создания превью.",
-    "encryptedClientEmbeds": "Предпросмотр ссылок клиентом в зашифрованных комнатах",
     "notificationSounds": "Воспроизводить звуки уведомлений",
     "notificationContentHint": "Текст сообщения может отображаться на экране блокировки.",
     "richPushPayloads": "Включать текст сообщений в push-уведомления",
@@ -1125,7 +1124,6 @@
     "pauseAnimationsWhenInactive": "Приостанавливать анимации, когда окно неактивно",
     "clientEmbeds": "Предпросмотр ссылок на стороне клиента",
     "clientEmbedsHint": "Отправляет ссылки в сервис предпросмотра и загружает контент со сторонних сайтов вместо использования сервера. Им видны ссылки и IP-адрес вашего устройства.",
-    "encryptedClientEmbedsHint": "Отправляет ссылки из зашифрованных комнат в сервис предпросмотра и сторонним сайтам.",
     "notificationsTitle": "Уведомления",
     "notificationSoundVolume": "Громкость звука",
     "notifyOnce": "Одно уведомление на комнату",
@@ -1300,7 +1298,7 @@
     "troubleshootRun": "Запустить проверку",
     "showRoomIcon": "Значки комнат",
     "profileScope": "Профиль для",
-    "customThemesErrorChoose": "Выберите файл темы .sable.css.",
+    "customThemesErrorChoose": "Выберите файл темы .hypokrates.css.",
     "themeBy": "автор: {{author}}",
     "searchIndexLimit": "Размер поискового индекса",
     "composerChipLabels": {
@@ -1415,7 +1413,7 @@
     "contactInformationNoEmail": "К этому аккаунту не привязано ни одного адреса эл. почты.",
     "customThemesImport": "Импортировать файл",
     "customThemesErrorSize": "Размер темы не должен превышать 1 МиБ",
-    "customThemesErrorHeader": "Этот файл не является темой или твиком Hypokrates. Он должен содержать метаданные @sable-theme или @sable-tweak.",
+    "customThemesErrorHeader": "Этот файл не является темой или твиком Hypokrates. Он должен содержать метаданные @hypokrates-theme или @hypokrates-tweak.",
     "customThemesErrorLoad": "Не удалось загрузить официальный каталог тем.",
     "customThemesSlotsHint": "Выберите тему для светлого и тёмного режима. {{appName}} будет использовать ту, что соответствует настройке выше.",
     "customThemesDarkSlot": "Тёмный режим",
@@ -1463,7 +1461,7 @@
     "composerOrderMoveCancelled": "Перемещение отменено.",
     "composerOrderChanged": "{{name}}, позиция {{position}} из {{total}}",
     "themeCatalogThemesTab": "Темы",
-    "themeSableDefault": "Hypokrates (по умолчанию)",
+    "themeHypokratesDefault": "Hypokrates (по умолчанию)",
     "themeCatalogSearch": "Поиск тем и твиков",
     "customThemesLightTheme": "Светлая тема",
     "customThemesDarkTheme": "Тёмная тема",

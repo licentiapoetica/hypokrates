@@ -21,7 +21,7 @@ export type TimelineLayout = 'modern' | 'compact' | 'bubble';
 export type MessageSpacing = 'none' | 'compact' | 'cozy' | 'roomy';
 export type MediaAutoLoad = MediaPreviewsView;
 export type ImageMetadata = 'location' | 'all' | 'keep';
-export type MatrixLinkSelector = 'sable' | 'matrix' | 'custom';
+export type MatrixLinkSelector = 'matrix' | 'custom';
 export type TimelineEmoteSize = 'default' | '20' | '24' | '32' | '48' | '64';
 export type DateFormat = 'auto' | 'dmy' | 'mdy' | 'ymd';
 export type ClockFormat = 'system' | '12' | '24';
@@ -226,7 +226,7 @@ const COMPOSER_ORDER_VALUES = [
 ];
 
 interface Scope {
-  /** A homeserver may default or lock it from `/.well-known/sable`. Any homeserver
+  /** A homeserver may default or lock it from `/.well-known/hypokrates`. Any homeserver
       can set these, keep endpoints, telemetry and E2EE settings out. */
   account?: true;
   /** Stays on this device, settings sync leaves it alone. */
@@ -447,7 +447,7 @@ const SETTINGS = {
   confirmExternalLinks: toggle(false),
   trustedLinkDomains: text(''),
   imageMetadata: choice<ImageMetadata>(['location', 'all', 'keep'], 'location'),
-  matrixLinkSelector: choice<MatrixLinkSelector>(['sable', 'matrix', 'custom'], 'matrix', {
+  matrixLinkSelector: choice<MatrixLinkSelector>(['matrix', 'custom'], 'matrix', {
     account: true,
   }),
   matrixLinkCustom: text('', { account: true }),
@@ -482,7 +482,6 @@ const SETTINGS = {
   compactEmbeds: toggle(false, { account: true }),
   encryptedUrlPreviews: toggle(false, { perAccount: true }),
   clientEmbeds: toggle(false),
-  encryptedClientEmbeds: toggle(false),
   youtubeEmbeds: toggle(true),
   encryptedYoutubeDetails: toggle(false),
 

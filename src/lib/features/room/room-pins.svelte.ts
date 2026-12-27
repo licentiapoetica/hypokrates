@@ -55,7 +55,7 @@ export class RoomPins {
           this.#apply(roomId, changes);
         },
         failed: (error) => {
-          console.debug('[sable room] pins unavailable', error);
+          console.debug('[hypokrates room] pins unavailable', error);
           this.loading = false;
         },
       });
@@ -72,7 +72,7 @@ export class RoomPins {
     this.core.rpc.timeline
       .resolvePins({ subscription, start: Math.max(0, start), stop })
       .catch((error: unknown) => {
-        console.debug('[sable room] pins not resolved', error);
+        console.debug('[hypokrates room] pins not resolved', error);
       });
   }
 
@@ -82,7 +82,7 @@ export class RoomPins {
     this.core.rpc.timeline
       .markPinsSeen({ room_id: roomId, pinned_ids: [...this.pinnedIds] })
       .catch((error: unknown) => {
-        console.debug('[sable room] pin marker not stored', error);
+        console.debug('[hypokrates room] pin marker not stored', error);
       });
   }
 

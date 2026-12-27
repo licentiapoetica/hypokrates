@@ -15,7 +15,7 @@ export class MemberProfileSource {
       this.title = i18n.t('timeline.profileSourceTitle');
       this.open = true;
     } catch (error) {
-      console.warn('[sable profile] loading profile source failed', error);
+      console.warn('[hypokrates profile] loading profile source failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     }
   }
@@ -35,7 +35,7 @@ export class MemberProfileSource {
       this.title = i18n.t('timeline.profileMemberEventTitle');
       this.open = true;
     } catch (error) {
-      console.warn('[sable profile] loading member event failed', error);
+      console.warn('[hypokrates profile] loading member event failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     }
   }

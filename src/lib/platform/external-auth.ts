@@ -52,7 +52,7 @@ export function openExternalAuthWindow(name: string): ExternalAuthWindow | null 
 }
 
 export async function openExternalAuthUrl(url: string): Promise<void> {
-  const browser = openExternalAuthWindow(`sable-auth-${crypto.randomUUID()}`);
+  const browser = openExternalAuthWindow(`hypokrates-auth-${crypto.randomUUID()}`);
   if (!browser) throw new Error('Authentication popup was blocked');
   try {
     await browser.navigate(url);

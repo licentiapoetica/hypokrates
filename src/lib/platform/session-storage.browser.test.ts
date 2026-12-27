@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 
 import { loadSession, saveSession } from './session-storage.js';
 
-const DATABASE = 'sable-next-session';
+const DATABASE = 'hypokrates-core-session';
 
 function deleteDatabase(): Promise<void> {
   return new Promise((resolve, reject) => {

@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
 
 import { CoreError } from '#src/transport';
 
@@ -9,11 +9,12 @@ vi.mock('#lib/config/runtime-config.js', () => ({
     }),
 }));
 
+import { preferences } from '#lib/settings/preferences.svelte.js';
 import {
   loadUrlPreview,
   resetUrlPreviews,
+  previewSources,
   resolveUrlPreview,
-  usesTunnel,
 } from './link-preview-cache';
 
 afterEach(() => {
@@ -90,22 +91,12 @@ test('a Klipy link is previewed by the embed service and never by the homeserver
 });
 
 test('only a public room without encryption asks the preview service', () => {
-  expect(usesTunnel(false, true)).toBe(false);
-  expect(usesTunnel(false, false)).toBe(true);
-  expect(usesTunnel(true, true)).toBe(true);
-  expect(usesTunnel(null, true)).toBe(true);
-});
-
-test('a tunnel preview is asked for and cached apart from a service one', async () => {
-  const urlPreview = vi.fn((_params: { url: string; tunnel?: boolean }) => Promise.resolve(null));
-  const url = 'https://example.org/both';
-
-  await loadUrlPreview({ urlPreview }, url, true, 'https://embeds.test', true);
-  await loadUrlPreview({ urlPreview }, url, true, 'https://embeds.test', false);
-  await loadUrlPreview({ urlPreview }, url, true, 'https://embeds.test', true);
-
-  expect(urlPreview.mock.calls).toEqual([
-    [{ url, client: true, service: 'https://embeds.test', tunnel: true }],
-    [{ url, client: true, service: 'https://embeds.test' }],
-  ]);
+  preferences.clientEmbeds = true;
+  onTestFinished(() => {
+    preferences.clientEmbeds = false;
+  });
+  expect(previewSources(false, true).client).toBe(true);
+  expect(previewSources(false, false).client).toBe(false);
+  expect(previewSources(true, true).client).toBe(false);
+  expect(previewSources(null, true).client).toBe(false);
 });

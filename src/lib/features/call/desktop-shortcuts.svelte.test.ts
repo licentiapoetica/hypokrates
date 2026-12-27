@@ -28,7 +28,7 @@ function setup() {
   const setCallShortcuts = vi.fn<(bindings: DesktopCallShortcut[]) => Promise<void>>(
     async () => {}
   );
-  vi.stubGlobal('sableElectron', {
+  vi.stubGlobal('hypokratesElectron', {
     setCallShortcuts,
     onCallShortcut: (callback: typeof receive) => {
       receive = callback;

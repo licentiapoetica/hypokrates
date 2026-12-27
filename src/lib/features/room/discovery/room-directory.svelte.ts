@@ -71,7 +71,7 @@ export class RoomDirectory {
       this.#nextBatch = page.next_batch;
     } catch (cause) {
       if (generation !== this.#generation) return;
-      console.warn('[sable directory] the room directory is unavailable', cause);
+      console.warn('[hypokrates directory] the room directory is unavailable', cause);
       this.error = directoryErrorMessage(cause);
       this.#nextBatch = null;
     } finally {

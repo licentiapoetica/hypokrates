@@ -27,7 +27,7 @@
       hasCustom = bytes !== undefined;
     },
     (error: unknown) => {
-      console.warn('[sable notification sound] custom sound unreadable', error);
+      console.warn('[hypokrates notification sound] custom sound unreadable', error);
     }
   );
 
@@ -55,7 +55,7 @@
           })
         );
       } else {
-        console.warn('[sable notification sound] custom sound upload failed', error);
+        console.warn('[hypokrates notification sound] custom sound upload failed', error);
         toasts.error(i18n.t('errors.actionFailed'));
       }
     } finally {
@@ -71,7 +71,7 @@
       hasCustom = false;
       if (preferences.notificationChime === 'custom') setPreference('notificationChime', 'default');
     } catch (error) {
-      console.warn('[sable notification sound] custom sound removal failed', error);
+      console.warn('[hypokrates notification sound] custom sound removal failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     } finally {
       busy = false;
@@ -80,7 +80,7 @@
 
   function preview(): void {
     playSound('notification').catch((error: unknown) => {
-      console.warn('[sable notification sound] preview failed', error);
+      console.warn('[hypokrates notification sound] preview failed', error);
     });
   }
 </script>

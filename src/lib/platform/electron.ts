@@ -82,7 +82,7 @@ export interface ElectronBridge {
 }
 
 export function electronBridge(): ElectronBridge | undefined {
-  return (globalThis as { sableElectron?: ElectronBridge }).sableElectron;
+  return (globalThis as { hypokratesElectron?: ElectronBridge }).hypokratesElectron;
 }
 
 export function isElectron(): boolean {

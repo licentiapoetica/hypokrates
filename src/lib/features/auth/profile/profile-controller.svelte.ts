@@ -33,7 +33,7 @@ export function nextAvatarPreview(
 }
 
 export function profileOnboardingMarker(matrixId: string): string {
-  return `sable-registration-onboarding:${matrixId}`;
+  return `hypokrates-registration-onboarding:${matrixId}`;
 }
 
 interface LoadedProfile {
@@ -103,7 +103,7 @@ export class ProfileController {
     try {
       profile = await this.options.core.userProfile(userId);
     } catch (error) {
-      console.debug('[sable setup] profile unavailable', error);
+      console.debug('[hypokrates setup] profile unavailable', error);
       return;
     }
     const loaded = loadedFields(profile);

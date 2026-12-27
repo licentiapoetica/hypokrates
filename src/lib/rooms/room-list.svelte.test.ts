@@ -248,7 +248,7 @@ test('paints the persisted room list before the subscription answers', async () 
   });
   const home = sectionView('home', { rooms: [room.room_id] });
   stubLocalStorage().set(
-    'sable.room-list.v2.acct',
+    'hypokrates.room-list.v2.acct',
     snapshotOf([room], {
       sections: [home],
       badges: [badgeView(room.room_id, { unread: 2, notifying: 2 })],
@@ -297,7 +297,7 @@ test('paints the persisted room list before the subscription answers', async () 
 
 test('a snapshot from a build before resolved counts paints nothing', () => {
   stubLocalStorage().set(
-    'sable.room-list.v2.acct',
+    'hypokrates.room-list.v2.acct',
     snapshotOf([{ room_id: '!old:example.org', unread: 4 }])
   );
   const core = {
@@ -319,7 +319,7 @@ test('a snapshot from a build before resolved counts paints nothing', () => {
 
 test('a snapshot from a build before preview emotes paints nothing', () => {
   stubLocalStorage().set(
-    'sable.room-list.v2.acct',
+    'hypokrates.room-list.v2.acct',
     snapshotOf([{ room_id: '!old:example.org', counts: {}, latest_event: { body: 'hi :blob:' } }])
   );
   const core = {
@@ -341,7 +341,7 @@ test('a snapshot from a build before preview emotes paints nothing', () => {
 
 test('a snapshot from a build before emote offsets paints nothing', () => {
   stubLocalStorage().set(
-    'sable.room-list.v2.acct',
+    'hypokrates.room-list.v2.acct',
     snapshotOf([
       {
         room_id: '!old:example.org',
@@ -373,7 +373,7 @@ test('a snapshot from a build before emote offsets paints nothing', () => {
 
 test('is not settled on a painted snapshot', async () => {
   const room = roomView({ room_id: '!room:example.org', display_name: '!room:example.org' });
-  stubLocalStorage().set('sable.room-list.v2.acct', snapshotOf([room]));
+  stubLocalStorage().set('hypokrates.room-list.v2.acct', snapshotOf([room]));
   let resolveSubscription: (value: {
     subscription: number;
     rooms: RoomListItemView[];
@@ -407,7 +407,7 @@ test('is not settled on a painted snapshot', async () => {
 test('a diff after an empty first answer replaces the painted snapshot rather than joining it', async () => {
   const first = roomView({ room_id: '!first:example.org', display_name: '!first:example.org' });
   const second = roomView({ room_id: '!second:example.org', display_name: '!second:example.org' });
-  stubLocalStorage().set('sable.room-list.v2.acct', snapshotOf([first, second]));
+  stubLocalStorage().set('hypokrates.room-list.v2.acct', snapshotOf([first, second]));
   const eventListeners: ((event: unknown) => void)[] = [];
   const core = {
     session: { account_id: 'acct' },
@@ -506,9 +506,9 @@ test('persists the live room list for the next launch', async () => {
 
   await roomList.start();
   vi.advanceTimersByTime(59_000);
-  expect(stored.has('sable.room-list.v2.acct')).toBe(false);
+  expect(stored.has('hypokrates.room-list.v2.acct')).toBe(false);
   vi.advanceTimersByTime(1_000);
-  expect(JSON.parse(stored.get('sable.room-list.v2.acct') ?? '{}')).toEqual({
+  expect(JSON.parse(stored.get('hypokrates.room-list.v2.acct') ?? '{}')).toEqual({
     rooms: [room],
     sections: [],
     badges: [],
@@ -541,10 +541,10 @@ test('writes the room-list snapshot once when presentation ends, not on every ch
 
   await roomList.start();
   vi.advanceTimersByTime(1_000);
-  expect(stored.has('sable.room-list.v2.acct')).toBe(false);
+  expect(stored.has('hypokrates.room-list.v2.acct')).toBe(false);
 
   roomList.setPresentationActive(false);
-  expect(JSON.parse(stored.get('sable.room-list.v2.acct') ?? '{}')).toEqual({
+  expect(JSON.parse(stored.get('hypokrates.room-list.v2.acct') ?? '{}')).toEqual({
     rooms: [room],
     sections: [],
     badges: [],
@@ -552,10 +552,10 @@ test('writes the room-list snapshot once when presentation ends, not on every ch
     app_badge: 0,
   });
 
-  stored.delete('sable.room-list.v2.acct');
+  stored.delete('hypokrates.room-list.v2.acct');
   roomList.setPresentationActive(true);
   vi.advanceTimersByTime(120_000);
-  expect(stored.has('sable.room-list.v2.acct')).toBe(false);
+  expect(stored.has('hypokrates.room-list.v2.acct')).toBe(false);
 
   roomList.stop();
 });

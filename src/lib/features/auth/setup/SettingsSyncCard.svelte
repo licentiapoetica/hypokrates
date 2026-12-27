@@ -26,7 +26,7 @@
           state === 'locked' || (typeof content === 'object' && content !== null)
       )
       .catch((error: unknown) => {
-        console.debug('[sable setup] synced settings unavailable', error);
+        console.debug('[hypokrates setup] synced settings unavailable', error);
         return false;
       })
       .then((found) => {

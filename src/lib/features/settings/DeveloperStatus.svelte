@@ -61,7 +61,7 @@
         if (!stale) features = flags;
       })
       .catch((error: unknown) => {
-        console.warn('[sable developer] server features unavailable', error);
+        console.warn('[hypokrates developer] server features unavailable', error);
       });
     return () => {
       stale = true;

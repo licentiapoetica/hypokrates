@@ -262,7 +262,7 @@ const session = {
   homeserver: 'https://hs.example/',
   accessToken: 't',
 };
-const validation = { app_id: 'moe.sable.webpush', ack_token: 'tok' };
+const validation = { app_id: 'io.github.licentiapoetica.hypokrates.webpush', ack_token: 'tok' };
 
 test('the worker acknowledges a web push validation with the stored session', async () => {
   const send = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({})));
@@ -299,7 +299,8 @@ test('an unreachable homeserver is asked again before giving up', async () => {
 test('reads device activity, or null when the server refuses', async () => {
   const activity = { devices: { DEVICE: { active: true, at: 1000 } } };
   const answering = fetcher({
-    '/_matrix/client/v3/user/@me:example.org/account_data/moe.sable.device_activity': activity,
+    '/_matrix/client/v3/user/@me:example.org/account_data/io.github.licentiapoetica.hypokrates.device_activity':
+      activity,
   });
   await expect(fetchDeviceActivity(answering)).resolves.toEqual(activity);
   expect(answering.fetch.mock.calls[0]?.[1]).toMatchObject({

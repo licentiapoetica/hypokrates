@@ -8,9 +8,9 @@ import { ACCOUNT_DATA_KEY_TYPE } from '#lib/settings/account-sync.svelte.js';
 import { preferences } from '#lib/settings/preferences.svelte.js';
 import type { RecentUse } from '#src/generated/protocol';
 
-export const STICKER_HISTORY_EVENT = 'moe.sable.next.sticker_history';
+export const STICKER_HISTORY_EVENT = 'io.github.licentiapoetica.hypokrates.sticker_history';
 
-const LEGACY_KEY = 'sable.composer.recentStickers';
+const LEGACY_KEY = 'hypokrates.composer.recentStickers';
 
 export class StickerHistory {
   /** Newest first. The model ranks it against the packs of the room. */
@@ -58,7 +58,7 @@ export class StickerHistory {
     this.#core.rpc.messages
       .rememberSticker({ key, sync: preferences.settingsSync })
       .catch((error: unknown) => {
-        console.warn('[sable stickers] the pick could not be remembered', error);
+        console.warn('[hypokrates stickers] the pick could not be remembered', error);
       });
   }
 
@@ -81,7 +81,7 @@ export class StickerHistory {
         if (sync) this.loaded = true;
       })
       .catch((error: unknown) => {
-        console.debug('[sable stickers] history unavailable', error);
+        console.debug('[hypokrates stickers] history unavailable', error);
       });
   }
 }

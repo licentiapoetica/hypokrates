@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 async function loadWith(stored: Record<string, unknown> | null) {
-  if (stored) localStorage.setItem('sable-preferences', JSON.stringify(stored));
+  if (stored) localStorage.setItem('hypokrates-preferences', JSON.stringify(stored));
   const module = await import('./preferences.svelte.js');
   const { settingsDocument } = await import('./sync-documents.js');
   return { ...module, settingsDocument };
@@ -16,7 +16,7 @@ async function loadWith(stored: Record<string, unknown> | null) {
 
 function persisted(): Record<string, unknown> {
   const { schema: _schema, ...stored } = JSON.parse(
-    localStorage.getItem('sable-preferences') ?? '{}'
+    localStorage.getItem('hypokrates-preferences') ?? '{}'
   ) as Record<string, unknown>;
   return stored;
 }

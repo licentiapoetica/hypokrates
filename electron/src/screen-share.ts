@@ -12,7 +12,7 @@ export function screenShareStreams(
     // @ts-expect-error Electron supports loopbackWithoutChrome but does not type it.
     streams.audio =
       Number(osRelease.split('.').pop()) >= 20348 ? 'loopbackWithoutChrome' : 'loopback';
-    console.info('[sable screen share] Windows audio', osRelease, streams.audio);
+    console.info('[hypokrates screen share] Windows audio', osRelease, streams.audio);
   }
   return streams;
 }

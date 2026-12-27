@@ -6,7 +6,7 @@ export function setShellMenu(entries: ShellMenuEntry[]): void {
   void electronBridge()
     ?.setShellMenu(entries)
     .catch((error: unknown) => {
-      console.warn('[sable shell] the jump list was not updated', error);
+      console.warn('[hypokrates shell] the jump list was not updated', error);
     });
 }
 
@@ -31,7 +31,7 @@ export function watchShellActions(run: (action: ShellAction) => void): () => voi
       receive(await currentDeepLinks((url) => parseShellAction(url) !== null));
     })
     .catch((error: unknown) => {
-      console.warn('[sable shell] subscribing to shell actions failed', error);
+      console.warn('[hypokrates shell] subscribing to shell actions failed', error);
     });
   return () => {
     stopped = true;

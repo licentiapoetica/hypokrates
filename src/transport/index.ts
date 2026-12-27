@@ -78,7 +78,7 @@ export function isCoreError<C extends RpcError['code']>(
 }
 
 function logReport(error: CoreError, report: ErrorReportView): void {
-  console.groupCollapsed(`[sable core] ${error.message}`);
+  console.groupCollapsed(`[hypokrates core] ${error.message}`);
   for (const [depth, frame] of report.frames.entries()) {
     const where = frame.location ? ` at ${frame.location}` : '';
     console.log(`${'  '.repeat(depth)}${frame.message}${where}`);
@@ -92,7 +92,7 @@ function logReport(error: CoreError, report: ErrorReportView): void {
 export function commandFailed(detail: RpcError, method: string | undefined): CoreError {
   const error = new CoreError(detail, method);
   if (error.report) logReport(error, error.report);
-  else console.info(`[sable core] ${error.message}`, detail);
+  else console.info(`[hypokrates core] ${error.message}`, detail);
   return error;
 }
 

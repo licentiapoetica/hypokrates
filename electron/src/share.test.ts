@@ -29,7 +29,7 @@ function usePlatform(platform: NodeJS.Platform): void {
 }
 
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'sable-share-test-'));
+  directory = await mkdtemp(join(tmpdir(), 'hypokrates-share-test-'));
 });
 
 afterEach(async () => {

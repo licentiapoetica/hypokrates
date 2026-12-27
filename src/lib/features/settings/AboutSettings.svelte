@@ -28,7 +28,7 @@
   import { hostsServiceWorker } from '#lib/platform/service-worker.js';
   import { checkForWebUpdate } from '#lib/platform/web-updates.svelte.js';
   import { preferences, setPreference } from '#lib/settings/preferences.svelte.js';
-  import SableBrandMark from '#lib/ui/SableBrandMark.svelte';
+  import HypokratesBrandMark from '#lib/ui/HypokratesBrandMark.svelte';
   import Button from '#lib/ui/primitives/Button.svelte';
   import Tooltip from '#lib/ui/primitives/Tooltip.svelte';
   import ConfirmDialog from '#lib/ui/primitives/ConfirmDialog.svelte';
@@ -116,7 +116,7 @@
 
 <div class="about-page">
   <header class="product">
-    <SableBrandMark class="about-logo" />
+    <HypokratesBrandMark class="about-logo" />
     <div>
       <div class="product-name">
         <h1>{appName()}</h1>

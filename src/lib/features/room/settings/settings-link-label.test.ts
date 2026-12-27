@@ -28,7 +28,7 @@ describe('custom panel links', () => {
   });
 
   it('resolves every custom anchor, including moved links and non-kebab-case IDs', () => {
-    const origin = 'https://sable.example';
+    const origin = 'https://hypokrates.example';
     for (const category of settingsCategories) {
       for (const target of category.targets ?? []) {
         const focus = target.focusId ?? settingFocusId(target.key);

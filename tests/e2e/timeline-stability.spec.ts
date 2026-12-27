@@ -1400,7 +1400,7 @@ test('deleting the last composer character keeps following latest', async ({
   await page.setViewportSize({ width: 900, height: 420 });
   await page.addInitScript(() => {
     localStorage.setItem(
-      'sable-preferences',
+      'hypokrates-preferences',
       JSON.stringify({ urlPreviews: true, encryptedUrlPreviews: true })
     );
   });
@@ -1481,7 +1481,7 @@ test('follows sent links after scrolling back to the bottom in Firefox', async (
   await page.setViewportSize({ width: 901, height: 421 });
   await page.addInitScript(() => {
     localStorage.setItem(
-      'sable-preferences',
+      'hypokrates-preferences',
       JSON.stringify({ urlPreviews: true, encryptedUrlPreviews: true })
     );
   });

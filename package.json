@@ -1,5 +1,5 @@
 {
-  "name": "sable-next",
+  "name": "hypokrates",
   "version": "26.12.3",
   "private": true,
   "license": "AGPL-3.0-or-later",
@@ -15,7 +15,7 @@
     "test:storybook": "vitest run --project storybook-light --project storybook-dark",
     "test": "svelte-kit sync && vitest run",
     "test:coverage": "svelte-kit sync && vitest run --coverage",
-    "test:e2e": "SABLE_WASM_OUTPUT=src/generated/wasm-e2e playwright test",
+    "test:e2e": "HYPOKRATES_WASM_OUTPUT=src/generated/wasm-e2e playwright test",
     "test:timeline": "playwright test -c tests/e2e/playwright.timeline.config.ts",
     "prepare": "svelte-kit sync || echo ''; node scripts/dev/install-git-hooks.mjs",
     "check:locales": "i18next-cli status en --unused",
@@ -30,7 +30,7 @@
     "fmt:check": "oxfmt --check .",
     "wasm:build": "node scripts/build/build-wasm.mjs --release",
     "wasm:dev": "node scripts/build/build-wasm.mjs",
-    "wasm:watch": "watchexec --restart --watch crates/sable-core --watch crates/sable-wasm --watch crates/sable-model --watch crates/sable-model-wasm --watch crates/sable-search -- pnpm wasm:dev"
+    "wasm:watch": "watchexec --restart --watch crates/hypokrates-core --watch crates/hypokrates-wasm --watch crates/hypokrates-model --watch crates/hypokrates-model-wasm --watch crates/hypokrates-search -- pnpm wasm:dev"
   },
   "dependencies": {
     "@arborium/arborium": "^2.18.2",

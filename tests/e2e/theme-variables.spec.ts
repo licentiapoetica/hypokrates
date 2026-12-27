@@ -5,26 +5,26 @@ import { threadRelation } from './fixtures/threads';
 
 test.use({ storageState: SIGNED_OUT, serviceWorkers: 'block' });
 
-const css = `/* @sable-theme */
-body.sable-remote-theme {
-  --sable-bg-container: #101020;
-  --sable-bg-on-container: #dddddd;
-  --sable-bg-container-hover: #181828;
-  --sable-bg-container-active: #202030;
-  --sable-bg-container-line: #334455;
-  --sable-surface-container: #203040;
-  --sable-surface-on-container: #eeeeee;
-  --sable-surface-container-hover: #283848;
-  --sable-surface-container-active: #304050;
-  --sable-surface-container-line: #456789;
-  --sable-surface-var-container: #304050;
-  --sable-surface-var-on-container: #ffffff;
-  --sable-surface-var-container-hover: #384858;
-  --sable-surface-var-container-active: #405060;
-  --sable-primary-main: #abcdef;
-  --sable-primary-on-main: #123456;
-  --sable-crit-main: #aa3344;
-  --sable-shadow: #123456;
+const css = `/* @hypokrates-theme */
+body.remote-theme {
+  --bg-container: #101020;
+  --bg-on-container: #dddddd;
+  --bg-container-hover: #181828;
+  --bg-container-active: #202030;
+  --bg-container-line: #334455;
+  --surface-container: #203040;
+  --surface-on-container: #eeeeee;
+  --surface-container-hover: #283848;
+  --surface-container-active: #304050;
+  --surface-container-line: #456789;
+  --surface-var-container: #304050;
+  --surface-var-on-container: #ffffff;
+  --surface-var-container-hover: #384858;
+  --surface-var-container-active: #405060;
+  --primary-main: #abcdef;
+  --primary-on-main: #123456;
+  --crit-main: #aa3344;
+  --shadow-color: #123456;
   --tc-link: #fedcba;
   --mx-uc-1: #aabbcc;
   --mx-uc-2: #aabbcc;
@@ -39,9 +39,9 @@ body.sable-remote-theme {
 async function installTheme(page: Page, theme: 'light' | 'dark'): Promise<void> {
   await page.addInitScript(
     ({ css, theme }) => {
-      localStorage.setItem('sable-preferences', JSON.stringify({ theme }));
+      localStorage.setItem('hypokrates-preferences', JSON.stringify({ theme }));
       localStorage.setItem(
-        'sable-custom-themes',
+        'hypokrates-custom-themes',
         JSON.stringify({
           themes: [{ id: 'test-theme', name: 'Test theme', kind: theme, css }],
           lightThemeId: theme === 'light' ? 'test-theme' : null,

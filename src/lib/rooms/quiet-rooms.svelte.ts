@@ -2,8 +2,8 @@ import { SvelteSet } from 'svelte/reactivity';
 
 import { readJson, writeJson } from '#lib/platform/local-json.js';
 
-const STORAGE_KEY = 'sable-quiet-rooms';
-const SHOWN_STORAGE_KEY = 'sable-shown-rooms';
+const STORAGE_KEY = 'hypokrates-quiet-rooms';
+const SHOWN_STORAGE_KEY = 'hypokrates-shown-rooms';
 
 export type UnreadDot = 'default' | 'show' | 'hide';
 
@@ -40,11 +40,11 @@ export function adoptShownRooms(roomIds: string[]): void {
 }
 
 function persist(): void {
-  writeJson(STORAGE_KEY, [...quiet], '[sable nav] quiet rooms not stored');
+  writeJson(STORAGE_KEY, [...quiet], '[hypokrates nav] quiet rooms not stored');
 }
 
 function persistShown(): void {
-  writeJson(SHOWN_STORAGE_KEY, [...shown], '[sable nav] shown rooms not stored');
+  writeJson(SHOWN_STORAGE_KEY, [...shown], '[hypokrates nav] shown rooms not stored');
 }
 
 export function isQuiet(roomId: string): boolean {

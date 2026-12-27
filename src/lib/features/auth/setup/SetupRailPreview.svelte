@@ -27,7 +27,7 @@
   ];
   const core = {
     ...useCoreClient(),
-    session: { user_id: '@alex:sable.moe', device_id: 'STORYBOOK' },
+    session: { user_id: '@alex:hypokrates.example', device_id: 'STORYBOOK' },
     encryption: { verification: 'unverified', recovery: 'enabled', recovery_passphrase: false },
     deviceList: [{ is_own: false, cross_signed: true }],
   } as unknown as CoreClient;
@@ -39,7 +39,7 @@
   const activeIndex = $derived(viewing ?? pendingIndex);
   const profile = new ProfileController({
     core,
-    getUserId: () => '@alex:sable.moe',
+    getUserId: () => '@alex:hypokrates.example',
     onNavigateHome: () => {
       advance();
       return Promise.resolve();
@@ -60,7 +60,7 @@
       {activeIndex}
       {pendingIndex}
       canSkipAhead
-      userId="@alex:sable.moe"
+      userId="@alex:hypokrates.example"
       {profile}
       askNotificationDefault
       {onLogout}

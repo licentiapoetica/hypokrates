@@ -67,7 +67,7 @@ run = [
   "cargo fmt --all -- --check",
   "cargo machete",
   "cargo clippy --locked --workspace --all-targets --all-features -- -D warnings",
-  "cargo clippy --locked -p sable-wasm --target wasm32-unknown-unknown --all-targets --all-features -- -D warnings",
+  "cargo clippy --locked -p hypokrates-wasm --target wasm32-unknown-unknown --all-targets --all-features -- -D warnings",
   { task = "check:types" },
   { task = "check:deny" },
 ]
@@ -94,13 +94,13 @@ run = [
   "pnpm test",
   "cargo nextest run --locked --workspace --all-features",
   # Needs chromedriver on PATH.
-  "cargo test --locked -p sable-wasm --target wasm32-unknown-unknown --profile wasm-test",
+  "cargo test --locked -p hypokrates-wasm --target wasm32-unknown-unknown --profile wasm-test",
 ]
 raw = true
 tools = { "github:nextest-rs/nextest" = { version = "0.9.154", version_prefix = "cargo-nextest-" } }
 
 [tasks.mutants]
-description = "Mutation-test Rust code, e.g. `mise run mutants -- --file crates/sable-core/src/messages.rs`"
+description = "Mutation-test Rust code, e.g. `mise run mutants -- --file crates/hypokrates-core/src/messages.rs`"
 run = "cargo mutants --test-tool nextest --all-features"
 raw = true
 tools = { "cargo:cargo-mutants" = "27.1.0", "github:nextest-rs/nextest" = { version = "0.9.154", version_prefix = "cargo-nextest-" } }
@@ -121,7 +121,7 @@ run = ["pnpm lint:fix", "pnpm stylelint:fix", "cargo fmt --all"]
 
 [tasks."generate:types"]
 description = "Regenerate TypeScript bindings from Rust (Specta)"
-run = "cargo run --locked -p sable-core --example generate-types --features typegen"
+run = "cargo run --locked -p hypokrates-core --example generate-types --features typegen"
 
 [tasks."generate:emoji-properties"]
 description = "Regenerate the Rust emoji property tables from Node's Unicode data"
@@ -137,7 +137,7 @@ run = "node scripts/generate/admin-commands.mjs"
 
 [tasks."check:types"]
 description = "Check that generated protocol types match Rust"
-run = "cargo run --locked -p sable-core --example generate-types --features typegen -- --check"
+run = "cargo run --locked -p hypokrates-core --example generate-types --features typegen -- --check"
 
 [tasks."wasm:build"]
 description = "Build the WASM core for the web client"

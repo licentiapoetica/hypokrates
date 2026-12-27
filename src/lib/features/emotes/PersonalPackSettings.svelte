@@ -30,7 +30,7 @@
       if (!alive) return;
       pack = packs.find((candidate) => candidate.origin === 'account') ?? null;
     } catch (error) {
-      console.warn('[sable emotes] the personal pack could not be read', error);
+      console.warn('[hypokrates emotes] the personal pack could not be read', error);
     }
   }
 

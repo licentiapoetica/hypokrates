@@ -51,7 +51,7 @@
       await presenceSharing.edit(edit);
       return true;
     } catch (error) {
-      console.warn('[sable settings] presence sharing not saved', error);
+      console.warn('[hypokrates settings] presence sharing not saved', error);
       toasts.error(i18n.t('errors.actionFailed'));
       return false;
     } finally {

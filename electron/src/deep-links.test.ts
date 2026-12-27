@@ -64,8 +64,8 @@ test('rejects invalid URLs and other flavors', () => {
     'io.github.licentiapoetica.hypokrates.next:/login?code=d&state=e',
     'io.github.licentiapoetica.hypokrates.sandboxed:/login',
     'io.github.licentiapoetica.hypokrates.next.nightly:/login',
-    'sable-app://app',
-    'https://sable.moe',
+    'hypokrates-app://app',
+    'https://hypokrates.example',
     '--url=hypokrates://login',
     'hypokrates://[invalid',
   ];
@@ -81,18 +81,9 @@ test('accepts incoming Matrix URIs and permalink URLs', () => {
   const urls = [
     'matrix:u/alice:example.org',
     'https://matrix.to/#/!room:example.org/$event?via=example.org',
-    'https://link.sable.moe/#/!room:example.org/$event?via=example.org',
   ];
   expect(deepLinksIn(urls, deepLinkSchemes('io.github.licentiapoetica.hypokrates'))).toEqual(urls);
   expect(
-    deepLinksIn(
-      [
-        'https://matrix.to.evil/#/!room:example.org',
-        'https://matrix.to/',
-        'https://link.sable.moe.evil/#/!room:example.org',
-        'https://link.sable.moe/',
-      ],
-      ['matrix']
-    )
+    deepLinksIn(['https://matrix.to.evil/#/!room:example.org', 'https://matrix.to/'], ['matrix'])
   ).toEqual([]);
 });

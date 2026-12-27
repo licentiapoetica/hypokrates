@@ -73,7 +73,7 @@
         added = servers;
       })
       .catch((error: unknown) => {
-        console.warn('[sable directory] added servers are unavailable', error);
+        console.warn('[hypokrates directory] added servers are unavailable', error);
       });
   });
 
@@ -144,7 +144,7 @@
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- roomSectionPath() resolves the route itself
       await goto(roomSectionPath(roomList.rooms, roomId));
     } catch (error) {
-      console.warn('[sable directory] join failed', error);
+      console.warn('[hypokrates directory] join failed', error);
       failedJoin = joinErrorMessage(error);
     } finally {
       joining.delete(room.room_id);
@@ -173,7 +173,7 @@
             label={i18n.t('room.directoryRemoveServer', { server: name })}
             onclick={() => {
               forgetServer(name).catch((error: unknown) => {
-                console.warn('[sable directory] the server was not removed', error);
+                console.warn('[hypokrates directory] the server was not removed', error);
               });
             }}
           >
@@ -187,7 +187,7 @@
         class="add-server"
         onsubmit={(event) => {
           saveServer(event).catch((error: unknown) => {
-            console.warn('[sable directory] the server was not saved', error);
+            console.warn('[hypokrates directory] the server was not saved', error);
           });
         }}
       >

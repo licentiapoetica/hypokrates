@@ -1,6 +1,6 @@
 import { readJson, writeJson } from '#lib/platform/local-json.js';
 
-const STORAGE_KEY = 'sable-space-paths';
+const STORAGE_KEY = 'hypokrates-space-paths';
 
 export const HOME_PATHS_KEY = 'home';
 export const ROOMS_PATHS_KEY = 'rooms';
@@ -24,7 +24,7 @@ export function saveSpacePath(spaceId: string, path: string): void {
   writeJson(
     STORAGE_KEY,
     { ...savedSpacePaths(), [spaceId]: path },
-    '[sable nav] space path not persisted'
+    '[hypokrates nav] space path not persisted'
   );
 }
 

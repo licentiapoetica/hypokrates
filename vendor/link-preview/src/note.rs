@@ -160,7 +160,8 @@ impl Reader<'_> {
     fn media(&self, kind: &str, index: usize, media: PostMediaKind) -> Option<PostMedia> {
         let og = |property| media_key("og", kind, index, property);
         let matrix = |property| media_key("matrix", kind, index, Some(property));
-        let gif = self.get(&og(Some("com.sable.gif"))) == Some(&Value::Bool(true));
+        let gif = self.get(&og(Some("io.github.licentiapoetica.hypokrates.gif")))
+            == Some(&Value::Bool(true));
         let video = media != PostMediaKind::Image;
         let read = PostMedia {
             kind: if gif { PostMediaKind::Gif } else { media },
@@ -171,12 +172,16 @@ impl Reader<'_> {
             width: self.number(&og(Some("width"))),
             height: self.number(&og(Some("height"))),
             alt: self.text(&og(Some("alt"))),
-            poster: self.text(&og(Some("com.sable.poster"))).filter(|_| video),
+            poster: self
+                .text(&og(Some("io.github.licentiapoetica.hypokrates.poster")))
+                .filter(|_| video),
             poster_encrypted: self
-                .file(&matrix("com.sable.poster:encrypted"))
+                .file(&matrix(
+                    "io.github.licentiapoetica.hypokrates.poster:encrypted",
+                ))
                 .filter(|_| video),
             poster_size: self
-                .number(&matrix("com.sable.poster:size"))
+                .number(&matrix("io.github.licentiapoetica.hypokrates.poster:size"))
                 .filter(|_| video),
         };
         read.has_source().then_some(read)
@@ -278,17 +283,26 @@ impl Writer<'_> {
         self.put(&og(Some("height")), media.height);
         self.put(&og(Some("alt")), media.alt.clone());
         if media.kind == PostMediaKind::Gif {
-            self.put(&og(Some("com.sable.gif")), Some(true));
+            self.put(
+                &og(Some("io.github.licentiapoetica.hypokrates.gif")),
+                Some(true),
+            );
         }
-        self.put(&og(Some("com.sable.poster")), media.poster.clone());
+        self.put(
+            &og(Some("io.github.licentiapoetica.hypokrates.poster")),
+            media.poster.clone(),
+        );
         let matrix = |property| media_key("matrix", kind, index, Some(property));
         self.put(&matrix("encrypted"), media.encrypted.clone());
         self.put(&matrix("size"), media.size);
         self.put(
-            &matrix("com.sable.poster:encrypted"),
+            &matrix("io.github.licentiapoetica.hypokrates.poster:encrypted"),
             media.poster_encrypted.clone(),
         );
-        self.put(&matrix("com.sable.poster:size"), media.poster_size);
+        self.put(
+            &matrix("io.github.licentiapoetica.hypokrates.poster:size"),
+            media.poster_size,
+        );
     }
 
     fn post(&mut self, post: &Post, quote: bool) {
@@ -525,7 +539,7 @@ mod tests {
                 "matrix:image:2:size": 9,
                 "og:video:1": "mxc://s/gif",
                 "og:video:1:type": "video/mp4",
-                "og:video:1:com.sable.gif": true,
+                "og:video:1:io.github.licentiapoetica.hypokrates.gif": true,
                 "related:1:og:type": "note",
                 "related:1:og:url": "https://social.example/0",
                 "related:1:note:content": "quoted",
@@ -602,15 +616,15 @@ mod tests {
             json!({
                 "og:type": "note",
                 "og:video:width": 16,
-                "matrix:video:com.sable.poster:encrypted": { "url": "mxc://s/still" },
-                "matrix:video:com.sable.poster:size": 5,
+                "matrix:video:io.github.licentiapoetica.hypokrates.poster:encrypted": { "url": "mxc://s/still" },
+                "matrix:video:io.github.licentiapoetica.hypokrates.poster:size": 5,
             })
         );
         assert_eq!(Post::read(&tags(written)).unwrap_or_default(), post);
         assert!(
             Post::read(&tags(json!({
                 "og:type": "note",
-                "og:image:com.sable.poster": "mxc://s/still",
+                "og:image:io.github.licentiapoetica.hypokrates.poster": "mxc://s/still",
             })))
             .is_some_and(|post| post.media.is_empty())
         );

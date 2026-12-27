@@ -25,7 +25,7 @@ export async function stripMetadata(file: File, mode: ImageMetadata): Promise<Fi
     if (!stripped) return file;
     return new File([stripped], file.name, { type: file.type, lastModified: file.lastModified });
   } catch (error) {
-    console.warn('[sable composer] stripping image metadata failed', error);
+    console.warn('[hypokrates composer] stripping image metadata failed', error);
     return file;
   }
 }

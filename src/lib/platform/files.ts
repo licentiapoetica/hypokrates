@@ -40,7 +40,7 @@ export async function saveFile(
     });
     return saved === null ? 'cancelled' : 'saved';
   } catch (error) {
-    console.debug('[sable files] save failed', error);
+    console.debug('[hypokrates files] save failed', error);
     return 'failed';
   }
 }
@@ -94,7 +94,7 @@ export async function shareFile(url: string, filename: string): Promise<SaveOutc
     await electron.shareFile({ name, bytes });
     return 'saved';
   } catch (error) {
-    console.debug('[sable files] share failed', error);
+    console.debug('[hypokrates files] share failed', error);
     return 'failed';
   }
 }
@@ -142,7 +142,7 @@ export async function pickFiles(
       if (picked === null) return [];
       return picked.map(({ name, bytes }) => new File([bytes], name, { type: mimeFromName(name) }));
     } catch (error) {
-      console.debug('[sable files] native pick failed', error);
+      console.debug('[hypokrates files] native pick failed', error);
       onFailure?.(error);
       return [];
     }

@@ -116,7 +116,7 @@
           if (current) hasSpaceRules = rules !== null;
         })
         .catch((error: unknown) => {
-          console.debug('[sable nav] space rules unavailable', error);
+          console.debug('[hypokrates nav] space rules unavailable', error);
         });
     };
     check();

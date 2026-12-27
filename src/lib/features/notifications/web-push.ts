@@ -17,16 +17,16 @@ import {
 } from '#lib/notifications/push-config.js';
 import { expectPushActivation, forgetPushSession } from '#lib/notifications/room-names.js';
 
-const REGISTERED_ENDPOINT = 'sable-push-endpoint';
+const REGISTERED_ENDPOINT = 'hypokrates-push-endpoint';
 
 function fallback<T>(value: T, what: string): (error: unknown) => T {
   return (error) => {
-    console.debug(`[sable notifications] ${what}`, error);
+    console.debug(`[hypokrates notifications] ${what}`, error);
     return value;
   };
 }
 
-export const WEBPUSH_APP_ID = 'moe.sable.webpush';
+export const WEBPUSH_APP_ID = 'io.github.licentiapoetica.hypokrates.webpush';
 
 /** The pusher kind the MSC4174 handshake lives under. */
 export const SERVER_PUSHER_KIND = 'org.matrix.msc4174.webpush';

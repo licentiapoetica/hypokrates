@@ -68,7 +68,7 @@
     roomId === null
       ? []
       : await core.rpc.room_state.abbreviations({ room_id: roomId }).catch((error: unknown) => {
-          console.debug('[sable room] abbreviations unavailable', error);
+          console.debug('[hypokrates room] abbreviations unavailable', error);
           return [];
         })
   );
@@ -102,7 +102,7 @@
         try {
           list = await core.rpc.room_state.abbreviations({ room_id: spaceId });
         } catch (error) {
-          console.debug('[sable room] inherited abbreviations unavailable', error);
+          console.debug('[hypokrates room] inherited abbreviations unavailable', error);
         }
         const space = roomList.byId(spaceId);
         return { spaceId, spaceName: space?.name ?? spaceId, entries: list };
@@ -128,7 +128,7 @@
       abbreviationsChanged();
       return true;
     } catch (error) {
-      console.warn('[sable room] abbreviation save failed', error);
+      console.warn('[hypokrates room] abbreviation save failed', error);
       failed = true;
       return false;
     } finally {

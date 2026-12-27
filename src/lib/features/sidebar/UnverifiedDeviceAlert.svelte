@@ -1,7 +1,7 @@
 <script lang="ts" module>
   export function priorityProvider() {
     const core = useCoreClient();
-    const dismissal = persistedDismissal('sable-unverified-dismissed');
+    const dismissal = persistedDismissal('hypokrates-unverified-dismissed');
     const deviceId = $derived(core.session?.device_id ?? null);
     const selfUnverified = $derived(core.encryption?.verification === 'unverified');
     const otherUnverified = $derived(

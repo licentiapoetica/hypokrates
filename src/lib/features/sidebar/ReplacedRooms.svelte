@@ -42,7 +42,7 @@
     try {
       await core.rpc.rooms.leave({ room_id: room.room_id });
     } catch (error) {
-      console.warn('[sable nav] leaving replaced room failed', error);
+      console.warn('[hypokrates nav] leaving replaced room failed', error);
       toasts.error(i18n.t('room.leaveFailed'));
     }
   }

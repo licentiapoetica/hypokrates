@@ -65,8 +65,8 @@ pre-commit:
 
     - name: protocol-types
       glob: &protocol-sources
-        - 'crates/sable-{core,model,frostbite}/**/*.rs'
-        - 'crates/sable-{core,model,frostbite}/Cargo.toml'
+        - 'crates/hypokrates-{core,model,frostbite}/**/*.rs'
+        - 'crates/hypokrates-{core,model,frostbite}/Cargo.toml'
         - 'Cargo.toml'
         - 'src/generated/protocol.ts'
       run: mise run check:types

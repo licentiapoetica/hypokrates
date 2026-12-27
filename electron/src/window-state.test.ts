@@ -15,7 +15,7 @@ let root: string;
 let path: string;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'sable-window-state-'));
+  root = mkdtempSync(join(tmpdir(), 'hypokrates-window-state-'));
   path = join(root, 'window-state.json');
 });
 

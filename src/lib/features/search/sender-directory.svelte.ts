@@ -57,7 +57,7 @@ export class SenderDirectory {
       }
       return fresh.length > 0;
     } catch (error) {
-      console.debug('[sable search] the user directory lookup failed', error);
+      console.debug('[hypokrates search] the user directory lookup failed', error);
       return false;
     }
   }

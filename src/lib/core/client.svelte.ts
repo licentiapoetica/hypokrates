@@ -91,7 +91,7 @@ async function discoverBaseUrl(origin: URL): Promise<string | null> {
     if (typeof baseUrl !== 'string') return null;
     return new URL(baseUrl).toString();
   } catch (error) {
-    console.warn('[sable auth] page homeserver discovery failed; using entered server', {
+    console.warn('[hypokrates auth] page homeserver discovery failed; using entered server', {
       error: error instanceof Error ? error.name : 'unknown',
     });
     return null;
@@ -109,7 +109,7 @@ async function grantLocalNetworkAccess(baseUrl: string): Promise<boolean> {
     });
     return true;
   } catch (error) {
-    console.warn('[sable auth] homeserver unreachable from the page', {
+    console.warn('[hypokrates auth] homeserver unreachable from the page', {
       error: error instanceof Error ? error.name : 'unknown',
     });
     return false;
@@ -158,7 +158,7 @@ export type ActiveVerification = { userId: string; flowId: string; state: Verifi
 
 function discardAccountStore(transport: Transport, accountId: string): void {
   void transport.deleteAccountStore(accountId).catch((error: unknown) => {
-    console.error('[sable core] the local store was not deleted', accountId, error);
+    console.error('[hypokrates core] the local store was not deleted', accountId, error);
   });
 }
 
@@ -234,7 +234,9 @@ export class CoreClient {
   private deviceEvents = 0;
   private taskEvents = 0;
   private readonly accountChannel =
-    typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('sable-active-account');
+    typeof BroadcastChannel === 'undefined'
+      ? null
+      : new BroadcastChannel('hypokrates-active-account');
   /* Nothing renders from these, and a reactive map would make every mounted
      profile card re-run its effect on any other user's cache write. */
   /* eslint-disable svelte/prefer-svelte-reactivity */
@@ -563,7 +565,7 @@ export class CoreClient {
     const transport = this.ensureTransport();
     const resolvedHomeserver = await resolveHomeserverInPage(homeserver, this.resolvedHomeservers);
     await prepareLoginConfiguration(homeserver);
-    writeText('sable.sso-config-server', homeserver);
+    writeText('hypokrates.sso-config-server', homeserver);
     return this.#rpcOn(transport).auth.startSsoLogin({
       reauth_account_id: reauthAccountId ?? null,
       homeserver: resolvedHomeserver,
@@ -587,7 +589,7 @@ export class CoreClient {
     this.status = 'authenticating';
 
     try {
-      const server = readText('sable.sso-config-server');
+      const server = readText('hypokrates.sso-config-server');
       const config = server ? await prepareLoginConfiguration(server) : loginConfiguration();
       const userId = await this.#rpcOn(transport).auth.completeSsoLogin({
         callback_url: callbackUrl,
@@ -597,7 +599,7 @@ export class CoreClient {
       if (generation !== this.generation || transport !== this.transport) return;
 
       await this.finishAuthentication(userId, generation);
-      removeLocalValue('sable.sso-config-server');
+      removeLocalValue('hypokrates.sso-config-server');
     } catch (error) {
       if (generation === this.generation && transport === this.transport) {
         this.replaceSession(previousSession);
@@ -664,7 +666,7 @@ export class CoreClient {
         },
         (error: unknown) => {
           if (controller.signal.aborted) return;
-          console.debug('[sable profile] profile unavailable', userId, error);
+          console.debug('[hypokrates profile] profile unavailable', userId, error);
           if (attempt >= PROFILE_RETRY_DELAYS_MS.length || isCoreError(error, 'not_found')) return;
           timer = setTimeout(() => {
             this.forgetProfileFailure(userId);
@@ -910,7 +912,7 @@ export class CoreClient {
         return;
       } catch (error) {
         if (generation !== this.generation) return;
-        console.warn('[sable core] search coverage unavailable', error);
+        console.warn('[hypokrates core] search coverage unavailable', error);
         await sleep(1000);
       }
     }
@@ -994,7 +996,7 @@ export class CoreClient {
       await this.refreshAccounts();
       if (!(await this.switchToFallback())) this.status = 'signed-out';
     } catch (error) {
-      console.warn('[sable core] no saved account opened after signing out', error);
+      console.warn('[hypokrates core] no saved account opened after signing out', error);
       this.status = 'signed-out';
     }
     if (failure !== null) throw failure;
@@ -1156,7 +1158,7 @@ export class CoreClient {
       if (reported === this.encryptionEvents) this.encryption = status;
       if (reportedDevices === this.deviceEvents) this.deviceList = devices.devices;
     } catch (error) {
-      console.debug('[sable core] encryption status unavailable', error);
+      console.debug('[hypokrates core] encryption status unavailable', error);
     }
   }
 
@@ -1201,7 +1203,7 @@ export class CoreClient {
       }
     } catch (error) {
       // The worker may have closed before this tab receives the broadcast.
-      console.debug('[sable core] session not followed after broadcast', error);
+      console.debug('[hypokrates core] session not followed after broadcast', error);
     }
   }
 
@@ -1241,13 +1243,16 @@ export class CoreClient {
     } catch (error) {
       if (generation !== this.generation) return;
 
-      console.debug('[sable core] restore failed', error);
+      console.debug('[hypokrates core] restore failed', error);
       if (error instanceof CoreError) {
         try {
           await this.refreshAccounts();
         } catch (refreshError) {
           // Keep the last known accounts if storage is unavailable.
-          console.debug('[sable core] accounts not refreshed after restore failure', refreshError);
+          console.debug(
+            '[hypokrates core] accounts not refreshed after restore failure',
+            refreshError
+          );
         }
         if (generation !== this.generation) return;
       }
@@ -1322,7 +1327,7 @@ export class CoreClient {
       await this.userProfile(userId);
     } catch (error) {
       this.forgetProfileFailure(userId);
-      console.debug('[sable core] own profile unavailable', error);
+      console.debug('[hypokrates core] own profile unavailable', error);
     }
   }
 
@@ -1336,7 +1341,7 @@ export class CoreClient {
         this.tasks = tasks;
       }
     } catch (error) {
-      console.debug('[sable core] tasks unavailable', error);
+      console.debug('[hypokrates core] tasks unavailable', error);
     }
   }
 
@@ -1347,7 +1352,7 @@ export class CoreClient {
       if (revision !== this.accountRevision || this.sync !== null) return;
       this.applySyncStatus(status);
     } catch (error) {
-      console.debug('[sable core] sync status unavailable', error);
+      console.debug('[hypokrates core] sync status unavailable', error);
     }
   }
 
@@ -1358,7 +1363,7 @@ export class CoreClient {
       if (revision !== this.accountRevision || this.oauthMetadata !== undefined) return;
       this.oauthMetadata = metadata;
     } catch (error) {
-      console.debug('[sable core] OAuth metadata unavailable', error);
+      console.debug('[hypokrates core] OAuth metadata unavailable', error);
     }
   }
 
@@ -1368,7 +1373,7 @@ export class CoreClient {
       const supported = await this.rpc.session.qrGrantSupported();
       if (revision === this.accountRevision) this.qrGrantSupported = supported;
     } catch (error) {
-      console.debug('[sable core] QR grant support unavailable', error);
+      console.debug('[hypokrates core] QR grant support unavailable', error);
     }
   }
 
@@ -1403,7 +1408,7 @@ export class CoreClient {
     try {
       await this.rpc.session.retrySync();
     } catch (error) {
-      console.debug('[sable core] sync retry failed', error);
+      console.debug('[hypokrates core] sync retry failed', error);
     }
   }
 
@@ -1553,14 +1558,14 @@ export class CoreClient {
       unsubscribe?.();
     } catch (error) {
       // Cleanup should continue even if a transport subscription fails.
-      console.debug('[sable core] transport subscription not released', error);
+      console.debug('[hypokrates core] transport subscription not released', error);
     }
 
     try {
       transport?.close();
     } catch (error) {
       // Closing an already-closed transport is safe to ignore.
-      console.debug('[sable core] transport not closed', error);
+      console.debug('[hypokrates core] transport not closed', error);
     }
   }
 }

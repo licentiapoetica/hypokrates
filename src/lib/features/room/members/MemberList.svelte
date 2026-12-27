@@ -138,7 +138,7 @@
         if (current) fetched = next;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] members unavailable', error);
+        console.debug('[hypokrates room] members unavailable', error);
         if (current) fetched = [];
       })
       .finally(() => {

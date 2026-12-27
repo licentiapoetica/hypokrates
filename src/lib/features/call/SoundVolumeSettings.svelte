@@ -163,7 +163,7 @@
           playing = true;
           playSound(sound.sound, { blocking: true })
             .catch((error: unknown) => {
-              console.warn('[sable notification sound] preview failed', error);
+              console.warn('[hypokrates notification sound] preview failed', error);
             })
             .finally(() => {
               playing = false;

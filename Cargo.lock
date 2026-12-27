@@ -95,7 +95,7 @@ version = "4.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "89ff51a816ac1c26ca15222a619c97b5a88a6b5ffc6884d3c4fdd72bb210b7be"
 dependencies = [
- "cssparser 0.38.0",
+ "cssparser",
  "html5ever 0.40.1",
  "maplit",
  "url",
@@ -1008,12 +1008,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 
 [[package]]
-name = "core_detect"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
-
-[[package]]
 name = "cpubits"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1138,19 +1132,6 @@ dependencies = [
 
 [[package]]
 name = "cssparser"
-version = "0.36.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dae61cf9c0abb83bd659dab65b7e4e38d8236824c85f0f804f173567bda257d2"
-dependencies = [
- "cssparser-macros",
- "dtoa-short",
- "itoa",
- "phf 0.13.1",
- "smallvec",
-]
-
-[[package]]
-name = "cssparser"
 version = "0.38.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "11119743ad110e8c1bdccd930d7f5c30c99e5fc76a7b63ec9807e84eef0c5f59"
@@ -1158,16 +1139,6 @@ dependencies = [
  "dtoa-short",
  "itoa",
  "smallvec",
-]
-
-[[package]]
-name = "cssparser-macros"
-version = "0.6.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "13b588ba4ac1a99f7f2964d24b3d896ddc6bf847ee3855dbd4366f058cfcd331"
-dependencies = [
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]
@@ -1282,12 +1253,6 @@ dependencies = [
  "quote",
  "syn 3.0.10",
 ]
-
-[[package]]
-name = "data-encoding"
-version = "2.11.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"
 
 [[package]]
 name = "date_header"
@@ -1578,20 +1543,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "589871e639330783bc20ad89d32ac1b049e02c273d96c907ca27478c8bc674a2"
 dependencies = [
  "phf 0.13.1",
-]
-
-[[package]]
-name = "encoding_rs"
-version = "0.8.44"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "89253175e704ab869b04f9db224d38630e0211a53841a79181deae0889e169f5"
-dependencies = [
- "cfg-if",
- "core_detect",
- "multiversion_no_op",
- "rustversion",
- "scopeguard",
- "simdutf8",
 ]
 
 [[package]]
@@ -1956,17 +1907,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "futures-rustls"
-version = "0.26.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8f2f12607f92c69b12ed746fabf9ca4f5c482cba46679c1a75b874ed7c26adb"
-dependencies = [
- "futures-io",
- "rustls",
- "rustls-pki-types",
-]
-
-[[package]]
 name = "futures-sink"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1977,16 +1917,6 @@ name = "futures-task"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd"
-
-[[package]]
-name = "futures-timer"
-version = "3.0.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "af43fadb8a98512d547e37b4e92e0ced13e205c061b87b4623eff01d918d6968"
-dependencies = [
- "gloo-timers",
- "send_wrapper",
-]
 
 [[package]]
 name = "futures-util"
@@ -2257,8 +2187,6 @@ version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 dependencies = [
- "allocator-api2",
- "equivalent",
  "foldhash 0.2.0",
 ]
 
@@ -2477,6 +2405,250 @@ dependencies = [
  "tokio",
  "tower-service",
  "tracing",
+]
+
+[[package]]
+name = "hypokrates-audiofox"
+version = "0.1.0"
+dependencies = [
+ "hypokrates-loopback",
+ "napi",
+ "napi-build",
+ "napi-derive",
+]
+
+[[package]]
+name = "hypokrates-core"
+version = "0.1.0"
+dependencies = [
+ "aes",
+ "aes-gcm",
+ "ammonia",
+ "apple-native-keyring-store",
+ "async-io",
+ "async-trait",
+ "backon",
+ "base64 0.23.1",
+ "bs58",
+ "criterion",
+ "ctr",
+ "error-stack",
+ "futures-util",
+ "getrandom 0.4.4",
+ "hashlink",
+ "hkdf",
+ "hmac",
+ "html-escape",
+ "html5ever 0.39.0",
+ "http",
+ "hypokrates-frostbite",
+ "hypokrates-link-preview",
+ "hypokrates-model",
+ "hypokrates-search",
+ "hypokrates-sql",
+ "icu_normalizer",
+ "js-sys",
+ "keyring-core",
+ "linkify",
+ "matrix-sdk",
+ "matrix-sdk-base",
+ "matrix-sdk-common",
+ "matrix-sdk-indexeddb",
+ "matrix-sdk-test",
+ "matrix-sdk-test-utils",
+ "matrix-sdk-ui",
+ "matrix_indexed_db_futures",
+ "mime",
+ "miniz_oxide 0.9.1",
+ "oo7",
+ "p256",
+ "parking_lot 0.13.0",
+ "pastey",
+ "percent-encoding",
+ "qrcode",
+ "regex-lite",
+ "reqwest",
+ "rmp-serde",
+ "ruma",
+ "rusqlite",
+ "rustls",
+ "secret-service 6.0.0",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "serde_with",
+ "sha2 0.11.3",
+ "specta",
+ "specta-serde",
+ "specta-typescript",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-stream",
+ "tokio-util",
+ "tracing",
+ "tracing-error",
+ "tracing-subscriber",
+ "unicode-segmentation",
+ "url",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "web-time",
+ "windows-native-keyring-store",
+ "windows-sys 0.101.0",
+ "wiremock",
+ "zbus-secret-service-keyring-store",
+ "zeroize",
+]
+
+[[package]]
+name = "hypokrates-frostbite"
+version = "0.1.0"
+dependencies = [
+ "matrix-sdk",
+ "matrix-sdk-base",
+ "serde",
+ "serde_json",
+ "specta",
+]
+
+[[package]]
+name = "hypokrates-link-preview"
+version = "0.1.0"
+dependencies = [
+ "jiff 1.1.0",
+ "serde",
+ "serde_json",
+ "serde_with",
+]
+
+[[package]]
+name = "hypokrates-loopback"
+version = "0.1.0"
+dependencies = [
+ "audiofox",
+ "log",
+ "pipewire",
+ "sysinfo",
+]
+
+[[package]]
+name = "hypokrates-model"
+version = "0.1.0"
+dependencies = [
+ "comrak",
+ "form_urlencoded",
+ "gif",
+ "html-escape",
+ "icu_properties",
+ "idna",
+ "image-webp",
+ "jiff 1.1.0",
+ "linkify",
+ "matroska-demuxer",
+ "mp4-atom",
+ "png",
+ "regex-lite",
+ "ruma-common",
+ "ruma-html",
+ "serde",
+ "serde_json",
+ "serde_with",
+ "specta",
+ "specta-typescript",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "hypokrates-model-wasm"
+version = "0.1.0"
+dependencies = [
+ "hypokrates-model",
+ "js-sys",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "hypokrates-node"
+version = "0.1.0"
+dependencies = [
+ "ashpd",
+ "futures-util",
+ "global-hotkey",
+ "handy-keys",
+ "hypokrates-core",
+ "hypokrates-time-format",
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "hypokrates-search"
+version = "0.1.0"
+dependencies = [
+ "charabia",
+ "rust-stemmers",
+ "strsim",
+ "unicode-normalization",
+]
+
+[[package]]
+name = "hypokrates-search-worker"
+version = "0.1.0"
+dependencies = [
+ "hypokrates-sql",
+ "js-sys",
+ "rsqlite-vfs",
+ "rusqlite",
+ "sqlite-wasm-rs",
+ "sqlite-wasm-vfs",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
+name = "hypokrates-sql"
+version = "0.1.0"
+dependencies = [
+ "rmp-serde",
+ "rusqlite",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "hypokrates-time-format"
+version = "0.1.0"
+dependencies = [
+ "objc2-foundation",
+]
+
+[[package]]
+name = "hypokrates-wasm"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "console_error_panic_hook",
+ "hypokrates-core",
+ "js-sys",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "tracing-web",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "wasm-bindgen-test",
+ "web-sys",
 ]
 
 [[package]]
@@ -3093,25 +3265,6 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
-
-[[package]]
-name = "lol_html"
-version = "3.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "691b898297b684292c8808d0285769fc05fb721a36ee5b62c75c8da83e60d350"
-dependencies = [
- "bitflags",
- "cfg-if",
- "cssparser 0.36.0",
- "encoding_rs",
- "foldhash 0.2.0",
- "hashbrown 0.17.2",
- "memchr",
- "mime",
- "precomputed-hash",
- "selectors",
- "thiserror 2.0.21",
-]
 
 [[package]]
 name = "loom"
@@ -3752,12 +3905,6 @@ dependencies = [
  "thiserror 1.0.69",
  "tracing",
 ]
-
-[[package]]
-name = "multiversion_no_op"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
 name = "napi"
@@ -4434,7 +4581,6 @@ version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c1562dc717473dbaa4c1f85a36410e03c047b2e7df7f45ee938fbef64ae7fadf"
 dependencies = [
- "phf_macros",
  "phf_shared 0.13.1",
  "serde",
 ]
@@ -4487,19 +4633,6 @@ checksum = "aeb62e0959d5a1bebc965f4d15d9e2b7cea002b6b0f5ba8cde6cc26738467100"
 dependencies = [
  "fastrand",
  "phf_shared 0.14.0",
-]
-
-[[package]]
-name = "phf_macros"
-version = "0.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "812f032b54b1e759ccd5f8b6677695d5268c588701effba24601f6932f8269ef"
-dependencies = [
- "phf_generator 0.13.1",
- "phf_shared 0.13.1",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]
@@ -5343,7 +5476,6 @@ checksum = "86c8de8f13bac4bb046743409c751e2343621c0293a805c143ede57c5c95c3f8"
 dependencies = [
  "aws-lc-rs",
  "once_cell",
- "ring",
  "rustls-pki-types",
  "rustls-webpki",
  "subtle",
@@ -5422,270 +5554,6 @@ name = "ryu"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
-
-[[package]]
-name = "sable-audiofox"
-version = "0.1.0"
-dependencies = [
- "napi",
- "napi-build",
- "napi-derive",
- "sable-loopback",
-]
-
-[[package]]
-name = "sable-core"
-version = "0.1.0"
-dependencies = [
- "aes",
- "aes-gcm",
- "ammonia",
- "apple-native-keyring-store",
- "async-io",
- "async-trait",
- "backon",
- "base64 0.23.1",
- "bs58",
- "criterion",
- "ctr",
- "error-stack",
- "futures-util",
- "getrandom 0.4.4",
- "hashlink",
- "hkdf",
- "hmac",
- "html-escape",
- "html5ever 0.39.0",
- "http",
- "icu_normalizer",
- "js-sys",
- "keyring-core",
- "linkify",
- "matrix-sdk",
- "matrix-sdk-base",
- "matrix-sdk-common",
- "matrix-sdk-indexeddb",
- "matrix-sdk-test",
- "matrix-sdk-test-utils",
- "matrix-sdk-ui",
- "matrix_indexed_db_futures",
- "mime",
- "miniz_oxide 0.9.1",
- "oo7",
- "p256",
- "parking_lot 0.13.0",
- "pastey",
- "percent-encoding",
- "qrcode",
- "regex-lite",
- "reqwest",
- "rmp-serde",
- "ruma",
- "rusqlite",
- "rustls",
- "sable-frostbite",
- "sable-link-preview",
- "sable-model",
- "sable-search",
- "sable-sql",
- "secret-service 6.0.0",
- "serde",
- "serde_bytes",
- "serde_json",
- "serde_with",
- "sha2 0.11.3",
- "specta",
- "specta-serde",
- "specta-typescript",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-stream",
- "tokio-util",
- "tracing",
- "tracing-error",
- "tracing-subscriber",
- "unicode-segmentation",
- "url",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "web-time",
- "windows-native-keyring-store",
- "windows-sys 0.101.0",
- "wiremock",
- "zbus-secret-service-keyring-store",
- "zeroize",
-]
-
-[[package]]
-name = "sable-frostbite"
-version = "0.1.0"
-dependencies = [
- "matrix-sdk",
- "matrix-sdk-base",
- "serde",
- "serde_json",
- "specta",
-]
-
-[[package]]
-name = "sable-link-preview"
-version = "0.1.0"
-dependencies = [
- "futures-channel",
- "futures-rustls",
- "futures-timer",
- "futures-util",
- "html-escape",
- "http-body-util",
- "hyper",
- "jiff 1.1.0",
- "js-sys",
- "lol_html",
- "mime",
- "ring",
- "rustls-pki-types",
- "send_wrapper",
- "serde",
- "serde_json",
- "serde_with",
- "smol-hyper",
- "tokio",
- "tokio-tungstenite",
- "url",
- "wasm-bindgen",
- "web-sys",
- "webpki-roots 1.0.12",
-]
-
-[[package]]
-name = "sable-loopback"
-version = "0.1.0"
-dependencies = [
- "audiofox",
- "log",
- "pipewire",
- "sysinfo",
-]
-
-[[package]]
-name = "sable-model"
-version = "0.1.0"
-dependencies = [
- "comrak",
- "form_urlencoded",
- "gif",
- "html-escape",
- "icu_properties",
- "idna",
- "image-webp",
- "jiff 1.1.0",
- "linkify",
- "matroska-demuxer",
- "mp4-atom",
- "png",
- "regex-lite",
- "ruma-common",
- "ruma-html",
- "serde",
- "serde_json",
- "serde_with",
- "specta",
- "specta-typescript",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "sable-model-wasm"
-version = "0.1.0"
-dependencies = [
- "js-sys",
- "sable-model",
- "serde",
- "serde_json",
- "wasm-bindgen",
-]
-
-[[package]]
-name = "sable-node"
-version = "0.1.0"
-dependencies = [
- "ashpd",
- "futures-util",
- "global-hotkey",
- "handy-keys",
- "napi",
- "napi-build",
- "napi-derive",
- "sable-core",
- "sable-time-format",
- "serde_json",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "sable-search"
-version = "0.1.0"
-dependencies = [
- "charabia",
- "rust-stemmers",
- "strsim",
- "unicode-normalization",
-]
-
-[[package]]
-name = "sable-search-worker"
-version = "0.1.0"
-dependencies = [
- "js-sys",
- "rsqlite-vfs",
- "rusqlite",
- "sable-sql",
- "sqlite-wasm-rs",
- "sqlite-wasm-vfs",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
-name = "sable-sql"
-version = "0.1.0"
-dependencies = [
- "rmp-serde",
- "rusqlite",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sable-time-format"
-version = "0.1.0"
-dependencies = [
- "objc2-foundation",
-]
-
-[[package]]
-name = "sable-wasm"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "console_error_panic_hook",
- "js-sys",
- "sable-core",
- "serde_json",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "tracing-web",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "wasm-bindgen-test",
- "web-sys",
-]
 
 [[package]]
 name = "safe_arch"
@@ -5848,38 +5716,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "selectors"
-version = "0.37.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2cfaaa6035167f0e604e42723c7650d59ee269ef220d7bbe0565602c8a0173b9"
-dependencies = [
- "bitflags",
- "cssparser 0.36.0",
- "derive_more 2.1.1",
- "log",
- "new_debug_unreachable",
- "phf 0.13.1",
- "phf_codegen 0.13.1",
- "precomputed-hash",
- "rustc-hash",
- "servo_arc",
- "smallvec",
-]
-
-[[package]]
 name = "semver"
 version = "1.0.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
-
-[[package]]
-name = "send_wrapper"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cd0b0ec5f1c1ca621c432a25813d8d60c88abe6d3e08a3eb9cf37d97a0fe3d73"
-dependencies = [
- "futures-core",
-]
 
 [[package]]
 name = "serde"
@@ -6036,26 +5876,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "servo_arc"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "170fb83ab34de17dc69aa7c67482b22218ddb85da56546f9bd6b929e32a05930"
-dependencies = [
- "stable_deref_trait",
-]
-
-[[package]]
-name = "sha1"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aacc4cc499359472b4abe1bf11d0b12e688af9a805fa5e3016f9a386dc2d0214"
-dependencies = [
- "cfg-if",
- "cpufeatures 0.3.1",
- "digest 0.11.3",
-]
-
-[[package]]
 name = "sha2"
 version = "0.10.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6164,17 +5984,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 dependencies = [
  "serde",
-]
-
-[[package]]
-name = "smol-hyper"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7428a49d323867702cd12b97b08a6b0104f39ec13b49117911f101271321bc1a"
-dependencies = [
- "futures-io",
- "hyper",
- "pin-project-lite",
 ]
 
 [[package]]
@@ -6611,22 +6420,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tokio-tungstenite"
-version = "0.30.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "17a073bfed563fa236697a068031408a93cd9522e08abf9933ead3e73411bd71"
-dependencies = [
- "futures-util",
- "log",
- "rustls",
- "rustls-pki-types",
- "tokio",
- "tokio-rustls",
- "tungstenite",
- "webpki-roots 0.26.11",
-]
-
-[[package]]
 name = "tokio-util"
 version = "0.7.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6830,24 +6623,6 @@ name = "try-lock"
 version = "0.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
-
-[[package]]
-name = "tungstenite"
-version = "0.30.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e48ac77174b19c110a50ab2128b24215ac9cb40e0e12e093fb602d175c569d22"
-dependencies = [
- "bytes",
- "data-encoding",
- "http",
- "httparse",
- "log",
- "rand 0.10.4",
- "rustls",
- "rustls-pki-types",
- "sha1",
- "thiserror 2.0.21",
-]
 
 [[package]]
 name = "typed-arena"
@@ -7254,24 +7029,6 @@ name = "webpki-root-certs"
 version = "1.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "293198dcebfb821155b5092ab94b5a82ff180eddd7241df3bd6e66a4ffd1a585"
-dependencies = [
- "rustls-pki-types",
-]
-
-[[package]]
-name = "webpki-roots"
-version = "0.26.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "521bc38abb08001b01866da9f51eb7c5d647a19260e00054a8c7fd5f9e57f7a9"
-dependencies = [
- "webpki-roots 1.0.12",
-]
-
-[[package]]
-name = "webpki-roots"
-version = "1.0.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297"
 dependencies = [
  "rustls-pki-types",
 ]

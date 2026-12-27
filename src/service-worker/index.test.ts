@@ -187,8 +187,26 @@ test('install caches the model on HTTPS', async () => {
   expect(put).toHaveBeenCalledWith(expect.any(String), response);
 });
 
+test('activation deletes the model caches of older workers', async () => {
+  const removed: string[] = [];
+  vi.stubGlobal('caches', {
+    keys: () => Promise.resolve(['hypokrates-model-old', 'other']),
+    delete: (name: string) => Promise.resolve(removed.push(name)),
+  });
+  let pending: Promise<unknown> | undefined;
+  mocks.handlers.get('activate')?.({
+    waitUntil: (work: Promise<unknown>) => {
+      pending = work;
+    },
+  } as unknown as PushEvent);
+
+  await pending;
+
+  expect(removed).toEqual(['hypokrates-model-old']);
+});
+
 test('install skips the model cache on the desktop custom scheme', async () => {
-  mocks.location.protocol = 'sable-app:';
+  mocks.location.protocol = 'hypokrates-app:';
   const open = vi.fn().mockRejectedValue(new Error('unsupported scheme'));
   let pending: Promise<unknown> | undefined;
   vi.stubGlobal('caches', { open });
@@ -204,7 +222,7 @@ test('install skips the model cache on the desktop custom scheme', async () => {
 });
 
 test('activation leaves the Cache API alone on the desktop custom scheme', async () => {
-  mocks.location.protocol = 'sable-app:';
+  mocks.location.protocol = 'hypokrates-app:';
   const keys = vi.fn().mockRejectedValue(new Error('unsupported scheme'));
   let pending: Promise<unknown> | undefined;
   vi.stubGlobal('caches', { keys });
@@ -220,7 +238,7 @@ test('activation leaves the Cache API alone on the desktop custom scheme', async
 });
 
 test('pushes load the model without Cache API on the desktop custom scheme', async () => {
-  mocks.location.protocol = 'sable-app:';
+  mocks.location.protocol = 'hypokrates-app:';
   const match = vi.fn().mockRejectedValue(new Error('unsupported scheme'));
   const open = vi.fn().mockRejectedValue(new Error('unsupported scheme'));
   const fetch = vi.fn().mockResolvedValue(new Response('wasm'));
@@ -244,7 +262,7 @@ async function pushWithoutModel(answer: () => Response = notFound): Promise<void
   await push({ user_id: '@me:example.org', room_id: '!room:example.org', counts: { unread: 1 } });
   expect(mocks.show).toHaveBeenCalledWith(
     expect.any(String),
-    expect.objectContaining({ tag: 'sable-fallback' })
+    expect.objectContaining({ tag: 'hypokrates-fallback' })
   );
 }
 

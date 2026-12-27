@@ -122,7 +122,7 @@
         if (current) fetchedParticipants = threadParticipants(replies);
       },
       (error: unknown) => {
-        console.debug('[sable threads] participants unavailable', error);
+        console.debug('[hypokrates threads] participants unavailable', error);
       }
     );
     return () => {
@@ -142,7 +142,7 @@
 </script>
 
 <button
-  data-sable="message-thread-summary"
+  data-hypokrates="message-thread-summary"
   type="button"
   class={[
     'thread-summary',

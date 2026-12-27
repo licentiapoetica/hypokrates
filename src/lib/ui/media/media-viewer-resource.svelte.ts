@@ -26,7 +26,7 @@ export class MediaViewerResource {
         if (generation === this.#generation) this.url = url;
       })
       .catch((error: unknown) => {
-        console.warn('[sable viewer] media load failed', error);
+        console.warn('[hypokrates viewer] media load failed', error);
         if (generation === this.#generation) this.failed = true;
       });
 

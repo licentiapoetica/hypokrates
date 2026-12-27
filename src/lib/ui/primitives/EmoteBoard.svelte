@@ -150,7 +150,7 @@
         },
         accountId
       ).catch((error: unknown) => {
-        console.warn('[sable emotes] the packs could not be loaded', error);
+        console.warn('[hypokrates emotes] the packs could not be loaded', error);
         if (cancelled || packs.length > 0) return;
         failed = true;
         loading = false;
@@ -637,7 +637,7 @@
 
   function rememberEmoji(key: string): void {
     core.rpc.messages.rememberEmoji({ key }).catch((error: unknown) => {
-      console.warn('[sable emotes] the pick could not be remembered', error);
+      console.warn('[hypokrates emotes] the pick could not be remembered', error);
     });
   }
 
@@ -665,7 +665,7 @@
 
 <div
   class={['board', { sheet: variant === 'sheet', resizable }]}
-  data-sable="emote-board"
+  data-hypokrates="emote-board"
   style={boardStyle}
   bind:clientWidth={boardWidth}
   bind:clientHeight={boardHeight}

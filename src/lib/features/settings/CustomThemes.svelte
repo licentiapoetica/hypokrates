@@ -237,7 +237,7 @@
         if (id !== null) linkThemeFile(id, file);
       }
     } catch (cause) {
-      console.debug('[sable themes] theme file not imported', cause);
+      console.debug('[hypokrates themes] theme file not imported', cause);
       error = i18n.t('settings.customThemesErrorChoose');
     }
   }
@@ -391,7 +391,7 @@
         >
           <li role="none">
             <ThemeTile
-              name={i18n.t('settings.themeSableDefault')}
+              name={i18n.t('settings.themeHypokratesDefault')}
               swatches={DEFAULT_THEME_SWATCHES[slot]}
               selected={selected === null}
               tabindex={selected === null ? 0 : -1}
@@ -455,7 +455,7 @@
         bind:this={picker}
         class="screen-reader-only"
         type="file"
-        accept=".sable.css,text/css"
+        accept=".hypokrates.css,text/css"
         tabindex="-1"
         aria-hidden="true"
         onchange={(event) => void importFiles(event.currentTarget.files ?? [])}

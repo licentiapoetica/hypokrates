@@ -91,7 +91,8 @@ async function expectRemoteAudio(page: Page, minimumBytes: number): Promise<void
 
 async function inboundAudioBytes(page: Page): Promise<number> {
   return page.evaluate(async (): Promise<number> => {
-    const peers = (window as unknown as { __sablePeers?: RTCPeerConnection[] }).__sablePeers;
+    const peers = (window as unknown as { __hypokratesPeers?: RTCPeerConnection[] })
+      .__hypokratesPeers;
     let bytes = 0;
     for (const peer of peers ?? []) {
       if (peer.connectionState === 'closed') continue;
@@ -124,7 +125,7 @@ for (const encrypted of [false, true]) {
       const contexts = await Promise.all(
         [0, 1].map(() =>
           browser.newContext({
-            baseURL: `http://127.0.0.1:${process.env.SABLE_PREVIEW_PORT ?? '4173'}`,
+            baseURL: `http://127.0.0.1:${process.env.HYPOKRATES_PREVIEW_PORT ?? '4173'}`,
             permissions: ['microphone', 'camera'],
           })
         )
@@ -133,7 +134,8 @@ for (const encrypted of [false, true]) {
       for (const context of contexts) {
         await context.addInitScript(() => {
           const peers: RTCPeerConnection[] = [];
-          (window as unknown as { __sablePeers: RTCPeerConnection[] }).__sablePeers = peers;
+          (window as unknown as { __hypokratesPeers: RTCPeerConnection[] }).__hypokratesPeers =
+            peers;
           const Native = window.RTCPeerConnection;
           window.RTCPeerConnection = new Proxy(Native, {
             construct(target, args: ConstructorParameters<typeof RTCPeerConnection>) {

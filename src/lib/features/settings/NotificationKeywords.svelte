@@ -36,7 +36,7 @@
     async () => uniqueKeywords(await core.rpc.notifications.keywords()),
     {
       reloadOn: () => settingsChanges.version,
-      onError: (cause) => console.warn('[sable notifications] loading keywords failed', cause),
+      onError: (cause) => console.warn('[hypokrates notifications] loading keywords failed', cause),
     }
   );
   let keywords = $derived(keywordLoader.data ?? []);
@@ -94,7 +94,7 @@
         )
       );
     } catch (cause) {
-      console.warn('[sable notifications] adding a keyword failed', cause);
+      console.warn('[hypokrates notifications] adding a keyword failed', cause);
       if (alive) actionError = 'settings.notificationKeywordsAddFailed';
     } finally {
       if (alive) adding = false;
@@ -109,7 +109,7 @@
       if (!alive) return;
       commit(keywords.filter((existing) => existing.keyword !== keyword));
     } catch (cause) {
-      console.warn('[sable notifications] removing a keyword failed', cause);
+      console.warn('[hypokrates notifications] removing a keyword failed', cause);
       if (alive) actionError = 'settings.notificationKeywordsRemoveFailed';
     } finally {
       if (alive) removingKeyword = null;
@@ -122,7 +122,7 @@
     try {
       await core.rpc.notifications.setKeywordMode({ keyword, mode });
     } catch (cause) {
-      console.warn('[sable notifications] changing a keyword failed', cause);
+      console.warn('[hypokrates notifications] changing a keyword failed', cause);
       if (!alive) return;
       actionError = 'settings.notificationKeywordsModeFailed';
       await reload();

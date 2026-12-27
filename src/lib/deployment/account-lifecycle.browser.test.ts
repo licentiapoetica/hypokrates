@@ -53,7 +53,7 @@ test('switching accounts ignores stale responses', async () => {
     .mockResolvedValueOnce({ branding: { appName: 'Account B' } });
   activateAccountConfiguration({ account_id: 'a', user_id: '@alice:a.example:8448' });
   expect(deployment().branding.appName).toBe('Account A');
-  expect(mocks.cache).toHaveBeenCalledWith('a', 'https://a.example:8448/.well-known/sable');
+  expect(mocks.cache).toHaveBeenCalledWith('a', 'https://a.example:8448/.well-known/hypokrates');
   activateAccountConfiguration({ account_id: 'b', user_id: '@bob:b.example' });
   expect(deployment().branding.appName).toBe('Local');
   await Promise.resolve();
@@ -90,7 +90,7 @@ test('login preview leaves the active account unchanged', async () => {
 
 test('switching accounts updates the logo', async () => {
   const { mount, unmount, flushSync } = await import('svelte');
-  const { default: Brand } = await import('#lib/ui/SableBrandMark.svelte');
+  const { default: Brand } = await import('#lib/ui/HypokratesBrandMark.svelte');
   await loadDeployment();
   mocks.cache
     .mockReturnValueOnce({ branding: { logoUrl: 'https://a.example/logo.svg' } })

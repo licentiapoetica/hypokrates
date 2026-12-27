@@ -248,7 +248,7 @@ test('the reveal switches to live before sending from unread context', async ({
   installRoomCore,
 }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('sable-preferences', JSON.stringify({ jumpToLatestOnSend: true }));
+    localStorage.setItem('hypokrates-preferences', JSON.stringify({ jumpToLatestOnSend: true }));
   });
   await installRoomCore('unread_catchup');
   await app.openRoom(room);

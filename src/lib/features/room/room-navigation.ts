@@ -294,7 +294,7 @@ export function searchInRoom(room: RoomListItemView | undefined, roomId: string)
 
   // eslint-disable-next-line svelte/no-navigation-without-resolve -- scopedSearchPath() resolves the route itself
   goto(target, { state: { roomBack: true } }).catch((error: unknown) => {
-    console.debug('[sable room] search navigation failed', error);
+    console.debug('[hypokrates room] search navigation failed', error);
   });
 }
 

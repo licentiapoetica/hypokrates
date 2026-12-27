@@ -51,7 +51,7 @@
   const COLLAPSED_ROOM_NAV_WIDTH = 230;
   const MAX_ROOM_NAV_WIDTH = 500;
   const ROOM_NAV_WIDTH_STEP = 80;
-  const ROOM_NAV_STORAGE_KEY = 'sable-room-navigation-width';
+  const ROOM_NAV_STORAGE_KEY = 'hypokrates-room-navigation-width';
 
   let { mobile = false, onNavigate, roomNavWidth = $bindable(288) }: Props = $props();
   const core = useCoreClient();

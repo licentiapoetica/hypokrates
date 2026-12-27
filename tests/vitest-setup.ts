@@ -6,12 +6,14 @@ import { join } from 'node:path';
 import { tick } from 'svelte';
 import { afterAll, afterEach } from 'vitest';
 
-import { initSync } from '#src/generated/wasm/sable_model.js';
+import { initSync } from '#src/generated/wasm/hypokrates_model.js';
 
 import { resetNavigation } from '#lib/test-support/app-navigation.js';
 import { resetPage } from '#lib/test-support/app-state.js';
 
-initSync({ module: readFileSync(join(process.cwd(), 'src/generated/wasm/sable_model_bg.wasm')) });
+initSync({
+  module: readFileSync(join(process.cwd(), 'src/generated/wasm/hypokrates_model_bg.wasm')),
+});
 
 if (typeof Animation !== 'undefined') {
   // Browsers mark a cancelled animation's finished promise as handled; happy-dom does not.

@@ -11,7 +11,7 @@ for (const entry of ['lobby button', 'space menu']) {
     const alpha = encodeURIComponent(spaceTree.alphaId);
     await spaceTree.account.sendMessage(spaceTree.alphaId, 'Alpha message');
     await page.addInitScript(() => {
-      localStorage.setItem('sable-preferences', JSON.stringify({ developerTools: true }));
+      localStorage.setItem('hypokrates-preferences', JSON.stringify({ developerTools: true }));
     });
     await page.goto(entry === 'lobby button' ? `/space/${alpha}/lobby` : '/rooms');
 

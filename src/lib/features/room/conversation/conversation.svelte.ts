@@ -41,11 +41,7 @@ import {
   outgoingPreviewableLinks,
   previewWhitelistEntry,
 } from '#lib/features/room/media/link-preview.js';
-import {
-  previewSources,
-  resolveUrlPreview,
-  usesTunnel,
-} from '#lib/features/room/media/link-preview-cache.js';
+import { previewSources, resolveUrlPreview } from '#lib/features/room/media/link-preview-cache.js';
 import { senderDisplayName } from '#lib/personas/persona.js';
 import type { RoomTimeline } from '#lib/rooms/timeline.svelte.js';
 import { stateEventText } from '#lib/features/room/timeline/state-event-text.js';
@@ -73,7 +69,7 @@ export type ConversationDeps = {
 
 function failed(action: string): (error: unknown) => void {
   return (error) => {
-    console.warn(`[sable room] ${action} failed`, error);
+    console.warn(`[hypokrates room] ${action} failed`, error);
   };
 }
 
@@ -162,6 +158,10 @@ export class Conversation {
     return this.#core.session?.account_id ?? '';
   }
 
+  get publicRoom(): boolean {
+    return this.#publicRoom();
+  }
+
   get threadRoot(): string | null {
     return this.#threadRoot;
   }
@@ -170,14 +170,13 @@ export class Conversation {
     const preview = await resolveUrlPreview(
       this.#core.rpc.messages,
       url,
-      previewSources(this.#encrypted()),
-      usesTunnel(this.#encrypted(), this.#publicRoom())
+      previewSources(this.#encrypted(), this.#publicRoom())
     );
     if (preview !== null) {
       void this.#core.rpc.messages
         .preparePreviewImages({ room_id: this.#roomId(), previews: [preview] })
         .catch((error: unknown) => {
-          console.debug('[sable composer] preview images not prepared', error);
+          console.debug('[hypokrates composer] preview images not prepared', error);
         });
     }
     return preview;
@@ -489,7 +488,7 @@ export class Conversation {
       return;
     this.#preparedAt.set(roomId, now);
     this.#core.rpc.messages.prepareToEncrypt({ room_id: roomId }).catch((error: unknown) => {
-      console.debug('[sable composer] preparing encryption failed', error);
+      console.debug('[hypokrates composer] preparing encryption failed', error);
     });
   }
 
@@ -792,7 +791,7 @@ export class Conversation {
           subscription: this.#timeline.subscriptionId,
         })
         .catch((error: unknown) => {
-          console.debug('[sable room] reply details unavailable', error);
+          console.debug('[hypokrates room] reply details unavailable', error);
         });
     }
   };

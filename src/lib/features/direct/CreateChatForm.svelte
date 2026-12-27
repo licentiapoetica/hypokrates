@@ -51,7 +51,7 @@
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- open() resolves the route itself
       await goto(await open());
     } catch (error) {
-      console.warn('[sable direct] could not open the chat', error);
+      console.warn('[hypokrates direct] could not open the chat', error);
       missing = isCoreError(error, 'not_found');
       failed = !missing;
     } finally {

@@ -638,7 +638,7 @@ test.each(['image/gif', 'image/webp', 'image/apng', 'image/avif'])(
 test('a still WebP without an animation hint shows as a picture, not a GIF', async () => {
   preferences.autoplayGifs = false;
   core.fetchMedia.mockResolvedValue(
-    new Uint8Array(readFileSync('crates/sable-model/tests/fixtures/images/still.webp'))
+    new Uint8Array(readFileSync('crates/hypokrates-model/tests/fixtures/images/still.webp'))
   );
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:still-webp');
   render(MediaImage, {
@@ -1347,7 +1347,7 @@ test('retries a failed load on its own, without a retry button', async () => {
 });
 
 const ANIMATED_GIF = new Uint8Array(
-  readFileSync('crates/sable-model/tests/fixtures/images/animated.gif')
+  readFileSync('crates/hypokrates-model/tests/fixtures/images/animated.gif')
 );
 
 async function mountLoadedEmote(
@@ -1531,7 +1531,7 @@ test('a frozen image that is not animated keeps its source', async () => {
   const { image } = await mountLoadedEmote(
     'mxc://example.org/static-avatar',
     { freeze: true },
-    new Uint8Array(readFileSync('crates/sable-model/tests/fixtures/images/still.png'))
+    new Uint8Array(readFileSync('crates/hypokrates-model/tests/fixtures/images/still.png'))
   );
   await settle();
 

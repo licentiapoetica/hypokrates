@@ -5,7 +5,7 @@ import { expect, test } from 'vitest';
 import { isCroppable } from './croppable';
 
 const fixture = (name: string) =>
-  new Blob([readFileSync(`crates/sable-model/tests/fixtures/images/${name}`)]);
+  new Blob([readFileSync(`crates/hypokrates-model/tests/fixtures/images/${name}`)]);
 
 test('skips animated images and SVG', async () => {
   for (const name of ['animated.gif', 'animated.webp', 'animated.png', 'animated.avif']) {

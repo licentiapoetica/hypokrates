@@ -47,7 +47,7 @@
       })
       .catch((error: unknown) => {
         // A profile is optional decoration; the id is enough to open a chat.
-        console.debug('[sable profile] profile unavailable', error);
+        console.debug('[hypokrates profile] profile unavailable', error);
       })
       .finally(() => {
         if (active) loaded = true;
@@ -84,7 +84,7 @@
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- roomSectionPath() resolves the route itself
       await goto(target, { replace: true });
     } catch (error) {
-      console.warn('[sable profile] could not open a chat', error);
+      console.warn('[hypokrates profile] could not open a chat', error);
       failed = true;
     } finally {
       opening = false;

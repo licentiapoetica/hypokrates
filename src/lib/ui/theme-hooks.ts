@@ -1,4 +1,4 @@
-export const THEME_HOOK_ATTRIBUTE = 'data-sable';
+export const THEME_HOOK_ATTRIBUTE = 'data-hypokrates';
 
 export interface ThemeHook {
   name: string;

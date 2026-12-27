@@ -18,7 +18,11 @@
   provideAlertProviders(alertProviders);
 </script>
 
-<div class="app-shell" data-sable="app-shell" style:--room-nav-width={String(roomNavWidth) + 'px'}>
+<div
+  class="app-shell"
+  data-hypokrates="app-shell"
+  style:--room-nav-width={String(roomNavWidth) + 'px'}
+>
   {#if appLayout.current}
     <div class="desktop-navigation">
       <SidebarNav bind:roomNavWidth />

@@ -8,7 +8,7 @@ import { AuthFlow } from './pages/AuthFlow';
 async function syncing(context: BrowserContext): Promise<void> {
   await context.addInitScript(() => {
     localStorage.setItem(
-      'sable-preferences',
+      'hypokrates-preferences',
       JSON.stringify({ settingsSync: true, syncDrafts: true })
     );
   });

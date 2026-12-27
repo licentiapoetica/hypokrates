@@ -29,7 +29,7 @@
   let canUpload = $derived(!busy && emoji.trim() !== '' && name.trim() !== '');
 
   void custom.load().catch((error: unknown) => {
-    console.warn('[sable call] custom reaction sounds unreadable', error);
+    console.warn('[hypokrates call] custom reaction sounds unreadable', error);
   });
 
   async function upload(file: File): Promise<void> {
@@ -49,7 +49,7 @@
           })
         );
       } else {
-        console.warn('[sable call] custom reaction sound upload failed', error);
+        console.warn('[hypokrates call] custom reaction sound upload failed', error);
         toasts.error(i18n.t('errors.actionFailed'));
       }
     } finally {
@@ -62,7 +62,7 @@
     try {
       await custom.remove(url);
     } catch (error) {
-      console.warn('[sable call] custom reaction sound removal failed', error);
+      console.warn('[hypokrates call] custom reaction sound removal failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     } finally {
       busy = false;
@@ -71,7 +71,7 @@
 
   function preview(reaction: CustomReaction): void {
     playReactionClip(reaction.url, () => core.media.fetchMedia(reaction.url, 0, 0)).catch(
-      (error: unknown) => console.warn('[sable call] reaction sound preview failed', error)
+      (error: unknown) => console.warn('[hypokrates call] reaction sound preview failed', error)
     );
   }
 </script>

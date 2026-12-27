@@ -50,10 +50,10 @@ Some specs use `tests/e2e/fake-core.ts`, which answers commands from scripts. A 
 ```sh
 cargo nextest run --locked --workspace --all-features
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
-cargo clippy --locked -p sable-wasm --target wasm32-unknown-unknown --all-targets --all-features -- -D warnings
-cargo test --locked -p sable-wasm --target wasm32-unknown-unknown --profile wasm-test
+cargo clippy --locked -p hypokrates-wasm --target wasm32-unknown-unknown --all-targets --all-features -- -D warnings
+cargo test --locked -p hypokrates-wasm --target wasm32-unknown-unknown --profile wasm-test
 ```
 
-`mise run check` runs the whole set. `sable-core` does not build at `opt-level = 0`, so the workspace profiles already raise it. The wasm tests run in a SharedWorker inside Chrome and need `chromedriver`.
+`mise run check` runs the whole set. `hypokrates-core` does not build at `opt-level = 0`, so the workspace profiles already raise it. The wasm tests run in a SharedWorker inside Chrome and need `chromedriver`.
 
 The `rust-quality` workflow runs the same commands, with `cargo deny check` and `cargo fmt --check`.

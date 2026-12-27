@@ -67,7 +67,7 @@
         checked={option === presence}
         onSelect={() => {
           void setOwnPresence(option).catch((error: unknown) => {
-            console.warn('[sable presence] presence not saved', error);
+            console.warn('[hypokrates presence] presence not saved', error);
           });
         }}
       >

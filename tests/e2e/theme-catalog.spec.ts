@@ -17,12 +17,12 @@ test.beforeEach(async ({ page }) => {
           themes: NAMES.map((name, index) => ({
             basename: name,
             previewUrl: null,
-            fullUrl: `${FILES}themes/theme-${index}.sable.css`,
+            fullUrl: `${FILES}themes/theme-${index}.hypokrates.css`,
           })),
           tweaks: Array.from({ length: 30 }, (_, index) => ({
             basename: `Tweak ${String(index).padStart(2, '0')}`,
             previewUrl: null,
-            fullUrl: `${FILES}tweaks/tweak-${index}.sable.css`,
+            fullUrl: `${FILES}tweaks/tweak-${index}.hypokrates.css`,
           })),
         },
       });
@@ -31,13 +31,13 @@ test.beforeEach(async ({ page }) => {
     if (url.includes('/tweaks/')) {
       const index = Number(/tweak-(\d+)/.exec(url)?.[1]);
       await route.fulfill({
-        body: `/*\n@sable-tweak\nname: Tweak ${String(index).padStart(2, '0')}\ndescription: Round corners\n*/\n.x { --radius: 8px; }`,
+        body: `/*\n@hypokrates-tweak\nname: Tweak ${String(index).padStart(2, '0')}\ndescription: Round corners\n*/\n.x { --radius: 8px; }`,
       });
       return;
     }
     const index = Number(/theme-(\d+)/.exec(url)?.[1]);
     await route.fulfill({
-      body: `/*\n@sable-theme\nname: ${NAMES[index]}\nkind: ${index % 2 === 0 ? 'dark' : 'light'}\ncontrast: ${index % 3 === 0 ? 'high' : 'low'}\n*/\n.x { --sable-bg-container: #101018; }`,
+      body: `/*\n@hypokrates-theme\nname: ${NAMES[index]}\nkind: ${index % 2 === 0 ? 'dark' : 'light'}\ncontrast: ${index % 3 === 0 ? 'high' : 'low'}\n*/\n.x { --bg-container: #101018; }`,
     });
   });
   await page.goto('/settings/appearance');
@@ -74,7 +74,7 @@ for (const scale of [1, 1.5]) {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.evaluate((scale) => {
       localStorage.setItem(
-        'sable-preferences',
+        'hypokrates-preferences',
         JSON.stringify({ pageZoom: scale, textScale: scale })
       );
     }, scale);

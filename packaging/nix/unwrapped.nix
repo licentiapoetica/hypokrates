@@ -7,7 +7,7 @@
   pnpm_12,
   pnpmConfigHook,
   nodejs_26,
-  sable-wasm-bindgen-cli,
+  hypokrates-wasm-bindgen-cli,
   binaryen,
   lld,
   llvmPackages,
@@ -17,7 +17,7 @@ let
   pnpm = pnpm_12;
 in
 stdenv.mkDerivation (finalAttrs: {
-  pname = "sable-unwrapped";
+  pname = "hypokrates-unwrapped";
   inherit (lib.importJSON ../../package.json) version;
   inherit src;
 
@@ -40,7 +40,7 @@ stdenv.mkDerivation (finalAttrs: {
     pnpm
     (pnpmConfigHook.override { inherit pnpm; })
     nodejs_26
-    sable-wasm-bindgen-cli
+    hypokrates-wasm-bindgen-cli
     binaryen
     lld
     rustPlatform.rust.rustc
@@ -51,7 +51,7 @@ stdenv.mkDerivation (finalAttrs: {
   env = {
     CC_wasm32_unknown_unknown = lib.getExe llvmPackages.clang-unwrapped;
     AR_wasm32_unknown_unknown = lib.getExe' llvmPackages.bintools-unwrapped "llvm-ar";
-    SABLE_FOSS = "1";
+    HYPOKRATES_FOSS = "1";
     VITE_APP_VERSION = finalAttrs.version;
     VITE_BUILD_HASH = src.shortRev or src.dirtyShortRev or "";
   };
@@ -70,7 +70,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   meta = {
     description = "A Matrix client. Acta, non verba";
-    homepage = "https://git.sable.moe/SableClient/sable-next";
+    homepage = "https://github.com/licentiapoetica/hypokrates";
     license = lib.licenses.agpl3Plus;
     maintainers = with lib.maintainers; [ quadradical ];
     platforms = lib.platforms.all;

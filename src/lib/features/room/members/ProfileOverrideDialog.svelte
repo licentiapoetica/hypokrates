@@ -96,7 +96,7 @@
         };
       }
     } catch (error) {
-      console.warn('[sable profile] override avatar upload failed', error);
+      console.warn('[hypokrates profile] override avatar upload failed', error);
       failed = true;
     } finally {
       busy = false;
@@ -110,7 +110,7 @@
       await profileOverrides.set(userId, edit);
       onOpenChange(false);
     } catch (error) {
-      console.warn('[sable profile] override not saved', error);
+      console.warn('[hypokrates profile] override not saved', error);
       failed = true;
     } finally {
       busy = false;

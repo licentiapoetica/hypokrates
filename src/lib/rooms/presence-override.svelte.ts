@@ -47,7 +47,7 @@ class PresenceOverride {
       if (generation !== this.sync.generation) return;
       this.view = view;
     } catch (error) {
-      console.debug('[sable presence] presence override unavailable', error);
+      console.debug('[hypokrates presence] presence override unavailable', error);
     }
   }
 }

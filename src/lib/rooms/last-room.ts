@@ -6,8 +6,8 @@ import { readText, writeText } from '#lib/platform/local-json.js';
 import { roomSectionPath } from '#lib/rooms/permalink.js';
 import { roomPathParam } from '#lib/rooms/room-list.svelte.js';
 
-const KEY_PREFIX = 'sable-last-room:';
-const SECTION_KEY_PREFIX = 'sable-last-room-section:';
+const KEY_PREFIX = 'hypokrates-last-room:';
+const SECTION_KEY_PREFIX = 'hypokrates-last-room-section:';
 
 export const HOME_SECTION = 'home';
 

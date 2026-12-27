@@ -34,7 +34,7 @@
 
       dismiss() {
         core.rpc.tasks.dismissFailed().catch((error: unknown) => {
-          console.warn('[sable tasks] failed tasks not dismissed', error);
+          console.warn('[hypokrates tasks] failed tasks not dismissed', error);
         });
       },
     };

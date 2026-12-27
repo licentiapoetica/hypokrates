@@ -51,7 +51,7 @@
         canInvite = permissions.can_invite;
       },
       (error: unknown) => {
-        console.debug('[sable room] space permissions unavailable', error);
+        console.debug('[hypokrates room] space permissions unavailable', error);
       }
     );
   });

@@ -13,7 +13,7 @@ async function withStore<T>(use: (database: Awaited<ReturnType<typeof open>>) =>
 }
 
 function open() {
-  return openDB('sable-sounds', 1, {
+  return openDB('hypokrates-sounds', 1, {
     upgrade(database) {
       database.createObjectStore(STORE);
     },

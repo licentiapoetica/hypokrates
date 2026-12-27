@@ -1,7 +1,7 @@
 /**
- *   node scripts/dev/firefox-profile.mjs <profile.json[.gz]> [sable_wasm_bg.wasm]
+ *   node scripts/dev/firefox-profile.mjs <profile.json[.gz]> [hypokrates_wasm_bg.wasm]
  *
- * Pass the WASM of a build made with SABLE_WASM_NAMES=1 to see function names.
+ * Pass the WASM of a build made with HYPOKRATES_WASM_NAMES=1 to see function names.
  */
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -54,7 +54,7 @@ function chain(stack) {
 const workers = profile.threads.filter(
   (thread) =>
     thread.name === 'DOM Worker' &&
-    String(thread['eTLD+1'] ?? '').includes('sable') &&
+    String(thread['eTLD+1'] ?? '').includes('hypokrates') &&
     thread.samples.length > 0
 );
 const core = workers.sort((left, right) => busy(right).length - busy(left).length)[0];
@@ -79,7 +79,8 @@ for (const stack of busy(core)) {
   for (const name of path) {
     const spawned = /executor::sys::spawn::<(.*?)(?:, \(\)>|, core::result)/.exec(name);
     if (spawned) task = spawned[1];
-    else if (name.includes('future_to_promise') && name.includes('SableCore')) task = 'rpc call';
+    else if (name.includes('future_to_promise') && name.includes('HypokratesCore'))
+      task = 'rpc call';
   }
   task = task
     .replace(/::\{closure#\d+\}/g, '')

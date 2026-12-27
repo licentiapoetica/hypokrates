@@ -101,7 +101,7 @@
     try {
       stateEvents = await core.rpc.room_state.fullState({ room_id: target });
     } catch (error) {
-      console.warn('[sable room] full state unavailable', error);
+      console.warn('[hypokrates room] full state unavailable', error);
       browseFailed = true;
     } finally {
       browsing = false;
@@ -142,7 +142,7 @@
       content = JSON.stringify(existing, null, 2);
     } catch (error) {
       if (picked !== request) return;
-      console.warn('[sable room] state event unreadable', error);
+      console.warn('[hypokrates room] state event unreadable', error);
       outcome = 'failed';
     } finally {
       if (picked === request) loading = false;
@@ -176,7 +176,7 @@
         void browse();
       }
     } catch (error) {
-      console.warn('[sable room] state event rejected', error);
+      console.warn('[hypokrates room] state event rejected', error);
       outcome = 'failed';
     } finally {
       sending = false;

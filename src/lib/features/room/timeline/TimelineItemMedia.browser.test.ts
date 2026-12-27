@@ -248,7 +248,10 @@ test('a gallery keeps two columns on desktop', async () => {
 
 test('a gallery of files gives each file its own row on desktop', async () => {
   await mountRow(
-    gallery([galleryFile('no-rounded-edges.sable.css'), galleryFile('hack-nerd.sable.css')]),
+    gallery([
+      galleryFile('no-rounded-edges.hypokrates.css'),
+      galleryFile('hack-nerd.hypokrates.css'),
+    ]),
     WIDE
   );
 

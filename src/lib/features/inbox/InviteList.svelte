@@ -126,7 +126,7 @@
   function setDismissed(roomId: string, next: boolean): void {
     const write = next ? dismissedInvites.dismiss(roomId) : dismissedInvites.restore(roomId);
     write.catch((error: unknown) => {
-      console.warn('[sable room] dismissed invites not saved', error);
+      console.warn('[hypokrates room] dismissed invites not saved', error);
       toasts.error(i18n.t('errors.actionFailed'));
     });
   }

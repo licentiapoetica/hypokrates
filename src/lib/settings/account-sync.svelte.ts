@@ -52,7 +52,7 @@ interface DocumentState {
 }
 
 const DEFAULT_DEBOUNCE_MS = 2000;
-const BASE_KEY_PREFIX = 'sable-sync-base';
+const BASE_KEY_PREFIX = 'hypokrates-sync-base';
 
 export function syncBaseKey(accountId: string, eventType: string): string {
   return `${BASE_KEY_PREFIX}:${accountId}:${eventType}`;
@@ -283,7 +283,7 @@ export class AccountSync {
       if (generation !== this.#generation) return;
       state.status = 'error';
       this.#refresh();
-      console.debug('[sable settings]', document.eventType, 'could not be read', error);
+      console.debug('[hypokrates settings]', document.eventType, 'could not be read', error);
       return;
     }
     if (generation !== this.#generation) return;
@@ -331,7 +331,7 @@ export class AccountSync {
 
     const key = this.#baseKey(document);
     removeLocalValue(key);
-    writeJson(key, base, '[sable settings] sync base not persisted');
+    writeJson(key, base, '[hypokrates settings] sync base not persisted');
   }
 
   #ahead(state: DocumentState): boolean {
@@ -361,7 +361,7 @@ export class AccountSync {
       if (generation !== this.#generation) return;
       state.status = 'error';
       this.#refresh();
-      console.debug('[sable settings]', document.eventType, 'could not be written', error);
+      console.debug('[hypokrates settings]', document.eventType, 'could not be written', error);
       return;
     } finally {
       if (state.sending === sending) state.sending = null;

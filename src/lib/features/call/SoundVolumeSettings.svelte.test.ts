@@ -17,7 +17,7 @@ test('saves the volume set with the slider', async () => {
   screen.getAllByRole('slider')[0].focus();
   await user.keyboard('{ArrowLeft}');
 
-  expect(JSON.parse(localStorage.getItem('sable-preferences') ?? '{}')).toMatchObject({
+  expect(JSON.parse(localStorage.getItem('hypokrates-preferences') ?? '{}')).toMatchObject({
     soundsNotificationVolume: 0.95,
   });
 });

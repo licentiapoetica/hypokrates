@@ -139,7 +139,7 @@ async function start(
     if (audioContext.state !== 'running') {
       recordDebugLog('debug', 'notification', 'sound', 'resuming', { state: audioContext.state });
       const stalled = setTimeout(() => {
-        console.warn('[sable notification sound] resume stalled', audioContext.state);
+        console.warn('[hypokrates notification sound] resume stalled', audioContext.state);
       }, RESUME_STALL_MS);
       try {
         await audioContext.resume();

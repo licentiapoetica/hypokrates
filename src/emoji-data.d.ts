@@ -1,4 +1,4 @@
-declare module 'virtual:sable-emoji-data' {
+declare module 'virtual:hypokrates-emoji-data' {
   export const emoticonEntries: readonly (readonly [emoticon: string, unicode: string])[];
   export const emojiRawRecords: readonly (readonly [
     unicode: string,

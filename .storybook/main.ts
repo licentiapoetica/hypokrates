@@ -21,7 +21,7 @@ const config: StorybookConfig = {
       resolve: {
         alias: [
           {
-            find: /^#src\/generated\/wasm\/sable_model(\.js|_bg\.wasm\?url)$/,
+            find: /^#src\/generated\/wasm\/hypokrates_model(\.js|_bg\.wasm\?url)$/,
             replacement: fileURLToPath(new URL('model-stub.ts', import.meta.url)),
           },
           {

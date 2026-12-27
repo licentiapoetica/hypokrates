@@ -213,7 +213,7 @@ export class RoomList {
       const roomIds = this.pendingWarm;
       this.pendingWarm = [];
       this.core.rpc.timeline.warmRooms({ room_ids: roomIds }).catch((error: unknown) => {
-        console.debug('[sable rooms] rooms not warmed', error);
+        console.debug('[hypokrates rooms] rooms not warmed', error);
       });
     }, WARM_BATCH_MS);
   }
@@ -250,7 +250,7 @@ export class RoomList {
     if (this.subscription === null || sent === this.sentOptions) return;
     this.sentOptions = sent;
     this.core.rpc.timeline.setRoomListOptions({ options }).catch((error: unknown) => {
-      console.debug('[sable rooms] room list options not sent', error);
+      console.debug('[hypokrates rooms] room list options not sent', error);
     });
   }
 
@@ -303,7 +303,7 @@ export class RoomList {
     this.subscription = null;
     if (subscription !== null) {
       this.core.rpc.timeline.unsubscribe({ subscription }).catch((error: unknown) => {
-        console.debug('[sable rooms] room list not unsubscribed', error);
+        console.debug('[hypokrates rooms] room list not unsubscribed', error);
       });
     }
   }
@@ -336,7 +336,7 @@ export class RoomList {
       this.core.rpc.timeline
         .unsubscribe({ subscription: response.subscription })
         .catch((error: unknown) => {
-          console.debug('[sable rooms] stale room list not unsubscribed', error);
+          console.debug('[hypokrates rooms] stale room list not unsubscribed', error);
         });
       buffered.stop();
       return;

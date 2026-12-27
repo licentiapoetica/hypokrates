@@ -9,7 +9,9 @@ import { RoomTimeline } from '#lib/rooms/timeline.svelte.js';
 import { TimelineWindow } from '#lib/timeline/timeline-window.js';
 
 vi.mock('#lib/core/context.js');
-vi.mock('#lib/rooms/room-list.svelte.js', () => ({ useRoomList: () => ({ rooms: [] }) }));
+vi.mock('#lib/rooms/room-list.svelte.js', () => ({
+  useRoomList: () => ({ rooms: [], byId: () => undefined }),
+}));
 vi.mock('../messages/event-items.svelte.js', () => ({
   useEventItems: () => ({ get: () => undefined }),
 }));

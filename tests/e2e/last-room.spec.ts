@@ -19,7 +19,9 @@ async function createRoom(
 
 async function savedRoom(page: Page): Promise<string | null> {
   return page.evaluate(() => {
-    const key = Object.keys(localStorage).find((entry) => entry.startsWith('sable-last-room:'));
+    const key = Object.keys(localStorage).find((entry) =>
+      entry.startsWith('hypokrates-last-room:')
+    );
     return key === undefined ? null : localStorage.getItem(key);
   });
 }
@@ -125,7 +127,7 @@ for (const [state, makeUnavailable] of Object.entries(unavailable)) {
 test('ignores another account’s saved room', async ({ page, admin }) => {
   const room = await createRoom(admin, 'Foreign saved');
   await page.addInitScript((savedRoomId) => {
-    localStorage.setItem('sable-last-room:other-account', savedRoomId);
+    localStorage.setItem('hypokrates-last-room:other-account', savedRoomId);
   }, room.id);
   await page.goto('/');
 

@@ -77,7 +77,7 @@ class ProfileOverrides {
       const view = await core.rpc.account.profileOverrides();
       if (generation === this.sync.generation) this.apply(view);
     } catch (error) {
-      console.debug('[sable profile] profile overrides unavailable', error);
+      console.debug('[hypokrates profile] profile overrides unavailable', error);
     }
   }
 }

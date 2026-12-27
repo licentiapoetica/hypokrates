@@ -20,7 +20,7 @@ export async function startInputMeter(
       },
     });
   } catch (error) {
-    console.debug('[sable call] input meter could not open microphone', error);
+    console.debug('[hypokrates call] input meter could not open microphone', error);
     return null;
   }
 
@@ -35,7 +35,7 @@ export async function startInputMeter(
       filter = await bank.create();
       input = input.connect(filter);
     } catch (error) {
-      console.debug('[sable call] input meter could not load the voice filter', error);
+      console.debug('[hypokrates call] input meter could not load the voice filter', error);
       for (const track of stream.getTracks()) {
         void track.applyConstraints({ noiseSuppression: true }).catch(ignoreError);
       }

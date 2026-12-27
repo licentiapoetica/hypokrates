@@ -1,8 +1,8 @@
 import { clamp } from '#lib/clamp.js';
 import { readText, writeText } from '#lib/platform/local-json.js';
 
-const SPEED_KEY = 'sable.voice.speed';
-const VOLUME_KEY = 'sable.voice.volume';
+const SPEED_KEY = 'hypokrates.voice.speed';
+const VOLUME_KEY = 'hypokrates.voice.volume';
 
 export const VOICE_SPEEDS = [1, 1.25, 1.5, 2];
 

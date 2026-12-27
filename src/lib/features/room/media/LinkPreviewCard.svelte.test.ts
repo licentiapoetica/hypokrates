@@ -64,7 +64,6 @@ afterEach(() => {
   preferences.urlPreviews = false;
   preferences.encryptedUrlPreviews = false;
   preferences.clientEmbeds = false;
-  preferences.encryptedClientEmbeds = false;
   preferences.autoplayGifs = true;
   preferences.compactEmbeds = false;
   mediaPreviewSettings.global = {};
@@ -218,7 +217,11 @@ test('an encrypted room needs its own consent, and an unknown one is treated as 
 test('client-side embeds alone preview without asking the homeserver', async () => {
   preferences.clientEmbeds = true;
   core.rpc.messages.urlPreview.mockResolvedValue(preview({ url: 'https://example.org/c1' }));
-  render(LinkPreviewCard, { url: 'https://example.org/c1', encrypted: false });
+  render(LinkPreviewCardMediaHarness, {
+    joinRule: 'public',
+    url: 'https://example.org/c1',
+    encrypted: false,
+  });
   await settle();
 
   expect(core.rpc.messages.urlPreview).toHaveBeenCalledTimes(1);
@@ -226,7 +229,6 @@ test('client-side embeds alone preview without asking the homeserver', async () 
     url: 'https://example.org/c1',
     client: true,
     service: 'https://embeds.test',
-    tunnel: true,
   });
   expect(screen.getByRole('link', { name: /Example/ })).toBeInTheDocument();
 });
@@ -237,11 +239,15 @@ test('the homeserver is asked only when the client side has no answer', async ()
   core.rpc.messages.urlPreview.mockImplementation(({ client }) =>
     Promise.resolve(client ? null : preview({ url: 'https://example.org/c2' }))
   );
-  render(LinkPreviewCard, { url: 'https://example.org/c2', encrypted: false });
+  render(LinkPreviewCardMediaHarness, {
+    joinRule: 'public',
+    url: 'https://example.org/c2',
+    encrypted: false,
+  });
   await settle();
 
   expect(core.rpc.messages.urlPreview.mock.calls).toEqual([
-    [{ url: 'https://example.org/c2', client: true, service: 'https://embeds.test', tunnel: true }],
+    [{ url: 'https://example.org/c2', client: true, service: 'https://embeds.test' }],
     [{ url: 'https://example.org/c2', service: null }],
   ]);
   expect(screen.getByRole('link', { name: /Example/ })).toBeInTheDocument();
@@ -251,16 +257,23 @@ test('a client-side answer is not followed by a homeserver request', async () =>
   preferences.clientEmbeds = true;
   preferences.urlPreviews = true;
   core.rpc.messages.urlPreview.mockResolvedValue(preview({ url: 'https://example.org/c3' }));
-  render(LinkPreviewCard, { url: 'https://example.org/c3', encrypted: false });
+  render(LinkPreviewCardMediaHarness, {
+    joinRule: 'public',
+    url: 'https://example.org/c3',
+    encrypted: false,
+  });
   await settle();
 
   expect(core.rpc.messages.urlPreview).toHaveBeenCalledTimes(1);
 });
 
-test('an encrypted room needs its own consent for client-side embeds', async () => {
+test.each([
+  ['encrypted', { encrypted: true, joinRule: 'public' }],
+  ['private', { encrypted: false, joinRule: 'invite' }],
+] as const)('a link in an %s room never reaches the preview service', async (_, room) => {
   preferences.clientEmbeds = true;
   core.rpc.messages.urlPreview.mockResolvedValue(preview());
-  render(LinkPreviewCard, { url: 'https://example.org/c4', encrypted: true });
+  render(LinkPreviewCardMediaHarness, { url: 'https://example.org/c4', ...room });
   await settle();
 
   expect(core.rpc.messages.urlPreview).not.toHaveBeenCalled();
@@ -522,7 +535,11 @@ test.each([
       image_height: 229,
     })
   );
-  const { container } = render(LinkPreviewCard, { url, encrypted: false });
+  const { container } = render(LinkPreviewCardMediaHarness, {
+    joinRule: 'public',
+    url,
+    encrypted: false,
+  });
 
   await settle();
 
@@ -543,7 +560,11 @@ test('a GIF card image is treated as a GIF, so it follows the autoplay setting',
       image_height: 229,
     })
   );
-  const { container } = render(LinkPreviewCard, { url, encrypted: false });
+  const { container } = render(LinkPreviewCardMediaHarness, {
+    joinRule: 'public',
+    url,
+    encrypted: false,
+  });
 
   await settle();
 

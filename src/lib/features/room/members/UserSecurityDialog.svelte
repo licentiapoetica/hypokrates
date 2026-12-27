@@ -54,7 +54,7 @@
         if (active) security = value;
       })
       .catch((cause: unknown) => {
-        console.warn('[sable profile] loading user security failed', cause);
+        console.warn('[hypokrates profile] loading user security failed', cause);
         if (active) error = true;
       })
       .finally(() => {
@@ -78,7 +78,7 @@
       await core.requestVerification(userId);
       onOpenChange(false);
     } catch (cause) {
-      console.warn('[sable profile] requesting verification failed', cause);
+      console.warn('[hypokrates profile] requesting verification failed', cause);
       error = true;
     } finally {
       verifying = false;
@@ -97,7 +97,7 @@
       });
       device.blocked = !device.blocked;
     } catch (cause) {
-      console.warn('[sable profile] blocking device failed', cause);
+      console.warn('[hypokrates profile] blocking device failed', cause);
       error = true;
     } finally {
       blocking = null;
@@ -112,7 +112,7 @@
       await core.rpc.encryption.withdrawVerification({ user_id: userId });
       revision += 1;
     } catch (cause) {
-      console.warn('[sable profile] withdrawing verification failed', cause);
+      console.warn('[hypokrates profile] withdrawing verification failed', cause);
       error = true;
     } finally {
       accepting = false;

@@ -19,7 +19,7 @@ test('browser policy keeps worklets, custom CSS and fonts available and frames o
   assert.equal(policy['frame-ancestors'], "'none'");
   assert.equal(policy['base-uri'], "'none'");
   assert.ok(!cspHeader(policy).includes('ipc:'));
-  assert.ok(!cspHeader(policy).includes('sable-tiles'));
+  assert.ok(!cspHeader(policy).includes('hypokrates-tiles'));
 });
 
 test('only inline script bodies receive bootstrap hashes', () => {
@@ -45,7 +45,7 @@ test('HTML parsing excludes inert script text and preserves exact inline bytes',
 });
 
 test('Cloudflare and Caddy receive the same policy, including nested page bootstraps', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'sable-csp-'));
+  const directory = await mkdtemp(join(tmpdir(), 'hypokrates-csp-'));
   try {
     await mkdir(join(directory, 'nested'));
     await writeFile(join(directory, 'index.html'), '<script>boot();</script>');
@@ -67,7 +67,7 @@ test('Cloudflare and Caddy receive the same policy, including nested page bootst
 });
 
 test('a policy that cannot fit in Cloudflare headers fails the build', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'sable-csp-limit-'));
+  const directory = await mkdtemp(join(tmpdir(), 'hypokrates-csp-limit-'));
   try {
     await writeFile(
       join(directory, 'index.html'),

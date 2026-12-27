@@ -91,7 +91,7 @@
       roomMode = settings.room;
       roomFallback = settings.default ?? 'mentions';
     } catch (error) {
-      console.warn('[sable room] notification settings unavailable', error);
+      console.warn('[hypokrates room] notification settings unavailable', error);
     }
   }
 
@@ -106,7 +106,7 @@
         ? spaceNotifications.setExempt(room, option.exempt === true)
         : setNotificationMode(core, roomList, room, option.mode);
     change.catch((error: unknown) => {
-      console.warn('[sable room] notification mode failed', error);
+      console.warn('[hypokrates room] notification mode failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
       if (!isSpace) void read();
     });

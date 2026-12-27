@@ -30,7 +30,7 @@ test.each([
   ['rpm', 'rpm'],
   ['nix', 'distribution'],
 ])('a package-type of %s is a %s install', (type, method) => {
-  const resources = mkdtempSync(join(tmpdir(), 'sable-install-'));
+  const resources = mkdtempSync(join(tmpdir(), 'hypokrates-install-'));
   writeFileSync(join(resources, 'package-type'), `${type}\n`);
   mocks.app.getAppPath = () => join(resources, 'app.asar');
   expect(installMethod()).toBe(method);

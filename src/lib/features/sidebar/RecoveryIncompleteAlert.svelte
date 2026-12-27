@@ -1,7 +1,7 @@
 <script lang="ts" module>
   export function priorityProvider() {
     const core = useCoreClient();
-    const dismissal = persistedDismissal('sable-recovery-incomplete-dismissed');
+    const dismissal = persistedDismissal('hypokrates-recovery-incomplete-dismissed');
     const deviceId = $derived(core.session?.device_id ?? null);
     const incomplete = $derived(
       core.encryption?.recovery === 'incomplete' && !core.encryption.backup_unlocked

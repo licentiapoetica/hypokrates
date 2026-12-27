@@ -219,7 +219,7 @@ export async function copyRoomLink(
     if (link === undefined) throw new Error('Invalid Matrix room address');
     await copyText(link);
   } catch (error) {
-    console.debug('[sable room] copy link failed', error);
+    console.debug('[hypokrates room] copy link failed', error);
     toasts.error(t('errors.copyFailed'));
     return false;
   }
@@ -239,7 +239,7 @@ export function permalinkTarget(
 ): PermalinkTarget | null {
   // `?via=` sits inside the fragment, where it would otherwise be parsed as
   // part of the last id.
-  const { href, via } = splitVia(`https://link.sable.moe/#/${encodedFragment}`);
+  const { href, via } = splitVia(`https://matrix.to/#/${encodedFragment}`);
   const link = parseMatrixLink(href);
   if (link === null) return null;
   if (link.kind === 'user') return { kind: 'user', userId: link.user_id };

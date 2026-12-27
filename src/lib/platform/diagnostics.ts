@@ -60,7 +60,7 @@ async function webArchitecture(): Promise<string | undefined> {
   const values = await data
     .getHighEntropyValues(['architecture', 'bitness'])
     .catch((error: unknown) => {
-      console.debug('[sable diagnostics] architecture unavailable', error);
+      console.debug('[hypokrates diagnostics] architecture unavailable', error);
       return undefined;
     });
   if (!values?.architecture) return undefined;

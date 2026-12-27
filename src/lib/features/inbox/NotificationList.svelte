@@ -204,7 +204,7 @@
       });
       return true;
     } catch (error) {
-      console.warn('[sable inbox] marking the room read failed', error);
+      console.warn('[hypokrates inbox] marking the room read failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
       return false;
     } finally {
@@ -240,7 +240,7 @@
         },
       });
     } catch (error) {
-      console.warn('[sable inbox] marking the room read failed', error);
+      console.warn('[hypokrates inbox] marking the room read failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     } finally {
       marking.delete(item.event_id);

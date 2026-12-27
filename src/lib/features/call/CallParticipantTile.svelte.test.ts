@@ -87,7 +87,7 @@ test('a shared screen with sound has its own volume, apart from the voice', asyn
 
   expect(screen.getByText('99%')).toBeInTheDocument();
   expect(onVolumeChange).not.toHaveBeenCalled();
-  expect(JSON.parse(localStorage.getItem('sable-call-volumes') ?? '{}')).toMatchObject({
+  expect(JSON.parse(localStorage.getItem('hypokrates-call-volumes') ?? '{}')).toMatchObject({
     'screen:@bob:example.org': 0.99,
   });
 });

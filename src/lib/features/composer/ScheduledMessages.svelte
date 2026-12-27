@@ -51,7 +51,7 @@
         if (alive) fetched = messages ?? [];
       })
       .catch((error: unknown) => {
-        console.debug('[sable composer] scheduled messages unavailable', error);
+        console.debug('[hypokrates composer] scheduled messages unavailable', error);
       });
 
     return () => {
@@ -86,7 +86,7 @@
       await core.rpc.messages.cancelScheduled({ delay_id: delayId });
       fetched = fetched.filter((message) => message.delay_id !== delayId);
     } catch (error) {
-      console.warn('[sable composer] cancelling a scheduled message failed', error);
+      console.warn('[hypokrates composer] cancelling a scheduled message failed', error);
       failure = i18n.t('composer.scheduledDeleteFailed');
     } finally {
       settle(delayId);
@@ -112,7 +112,7 @@
       await core.rpc.messages.sendScheduled({ delay_id: delayId });
       fetched = fetched.filter((message) => message.delay_id !== delayId);
     } catch (error) {
-      console.warn('[sable composer] sending a scheduled message failed', error);
+      console.warn('[hypokrates composer] sending a scheduled message failed', error);
       failure = i18n.t('composer.scheduledSendFailed');
     } finally {
       settle(delayId);

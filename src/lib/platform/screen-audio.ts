@@ -11,7 +11,7 @@ import { withTimeout } from '#lib/timeout.js';
 
 export const SCREEN_AUDIO_LABELS = ['Hypokrates screen audio', 'vencord-screen-share'];
 
-const CHOICE_KEY = 'sable-screen-audio-choice';
+const CHOICE_KEY = 'hypokrates-screen-audio-choice';
 const DEVICE_ATTEMPTS = 20;
 const DEVICE_POLL_MS = 100;
 const ENUMERATE_TIMEOUT_MS = 5000;
@@ -41,7 +41,7 @@ export function lastScreenAudioChoice(): ScreenAudioChoice {
 }
 
 export function rememberScreenAudioChoice(choice: ScreenAudioChoice): void {
-  writeJson(CHOICE_KEY, choice, '[sable call] screen audio choice not persisted');
+  writeJson(CHOICE_KEY, choice, '[hypokrates call] screen audio choice not persisted');
 }
 
 export async function listScreenAudioApps(): Promise<ScreenAudioListing> {
@@ -125,7 +125,7 @@ export async function captureScreenAudio(
     return track;
   } catch (error) {
     await stopScreenAudio().catch((cleanupError: unknown) => {
-      console.warn('[sable screen audio] cleanup failed', cleanupError);
+      console.warn('[hypokrates screen audio] cleanup failed', cleanupError);
     });
     throw error;
   }

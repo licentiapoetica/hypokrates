@@ -11,23 +11,23 @@ const LIVEKIT_IMAGE = 'livekit/livekit-server:v1.13.11';
 const JWT_IMAGE = 'ghcr.io/element-hq/lk-jwt-service:latest';
 const PROXY_IMAGE = 'caddy:2';
 
-const NETWORK = 'sable-e2e-call';
+const NETWORK = 'hypokrates-e2e-call';
 const SERVER_NAME = 'hs.test';
 const HOMESERVER_PORT = 18108;
 const JWT_PORT = 18080;
 const LIVEKIT_PORT = 7880;
 const LIVEKIT_TCP_PORT = 7881;
 const LIVEKIT_UDP_PORT = 7882;
-const REGISTRATION_TOKEN = 'sable-e2e';
+const REGISTRATION_TOKEN = 'hypokrates-e2e';
 const LIVEKIT_KEY = 'devkey';
 const LIVEKIT_SECRET = 'secretsecretsecretsecretsecretsecret';
 // In CI the tests run in a container beside the daemon, so published ports sit on its gateway.
 const HOST = process.env.TESTCONTAINERS_HOST_OVERRIDE ?? '127.0.0.1';
 const CONTAINERS = [
-  'sable-e2e-call-hs',
-  'sable-e2e-call-proxy',
-  'sable-e2e-call-lk',
-  'sable-e2e-call-jwt',
+  'hypokrates-e2e-call-hs',
+  'hypokrates-e2e-call-proxy',
+  'hypokrates-e2e-call-lk',
+  'hypokrates-e2e-call-jwt',
 ];
 
 export const CALL_HOMESERVER_URL = `http://${HOST}:${String(HOMESERVER_PORT)}`;
@@ -54,12 +54,12 @@ export async function stopCallStack(): Promise<void> {
 // TLS-terminating proxy on the shared network.
 export async function startCallStack(): Promise<void> {
   await stopCallStack();
-  const dir = await mkdtemp(join(tmpdir(), 'sable-call-stack-'));
+  const dir = await mkdtemp(join(tmpdir(), 'hypokrates-call-stack-'));
   const caddyfile = join(dir, 'Caddyfile');
   const livekitConfig = join(dir, 'livekit.yaml');
   await writeFile(
     caddyfile,
-    `{\n  skip_install_trust\n}\n${SERVER_NAME}:8448 {\n  tls internal\n  reverse_proxy sable-e2e-call-hs:8008\n}\n`
+    `{\n  skip_install_trust\n}\n${SERVER_NAME}:8448 {\n  tls internal\n  reverse_proxy hypokrates-e2e-call-hs:8008\n}\n`
   );
   await writeFile(
     livekitConfig,

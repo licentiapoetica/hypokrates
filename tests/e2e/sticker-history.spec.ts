@@ -4,8 +4,8 @@ import { solidPng } from './fixtures/png';
 
 test.use({ storageState: SIGNED_OUT });
 
-const HISTORY = 'moe.sable.next.sticker_history';
-const WORKSPACE = 'moe.sable.next.workspace';
+const HISTORY = 'io.github.licentiapoetica.hypokrates.sticker_history';
+const WORKSPACE = 'io.github.licentiapoetica.hypokrates.workspace';
 
 function accountData(account: MatrixAdmin, type: string): string {
   return `client/v3/user/${encodeURIComponent(account.userId)}/account_data/${type}`;
@@ -50,8 +50,11 @@ test('stickers stay local until sync is on, then share counts with older builds'
     fromAnotherBuild: true,
   });
   await page.evaluate(() => {
-    const saved = JSON.parse(localStorage.getItem('sable-preferences') ?? '{}') as object;
-    localStorage.setItem('sable-preferences', JSON.stringify({ ...saved, settingsSync: true }));
+    const saved = JSON.parse(localStorage.getItem('hypokrates-preferences') ?? '{}') as object;
+    localStorage.setItem(
+      'hypokrates-preferences',
+      JSON.stringify({ ...saved, settingsSync: true })
+    );
   });
   await page.reload();
 

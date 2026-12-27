@@ -36,12 +36,12 @@ function respond(url: string): Promise<Response> {
         themes: NAMES.map((name, index) => ({
           basename: name,
           previewUrl: null,
-          fullUrl: `${FILES}themes/theme-${String(index)}.sable.css`,
+          fullUrl: `${FILES}themes/theme-${String(index)}.hypokrates.css`,
         })),
         tweaks: Array.from({ length: 30 }, (_, index) => ({
           basename: `Tweak ${String(index).padStart(2, '0')}`,
           previewUrl: null,
-          fullUrl: `${FILES}tweaks/tweak-${String(index)}.sable.css`,
+          fullUrl: `${FILES}tweaks/tweak-${String(index)}.hypokrates.css`,
         })),
       })
     );
@@ -50,12 +50,12 @@ function respond(url: string): Promise<Response> {
     const index = Number(/tweak-(\d+)/.exec(url)?.[1]);
     return Promise.resolve(
       new Response(
-        `/*\n@sable-tweak\nname: Tweak ${String(index).padStart(2, '0')}\ndescription: Round corners\n*/\n.x { --radius: 8px; }`
+        `/*\n@hypokrates-tweak\nname: Tweak ${String(index).padStart(2, '0')}\ndescription: Round corners\n*/\n.x { --radius: 8px; }`
       )
     );
   }
   const index = Number(/theme-(\d+)/.exec(url)?.[1]);
-  const body = `/*\n@sable-theme\nname: ${NAMES[index] ?? ''}\nkind: ${index % 2 === 0 ? 'dark' : 'light'}\ncontrast: ${index % 3 === 0 ? 'high' : 'low'}\n*/\n.x { --sable-bg-container: #101018; }`;
+  const body = `/*\n@hypokrates-theme\nname: ${NAMES[index] ?? ''}\nkind: ${index % 2 === 0 ? 'dark' : 'light'}\ncontrast: ${index % 3 === 0 ? 'high' : 'low'}\n*/\n.x { --bg-container: #101018; }`;
   if (index >= 30 && stub.holdThemes) return stub.holdThemes.then(() => new Response(body));
   return Promise.resolve(new Response(body));
 }

@@ -415,7 +415,7 @@
           reactionsAnchor = event.currentTarget as HTMLElement;
           reactionsOpen = true;
           session.customReactions.load().catch((error: unknown) => {
-            console.warn('[sable call] custom reaction sounds unreadable', error);
+            console.warn('[hypokrates call] custom reaction sounds unreadable', error);
           });
         }}
         onReportProblem={canReport ? () => void reportProblem() : undefined}

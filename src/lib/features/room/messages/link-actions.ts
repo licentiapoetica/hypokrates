@@ -20,7 +20,7 @@ export function linkActions(href: string, concealed = false): LinkActions {
     onShareHref: sharesLinks()
       ? () => {
           void shareLink(href).catch((error: unknown) => {
-            console.debug('[sable timeline] share dismissed', error);
+            console.debug('[hypokrates timeline] share dismissed', error);
           });
         }
       : undefined,

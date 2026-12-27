@@ -2,7 +2,7 @@
 Type=Application
 Name=Hypokrates Nightly
 Comment=Chat over the Matrix network
-Exec=sable-electron %U
+Exec=hypokrates-electron %U
 Icon=io.github.licentiapoetica.hypokrates.next.electron.Nightly
 Terminal=false
 Categories=Network;InstantMessaging;Chat;

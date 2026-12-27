@@ -38,7 +38,7 @@ test('what a store hands back is validated entry by entry', () => {
 
 test('a diagnostic push is recognised by its event id', () => {
   expect(
-    isDiagnosticPush(pushNotification({ event_id: '$sable-diagnostic-1', room_id: '!r:x' }))
+    isDiagnosticPush(pushNotification({ event_id: '$hypokrates-diagnostic-1', room_id: '!r:x' }))
   ).toBe(true);
   expect(isDiagnosticPush(pushNotification({ event_id: '$real', room_id: '!r:x' }))).toBe(false);
   expect(isDiagnosticPush(pushNotification({}))).toBe(false);

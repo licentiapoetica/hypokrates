@@ -9,12 +9,12 @@ import { readFileSync } from 'node:fs';
 import { emojiDataPlugin } from './scripts/build/emoji-data-plugin.mjs';
 import { writeCspHeaders } from './scripts/build/csp.mjs';
 
-const wasmOutput = process.env.SABLE_WASM_OUTPUT ?? 'src/generated/wasm';
+const wasmOutput = process.env.HYPOKRATES_WASM_OUTPUT ?? 'src/generated/wasm';
 const staticAdapter = adapter({ assets: 'dist', pages: 'dist', fallback: '404.html' });
 
 export default defineConfig({
   define: {
-    __SABLE_STABLE__: JSON.stringify(process.env.SABLE_BUILD_FLAVOR === 'stable'),
+    __HYPOKRATES_STABLE__: JSON.stringify(process.env.HYPOKRATES_BUILD_FLAVOR === 'stable'),
   },
   build: {
     sourcemap: false,

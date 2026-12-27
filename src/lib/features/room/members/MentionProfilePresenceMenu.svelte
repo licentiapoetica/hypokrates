@@ -23,7 +23,7 @@
 
   function setPresenceSharing(sharing: PresenceUserSharingView | null): void {
     presenceSharing.edit({ kind: 'user', user_id: userId, sharing }).catch((error: unknown) => {
-      console.warn('[sable profile] presence sharing not changed', error);
+      console.warn('[hypokrates profile] presence sharing not changed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     });
   }

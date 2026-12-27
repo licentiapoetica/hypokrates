@@ -32,7 +32,7 @@
         await core.rpc.encryption.withdrawVerification({ user_id: userId });
       onRetrySend?.(transactionId);
     } catch (error) {
-      console.warn('[sable timeline] could not withdraw the verification', error);
+      console.warn('[hypokrates timeline] could not withdraw the verification', error);
       toasts.error(i18n.t('errors.actionFailed'));
     }
   }

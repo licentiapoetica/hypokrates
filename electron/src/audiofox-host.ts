@@ -26,7 +26,7 @@ port.on('message', ({ data }: { data: AudioRequest | { command: 'ack' } }) => {
   }
   try {
     native ??= createRequire(join(__dirname, 'audiofox-host.cjs'))(
-      './sable_audiofox.node'
+      './hypokrates_audiofox.node'
     ) as NativeAudiofox;
     let value: string[] | undefined;
     if (data.command === 'list') value = native.audiofoxApps(data.rootPid);

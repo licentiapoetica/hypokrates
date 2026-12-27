@@ -39,7 +39,7 @@ export class UserDirectoryLookup {
       });
       if (current === this.#run) this.results = results;
     } catch (error) {
-      console.warn('[sable room] user directory unavailable', error);
+      console.warn('[hypokrates room] user directory unavailable', error);
       if (current === this.#run) this.results = [];
     } finally {
       if (current === this.#run) this.searching = false;

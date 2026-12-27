@@ -9,7 +9,7 @@ import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-sc
 
 import type { DropInstruction } from '#src/generated/protocol';
 
-export const REORDER_DRAG_TYPE = 'application/x-sable-reorder';
+export const REORDER_DRAG_TYPE = 'application/x-hypokrates-reorder';
 
 export type DropEdge = 'above' | 'below';
 export type { DropInstruction };

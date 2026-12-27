@@ -30,7 +30,7 @@ async function setUp(page: Page, tree: SpaceTree): Promise<Spaces> {
   await tree.account.addSpaceChild(tree.betaId, randomRoom.roomId);
   await page.addInitScript(
     (saved) => {
-      localStorage.setItem('sable-space-paths', JSON.stringify(saved));
+      localStorage.setItem('hypokrates-space-paths', JSON.stringify(saved));
     },
     {
       [tree.alphaId]: general('Alpha'),

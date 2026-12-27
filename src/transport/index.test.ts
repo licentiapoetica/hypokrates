@@ -48,7 +48,7 @@ describe('CoreError', () => {
       },
     ],
     http: { status: 502, errcode: null, message: null, body: null, url: 'https://hs/_matrix' },
-    span_trace: '0: sable_core::api::rpc\n   with method=account.user_profile',
+    span_trace: '0: hypokrates_core::api::rpc\n   with method=account.user_profile',
   };
 
   it('names the command, log id and every frame', () => {
@@ -114,7 +114,7 @@ describe('CoreError', () => {
     const output = captureConsole();
     const failure = commandFailed({ code: 'denied' }, 'members.kick');
 
-    expect(output.lines).toEqual([['[sable core] members.kick: denied', { code: 'denied' }]]);
+    expect(output.lines).toEqual([['[hypokrates core] members.kick: denied', { code: 'denied' }]]);
     expect(failure).toBeInstanceOf(CoreError);
     output.restore();
   });

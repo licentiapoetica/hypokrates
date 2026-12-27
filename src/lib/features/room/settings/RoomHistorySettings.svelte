@@ -51,7 +51,7 @@
         if (current === run) visibility = next;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] history visibility unavailable', error);
+        console.debug('[hypokrates room] history visibility unavailable', error);
         toasts.error(i18n.t('errors.actionFailed'));
       });
   });
@@ -67,7 +67,7 @@
     try {
       await core.rpc.room_state.setHistoryVisibility({ room_id: target, visibility: chosen });
     } catch (error) {
-      console.warn('[sable room] history visibility change failed', error);
+      console.warn('[hypokrates room] history visibility change failed', error);
       visibility = previous;
       toasts.error(i18n.t('errors.actionFailed'));
     } finally {

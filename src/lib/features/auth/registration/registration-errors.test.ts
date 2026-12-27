@@ -31,14 +31,14 @@ test('names the operation and code, and warns for an outcome the user can retry'
 
   logAuthenticationFailure('oidc_register_complete', new CoreError({ code: 'unavailable' }));
   expect(warn).toHaveBeenCalledWith(
-    '[sable:auth] authentication failed: oidc_register_complete unavailable',
+    '[hypokrates:auth] authentication failed: oidc_register_complete unavailable',
     expect.anything()
   );
   expect(error).not.toHaveBeenCalled();
 
   logAuthenticationFailure('password_login', new Error('boom'));
   expect(error).toHaveBeenCalledWith(
-    '[sable:auth] authentication failed: password_login unexpected',
+    '[hypokrates:auth] authentication failed: password_login unexpected',
     expect.anything()
   );
 });

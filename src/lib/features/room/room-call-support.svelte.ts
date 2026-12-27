@@ -52,7 +52,7 @@ export class RoomCallSupport {
           if (current) this.current = next;
         })
         .catch((error: unknown) => {
-          console.debug('[sable room] call support unavailable', error);
+          console.debug('[hypokrates room] call support unavailable', error);
         });
       return () => {
         current = false;

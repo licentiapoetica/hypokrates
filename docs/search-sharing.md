@@ -12,7 +12,7 @@ A device remembers the hashes of the parts it imported. It forgets them for a ro
 leaves the room or evicts indexed history from it, and forgets everything when sharing is
 turned off, when the index is rebuilt or from the settings reset button.
 
-Discovery uses encrypted `moe.sable.search_peer.v1` to-device events (`version`, `session`,
+Discovery uses encrypted `io.github.licentiapoetica.hypokrates.search_peer.v1` to-device events (`version`, `session`,
 `timestamp`, `kind`) from verified devices of the same account. `version` is the copy
 protocol version, currently `5`. Devices ignore events with another version or none:
 
@@ -34,7 +34,7 @@ described in the Frostbite device RTC framework:
 `computer.gingershaped.frostbite.candidate` (`session`, `candidate`). If the connection
 fails within 30 seconds or drops, the next device in the ranking is requested.
 
-The data channel is `sable-search-v1`. The app passes each binary frame to the core as it
+The data channel is `hypokrates-search-v1`. The app passes each binary frame to the core as it
 arrives, plus an empty frame when the channel opens, and sends back the bytes the core returns.
 
 Each message is a big-endian `u32` length followed by a MessagePack map of that many bytes, at

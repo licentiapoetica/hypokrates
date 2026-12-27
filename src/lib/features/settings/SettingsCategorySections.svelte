@@ -126,7 +126,7 @@
         if (!stale) serverSupport = view;
       })
       .catch((error: unknown) => {
-        console.warn('[sable settings] server support unavailable', error);
+        console.warn('[hypokrates settings] server support unavailable', error);
       });
     return () => {
       stale = true;

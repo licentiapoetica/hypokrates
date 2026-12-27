@@ -5,7 +5,7 @@ import { preferences, setPreference } from '#lib/settings/preferences.svelte.js'
 
 import { SPACE_SORTS, type SpaceSort } from './room-sort.js';
 
-const STORAGE_KEY = 'sable-space-sorts';
+const STORAGE_KEY = 'hypokrates-space-sorts';
 
 const sorts = new SvelteMap<string, SpaceSort>(readJson(STORAGE_KEY, parseSpaceSorts, []));
 
@@ -29,7 +29,7 @@ export function adoptSpaceSorts(entries: [string, SpaceSort][]): void {
 }
 
 function persist(): void {
-  writeJson(STORAGE_KEY, Object.fromEntries(sorts), '[sable nav] space sorts not stored');
+  writeJson(STORAGE_KEY, Object.fromEntries(sorts), '[hypokrates nav] space sorts not stored');
 }
 
 export type SortKey = 'directSort' | 'roomSort' | 'spaceSort';

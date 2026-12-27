@@ -7,7 +7,7 @@ const systemInfo = {
   appVersion: '1.2.3',
   platform: 'android',
   osVersion: '14',
-  userAgent: 'sable-next test agent',
+  userAgent: 'hypokrates-core test agent',
 };
 
 describe('buildDiagnosticsBundle', () => {

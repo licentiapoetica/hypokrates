@@ -56,7 +56,7 @@ export class InviteActions {
         await joinRoom(this.core.rpc, room.room_id);
       } catch (error) {
         failed += 1;
-        console.warn('[sable room] accepting the invitation failed', error);
+        console.warn('[hypokrates room] accepting the invitation failed', error);
       } finally {
         this.answering.delete(room.room_id);
       }
@@ -111,7 +111,7 @@ export class InviteActions {
         await this.core.rpc.account.ignoreUser({ user_id: sender });
       } catch (error) {
         failed += 1;
-        console.warn('[sable room] blocking an inviter failed', error);
+        console.warn('[hypokrates room] blocking an inviter failed', error);
       }
     }
     if (failed > 0) toasts.error(t('inbox.blockSendersFailed', { count: failed }));
@@ -130,7 +130,7 @@ export class InviteActions {
         await this.core.rpc.rooms.leave({ room_id: room.room_id });
       } catch (error) {
         failed += 1;
-        console.warn('[sable room] declining the invitation failed', error);
+        console.warn('[hypokrates room] declining the invitation failed', error);
       } finally {
         this.answering.delete(room.room_id);
         declining.delete(room.room_id);
@@ -149,7 +149,7 @@ export class InviteActions {
     try {
       await run();
     } catch (error) {
-      console.warn('[sable room] answering the invitation failed', error);
+      console.warn('[hypokrates room] answering the invitation failed', error);
       toasts.error(failure(error));
     } finally {
       this.answering.delete(room.room_id);

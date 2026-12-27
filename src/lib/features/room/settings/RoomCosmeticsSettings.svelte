@@ -83,7 +83,7 @@
   function saveBackground(choice: ChatBackgroundChoice): void {
     if (!room) return;
     saveRoomBackground(core, room.room_id, choice).catch((error: unknown) => {
-      console.warn('[sable room] chat background not saved', error);
+      console.warn('[hypokrates room] chat background not saved', error);
       failed = true;
     });
   }
@@ -146,7 +146,7 @@
       const [look, profile] = await Promise.all([
         core.rpc.members.look({ room_id: target }),
         core.refreshUserProfile(self).catch((error: unknown) => {
-          console.debug('[sable room] profile unavailable', error);
+          console.debug('[hypokrates room] profile unavailable', error);
           return null;
         }),
       ]);
@@ -161,7 +161,7 @@
       pronouns = look.pronouns.map((set) => set.summary).join(', ');
       savedPronouns = pronouns;
     } catch (error) {
-      console.warn('[sable room] cosmetics unavailable', error);
+      console.warn('[hypokrates room] cosmetics unavailable', error);
     }
   }
 
@@ -174,7 +174,7 @@
     try {
       await write(target);
     } catch (error) {
-      console.warn('[sable room] cosmetic not saved', error);
+      console.warn('[hypokrates room] cosmetic not saved', error);
       failed = true;
     } finally {
       saving = null;
@@ -241,7 +241,7 @@
             avatar_url: field(avatar ?? profileAvatar),
           });
         } catch (error) {
-          console.warn('[sable room] look not applied to a room', error);
+          console.warn('[hypokrates room] look not applied to a room', error);
           progress = { ...progress, failed: progress.failed + 1 };
           applied = progress;
           continue;

@@ -36,7 +36,7 @@
   {step}
   {disabled}
   class="slider"
-  data-sable="slider"
+  data-hypokrates="slider"
   onValueChange={(next) => oninput?.(next)}
   onValueCommit={(next) => oncommit?.(next)}
   onpointerdown={(event) => {

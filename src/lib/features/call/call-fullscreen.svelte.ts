@@ -43,5 +43,5 @@ export function callFullscreen(element: () => HTMLElement | undefined) {
 }
 
 function reportError(error: unknown): void {
-  console.warn('[sable call] could not change fullscreen', error);
+  console.warn('[hypokrates call] could not change fullscreen', error);
 }

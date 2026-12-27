@@ -61,7 +61,7 @@ MSC4095 re-uploads `og:image` to the sender's homeserver, and encrypts it in an 
 
 When an image is encrypted, its `og:image:1` is left out. The avatar uses `note:author:image:encrypted` and `note:author:image:size`.
 
-Videos are too large to re-upload, so a bundle keeps only their poster, uploaded like an image: `og:video:1:com.sable.poster` or `matrix:video:1:com.sable.poster:encrypted`, with no `og:video:1`. To play the video, a reader fetches the link again.
+Videos are too large to re-upload, so a bundle keeps only their poster, uploaded like an image: `og:video:1:io.github.licentiapoetica.hypokrates.poster` or `matrix:video:1:io.github.licentiapoetica.hypokrates.poster:encrypted`, with no `og:video:1`. To play the video, a reader fetches the link again.
 
 Clients MUST NOT fetch an `https://` URL they find in someone else's bundle. Only `mxc://` media get shown.
 
@@ -85,8 +85,8 @@ These aren't in the extension yet, but a post looks wrong without them:
 - `note:author:handle` - string - The author's handle, without the `@`. `note:author` stays the display name, or the handle when there is no name.
 - `note:author:image` - url - The author's avatar
 - `note:published_time` - datetime - When the note was posted, as RFC 3339
-- `og:video:com.sable.gif` - boolean - This video is really a GIF: loop it, mute it, hide the controls
-- `og:video:com.sable.poster` - url - A still of the video, shown until it plays
+- `og:video:io.github.licentiapoetica.hypokrates.gif` - boolean - This video is really a GIF: loop it, mute it, hide the controls
+- `og:video:io.github.licentiapoetica.hypokrates.poster` - url - A still of the video, shown until it plays
 
 ## Minutia
 
@@ -94,4 +94,4 @@ Readers SHOULD keep what they can read and skip the rest. A count that isn't a n
 
 `note:sensitivity` has three values, and fediverse content warnings are free text ("spoilers", "food", "lewd"). Sable maps every content warning to `inappropriate` with the text as the reason, which is often wrong. A `warning` value, meaning "the author warned about something, read the reason", would fit better.
 
-`og:video:com.sable.gif` mixes namespaces. It could become a `note:` property once there is a nice way to attach one to a single video.
+`og:video:io.github.licentiapoetica.hypokrates.gif` mixes namespaces. It could become a `note:` property once there is a nice way to attach one to a single video.

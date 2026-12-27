@@ -49,7 +49,7 @@
 <li
   {...rest}
   {id}
-  data-sable="settings-row"
+  data-hypokrates="settings-row"
   data-settings-focus={dataSettingsFocus}
   class={['setting-row', { disabled, highlighted: lit }, className]}
 >

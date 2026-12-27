@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 vi.mock('../worker/core.worker.ts?sharedworker&url', () => ({ default: 'core.worker.js' }));
-vi.mock('#src/generated/wasm/sable_wasm_version.js', () => ({ default: 'test-wasm-version' }));
+vi.mock('#src/generated/wasm/hypokrates_wasm_version.js', () => ({ default: 'test-wasm-version' }));
 
 const { resetWebStorage } = vi.hoisted(() => ({
   resetWebStorage: vi.fn<(accountIds: readonly string[]) => Promise<void>>(),
@@ -12,16 +12,16 @@ vi.mock('#lib/platform/session-storage.js', async (importOriginal) => ({
 }));
 
 class FakeWindow extends EventTarget {
-  location = { origin: 'sable-app://app', search: '' };
+  location = { origin: 'hypokrates-app://app', search: '' };
   connections: MessagePort[] = [];
 
   postMessage(message: unknown, _origin: string, transfer: Transferable[] = []): void {
-    if (message === 'sable-core-connect') this.connections.push(transfer[0] as MessagePort);
+    if (message === 'hypokrates-core-connect') this.connections.push(transfer[0] as MessagePort);
   }
 
   coreExited(message: string): void {
     this.dispatchEvent(
-      Object.assign(new Event('message'), { data: { sableCoreExit: message }, source: this })
+      Object.assign(new Event('message'), { data: { hypokratesCoreExit: message }, source: this })
     );
   }
 }

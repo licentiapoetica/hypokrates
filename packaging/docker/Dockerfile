@@ -58,7 +58,7 @@ COPY patches ./patches
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
 ENV AR_wasm32_unknown_unknown=llvm-ar
-RUN --mount=type=cache,id=sable-cargo-home,target=/var/cache/cargo \
+RUN --mount=type=cache,id=hypokrates-cargo-home,target=/var/cache/cargo \
     --mount=type=secret,id=aws_access_key_id,env=AWS_ACCESS_KEY_ID \
     --mount=type=secret,id=aws_secret_access_key,env=AWS_SECRET_ACCESS_KEY \
     if [ -n "$AWS_ACCESS_KEY_ID" ] && [ -n "$SCCACHE_BUCKET" ]; then export RUSTC_WRAPPER=sccache; fi \

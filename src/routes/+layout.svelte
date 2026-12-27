@@ -90,7 +90,7 @@
   $effect(() => {
     if (!mounted || modelLoadFailed()) return;
     void core.start().catch((error: unknown) => {
-      console.error('[sable] startup failed', error);
+      console.error('[hypokrates] startup failed', error);
       core.restoreFailed = true;
       core.status = 'error';
     });
@@ -104,7 +104,7 @@
       const message = (event as MessageEvent).data as
         | { type?: string; roomId?: string; userId?: string; eventId?: string }
         | undefined;
-      if (message?.type !== 'sable:open-room' || message.roomId === undefined) return;
+      if (message?.type !== 'hypokrates:open-room' || message.roomId === undefined) return;
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- notificationPermalink() resolves the route itself
       void goto(notificationPermalink(message.roomId, message.eventId, message.userId));
     });
@@ -120,7 +120,7 @@
       useCustomTitleBar: preferences.useCustomTitleBar,
       smoothScrolling: preferences.smoothScrolling,
     }).catch((error: unknown) => {
-      console.debug('[sable window] the desktop window settings were not applied', error);
+      console.debug('[hypokrates window] the desktop window settings were not applied', error);
     });
   });
 

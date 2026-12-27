@@ -116,7 +116,7 @@
       packs = loaded;
       chosen = subscribed;
     } catch (error) {
-      console.warn('[sable emotes] the pack list could not be read', error);
+      console.warn('[hypokrates emotes] the pack list could not be read', error);
       if (alive) failed = true;
     }
   }
@@ -132,7 +132,7 @@
         : await core.rpc.packs.setSubscriptions({ added: [], removed: target });
       invalidatePacks(core.rpc);
     } catch (error) {
-      console.warn('[sable emotes] the pack selection could not be saved', error);
+      console.warn('[hypokrates emotes] the pack selection could not be saved', error);
       failed = true;
     } finally {
       busy = false;
@@ -149,7 +149,7 @@
       if (outcome === 'failed') failed = true;
       if (outcome === 'saved') confirmSaved();
     } catch (error) {
-      console.warn('[sable emotes] the room packs could not be exported', error);
+      console.warn('[hypokrates emotes] the room packs could not be exported', error);
       failed = true;
     } finally {
       busy = false;
@@ -168,7 +168,7 @@
         : await core.rpc.packs.setSubscriptions({ added: addresses, removed: [] });
       invalidatePacks(core.rpc);
     } catch (error) {
-      console.warn('[sable emotes] the pack selection could not be saved', error);
+      console.warn('[hypokrates emotes] the pack selection could not be saved', error);
       failed = true;
     } finally {
       busy = false;

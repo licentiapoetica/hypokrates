@@ -36,7 +36,7 @@
 
   function change(room: RoomListItemView, mode: NotificationModeView | null): void {
     setNotificationMode(core, roomList, room, mode).catch((error: unknown) => {
-      console.warn('[sable notifications] room mode failed', error);
+      console.warn('[hypokrates notifications] room mode failed', error);
       toasts.error(i18n.t('errors.actionFailed'));
     });
   }

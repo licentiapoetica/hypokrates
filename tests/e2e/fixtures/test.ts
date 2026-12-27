@@ -147,7 +147,7 @@ async function unsealSession(page: Page): Promise<void> {
           reject(request.error ?? new Error('Could not unseal the saved session'));
         };
       });
-    const database = await settled(indexedDB.open('sable-next-session'));
+    const database = await settled(indexedDB.open('hypokrates-core-session'));
     const read = (name: string) =>
       settled<unknown>(database.transaction('session').objectStore('session').get(name));
     const key = await read('sealing-key');
@@ -330,7 +330,10 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
         storageState: SIGNED_OUT,
       });
       await context.addInitScript(() => {
-        localStorage.setItem('sable-preferences', JSON.stringify({ searchFlushInterval: '20' }));
+        localStorage.setItem(
+          'hypokrates-preferences',
+          JSON.stringify({ searchFlushInterval: '20' })
+        );
       });
       const page = await context.newPage();
       await signInThroughUi(page, homeserver.baseUrl, `search-${suffix}`);

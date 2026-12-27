@@ -26,7 +26,7 @@ export function hasUpdateFeed(): boolean {
 
 export function supportsAutoUpdate(): boolean {
   return (
-    hasUpdateFeed() && updatePlatform() === 'desktop' && window.__SABLE_AUTO_UPDATE__ !== false
+    hasUpdateFeed() && updatePlatform() === 'desktop' && window.__HYPOKRATES_AUTO_UPDATE__ !== false
   );
 }
 

@@ -186,11 +186,11 @@ describe('attachVia', () => {
     const editor = open();
     editor.insert(roomMention());
 
-    editor.attachVia('!abc:example.org', ['sable.moe']);
+    editor.attachVia('!abc:example.org', ['hypokrates.example']);
     const doc = editor.doc();
 
     expect(doc && serializeComposer(doc).formatted).toBe(
-      '<a href="matrix:roomid/abc:example.org?via=sable.moe">#Raven</a>'
+      '<a href="matrix:roomid/abc:example.org?via=hypokrates.example">#Raven</a>'
     );
   });
 
@@ -199,7 +199,7 @@ describe('attachVia', () => {
     editor.insert(roomMention());
     editor.insert(composerSchema.text('later'));
 
-    editor.attachVia('!abc:example.org', ['sable.moe']);
+    editor.attachVia('!abc:example.org', ['hypokrates.example']);
     const doc = editor.doc();
 
     expect(doc && serializeComposer(doc).body).toBe('#Raven later');
@@ -230,7 +230,7 @@ describe('attachVia', () => {
     const editor = open();
     editor.insert(roomMention());
 
-    editor.attachVia('!abc:example.org', ['sable.moe']);
+    editor.attachVia('!abc:example.org', ['hypokrates.example']);
     const editorView = view(editor);
     undo(editorView.state, editorView.dispatch);
 
@@ -2634,8 +2634,8 @@ describe('a pasted user id becomes a mention', () => {
   }
 
   test.each([
-    [true, 'link.sable.moe'],
-    [false, 'link.sable.moe'],
+    [true, 'matrix.to'],
+    [false, 'matrix.to'],
     [true, 'matrix.to'],
     [false, 'matrix.to'],
   ])('in the composer with rich text %s and host %s', (rich, host) => {

@@ -65,8 +65,8 @@ test('a Cyrillic look-alike matches the plain Latin query', () => {
 });
 
 test('a Latin query matches fullwidth and mathematical alphanumerics', () => {
-  expect(match('ｓａｂｌｅ', 'sable')).toHaveLength(1);
-  expect(match('𝐬𝐚𝐛𝐥𝐞', 'sable')).toHaveLength(1);
+  expect(match('ｎｏｔｅ', 'note')).toHaveLength(1);
+  expect(match('𝐧𝐨𝐭𝐞', 'note')).toHaveLength(1);
 });
 
 test('a Greek look-alike matches the plain Latin query', () => {

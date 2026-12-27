@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 async function loadWith(stored: Record<string, unknown>) {
-  localStorage.setItem('sable-preferences', JSON.stringify(stored));
+  localStorage.setItem('hypokrates-preferences', JSON.stringify(stored));
   const { preferences } = await import('./preferences.svelte.js');
   return preferences;
 }
@@ -65,7 +65,7 @@ test('a stored new setting wins over the old one', async () => {
 test('keeps the old keys and mirrors new choices into them for older builds', async () => {
   await loadWith({ hour24Clock: true, weekStart: 'monday' });
   const { setPreference } = await import('./preferences.svelte.js');
-  const stored = () => JSON.parse(localStorage.getItem('sable-preferences') ?? '{}') as object;
+  const stored = () => JSON.parse(localStorage.getItem('hypokrates-preferences') ?? '{}') as object;
 
   setPreference('theme', 'dark');
   expect(stored()).toMatchObject({

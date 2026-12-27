@@ -785,7 +785,7 @@ test('a share without our own audio capture asks the browser for stereo system a
 test.each(['missing', 'ended'])(
   'reports %s macOS display audio without stopping the video share',
   async (state) => {
-    vi.stubGlobal('sableElectron', { platform: 'darwin' });
+    vi.stubGlobal('hypokratesElectron', { platform: 'darwin' });
     const fixture = roomFixture();
     if (state === 'ended') {
       fixture.localParticipant.getTrackPublication.mockImplementation(
@@ -814,7 +814,7 @@ test.each(['missing', 'ended'])(
 );
 
 test('accepts live macOS display audio', async () => {
-  vi.stubGlobal('sableElectron', { platform: 'darwin' });
+  vi.stubGlobal('hypokratesElectron', { platform: 'darwin' });
   const fixture = roomFixture();
   fixture.localParticipant.getTrackPublication.mockImplementation(
     (source?: string) =>

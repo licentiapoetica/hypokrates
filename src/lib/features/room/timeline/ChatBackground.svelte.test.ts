@@ -63,7 +63,7 @@ test('a room without one keeps the general background', async () => {
   await vi.waitFor(() => {
     expect(core.rpc.room_state.accountData).toHaveBeenCalledWith({
       room_id: '!other:example.org',
-      event_type: 'moe.sable.chat_background',
+      event_type: 'io.github.licentiapoetica.hypokrates.chat_background',
     });
   });
   await vi.waitFor(() => {

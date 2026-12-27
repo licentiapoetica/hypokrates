@@ -15,7 +15,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const sable = parseRuntimeConfig({});
+const hypokrates = parseRuntimeConfig({});
 const acme = parseRuntimeConfig({
   branding: { appName: 'Acme' },
   links: { privacy: 'https://acme.example/privacy', supportRoom: '#help:acme.example' },
@@ -24,12 +24,12 @@ const acme = parseRuntimeConfig({
 });
 
 test('an unbranded deployment is Hypokrates and links nowhere', () => {
-  expect(appName(sable)).toBe('Hypokrates');
-  expect(pageTitle('Settings', sable)).toBe('Settings - Hypokrates');
-  expect(pageTitle('', sable)).toBe('Hypokrates');
-  expect(deviceDisplayName(sable)).toBe('Hypokrates on Android');
-  expect(privacyUrl(sable)).toBeNull();
-  expect(registrationEnabled(sable)).toBe(true);
+  expect(appName(hypokrates)).toBe('Hypokrates');
+  expect(pageTitle('Settings', hypokrates)).toBe('Settings - Hypokrates');
+  expect(pageTitle('', hypokrates)).toBe('Hypokrates');
+  expect(deviceDisplayName(hypokrates)).toBe('Hypokrates on Android');
+  expect(privacyUrl(hypokrates)).toBeNull();
+  expect(registrationEnabled(hypokrates)).toBe(true);
 });
 
 test('a branded deployment names itself everywhere', () => {
@@ -43,15 +43,15 @@ test('a branded deployment names itself everywhere', () => {
 
 test('hiding community links keeps the deployment support room', () => {
   expect(communityFeatures(acme)).toBe(false);
-  expect(communityFeatures(sable)).toBe(true);
+  expect(communityFeatures(hypokrates)).toBe(true);
   expect(sourceUrl(acme)).toBeNull();
   expect(supportRoom(acme)).toBe('#help:acme.example');
-  expect(supportRoom(sable)).toBeNull();
+  expect(supportRoom(hypokrates)).toBeNull();
 });
 
 test('a problem is reported in the support room, else at the bug report link, else nowhere', () => {
   const bugReport = 'https://acme.example/bugs';
-  expect(reportTarget(sable)).toBeNull();
+  expect(reportTarget(hypokrates)).toBeNull();
   expect(reportTarget(acme)).toEqual({ kind: 'room', room: '#help:acme.example' });
   expect(
     reportTarget(parseRuntimeConfig({ links: { supportRoom: '#help:acme.example', bugReport } }))
@@ -64,6 +64,6 @@ test('a problem is reported in the support room, else at the bug report link, el
 
 test('a nightly build says so in the device name', () => {
   build.nightly = true;
-  expect(deviceDisplayName(sable)).toBe('Hypokrates (Nightly) on Android');
-  expect(oauthClientName(sable)).toBe('Hypokrates (Nightly)');
+  expect(deviceDisplayName(hypokrates)).toBe('Hypokrates (Nightly) on Android');
+  expect(oauthClientName(hypokrates)).toBe('Hypokrates (Nightly)');
 });

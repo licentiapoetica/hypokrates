@@ -15,7 +15,7 @@ beforeEach(() => {
   start.mockResolvedValue(undefined);
   stop.mockResolvedValue(undefined);
   close.mockResolvedValue(undefined);
-  vi.stubGlobal('sableElectron', {
+  vi.stubGlobal('hypokratesElectron', {
     platform: 'win32',
     startScreenAudioStream: start,
     stopScreenAudio: stop,

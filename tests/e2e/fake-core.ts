@@ -521,7 +521,7 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
     ]);
     let nextSubscription = 2;
     let threadSidebarSubscription = 0;
-    const ONBOARDING_KEY = 'sable-e2e-onboarding';
+    const ONBOARDING_KEY = 'hypokrates-e2e-onboarding';
     const onboarded = JSON.parse(sessionStorage.getItem(ONBOARDING_KEY) ?? 'null') as {
       signedOut: boolean;
       identityConfirmed: boolean;
@@ -1926,7 +1926,7 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
         params.state_key === '' &&
         window.__e2eRoomState?.[params.event_type] !== undefined
           ? window.__e2eRoomState[params.event_type]
-          : params.event_type === 'moe.sable.room.abbreviations'
+          : params.event_type === 'io.github.licentiapoetica.hypokrates.room.abbreviations'
             ? { entries: abbreviations.get(params.room_id) ?? [] }
             : params.event_type === 'm.room.tombstone' && params.room_id === tombstonedRoom.room_id
               ? { replacement_room: successorRoom.room_id, body: null }
@@ -1935,9 +1935,9 @@ export async function installFakeCore(page: Page, mode: WorkerMode): Promise<voi
       'room_state.subscribe_bridge_badges': (params) => {
         const content =
           params.room_id === room.room_id
-            ? (window.__e2eRoomState?.['moe.sable.space.bridge_badges'] as
-                | { hidden?: unknown }
-                | undefined)
+            ? (window.__e2eRoomState?.[
+                'io.github.licentiapoetica.hypokrates.space.bridge_badges'
+              ] as { hidden?: unknown } | undefined)
             : undefined;
         return { subscription: nextSubscription++, hidden: content?.hidden === true };
       },

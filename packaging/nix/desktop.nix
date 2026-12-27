@@ -2,7 +2,7 @@
   lib,
   stdenv,
   src,
-  sable-unwrapped,
+  hypokrates-unwrapped,
   rustPlatform,
   pnpm_12,
   pnpmConfigHook,
@@ -22,15 +22,15 @@
 let
   pnpm = pnpm_12;
   electron = electron_45;
-  web = sable-unwrapped.overrideAttrs (old: {
+  web = hypokrates-unwrapped.overrideAttrs (old: {
     env = old.env // {
-      SABLE_BUILD_FLAVOR = "stable";
+      HYPOKRATES_BUILD_FLAVOR = "stable";
     };
   });
 in
 stdenv.mkDerivation (finalAttrs: {
-  pname = "sable-desktop";
-  inherit (sable-unwrapped) version cargoDeps pnpmDeps;
+  pname = "hypokrates-desktop";
+  inherit (hypokrates-unwrapped) version cargoDeps pnpmDeps;
   inherit src;
 
   __structuredAttrs = true;
@@ -68,7 +68,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   env = {
     ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
-    SABLE_BUILD_FLAVOR = "stable";
+    HYPOKRATES_BUILD_FLAVOR = "stable";
     VERSION = finalAttrs.version;
   };
 
@@ -98,12 +98,12 @@ stdenv.mkDerivation (finalAttrs: {
     makeWrapper $out/Applications/Hypokrates.app/Contents/MacOS/Hypokrates $out/bin/hypokrates
   ''
   + lib.optionalString stdenv.hostPlatform.isLinux ''
-    mkdir -p $out/share/sable
-    cp -r electron/release/linux*-unpacked/resources/. $out/share/sable
-    echo nix > $out/share/sable/package-type
+    mkdir -p $out/share/hypokrates
+    cp -r electron/release/linux*-unpacked/resources/. $out/share/hypokrates
+    echo nix > $out/share/hypokrates/package-type
 
     makeWrapper ${lib.getExe electron} $out/bin/hypokrates \
-      --add-flags $out/share/sable/app.asar \
+      --add-flags $out/share/hypokrates/app.asar \
       --set-default ELECTRON_FORCE_IS_PACKAGED 1
 
     install -Dm644 packaging/flatpak/io.github.licentiapoetica.hypokrates.desktop -t $out/share/applications
@@ -118,7 +118,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   dontStrip = stdenv.hostPlatform.isDarwin;
 
-  meta = sable-unwrapped.meta // {
+  meta = hypokrates-unwrapped.meta // {
     description = "Hypokrates desktop app, a Matrix client";
     platforms = [
       "x86_64-linux"

@@ -45,13 +45,13 @@ async function confirmRemoval(user: ReturnType<typeof userEvent.setup>, keyword:
 
 test('lists the account keywords and lets one be removed', async () => {
   const user = userEvent.setup();
-  core.rpc.notifications.keywords.mockResolvedValueOnce(listed('kris', 'sable'));
-  core.rpc.notifications.keywords.mockResolvedValueOnce(listed('sable'));
+  core.rpc.notifications.keywords.mockResolvedValueOnce(listed('kris', 'hypokrates'));
+  core.rpc.notifications.keywords.mockResolvedValueOnce(listed('hypokrates'));
   core.rpc.notifications.removeKeyword.mockResolvedValue(null);
 
   render(NotificationKeywords);
   await vi.waitFor(() => {
-    expect(keywords()).toEqual(['kris', 'sable']);
+    expect(keywords()).toEqual(['kris', 'hypokrates']);
   });
 
   const confirm = await confirmRemoval(user, 'kris');
@@ -60,7 +60,7 @@ test('lists the account keywords and lets one be removed', async () => {
 
   await vi.waitFor(() => {
     expect(core.rpc.notifications.removeKeyword).toHaveBeenCalledWith({ keyword: 'kris' });
-    expect(keywords()).toEqual(['sable']);
+    expect(keywords()).toEqual(['hypokrates']);
   });
 });
 
@@ -81,61 +81,61 @@ test('refuses a blank or whitespace-only keyword', async () => {
 
 test('does not add a keyword already in the list', async () => {
   const user = userEvent.setup();
-  core.rpc.notifications.keywords.mockResolvedValue(listed('sable'));
+  core.rpc.notifications.keywords.mockResolvedValue(listed('hypokrates'));
 
   render(NotificationKeywords);
   await vi.waitFor(() => {
-    expect(keywords()).toEqual(['sable']);
+    expect(keywords()).toEqual(['hypokrates']);
   });
 
-  await user.type(input(), 'sable{Enter}');
+  await user.type(input(), 'hypokrates{Enter}');
 
   expect(core.rpc.notifications.addKeyword).not.toHaveBeenCalled();
 });
 
 test('deduplicates an inconsistent keyword response before rendering', async () => {
   core.rpc.notifications.keywords.mockResolvedValue([
-    { keyword: 'sable', mode: 'notify' },
-    { keyword: 'sable', mode: 'loud' },
+    { keyword: 'hypokrates', mode: 'notify' },
+    { keyword: 'hypokrates', mode: 'loud' },
   ]);
 
   render(NotificationKeywords);
 
-  expect(await screen.findAllByText('sable')).toHaveLength(1);
+  expect(await screen.findAllByText('hypokrates')).toHaveLength(1);
 });
 
 test('does not leave the list showing an add the server rejected', async () => {
   const user = userEvent.setup();
-  core.rpc.notifications.keywords.mockResolvedValue(listed('sable'));
+  core.rpc.notifications.keywords.mockResolvedValue(listed('hypokrates'));
   core.rpc.notifications.addKeyword.mockRejectedValue(new Error('denied'));
 
   render(NotificationKeywords);
   await vi.waitFor(() => {
-    expect(keywords()).toEqual(['sable']);
+    expect(keywords()).toEqual(['hypokrates']);
   });
 
   await user.type(input(), 'kris{Enter}');
 
   expect(await screen.findByRole('status')).toHaveTextContent('That keyword could not be added.');
-  expect(keywords()).toEqual(['sable']);
+  expect(keywords()).toEqual(['hypokrates']);
   expect(core.rpc.notifications.keywords).toHaveBeenCalledTimes(1);
 });
 
 test('keeps a keyword listed when the server refuses to remove it', async () => {
   const user = userEvent.setup();
-  core.rpc.notifications.keywords.mockResolvedValue(listed('sable'));
+  core.rpc.notifications.keywords.mockResolvedValue(listed('hypokrates'));
   core.rpc.notifications.removeKeyword.mockRejectedValue(new Error('denied'));
 
   render(NotificationKeywords);
   await vi.waitFor(() => {
-    expect(keywords()).toEqual(['sable']);
+    expect(keywords()).toEqual(['hypokrates']);
   });
 
-  const confirm = await confirmRemoval(user, 'sable');
+  const confirm = await confirmRemoval(user, 'hypokrates');
   await confirm();
 
   expect(await screen.findByRole('status')).toHaveTextContent('That keyword could not be removed.');
-  expect(keywords()).toEqual(['sable']);
+  expect(keywords()).toEqual(['hypokrates']);
 });
 
 test('reports a load failure instead of showing an empty list', async () => {
@@ -180,7 +180,7 @@ test('a removal survives a load that was already in flight', async () => {
   let releaseInitial = (): void => {};
   const initial = new Promise<KeywordNotificationView[]>((resolve) => {
     releaseInitial = () => {
-      resolve(listed('sable'));
+      resolve(listed('hypokrates'));
     };
   });
   core.rpc.notifications.keywords.mockReturnValueOnce(initial);
@@ -189,10 +189,10 @@ test('a removal survives a load that was already in flight', async () => {
   render(NotificationKeywords);
   releaseInitial();
   await vi.waitFor(() => {
-    expect(keywords()).toEqual(['sable']);
+    expect(keywords()).toEqual(['hypokrates']);
   });
 
-  const confirm = await confirmRemoval(user, 'sable');
+  const confirm = await confirmRemoval(user, 'hypokrates');
   await confirm();
 
   await vi.waitFor(() => {

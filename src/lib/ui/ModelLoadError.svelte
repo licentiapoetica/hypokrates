@@ -12,7 +12,7 @@
     try {
       await loadModelForApp();
     } catch (error) {
-      console.warn('[sable] the model failed to load again', error);
+      console.warn('[hypokrates] the model failed to load again', error);
     } finally {
       retrying = false;
     }

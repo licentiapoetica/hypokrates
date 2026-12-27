@@ -11,7 +11,7 @@ const CLIENT_HOST = process.env.TESTCONTAINERS_HOST_OVERRIDE ?? '127.0.0.1';
 export const PUBLIC_URL = `http://${CLIENT_HOST}:${String(HOST_PORT)}`;
 const SERVER_NAME = 'test.local';
 // A release build refuses challengeless registration, so registering needs a token.
-const REGISTRATION_TOKEN = 'sable-e2e';
+const REGISTRATION_TOKEN = 'hypokrates-e2e';
 const API_REACHABLE_TIMEOUT = 60_000;
 const API_ATTEMPT_TIMEOUT = 5_000;
 const execFileAsync = promisify(execFile);

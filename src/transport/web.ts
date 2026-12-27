@@ -1,6 +1,6 @@
 import type { CoreEvent } from '#src/generated/protocol';
 import type { WorkerMessage, WorkerRequest } from '#src/worker/protocol';
-import wasmVersion from '#src/generated/wasm/sable_wasm_version.js';
+import wasmVersion from '#src/generated/wasm/hypokrates_wasm_version.js';
 import coreWorkerUrl from '../worker/core.worker.ts?sharedworker&url';
 import searchWorkerUrl from '../worker/search-db.worker.ts?worker&url';
 import { createSearchDatabaseHost } from './search-db-host';
@@ -42,7 +42,7 @@ let prewarmed: PrewarmedWorker | null = null;
 
 function storedLogFilter(): string | null {
   try {
-    const stored = JSON.parse(localStorage.getItem('sable-preferences') ?? '{}') as {
+    const stored = JSON.parse(localStorage.getItem('hypokrates-preferences') ?? '{}') as {
       coreLogLevel?: unknown;
       developerTools?: unknown;
     };
@@ -53,7 +53,7 @@ function storedLogFilter(): string | null {
   }
 }
 
-const GENERATION_KEY = 'sable-core-generation';
+const GENERATION_KEY = 'hypokrates-core-generation';
 
 function readGeneration(): number {
   const stored = Number(readText(GENERATION_KEY));
@@ -81,7 +81,7 @@ function openWorker(generation: number): SharedWorker {
 
   return new SharedWorker(workerUrl, {
     type: 'module',
-    name: generation === 0 ? 'sable-core' : `sable-core-${String(generation)}`,
+    name: generation === 0 ? 'hypokrates-core' : `hypokrates-core-${String(generation)}`,
   });
 }
 
@@ -177,7 +177,7 @@ export function createWebTransport(
   function handleCrash(message: string, stack?: string): void {
     const error = new Error(message);
     if (stack) error.stack = stack;
-    console.error('[sable transport] core panicked', error);
+    console.error('[hypokrates transport] core panicked', error);
     worker?.retire();
     worker?.port.close();
     worker = null;
@@ -322,7 +322,7 @@ export function createWebTransport(
             ? setTimeout(() => {
                 if (!pending.delete(id)) return;
                 pendingCommands.delete(id);
-                console.error('[sable transport] command timed out waiting for worker', {
+                console.error('[hypokrates transport] command timed out waiting for worker', {
                   command: label,
                 });
                 reject(new Error('Timed out waiting for homeserver discovery'));
@@ -504,7 +504,7 @@ export function createWebTransport(
       try {
         await resetWebStorage(accountIds);
       } catch (error) {
-        console.error('[sable transport] the local caches were not fully cleared', error);
+        console.error('[hypokrates transport] the local caches were not fully cleared', error);
       }
     },
 

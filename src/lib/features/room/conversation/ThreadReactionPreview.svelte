@@ -32,7 +32,7 @@
         if (current) fetched = result;
       },
       (error: unknown) => {
-        console.debug('[sable threads] reaction preview unavailable', error);
+        console.debug('[hypokrates threads] reaction preview unavailable', error);
       }
     );
     return () => {

@@ -17,7 +17,7 @@ export function sharePushSession(core: SessionSharer): () => void {
       if (accessToken === null) await forgetPushSession(userId);
       else await putPushSession({ userId, deviceId, homeserver, accessToken });
     } catch (error) {
-      console.warn('[sable notifications] sharing push session failed', error);
+      console.warn('[hypokrates notifications] sharing push session failed', error);
     }
   };
   void share();
@@ -37,7 +37,7 @@ export async function answerPushEvent(
   return core.rpc.notifications
     .pushEvent({ room_id: roomId, event_id: eventId })
     .catch((error: unknown) => {
-      console.debug('[sable notifications] push event unavailable', error);
+      console.debug('[hypokrates notifications] push event unavailable', error);
       return null;
     });
 }

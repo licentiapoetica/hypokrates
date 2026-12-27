@@ -47,7 +47,7 @@
       toasts.info(i18n.t('timeline.meowlnirBanSent'));
       open = false;
     } catch (error) {
-      console.warn('[sable room] meowlnir ban failed', error);
+      console.warn('[hypokrates room] meowlnir ban failed', error);
       failed = true;
     } finally {
       busy = false;

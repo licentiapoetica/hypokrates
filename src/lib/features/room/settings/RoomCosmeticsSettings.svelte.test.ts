@@ -150,7 +150,7 @@ test('a picture chosen for the room is saved as its chat background', async () =
   await vi.waitFor(() => {
     expect(core.rpc.room_state.setAccountData).toHaveBeenCalledWith({
       room_id: room.room_id,
-      event_type: 'moe.sable.chat_background',
+      event_type: 'io.github.licentiapoetica.hypokrates.chat_background',
       content: { image: 'mxc://example.org/wall', color: '' },
     });
   });

@@ -2438,8 +2438,8 @@ const supportRooms = [
 function issueBot(): CoreClient {
   const client = core();
   const issue = parseBotCommand({
-    sender: '@sable-bot:example.org',
-    sender_name: 'sable-bot',
+    sender: '@hypokrates-bot:example.org',
+    sender_name: 'hypokrates-bot',
     sender_avatar: null,
     content: {
       command: 'issue',
@@ -3115,7 +3115,7 @@ test.each([
 test('unticking the matrix: link conversion sends the link as written, and the popup goes with the draft', async () => {
   setPreference('richTextComposer', false);
   const onSend = vi.fn(async () => {});
-  const link = 'https://link.sable.moe/#/#lobby:example.org';
+  const link = 'https://matrix.to/#/#lobby:example.org';
   vi.useFakeTimers();
   draftText(`see ${link}`);
   setup({ roomId: '!room:example.org', onSend });

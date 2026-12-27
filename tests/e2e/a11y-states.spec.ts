@@ -31,7 +31,7 @@ for (const theme of ['light', 'dark'] as const) {
     scratchRoom,
   }) => {
     await page.addInitScript((theme) => {
-      localStorage.setItem('sable-preferences', JSON.stringify({ theme }));
+      localStorage.setItem('hypokrates-preferences', JSON.stringify({ theme }));
     }, theme);
     await app.openRooms();
     await expect(app.primaryNavigation).toBeVisible();

@@ -11,7 +11,7 @@
 
       const check = (): void => {
         checkForWebUpdate().catch((error: unknown) => {
-          console.debug('[sable updates] web update check failed', error);
+          console.debug('[hypokrates updates] web update check failed', error);
         });
       };
       check();
@@ -67,7 +67,7 @@
     on(navigator.serviceWorker, 'controllerchange', () => location.reload(), {
       once: true,
     });
-    waiting.postMessage({ type: 'sable:skip-waiting' });
+    waiting.postMessage({ type: 'hypokrates:skip-waiting' });
   }
 </script>
 

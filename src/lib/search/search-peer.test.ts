@@ -6,7 +6,7 @@ import type { CoreEvent, SearchPeerPause } from '#src/generated/protocol';
 import { watchSearchPeers, type SearchPeerCore } from './search-peer';
 
 class Channel extends EventTarget {
-  label = 'sable-search-v1';
+  label = 'hypokrates-search-v1';
   ordered = true;
   maxRetransmits = null;
   maxPacketLifeTime = null;

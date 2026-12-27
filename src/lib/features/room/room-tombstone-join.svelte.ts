@@ -46,7 +46,7 @@ export class TombstoneJoin {
       // eslint-disable-next-line svelte/no-navigation-without-resolve -- roomSectionPath() resolves the route itself
       void goto(roomSectionPath(this.roomList.rooms, joinedId));
     } catch (error) {
-      console.warn('[sable room] joining the replacement room failed', error);
+      console.warn('[hypokrates room] joining the replacement room failed', error);
       this.failed = true;
     } finally {
       this.joining = false;

@@ -28,7 +28,7 @@
 
   let alive = true;
   const pusherLoader = new Loader(() => core.rpc.push.webPushers(), {
-    onError: (cause) => console.warn('[sable notifications] loading pushers failed', cause),
+    onError: (cause) => console.warn('[hypokrates notifications] loading pushers failed', cause),
   });
   let pushers = $derived(pusherLoader.data ?? []);
   let loading = $derived(pusherLoader.loading);
@@ -60,7 +60,7 @@
 
   async function refreshIdentity(): Promise<void> {
     const config = await runtimeConfig().catch((cause: unknown) => {
-      console.debug('[sable notifications] runtime config unavailable', cause);
+      console.debug('[hypokrates notifications] runtime config unavailable', cause);
       return null;
     });
     if (!alive) return;
@@ -118,7 +118,7 @@
       confirming = null;
       await reload();
     } catch (cause) {
-      console.warn('[sable notifications] removing a pusher failed', cause);
+      console.warn('[hypokrates notifications] removing a pusher failed', cause);
       if (alive) actionError = 'settings.pushersRemoveFailed';
     } finally {
       if (alive) removing = null;
@@ -136,7 +136,7 @@
         await core.rpc.push.removePusher({ pushkey: pusher.pushkey, app_id: pusher.app_id });
         removed.push(keyOf(pusher));
       } catch (cause) {
-        console.warn('[sable notifications] removing a pusher failed', cause);
+        console.warn('[hypokrates notifications] removing a pusher failed', cause);
         failed = true;
       }
     }

@@ -4,11 +4,9 @@
 # Settings reference
 
 These names and values are accepted by `settingsDefaults` and `settingsLocked` in
-[`config.json`](https://docs.sable.moe/installation/self-hosting/#configuration). Invalid
-values are ignored, and numbers outside their range are clamped.
+`config.json`. Invalid values are ignored, and numbers outside their range are clamped.
 
-[`/.well-known/sable`](https://docs.sable.moe/installation/homeserver-configuration/)
-accepts the same settings except those marked deployment only.
+`/.well-known/hypokrates` accepts the same settings except those marked deployment only.
 
 ## Language & region
 
@@ -156,7 +154,7 @@ accepts the same settings except those marked deployment only.
 - `sendAttachmentAsCaption` (Use message text as attachment caption): `true` or `false`. Default `true`.
 - `sendAttachmentsAsGallery` (Combine attachments into a gallery): `true` or `false`. Default `false`.
 - `imageMetadata` (Image metadata): One of `location`, `all`, `keep`. Default `location`. Deployment only.
-- `matrixLinkSelector` (External Matrix links): One of `sable`, `matrix`, `custom`. Default `matrix`.
+- `matrixLinkSelector` (External Matrix links): One of `matrix`, `custom`. Default `matrix`.
 - `matrixLinkCustom` (Custom link host): Text. Default empty.
 
 ## Privacy
@@ -181,7 +179,6 @@ accepts the same settings except those marked deployment only.
 - `compactEmbeds` (Compact embeds): `true` or `false`. Default `false`.
 - `encryptedUrlPreviews` (Server-side embeds in encrypted rooms): `true` or `false`. Default `false`. Deployment only.
 - `clientEmbeds` (Client-side embeds): `true` or `false`. Default `false`. Deployment only.
-- `encryptedClientEmbeds` (Client-side embeds in encrypted rooms): `true` or `false`. Default `false`. Deployment only.
 - `youtubeEmbeds` (Embed YouTube links): `true` or `false`. Default `true`. Deployment only.
 - `encryptedYoutubeDetails` (YouTube titles and thumbnails in encrypted rooms): `true` or `false`. Default `false`. Deployment only.
 

@@ -51,8 +51,8 @@ import type {
   WebPushValidation,
   ZonedInstant,
 } from '#src/generated/protocol';
-import loadWasm, * as wasm from '#src/generated/wasm/sable_model.js';
-import modelWasm from '#src/generated/wasm/sable_model_bg.wasm?url';
+import loadWasm, * as wasm from '#src/generated/wasm/hypokrates_model.js';
+import modelWasm from '#src/generated/wasm/hypokrates_model_bg.wasm?url';
 
 export type ArgumentDrafts = Record<string, ArgumentDraft>;
 

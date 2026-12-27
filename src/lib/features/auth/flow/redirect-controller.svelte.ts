@@ -45,7 +45,7 @@ function reserveRedirectPopup(
   intent: RedirectIntent,
   homeserver: string
 ): ExternalAuthWindow | null {
-  const browser = openExternalAuthWindow(`sable-${intent}-${crypto.randomUUID()}`);
+  const browser = openExternalAuthWindow(`hypokrates-${intent}-${crypto.randomUUID()}`);
   const popup = browser?.window;
   if (!popup) return browser;
 
@@ -229,7 +229,7 @@ export class RedirectController {
       ? null
       : window.open(
           fallback.fallback_url,
-          `sable-register-stage-${crypto.randomUUID()}`,
+          `hypokrates-register-stage-${crypto.randomUUID()}`,
           'popup,width=520,height=720'
         );
     if (deliversDeepLinks()) {

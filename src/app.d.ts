@@ -25,11 +25,11 @@ declare global {
     }
   }
 
-  const __SABLE_STABLE__: boolean;
+  const __HYPOKRATES_STABLE__: boolean;
 
   interface Window {
     /** Injected by the Electron preload. Set to false if updates are handled by a package manager. */
-    __SABLE_AUTO_UPDATE__?: boolean;
+    __HYPOKRATES_AUTO_UPDATE__?: boolean;
   }
 
   interface ImportMetaEnv {

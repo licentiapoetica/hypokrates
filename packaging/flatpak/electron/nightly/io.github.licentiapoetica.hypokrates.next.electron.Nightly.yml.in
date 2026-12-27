@@ -11,7 +11,7 @@ appstream-compose: false
 base: org.electronjs.Electron2.BaseApp
 base-version: '26.08'
 
-command: sable-electron
+command: hypokrates-electron
 
 finish-args:
   - --socket=fallback-x11
@@ -40,11 +40,11 @@ modules:
         tag: v1.2.1
         commit: 356c380ad6fecc9ce6bea1f6a77986ba67402c80
 
-  - name: sable-electron
+  - name: hypokrates-electron
     buildsystem: simple
     build-commands:
       - install -Dm755 apply_extra ${FLATPAK_DEST}/bin/apply_extra
-      - install -Dm755 sable-electron.sh ${FLATPAK_DEST}/bin/sable-electron
+      - install -Dm755 hypokrates-electron.sh ${FLATPAK_DEST}/bin/hypokrates-electron
       - install -Dm644 LICENSE ${FLATPAK_DEST}/share/licenses/${FLATPAK_ID}/LICENSE
       - install -Dm644 io.github.licentiapoetica.hypokrates.next.electron.Nightly.metainfo.xml ${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml
       - install -Dm644 io.github.licentiapoetica.hypokrates.next.electron.Nightly.desktop ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop
@@ -54,13 +54,13 @@ modules:
       - install -Dm644 256x256.png ${FLATPAK_DEST}/share/icons/hicolor/256x256/apps/${FLATPAK_ID}.png
     sources:
       - type: extra-data
-        filename: sable-electron.tar.gz
+        filename: hypokrates-electron.tar.gz
         url: https://github.com/licentiapoetica/hypokrates/releases/download/@TAG@/hypokrates-@VERSION@-x64.tar.gz
         sha256: '@SHA256_X86_64@'
         size: @SIZE_X86_64@
         only-arches: [x86_64]
       - type: extra-data
-        filename: sable-electron.tar.gz
+        filename: hypokrates-electron.tar.gz
         url: https://github.com/licentiapoetica/hypokrates/releases/download/@TAG@/hypokrates-@VERSION@-arm64.tar.gz
         sha256: '@SHA256_AARCH64@'
         size: @SIZE_AARCH64@
@@ -69,11 +69,11 @@ modules:
         dest-filename: apply_extra
         commands:
           - set -eu
-          - mkdir -p sable-electron
-          - tar --no-same-owner --strip-components=1 -xzf sable-electron.tar.gz -C sable-electron
-          - rm sable-electron.tar.gz
+          - mkdir -p hypokrates-electron
+          - tar --no-same-owner --strip-components=1 -xzf hypokrates-electron.tar.gz -C hypokrates-electron
+          - rm hypokrates-electron.tar.gz
       - type: file
-        path: sable-electron.sh
+        path: hypokrates-electron.sh
       - type: file
         path: ../../../../LICENSE
       - type: file

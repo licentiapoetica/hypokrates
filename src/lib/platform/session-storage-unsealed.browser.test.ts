@@ -4,7 +4,7 @@ import { loadSession, saveSession } from './session-storage.js';
 
 function rawSession(): Promise<unknown> {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open('sable-next-session', 1);
+    const open = indexedDB.open('hypokrates-core-session', 1);
     open.onerror = () => {
       reject(open.error ?? new Error('could not open'));
     };

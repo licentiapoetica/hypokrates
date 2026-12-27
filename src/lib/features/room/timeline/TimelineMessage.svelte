@@ -358,7 +358,7 @@
         'menu-open': row.actionsPinned || row.menu.isOpen(item.id),
       },
     ]}
-    data-sable="message"
+    data-hypokrates="message"
     data-copy-sender={sender.name}
     data-copy-time={item.timestamp}
     data-selected={selected ? 'true' : undefined}
@@ -504,7 +504,7 @@
           </div>
         </header>
       {/if}
-      <div class="message-main" id={`${labelId}-body`} data-sable="message-body">
+      <div class="message-main" id={`${labelId}-body`} data-hypokrates="message-body">
         {#if layout === 'compact' || collapsed}
           {@render actions()}
         {/if}

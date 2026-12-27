@@ -14,7 +14,7 @@ export async function readCorePerf(browser: Browser): Promise<PerfSnapshot> {
       targetId: worker.targetId,
       flatten: false,
     });
-    const reply = await evaluate(cdp, sessionId, 'JSON.stringify(self.__sablePerf())');
+    const reply = await evaluate(cdp, sessionId, 'JSON.stringify(self.__hypokratesPerf())');
     return JSON.parse(reply) as PerfSnapshot;
   } finally {
     await cdp.detach();

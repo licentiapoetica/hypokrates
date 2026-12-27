@@ -27,11 +27,11 @@ export const DEFAULT_THEME_SWATCHES = {
 } as const;
 
 export function isThemeFileName(name: string): boolean {
-  return name.toLowerCase().endsWith('.sable.css');
+  return name.toLowerCase().endsWith('.hypokrates.css');
 }
 
 export function themeFileBaseName(name: string): string {
-  return name.replace(/\.sable\.css$/i, '');
+  return name.replace(/\.hypokrates\.css$/i, '');
 }
 
 function field(css: string, name: string): string | undefined {
@@ -63,14 +63,14 @@ export function safeRadius(value: string): boolean {
 export function themeSwatches(css: string): string[] {
   if (css.length > MAX_THEME_FILE_BYTES) return [];
   return SWATCH_TOKENS.flatMap((token) => {
-    const value = css.match(new RegExp(`--(?:sable-)?${token}\\s*:\\s*([^;}]+)`))?.[1]?.trim();
+    const value = css.match(new RegExp(`--${token}\\s*:\\s*([^;}]+)`))?.[1]?.trim();
     return value && safeSwatch(value) ? [value] : [];
   });
 }
 
 export function themeRadius(css: string, token: RadiusToken = 'radius'): string | undefined {
   if (css.length > MAX_THEME_FILE_BYTES) return undefined;
-  const value = css.match(new RegExp(`--(?:sable-)?${token}\\s*:\\s*([^;}]+)`))?.[1]?.trim();
+  const value = css.match(new RegExp(`--${token}\\s*:\\s*([^;}]+)`))?.[1]?.trim();
   return value && safeRadius(value) ? value : undefined;
 }
 
@@ -78,9 +78,9 @@ export function parseThemeFile(css: string, fallback: string): ThemeFile | Theme
   if (css.length > MAX_THEME_FILE_BYTES) return 'size';
   const meta = themeFileMetadata(css);
   const name = meta.name ?? fallback;
-  if (css.includes('@sable-tweak')) {
+  if (css.includes('@hypokrates-tweak')) {
     return { kind: 'tweak', tweak: { id: crypto.randomUUID(), name, css } };
   }
-  if (!css.includes('@sable-theme')) return 'header';
+  if (!css.includes('@hypokrates-theme')) return 'header';
   return { kind: 'theme', theme: { id: crypto.randomUUID(), name, kind: meta.kind, css } };
 }

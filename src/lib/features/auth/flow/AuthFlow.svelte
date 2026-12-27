@@ -322,7 +322,7 @@
       redirect.cleanup();
       if (!redirect.isCallbackWindow)
         void core.rpc.auth.cancelRegistration().catch((error: unknown) => {
-          console.debug('[sable auth] cancelling registration failed', error);
+          console.debug('[hypokrates auth] cancelling registration failed', error);
         });
     };
   });
@@ -474,7 +474,7 @@
   status={core.status === 'starting' ||
   core.status === 'idle' ||
   (core.status === 'signed-out' && !hasCompletedInitialHomeserverCheck)
-    ? i18n.t('common.startingSable')
+    ? i18n.t('common.startingHypokrates')
     : undefined}
 >
   {#if isSetupRoute}

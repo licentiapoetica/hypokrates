@@ -77,15 +77,6 @@ export const mediaCategory: SettingsCategory = {
       type: 'boolean',
     },
     {
-      key: 'encryptedClientEmbeds',
-      section: 'embeds',
-      icon: BrowserIcon,
-      name: 'settings.encryptedClientEmbeds',
-      description: 'settings.encryptedClientEmbedsHint',
-      type: 'boolean',
-      gatedBy: 'clientEmbeds',
-    },
-    {
       key: 'youtubeEmbeds',
       section: 'embeds',
       icon: YoutubeLogoIcon,

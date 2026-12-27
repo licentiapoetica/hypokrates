@@ -5,7 +5,7 @@ import { readJson, writeJson } from '#lib/platform/local-json.js';
 import { findShortcutConflicts } from './binding.js';
 import { SHORTCUTS, type ShortcutDefinition, type ShortcutId } from './shortcuts.js';
 
-const STORAGE_KEY = 'sable-shortcut-bindings';
+const STORAGE_KEY = 'hypokrates-shortcut-bindings';
 const SHORTCUT_IDS = new Set<string>(SHORTCUTS.map((shortcut) => shortcut.id));
 
 function parse(parsed: unknown): Array<[string, string]> {
@@ -20,7 +20,11 @@ const overrides = new SvelteMap<string, string>(readJson(STORAGE_KEY, parse, [])
 export const shortcutCapture = $state({ active: false });
 
 function persist(): void {
-  writeJson(STORAGE_KEY, Object.fromEntries(overrides), '[sable shortcuts] bindings not persisted');
+  writeJson(
+    STORAGE_KEY,
+    Object.fromEntries(overrides),
+    '[hypokrates shortcuts] bindings not persisted'
+  );
 }
 
 export function effectiveBinding(shortcut: ShortcutDefinition): string {

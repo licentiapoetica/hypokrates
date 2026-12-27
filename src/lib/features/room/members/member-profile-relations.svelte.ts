@@ -33,7 +33,7 @@ export class MemberProfileRelations {
       },
       (error: unknown) => {
         if (generation !== this.#generation) return;
-        console.warn('[sable profile] user relations unavailable', error);
+        console.warn('[hypokrates profile] user relations unavailable', error);
         this.status = 'failed';
       }
     );

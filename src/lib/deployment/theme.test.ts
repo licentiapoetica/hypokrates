@@ -13,7 +13,8 @@ import {
   setDeploymentThemeKind,
 } from './theme.svelte.js';
 
-const THEME = '/* @sable-theme\nname: Corp\nkind: dark\n*/\n:root { --primary-main: #123456; }';
+const THEME =
+  '/* @hypokrates-theme\nname: Corp\nkind: dark\n*/\n:root { --primary-main: #123456; }';
 
 function respond(body: string, ok = true): void {
   vi.stubGlobal(
@@ -42,18 +43,18 @@ afterEach(() => {
 
 it('injects the parsed theme', async () => {
   respond(THEME);
-  await loadDeploymentTheme(theme('/brand.sable.css'));
-  expect(document.getElementById('sable-deployment-theme')?.textContent).toContain('#123456');
+  await loadDeploymentTheme(theme('/brand.hypokrates.css'));
+  expect(document.getElementById('hypokrates-deployment-theme')?.textContent).toContain('#123456');
 });
 
 async function previewed(css: string): Promise<string> {
-  respond(`/* @sable-theme */${css}`);
-  return loadLoginThemeColors('/brand.sable.css', new AbortController().signal);
+  respond(`/* @hypokrates-theme */${css}`);
+  return loadLoginThemeColors('/brand.hypokrates.css', new AbortController().signal);
 }
 
 it('previews theme colors without applying stylesheet rules to login controls', async () => {
   const css = await previewed(`
-    body { --sable-bg-container: #08040d; --sable-radius: 0px; }
+    body { --bg-container: #08040d; --radius: 0px; }
     :root, body { --sec-main: #fde926; --font-family: monospace; }
     @media all { :root { --primary-main: #a057ff; } }
     @media not all { :root { --crit-main: #ff0000; } }
@@ -76,9 +77,9 @@ it('previews theme colors without applying stylesheet rules to login controls', 
 
 it('shows the login preview over the account theme until it is cleared', async () => {
   respond(THEME);
-  await loadDeploymentTheme(theme('/brand.sable.css'));
+  await loadDeploymentTheme(theme('/brand.hypokrates.css'));
   const applied = (): string | null | undefined =>
-    document.getElementById('sable-deployment-theme')?.textContent;
+    document.getElementById('hypokrates-deployment-theme')?.textContent;
 
   setLoginThemePreview('body { --primary-main: #a057ff; }');
   expect(applied()).toBe('body { --primary-main: #a057ff; }');
@@ -100,29 +101,29 @@ it('sits below user themes, tweaks and quick CSS whatever the load order', async
   applyCustomTweaks(['b{}']);
   applyCustomTheme(THEME);
   respond(THEME);
-  await loadDeploymentTheme(theme('/brand.sable.css'));
+  await loadDeploymentTheme(theme('/brand.hypokrates.css'));
   expect(ids()).toEqual([
-    'sable-deployment-theme',
-    'sable-custom-theme',
-    'sable-custom-tweaks',
-    'sable-quick-css',
+    'hypokrates-deployment-theme',
+    'hypokrates-custom-theme',
+    'hypokrates-custom-tweaks',
+    'hypokrates-quick-css',
   ]);
 });
 
 it('stays below user styles applied afterwards', async () => {
   respond(THEME);
-  await loadDeploymentTheme(theme('/brand.sable.css'));
+  await loadDeploymentTheme(theme('/brand.hypokrates.css'));
   applyCustomTheme(THEME);
-  expect(ids()).toEqual(['sable-deployment-theme', 'sable-custom-theme']);
+  expect(ids()).toEqual(['hypokrates-deployment-theme', 'hypokrates-custom-theme']);
 });
 
 it('clears the previous theme without a theme url', async () => {
   respond(THEME);
-  await loadDeploymentTheme(theme('/previous.sable.css'));
+  await loadDeploymentTheme(theme('/previous.hypokrates.css'));
   vi.mocked(fetch).mockClear();
   await loadDeploymentTheme(theme(null));
   expect(fetch).not.toHaveBeenCalled();
-  expect(document.getElementById('sable-deployment-theme')).toBeNull();
+  expect(document.getElementById('hypokrates-deployment-theme')).toBeNull();
 });
 
 it.each([
@@ -146,18 +147,18 @@ it.each([
   ],
 ])('logs and keeps the default theme on %s', async (_, setup) => {
   setup();
-  await loadDeploymentTheme(theme('/brand.sable.css'));
-  expect(document.getElementById('sable-deployment-theme')).toBeNull();
+  await loadDeploymentTheme(theme('/brand.hypokrates.css'));
+  expect(document.getElementById('hypokrates-deployment-theme')).toBeNull();
   expect(console.debug).toHaveBeenCalledWith(
-    '[sable deployment] theme not applied',
-    '/brand.sable.css',
+    '[hypokrates deployment] theme not applied',
+    '/brand.hypokrates.css',
     expect.anything()
   );
 });
 
 it('clears the previous theme immediately and discards a stale response', async () => {
   respond(THEME);
-  await loadDeploymentTheme(theme('/previous.sable.css'));
+  await loadDeploymentTheme(theme('/previous.hypokrates.css'));
   let finishOld: (response: { ok: boolean; text: () => Promise<string> }) => void = () => {};
   vi.stubGlobal(
     'fetch',
@@ -174,12 +175,12 @@ it('clears the previous theme immediately and discards a stale response', async 
         text: () => Promise.resolve(THEME.replace('#123456', '#abcdef')),
       })
   );
-  const pending = loadDeploymentTheme(theme('/old.sable.css'));
-  expect(document.getElementById('sable-deployment-theme')).toBeNull();
-  await loadDeploymentTheme(theme('/new.sable.css'));
+  const pending = loadDeploymentTheme(theme('/old.hypokrates.css'));
+  expect(document.getElementById('hypokrates-deployment-theme')).toBeNull();
+  await loadDeploymentTheme(theme('/new.hypokrates.css'));
   finishOld({ ok: true, text: () => Promise.resolve(THEME) });
   await pending;
-  expect(document.getElementById('sable-deployment-theme')?.textContent).toContain('#abcdef');
+  expect(document.getElementById('hypokrates-deployment-theme')?.textContent).toContain('#abcdef');
 });
 
 it('discards a slow theme body after signing out', async () => {
@@ -189,14 +190,14 @@ it('discards a slow theme body after signing out', async () => {
   });
   const text = vi.fn(() => body);
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, text }));
-  const pending = loadDeploymentTheme(theme('/old.sable.css'));
+  const pending = loadDeploymentTheme(theme('/old.hypokrates.css'));
   await vi.waitFor(() => {
     expect(text).toHaveBeenCalled();
   });
   await loadDeploymentTheme(theme(null));
   finishBody(THEME);
   await pending;
-  expect(document.getElementById('sable-deployment-theme')).toBeNull();
+  expect(document.getElementById('hypokrates-deployment-theme')).toBeNull();
 });
 
 it('follows the light or dark mode, falling back to themeUrl', async () => {
@@ -206,29 +207,29 @@ it('follows the light or dark mode, falling back to themeUrl', async () => {
       Promise.resolve({ ok: true, text: () => Promise.resolve(THEME.replace('#123456', url)) })
     )
   );
-  const css = () => document.getElementById('sable-deployment-theme')?.textContent;
+  const css = () => document.getElementById('hypokrates-deployment-theme')?.textContent;
   await loadDeploymentTheme({
-    themeUrl: '/base.sable.css',
+    themeUrl: '/base.hypokrates.css',
     lightThemeUrl: null,
-    darkThemeUrl: '/dark.sable.css',
+    darkThemeUrl: '/dark.hypokrates.css',
   });
-  expect(css()).toContain('/base.sable.css');
+  expect(css()).toContain('/base.hypokrates.css');
   setDeploymentThemeKind('dark');
-  expect(css()).toContain('/dark.sable.css');
+  expect(css()).toContain('/dark.hypokrates.css');
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 it('is left out while the user has turned it off, and comes back when turned on', async () => {
   respond(THEME);
   setDeploymentThemeEnabled(false);
-  await loadDeploymentTheme(theme('/brand.sable.css'));
-  expect(document.getElementById('sable-deployment-theme')).toBeNull();
+  await loadDeploymentTheme(theme('/brand.hypokrates.css'));
+  expect(document.getElementById('hypokrates-deployment-theme')).toBeNull();
 
   setDeploymentThemeEnabled(true);
-  expect(document.getElementById('sable-deployment-theme')?.textContent).toContain('#123456');
+  expect(document.getElementById('hypokrates-deployment-theme')?.textContent).toContain('#123456');
 
   setDeploymentThemeEnabled(false);
-  expect(document.getElementById('sable-deployment-theme')).toBeNull();
+  expect(document.getElementById('hypokrates-deployment-theme')).toBeNull();
 });
 
 it('says whether the deployment names a theme', async () => {
@@ -239,22 +240,22 @@ it('says whether the deployment names a theme', async () => {
   await loadDeploymentTheme({
     themeUrl: null,
     lightThemeUrl: null,
-    darkThemeUrl: '/dark.sable.css',
+    darkThemeUrl: '/dark.hypokrates.css',
   });
   expect(hasDeploymentTheme()).toBe(true);
 });
 
-it('applies and previews themes scoped to the legacy remote theme class', async () => {
-  const legacy = '/* @sable-theme */ body.sable-remote-theme { --sable-primary-main: #bf3264; }';
-  respond(legacy);
-  await loadDeploymentTheme(theme('/brand.sable.css'));
+it('applies and previews themes scoped to the remote theme class', async () => {
+  const css = '/* @hypokrates-theme */ body.remote-theme { --primary-main: #bf3264; }';
+  respond(css);
+  await loadDeploymentTheme(theme('/brand.hypokrates.css'));
   expect(getComputedStyle(document.body).getPropertyValue('--primary-main').trim()).toBe('#bf3264');
 
   setDeploymentThemeEnabled(false);
   expect(document.body.classList.contains('remote-theme')).toBe(false);
 
-  respond(legacy);
-  expect(await loadLoginThemeColors('/brand.sable.css', new AbortController().signal)).toBe(
+  respond(css);
+  expect(await loadLoginThemeColors('/brand.hypokrates.css', new AbortController().signal)).toBe(
     'body { --primary-main: #bf3264; }'
   );
 });

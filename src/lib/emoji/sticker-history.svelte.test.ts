@@ -89,24 +89,24 @@ test('a slow local answer cannot replace the synced one', async () => {
 });
 
 test('hands the old list over and drops it only once the core has saved it', async () => {
-  localStorage.setItem('sable.composer.recentStickers', '["wave"]');
+  localStorage.setItem('hypokrates.composer.recentStickers', '["wave"]');
   const saved = Promise.withResolvers<RecentUse[]>();
   const { recentStickers } = setup(() => saved.promise);
   expect(recentStickers).toHaveBeenCalledWith({ sync: false, legacy: ['wave'] });
-  expect(localStorage.getItem('sable.composer.recentStickers')).not.toBeNull();
+  expect(localStorage.getItem('hypokrates.composer.recentStickers')).not.toBeNull();
   saved.resolve(wave);
   await vi.waitFor(() => {
-    expect(localStorage.getItem('sable.composer.recentStickers')).toBeNull();
+    expect(localStorage.getItem('hypokrates.composer.recentStickers')).toBeNull();
   });
 });
 
 test('keeps the old list when the core could not save it', async () => {
-  localStorage.setItem('sable.composer.recentStickers', '["wave"]');
+  localStorage.setItem('hypokrates.composer.recentStickers', '["wave"]');
   const { recentStickers } = setup(() => Promise.reject(new Error('no store')));
   await vi.waitFor(() => {
     expect(recentStickers).toHaveBeenCalled();
   });
-  expect(localStorage.getItem('sable.composer.recentStickers')).toBe('["wave"]');
+  expect(localStorage.getItem('hypokrates.composer.recentStickers')).toBe('["wave"]');
 });
 
 test('switching accounts never shows the other history', async () => {

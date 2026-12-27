@@ -18,7 +18,7 @@ afterEach(() => {
   setPreference('pushGatewayUrl', '');
   setPreference('pushVapidKey', '');
   setPreference('pushAppId', '');
-  localStorage.removeItem('sable-preferences');
+  localStorage.removeItem('hypokrates-preferences');
 });
 
 async function mount() {
@@ -35,7 +35,7 @@ async function mount() {
 }
 
 function storedOverride() {
-  const raw = localStorage.getItem('sable-preferences');
+  const raw = localStorage.getItem('hypokrates-preferences');
   const parsed = raw === null ? {} : (JSON.parse(raw) as Record<string, unknown>);
   return {
     pushGatewayUrl: parsed.pushGatewayUrl ?? '',

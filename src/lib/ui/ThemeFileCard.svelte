@@ -38,7 +38,7 @@
         swatches = typeof parsed === 'string' ? [] : themeSwatches(css);
       })
       .catch((error: unknown) => {
-        console.debug('[sable themes] theme attachment unreadable', error);
+        console.debug('[hypokrates themes] theme attachment unreadable', error);
       });
     return () => {
       current = false;

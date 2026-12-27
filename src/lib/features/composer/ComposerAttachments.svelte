@@ -58,7 +58,10 @@
           gifOutcomes.set(file, gif);
         },
         (error: unknown) => {
-          console.debug('[sable composer] the clip could not be checked for GIF playback', error);
+          console.debug(
+            '[hypokrates composer] the clip could not be checked for GIF playback',
+            error
+          );
         }
       );
     }

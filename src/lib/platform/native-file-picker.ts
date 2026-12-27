@@ -25,7 +25,7 @@ export function nativeFilePicker(node: HTMLInputElement) {
         node.dispatchEvent(new Event('change', { bubbles: true }));
       })
       .catch((error: unknown) => {
-        console.debug('[sable files] native picker hand-off failed', error);
+        console.debug('[hypokrates files] native picker hand-off failed', error);
       })
       .finally(() => {
         picking = false;

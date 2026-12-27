@@ -45,7 +45,7 @@
     } catch (error) {
       if (spaceId !== target) return;
       status = 'failed';
-      console.debug('[sable room] rules unavailable', error);
+      console.debug('[hypokrates room] rules unavailable', error);
     }
   }
 

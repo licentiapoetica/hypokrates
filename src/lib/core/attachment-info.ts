@@ -98,7 +98,7 @@ export async function readAudioTags(file: Blob): Promise<AudioMetadataView | nul
     };
     return Object.values(tags).some((value) => value !== null) ? tags : null;
   } catch (error) {
-    console.debug('[sable media] the audio tags could not be read', error);
+    console.debug('[hypokrates media] the audio tags could not be read', error);
     return null;
   }
 }
@@ -139,14 +139,14 @@ async function imageSize(file: Blob): Promise<Size | null> {
       try {
         blurhash = encodeBlurhash(bitmap);
       } catch (error) {
-        console.debug('[sable media] the blurhash could not be encoded', error);
+        console.debug('[hypokrates media] the blurhash could not be encoded', error);
       }
       return { width: bitmap.width, height: bitmap.height, blurhash };
     } finally {
       bitmap.close();
     }
   } catch (error) {
-    console.debug('[sable media] the image could not be decoded to measure it', error);
+    console.debug('[hypokrates media] the image could not be decoded to measure it', error);
     return null;
   }
 }
@@ -182,7 +182,7 @@ async function mediaMetadata(file: Blob, kind: 'video' | 'audio'): Promise<Media
 
     return metadata.width === null && metadata.duration_ms === null ? null : metadata;
   } catch (error) {
-    console.debug('[sable media] the media could not be decoded to measure it', error);
+    console.debug('[hypokrates media] the media could not be decoded to measure it', error);
     return null;
   } finally {
     element.removeAttribute('src');

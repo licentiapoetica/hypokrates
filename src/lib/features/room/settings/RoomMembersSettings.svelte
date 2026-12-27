@@ -141,7 +141,7 @@
         if (current) powerTags = tags;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] power level tags unavailable', error);
+        console.debug('[hypokrates room] power level tags unavailable', error);
         if (current) powerTags = {};
       });
     return () => {
@@ -167,7 +167,7 @@
       invitedIds = [...invitedIds, userId];
       await load();
     } catch (error) {
-      console.warn('[sable room] invite failed', error);
+      console.warn('[hypokrates room] invite failed', error);
       inviteFailed = true;
     } finally {
       inviting = null;
@@ -191,7 +191,7 @@
       if (current !== run) return;
       members = loaded.filter((member) => matchesFilter(member, filter));
     } catch (error) {
-      console.warn('[sable room] members unavailable', error);
+      console.warn('[hypokrates room] members unavailable', error);
       if (current === run) failed = true;
     } finally {
       if (current === run) loading = false;
@@ -222,7 +222,7 @@
           .map((entry) => (entry.user_id === userId ? patch(entry) : entry))
           .filter((entry) => matchesFilter(entry, tab));
     } catch (error) {
-      console.warn('[sable room] member action failed', error);
+      console.warn('[hypokrates room] member action failed', error);
       await load();
       failed = true;
       denied = isCoreError(error, 'denied');

@@ -24,6 +24,7 @@
     | 'dismissedPreviews'
     | 'onDismissPreview'
     | 'loadLinkPreview'
+    | 'publicRoom'
   > & {
     conversation: Conversation;
     onSend?: ComposerProps['onSend'];
@@ -56,4 +57,5 @@
   dismissedPreviews={conversation.dismissedPreviews}
   onDismissPreview={conversation.dismissPreview}
   loadLinkPreview={conversation.loadLinkPreview}
+  publicRoom={conversation.publicRoom}
 />

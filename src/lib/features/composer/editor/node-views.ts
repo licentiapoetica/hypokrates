@@ -90,7 +90,7 @@ abstract class MediaNodeView extends AtomNodeView {
         if (!this.destroyed) this.paint(src, alt);
       },
       (error: unknown) => {
-        console.debug('[sable composer] inline image unavailable', error);
+        console.debug('[hypokrates composer] inline image unavailable', error);
       }
     );
   }
@@ -145,7 +145,7 @@ class EmoticonNodeView extends AtomNodeView {
         if (!this.destroyed) this.paint(src, label);
       },
       (error: unknown) => {
-        console.debug('[sable composer] emoticon image unavailable', error);
+        console.debug('[hypokrates composer] emoticon image unavailable', error);
       }
     );
   }

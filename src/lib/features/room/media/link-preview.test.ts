@@ -62,14 +62,14 @@ describe('previewableLinks', () => {
     expect(previewableLinks(html)).toEqual(['https://example.org/visible']);
   });
 
-  it.each(['link.sable.moe', 'matrix.to'])('skips a %s permalink', (host) => {
+  it.each(['matrix.to'])('skips a %s permalink', (host) => {
     const html = `<a href="https://${host}/#/%23room:example.org">room</a> <a href="https://example.org/x">x</a>`;
     expect(previewableLinks(html)).toEqual(['https://example.org/x']);
   });
 
   it('skips a settings link', () => {
     const html =
-      '<a href="https://next.sable.moe/settings/media?focus=url-previews&amp;moe.sable.client.action=settings">s</a> ' +
+      '<a href="https://next.hypokrates.example/settings/media?focus=url-previews&amp;io.github.licentiapoetica.hypokrates.action=settings">s</a> ' +
       `<a href="${location.origin}/settings/appearance">s</a> <a href="https://example.org/x">x</a>`;
     expect(previewableLinks(html)).toEqual(['https://example.org/x']);
   });

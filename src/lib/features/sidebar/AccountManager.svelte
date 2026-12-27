@@ -109,7 +109,7 @@
         (next) => {
           if (!cancelled) profile = next;
         },
-        (cause: unknown) => console.debug('[sable nav] own profile unavailable', cause)
+        (cause: unknown) => console.debug('[hypokrates nav] own profile unavailable', cause)
       );
     };
     load();
@@ -138,7 +138,7 @@
       await setOwnPresence(presenceDraft, text);
       statusOpen = false;
     } catch (cause) {
-      console.warn('[sable nav] saving status failed', cause);
+      console.warn('[hypokrates nav] saving status failed', cause);
       statusError = i18n.t('settings.profileSaveFailed');
     } finally {
       statusSaving = false;
@@ -162,7 +162,7 @@
       await core.switchAccount(accountId);
       await goto(resolve('/(app)/rooms'));
     } catch (cause) {
-      console.warn('[sable nav] switching account failed', cause);
+      console.warn('[hypokrates nav] switching account failed', cause);
       error = i18n.t('nav.switchAccountFailed');
     } finally {
       switchingAccountId = null;
@@ -178,7 +178,7 @@
       await core.removeAccount(accountToRemove.account_id);
       removeAccountId = null;
     } catch (cause) {
-      console.warn('[sable nav] removing account failed', cause);
+      console.warn('[hypokrates nav] removing account failed', cause);
       error = i18n.t('nav.removeAccountFailed');
     } finally {
       removing = false;

@@ -20,16 +20,16 @@ export class RecentReactions {
         const request = ++revision;
         void core.rpc.messages
           .frequentReactions({
-            legacy: readJson('sable-recent-reactions', (value) => value, null),
-            recent: readJson('sable.composer.recentEmotes', parseShortcodes, []),
+            legacy: readJson('hypokrates-recent-reactions', (value) => value, null),
+            recent: readJson('hypokrates.composer.recentEmotes', parseShortcodes, []),
           })
           .then((entries) => {
-            removeLocalValue('sable-recent-reactions');
-            removeLocalValue('sable.composer.recentEmotes');
+            removeLocalValue('hypokrates-recent-reactions');
+            removeLocalValue('hypokrates.composer.recentEmotes');
             if (live && request === revision) this.current = entries;
           })
           .catch((error: unknown) => {
-            console.debug('[sable reactions] history unavailable', accountId, error);
+            console.debug('[hypokrates reactions] history unavailable', accountId, error);
           });
       };
       load();

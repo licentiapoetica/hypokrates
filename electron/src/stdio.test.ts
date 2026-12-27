@@ -27,7 +27,7 @@ test('any other stream error still surfaces', () => {
   }).toThrow('write ENOSPC');
 });
 
-const PANIC_MARKER = 'SABLE_CORE_PANIC ';
+const PANIC_MARKER = 'HYPOKRATES_CORE_PANIC ';
 
 test.each(['é', '🙂'])(
   'a panic keeps %s intact across UTF-8 chunks and forwards the original bytes',
@@ -48,7 +48,7 @@ test.each(['é', '🙂'])(
 test('the first panic is retained and a final line without a newline is flushed', async () => {
   const stderr = new PassThrough();
   const panic = captureCorePanic(stderr);
-  stderr.write('ordinary output\nSABLE_CORE_');
+  stderr.write('ordinary output\nHYPOKRATES_CORE_');
   stderr.end('PANIC final panic');
   expect(await panic).toBe('final panic');
 

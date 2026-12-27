@@ -2,7 +2,7 @@ import { SvelteSet } from 'svelte/reactivity';
 
 import { readJson, writeJson } from '#lib/platform/local-json.js';
 
-const STORAGE_KEY = 'sable-dismissed-replaced-rooms';
+const STORAGE_KEY = 'hypokrates-dismissed-replaced-rooms';
 
 function parse(parsed: unknown): string[] {
   return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
@@ -16,10 +16,10 @@ export function isReplacedRoomDismissed(roomId: string): boolean {
 
 export function dismissReplacedRoom(roomId: string): void {
   dismissed.add(roomId);
-  writeJson(STORAGE_KEY, [...dismissed], '[sable] dismissed replaced rooms not persisted');
+  writeJson(STORAGE_KEY, [...dismissed], '[hypokrates] dismissed replaced rooms not persisted');
 }
 
-const CLOSED_KEY = 'sable-replaced-rooms-closed';
+const CLOSED_KEY = 'hypokrates-replaced-rooms-closed';
 
 let closed = $state(readJson(CLOSED_KEY, (value) => value === true, false));
 
@@ -29,5 +29,5 @@ export function replacedRoomsClosed(): boolean {
 
 export function toggleReplacedRoomsClosed(): void {
   closed = !closed;
-  writeJson(CLOSED_KEY, closed, '[sable] replaced rooms section state not persisted');
+  writeJson(CLOSED_KEY, closed, '[hypokrates] replaced rooms section state not persisted');
 }

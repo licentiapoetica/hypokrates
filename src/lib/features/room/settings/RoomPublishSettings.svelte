@@ -44,7 +44,7 @@
         if (current === run) published = next;
       })
       .catch((error: unknown) => {
-        console.debug('[sable room] directory visibility unavailable', error);
+        console.debug('[hypokrates room] directory visibility unavailable', error);
         toasts.error(i18n.t('errors.actionFailed'));
       });
   });
@@ -59,7 +59,7 @@
     try {
       await core.rpc.rooms.setDirectoryVisibility({ room_id: target, public: next });
     } catch (error) {
-      console.warn('[sable room] directory visibility change failed', error);
+      console.warn('[hypokrates room] directory visibility change failed', error);
       published = previous;
     } finally {
       saving = false;
