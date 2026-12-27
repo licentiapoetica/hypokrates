@@ -1172,7 +1172,7 @@ test('falls back to browser noise suppression if the microphone processor fails'
     constraints: { echoCancellation: true, noiseSuppression: false, autoGainControl: true },
   });
   const filter = {
-    name: 'rnnoise',
+    name: 'gtcrn',
     init: vi.fn(() => Promise.resolve()),
     restart: vi.fn(() => Promise.resolve()),
     destroy: vi.fn(() => Promise.resolve()),

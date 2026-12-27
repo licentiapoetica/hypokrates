@@ -2856,7 +2856,7 @@
     "callInputPushToTalk": "Push to talk",
     "noiseSuppression": "Filter microphone background noise",
     "voiceIsolation": "Voice isolation",
-    "voiceIsolationHint": "Filters voice audio locally. Downloads a 24 MB model on first use.",
+    "voiceIsolationHint": "Filters voice audio locally. Removes keyboard sounds and other noise that normal suppression misses.",
     "incomingVoiceIsolation": "Voice isolation for others",
     "incomingVoiceIsolationHint": "Uses more processing for each participant.",
     "callDevicesTitle": "Devices",

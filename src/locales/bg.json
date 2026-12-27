@@ -1350,7 +1350,7 @@
     "callsTitle": "Глас и видео",
     "noiseSuppression": "Филтриране на фоновия шум от микрофона",
     "voiceIsolation": "Изолиране на гласа",
-    "voiceIsolationHint": "Филтрира гласовия звук локално. Изтегля модел с размер 24 MB при първо използване.",
+    "voiceIsolationHint": "Филтрира гласовия звук локално.",
     "incomingVoiceIsolation": "Изолиране на гласа за другите",
     "incomingVoiceIsolationHint": "Използва повече изчислителна мощност за всеки участник.",
     "callCameraQuality": "Качество на камерата",

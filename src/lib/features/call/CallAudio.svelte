@@ -10,7 +10,7 @@
     type RemoteTrackPublication,
   } from 'livekit-client';
   import type { Room as LivekitRoom } from 'livekit-client';
-  import type { RnnoiseWorkletNode } from '@sapphi-red/web-noise-suppressor';
+  import type { GtcrnWorkletNode } from '@sapphi-red/web-noise-suppressor';
   import { preferences } from '#lib/settings/preferences.svelte.js';
   import type { CallTelemetry } from './call-telemetry';
   import { ignoreError } from './call-transport';
@@ -31,7 +31,7 @@
   type Filtered = {
     source: AudioNode;
     gain: GainNode;
-    filter?: RnnoiseWorkletNode;
+    filter?: GtcrnWorkletNode;
     bypass: boolean;
     live: boolean;
     off: () => void;

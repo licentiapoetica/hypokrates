@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { createVoiceFilterBank } from './voice-filter';
 
-test('processes audio through RNNoise and stops when the filter is destroyed', async () => {
+test('processes audio through the voice filter and stops when the filter is destroyed', async () => {
   const bank = createVoiceFilterBank();
   const context = bank.context;
   const button = document.createElement('button');

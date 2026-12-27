@@ -1,8 +1,7 @@
 import type { AudioProcessorOptions, Track, TrackProcessor } from 'livekit-client';
-import type { RnnoiseWorkletNode } from '@sapphi-red/web-noise-suppressor';
-import workletUrl from '@sapphi-red/web-noise-suppressor/rnnoiseWorklet.js?url';
-import wasmUrl from '@sapphi-red/web-noise-suppressor/rnnoise.wasm?url';
-import simdUrl from '@sapphi-red/web-noise-suppressor/rnnoise_simd.wasm?url';
+import type { GtcrnWorkletNode } from '@sapphi-red/web-noise-suppressor';
+import workletUrl from '@sapphi-red/web-noise-suppressor/gtcrnWorklet.js?url';
+import wasmUrl from '@sapphi-red/web-noise-suppressor/gtcrn.wasm?url';
 import { preferences } from '#lib/settings/preferences.svelte.js';
 import { ignoreError } from './call-transport';
 import { followMicrophoneVolume } from './microphone-volume.svelte';
@@ -11,9 +10,9 @@ const SAMPLE_RATE = 48000;
 
 async function loadFilter() {
   // The package defines AudioWorkletNode subclasses at module scope.
-  const { RnnoiseWorkletNode, loadRnnoise } = await import('@sapphi-red/web-noise-suppressor');
-  const wasmBinary = await loadRnnoise({ url: wasmUrl, simdUrl });
-  return { RnnoiseWorkletNode, wasmBinary };
+  const { GtcrnWorkletNode, loadGtcrn } = await import('@sapphi-red/web-noise-suppressor');
+  const wasmBinary = await loadGtcrn({ url: wasmUrl });
+  return { GtcrnWorkletNode, wasmBinary };
 }
 
 let loaded: ReturnType<typeof loadFilter> | undefined;
@@ -27,7 +26,7 @@ function loadAssets() {
 
 export type VoiceFilterBank = {
   readonly context: AudioContext;
-  create: () => Promise<RnnoiseWorkletNode>;
+  create: () => Promise<GtcrnWorkletNode>;
   close: () => void;
 };
 
@@ -59,12 +58,12 @@ export function createVoiceFilterBank(): VoiceFilterBank {
   return {
     context,
     create: async () => {
-      const { RnnoiseWorkletNode, wasmBinary } = await (ready ??= Promise.all([
+      const { GtcrnWorkletNode, wasmBinary } = await (ready ??= Promise.all([
         loadAssets(),
         context.audioWorklet.addModule(workletUrl),
       ]).then(([assets]) => assets));
       if (context.state === 'closed') throw new Error('Voice filter bank is closed');
-      const filter = new RnnoiseWorkletNode(context, { wasmBinary, maxChannels: 1 });
+      const filter = new GtcrnWorkletNode(context, { wasmBinary, maxChannels: 1 });
       filter.channelCount = 1;
       filter.channelCountMode = 'explicit';
       return filter;
@@ -80,7 +79,7 @@ export function createMicrophoneProcessor(
 ): TrackProcessor<Track.Kind.Audio, AudioProcessorOptions> {
   let bank: VoiceFilterBank | undefined;
   let source: MediaStreamAudioSourceNode | undefined;
-  let filter: RnnoiseWorkletNode | undefined;
+  let filter: GtcrnWorkletNode | undefined;
   let gain: GainNode | undefined;
   let destination: MediaStreamAudioDestinationNode | undefined;
   let stopVolume: (() => void) | undefined;
@@ -134,7 +133,7 @@ export function createMicrophoneProcessor(
   };
 
   const processor: TrackProcessor<Track.Kind.Audio, AudioProcessorOptions> = {
-    name: filtered ? 'rnnoise' : 'microphone-volume',
+    name: filtered ? 'gtcrn' : 'microphone-volume',
     init,
     restart: init,
     destroy: () => {

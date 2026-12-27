@@ -1768,7 +1768,7 @@
     "callsTitle": "Hang és videó",
     "noiseSuppression": "Mikrofon háttérzajának szűrése",
     "voiceIsolation": "Hangelkülönítés",
-    "voiceIsolationHint": "Helyben szűri a hangot. Első használatkor letölt egy 24 MB-os modellt.",
+    "voiceIsolationHint": "Helyben szűri a hangot.",
     "incomingVoiceIsolation": "Hangelkülönítés másoknál",
     "incomingVoiceIsolationHint": "Résztvevőnként több feldolgozást igényel.",
     "callDevicesTitle": "Eszközök",

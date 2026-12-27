@@ -1,4 +1,4 @@
-import type { RnnoiseWorkletNode } from '@sapphi-red/web-noise-suppressor';
+import type { GtcrnWorkletNode } from '@sapphi-red/web-noise-suppressor';
 import { ignoreError } from './call-transport';
 import { followMicrophoneVolume } from './microphone-volume.svelte';
 import { createVoiceFilterBank, type MicrophoneProcessing } from './voice-filter';
@@ -29,7 +29,7 @@ export async function startInputMeter(
   const analyser = context.createAnalyser();
   analyser.fftSize = 1024;
   let input: AudioNode = context.createMediaStreamSource(stream);
-  let filter: RnnoiseWorkletNode | undefined;
+  let filter: GtcrnWorkletNode | undefined;
   if (bank) {
     try {
       filter = await bank.create();

@@ -54,7 +54,7 @@ test('reapplies microphone processing when the setting changes mid-call', async 
     },
   }));
   const filter = {
-    name: 'rnnoise',
+    name: 'gtcrn',
     init: vi.fn(() => Promise.resolve()),
     restart: vi.fn(() => Promise.resolve()),
     destroy: vi.fn(() => Promise.resolve()),

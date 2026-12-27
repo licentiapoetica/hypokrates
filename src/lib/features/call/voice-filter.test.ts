@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { Track, type AudioProcessorOptions } from 'livekit-client';
 
-const rnnoise = vi.hoisted(() => ({
-  load: vi.fn<(options: { url: string; simdUrl: string }) => Promise<ArrayBuffer>>(),
+const gtcrn = vi.hoisted(() => ({
+  load: vi.fn<(options: { url: string }) => Promise<ArrayBuffer>>(),
   create: vi.fn(function (_context: AudioContext, _options: unknown) {
     return {
       connect: vi.fn((target: AudioNode) => target),
@@ -13,8 +13,8 @@ const rnnoise = vi.hoisted(() => ({
 }));
 
 vi.mock('@sapphi-red/web-noise-suppressor', () => ({
-  loadRnnoise: rnnoise.load,
-  RnnoiseWorkletNode: rnnoise.create,
+  loadGtcrn: gtcrn.load,
+  GtcrnWorkletNode: gtcrn.create,
 }));
 
 function contextFixture() {
@@ -51,8 +51,8 @@ const wasmBinary = new ArrayBuffer(8);
 
 beforeEach(() => {
   vi.resetModules();
-  rnnoise.load.mockReset().mockResolvedValue(wasmBinary);
-  rnnoise.create.mockClear();
+  gtcrn.load.mockReset().mockResolvedValue(wasmBinary);
+  gtcrn.create.mockClear();
   contexts = [];
   AudioContextMock = vi.fn(function () {
     const fixture = contextFixture();
@@ -84,17 +84,16 @@ test('shares the WASM download and registers once per context with distinct mono
   const nodes = await Promise.all([first.create(), first.create(), second.create()]);
 
   expect(AudioContextMock).toHaveBeenCalledWith({ sampleRate: 48000 });
-  expect(rnnoise.load).toHaveBeenCalledOnce();
-  const [assets] = rnnoise.load.mock.calls[0];
-  expect(assets.url).toContain('rnnoise.wasm');
-  expect(assets.simdUrl).toContain('rnnoise_simd.wasm');
+  expect(gtcrn.load).toHaveBeenCalledOnce();
+  const [assets] = gtcrn.load.mock.calls[0];
+  expect(assets.url).toContain('gtcrn.wasm');
   for (const { context } of contexts) expect(context.audioWorklet.addModule).toHaveBeenCalledOnce();
   expect(new Set(nodes).size).toBe(3);
   for (const node of nodes) {
     expect(node.channelCount).toBe(1);
     expect(node.channelCountMode).toBe('explicit');
   }
-  expect(rnnoise.create).toHaveBeenCalledWith(contexts[0].context, {
+  expect(gtcrn.create).toHaveBeenCalledWith(contexts[0].context, {
     wasmBinary,
     maxChannels: 1,
   });
@@ -103,14 +102,14 @@ test('shares the WASM download and registers once per context with distinct mono
 });
 
 test('retries a failed asset download on the next bank', async () => {
-  rnnoise.load.mockRejectedValueOnce(new Error('offline'));
+  gtcrn.load.mockRejectedValueOnce(new Error('offline'));
   const { createVoiceFilterBank } = await import('./voice-filter');
   const first = createVoiceFilterBank();
   await expect(first.create()).rejects.toThrow('offline');
   first.close();
   const next = createVoiceFilterBank();
   await expect(next.create()).resolves.toBeDefined();
-  expect(rnnoise.load).toHaveBeenCalledTimes(2);
+  expect(gtcrn.load).toHaveBeenCalledTimes(2);
   next.close();
 });
 
@@ -125,7 +124,7 @@ test('publishes filtered audio and releases its graph without stopping the micro
   const processor = createMicrophoneProcessor(true);
   await processor.init(options(input));
   const { context, source, destination, output, gain } = contexts[0];
-  const filter = rnnoise.create.mock.results[0].value as ReturnType<typeof rnnoise.create>;
+  const filter = gtcrn.create.mock.results[0].value as ReturnType<typeof gtcrn.create>;
 
   expect(processor.processedTrack).toBe(output);
   expect(source.connect).toHaveBeenCalledWith(filter);
@@ -150,20 +149,20 @@ test('rebuilds the microphone graph when the input track restarts', async () => 
   const processor = createMicrophoneProcessor(true);
   await processor.init(options({} as MediaStreamTrack));
   const previous = contexts[0];
-  const previousNode = rnnoise.create.mock.results[0].value as ReturnType<typeof rnnoise.create>;
+  const previousNode = gtcrn.create.mock.results[0].value as ReturnType<typeof gtcrn.create>;
   await processor.restart(options({} as MediaStreamTrack));
 
   expect(previousNode.destroy).toHaveBeenCalledOnce();
   expect(previous.output.stop).toHaveBeenCalledOnce();
   expect(previous.context.close).toHaveBeenCalledOnce();
   expect(processor.processedTrack).toBe(contexts[1].output);
-  expect(rnnoise.load).toHaveBeenCalledOnce();
+  expect(gtcrn.load).toHaveBeenCalledOnce();
   await processor.destroy();
 });
 
 test('does not recreate a destroyed microphone graph after assets finish loading', async () => {
   const pending = Promise.withResolvers<ArrayBuffer>();
-  rnnoise.load.mockReturnValue(pending.promise);
+  gtcrn.load.mockReturnValue(pending.promise);
   const { createMicrophoneProcessor } = await import('./voice-filter');
   const processor = createMicrophoneProcessor(true);
   const initializing = processor.init(options({} as MediaStreamTrack));
@@ -171,7 +170,7 @@ test('does not recreate a destroyed microphone graph after assets finish loading
   pending.resolve(new ArrayBuffer(8));
 
   await expect(initializing).rejects.toThrow('Voice filter bank is closed');
-  expect(rnnoise.create).not.toHaveBeenCalled();
+  expect(gtcrn.create).not.toHaveBeenCalled();
   expect(processor.processedTrack).toBeUndefined();
   expect(contexts[0].context.close).toHaveBeenCalledOnce();
 });
@@ -183,7 +182,7 @@ test('cleans up a failed microphone initialization so the transport can fall bac
   contexts[0].context.resume.mockRejectedValue(new Error('audio unavailable'));
 
   await expect(initializing).rejects.toThrow('audio unavailable');
-  const filter = rnnoise.create.mock.results[0].value as ReturnType<typeof rnnoise.create>;
+  const filter = gtcrn.create.mock.results[0].value as ReturnType<typeof gtcrn.create>;
   expect(filter.destroy).toHaveBeenCalledOnce();
   expect(contexts[0].output.stop).toHaveBeenCalledOnce();
   expect(contexts[0].context.close).toHaveBeenCalledOnce();
@@ -200,7 +199,7 @@ test('scales the published microphone by the volume preference without the voice
     await processor.init(options({} as MediaStreamTrack));
     const { source, gain, destination, output } = contexts[0];
 
-    expect(rnnoise.create).not.toHaveBeenCalled();
+    expect(gtcrn.create).not.toHaveBeenCalled();
     expect(source.connect).toHaveBeenCalledWith(gain);
     expect(gain.connect).toHaveBeenCalledWith(destination);
     expect(gain.gain.value).toBe(1.5);

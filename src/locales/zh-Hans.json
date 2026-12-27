@@ -1933,7 +1933,7 @@
     "callDevicesPermission": "允许麦克风访问以命名你的设备。",
     "callDeviceSystemDefault": "系统默认",
     "pushersEmpty": "没有应用注册为此账户接收推送通知。",
-    "voiceIsolationHint": "在本地过滤语音音频，首次使用时下载 24 MB 模型。",
+    "voiceIsolationHint": "在本地过滤语音音频。",
     "notificationPush": "默认提醒级别",
     "callsTitle": "语音和视频",
     "callVideoAutomatic": "自动",
