@@ -2,6 +2,30 @@
 
 > "Hypocrisy is the homage that vice pays to virtue." (La Rochefoucauld, *Maxims*)
 
+## Host the web version
+
+You need a server with Docker and a domain or subdomain that points to it. The container only
+serves the app's files, so accounts and messages stay on each user's homeserver.
+
+```sh
+mkdir hypokrates && cd hypokrates
+curl -fLO https://raw.githubusercontent.com/licentiapoetica/hypokrates/main/packaging/docker/compose.yml
+cat > .env <<EOF
+HYPOKRATES_DOMAIN=chat.example.com
+COMPOSE_PROFILES=https
+EOF
+docker compose up -d
+```
+
+This also runs Caddy, which gets the HTTPS certificate and needs ports 80 and 443. If you already
+have a reverse proxy, leave out `.env` and point the proxy at `127.0.0.1:8080`.
+
+To update, run `docker compose pull && docker compose up -d`. A new `latest` image is built
+whenever the web version changes on `main`.
+
+To offer your own homeservers, save [`static/config.json`](static/config.json) next to
+`compose.yml`, edit it, and uncomment the volume in `compose.yml`.
+
 ## Development
 
 Paste this into your coding agent, from the root of the repository:

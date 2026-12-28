@@ -9,3 +9,4 @@ tests/e2e/.auth
 *.log
 electron/dist
 electron/release
+src/generated/wasm

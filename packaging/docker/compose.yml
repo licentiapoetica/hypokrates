@@ -1,0 +1,52 @@
+# Runs the web version of Hypokrates. Settings go in a .env file next to this one:
+#
+#   HYPOKRATES_DOMAIN=chat.example.com   the address people open
+#   COMPOSE_PROFILES=https               also run Caddy, which gets the HTTPS certificate
+#   HYPOKRATES_VERSION=latest            or a published version, to update by hand
+#   HYPOKRATES_PORT=8080                 port on this machine for your own reverse proxy
+#
+# Leave COMPOSE_PROFILES out if you already run a reverse proxy, and point it at
+# 127.0.0.1:8080. HTTPS is needed either way: browsers block the microphone,
+# camera and notifications without it.
+name: hypokrates
+
+services:
+  hypokrates:
+    image: ghcr.io/licentiapoetica/hypokrates:${HYPOKRATES_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${HYPOKRATES_PORT:-8080}:8080'
+    # Uncomment to use your own server list. Start from static/config.json.
+    # volumes:
+    #   - ./config.json:/app/config.json:ro
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-T', '3', '-O', '/dev/null', 'http://127.0.0.1:8080/']
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+    read_only: true
+    tmpfs:
+      - /config:mode=1777
+      - /data:mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2.11-alpine
+    profiles: [https]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${HYPOKRATES_DOMAIN:-localhost} --to hypokrates:8080
+    depends_on:
+      - hypokrates
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - caddy-data:/data
+
+volumes:
+  # Keeps the certificates across updates.
+  caddy-data:
