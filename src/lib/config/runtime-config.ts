@@ -21,7 +21,7 @@ export type AuthPolicyConfig = v.InferOutput<typeof AuthSchema>;
 export type RuntimeConfig = v.InferOutput<typeof RuntimeSchema>;
 
 export const BUILT_IN_HOMESERVERS: HomeserversConfig = {
-  list: ['matrix.org', 'mozilla.org', 'unredacted.org', 'kendama.moe', 'hopium.club'],
+  list: ['matrix.org'],
   default: 'matrix.org',
   allowCustom: true,
 };

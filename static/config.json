@@ -1,11 +1,8 @@
 {
   "$schema": "./config.schema.json",
-  "homeserverList": ["matrix.org", "mozilla.org", "unredacted.org", "kendama.moe", "hopium.club"],
+  "homeserverList": ["matrix.org"],
   "defaultHomeserver": 0,
   "allowCustomHomeservers": true,
-  "featuredCommunities": {
-    "servers": ["matrixrooms.info", "mozilla.org", "unredacted.org"]
-  },
   "links": {
     "source": "https://github.com/licentiapoetica/hypokrates"
   }
