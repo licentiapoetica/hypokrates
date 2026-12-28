@@ -6,10 +6,10 @@ const root = join(import.meta.dirname, '../..');
 const outDir = join(root, 'electron', 'icons', 'installer');
 const iconPath = join(root, 'electron', 'icons', 'icon.png');
 
-const BG = [0x07, 0x08, 0x0c, 255];
-const ACCENT = [0xe8, 0xeb, 0xf2, 255];
-const MUTED = [0x2a, 0x2d, 0x36, 255];
-const ARROW = [0xe8, 0xeb, 0xf2, 180];
+const BG = [0x0a, 0x02, 0x02, 255];
+const ACCENT = [0xf4, 0x50, 0x0f, 255];
+const MUTED = [0x6b, 0x10, 0x05, 255];
+const ARROW = [0xf4, 0x50, 0x0f, 180];
 
 function solid(width, height, color = BG) {
   const data = Buffer.alloc(width * height * 4);
