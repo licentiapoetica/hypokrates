@@ -8,8 +8,6 @@
 # Leave COMPOSE_PROFILES out if you already run a reverse proxy, and point it at
 # 127.0.0.1:8080. HTTPS is needed either way: browsers block the microphone,
 # camera and notifications without it.
-name: hypokrates
-
 services:
   hypokrates:
     image: ghcr.io/licentiapoetica/hypokrates:${HYPOKRATES_VERSION:-latest}
