@@ -232,7 +232,7 @@ test.each([
   );
 });
 
-test('right-clicking the other audio button swaps the open panel', async () => {
+test('right-clicking swaps the open audio panel, and closes it on the same button', async () => {
   stubMediaDevices();
   const call = { active: false, microphoneOn: false, deafened: false };
   setup({ mobile: false, call: call as unknown as CallSession });
@@ -252,7 +252,15 @@ test('right-clicking the other audio button swaps the open panel', async () => {
     await settle();
     expect(shown()).not.toBeNull();
     expect(hidden()).toBeNull();
+    expect([...document.querySelectorAll('.panel-open')]).toEqual([button]);
   }
+
+  await fireEvent.pointerDown(microphone, { button: 2, pointerType: 'mouse' });
+  await fireEvent.contextMenu(microphone, { button: 2 });
+  await settle();
+  expect(input()).toBeNull();
+  expect(document.querySelector('.panel-open')).toBeNull();
+  expect(output()).toBeNull();
 });
 
 test('the account row leaves the inbox and room switcher to the rail', () => {

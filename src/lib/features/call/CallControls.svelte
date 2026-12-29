@@ -111,11 +111,11 @@
     if (!contextPanels) return undefined;
     return mouseContextMenu((event: MouseEvent) => {
       event.preventDefault();
-      // A right-click doesn't count as a click outside, so the other panel would stay open.
+      // A right-click doesn't count as a click outside, so nothing else closes an open panel.
       audioPanels[kind === 'audioinput' ? 'audiooutput' : 'audioinput'].open = false;
       const panel = audioPanels[kind];
       panel.anchor = event.currentTarget as HTMLElement;
-      panel.open = true;
+      panel.open = !panel.open;
     });
   }
 
@@ -216,6 +216,7 @@
         {...props}
         variant={grouped ? 'ghost' : microphoneEnabled ? neutral : 'danger'}
         {size}
+        class={{ 'panel-open': audioPanels.audioinput.open }}
         label={micLabel}
         aria-disabled={ready ? undefined : 'true'}
         onclick={ready ? onToggleMicrophone : undefined}
@@ -255,6 +256,7 @@
           {...props}
           variant={deafened ? 'danger' : neutral}
           {size}
+          class={{ 'panel-open': audioPanels.audiooutput.open }}
           label={deafenLabel}
           onclick={onToggleDeafen}
           oncontextmenu={audioContextMenu('audiooutput')}
@@ -469,6 +471,10 @@
 
   .controls :global(.icon-button) {
     border-radius: var(--radius-inner);
+  }
+
+  .controls :global(.icon-button.panel-open) {
+    background: var(--button-container-hover);
   }
 
   .controls:not(.compact) .group :global(.btn) {
