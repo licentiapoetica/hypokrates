@@ -59,8 +59,7 @@ Compatibility with Sable's data and formats was dropped on purpose. See the rule
 - **The `sable` names that are left are not ours to rename**: the npm package `@sableclient/twemoji-font`,
   the `moe.sable.` prefix that hides Sable's
   fields on other people's profiles, `vendor/matrix-rust-sdk`, the namespace documents in
-  `vendor/link-preview/docs`, credits and licenses, and the AUR, Gentoo and Homebrew templates, which
-  package Sable's own releases.
+  `vendor/link-preview/docs`, and credits and licenses.
 - **The app ID is in many places**: the Electron configs, packaging, OAuth redirects, link schemes
   and escaped regexes. Change them together.
 - **No default may contact upstream's servers.** Optional services stay off until configured.
