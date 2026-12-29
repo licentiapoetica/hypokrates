@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { showSettingsOver } from '#lib/features/settings/settings-navigation.js';
+
   import CallControls from './CallControls.svelte';
   import type { CallSession } from './call-session.svelte.js';
 
@@ -22,4 +24,6 @@
   onToggleCamera={() => {}}
   onToggleScreenShare={() => {}}
   onToggleDeafen={() => session.setDeafened(!session.deafened)}
+  onOpenDeviceSettings={(kind) =>
+    showSettingsOver('calls', kind === 'audioinput' ? 'call-input-device' : 'call-output-device')}
 />

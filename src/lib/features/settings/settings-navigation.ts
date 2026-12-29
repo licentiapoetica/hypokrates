@@ -22,8 +22,15 @@ export function openSettingsOver(event: MouseEvent, section: string): void {
   showSettingsOver(section);
 }
 
-export function showSettingsOver(section: string): void {
-  void goto(resolve(`settings/${section}`), { shallow: true, state: settingsState(section) });
+export function showSettingsOver(section: string, focus?: string): void {
+  void goto(resolve(`settings/${section}${focusQuery(focus)}`), {
+    shallow: true,
+    state: settingsState(section, focus),
+  });
+}
+
+function focusQuery(focus: string | undefined): string {
+  return focus === undefined ? '' : `?focus=${encodeURIComponent(focus)}`;
 }
 
 /** Follows a settings link posted in a room. Phones navigate instead. */
@@ -36,14 +43,10 @@ export function followSettingsLink(
   if (!isPlainClick(event)) return;
 
   event.preventDefault();
-  const query = focus === undefined ? '' : `?focus=${encodeURIComponent(focus)}`;
   if (shallow) {
-    void goto(resolve(`settings/${section}${query}`), {
-      shallow: true,
-      state: settingsState(section, focus),
-    });
+    showSettingsOver(section, focus);
     return;
   }
 
-  void goto(resolve(`settings/${section}${query}`));
+  void goto(resolve(`settings/${section}${focusQuery(focus)}`));
 }

@@ -308,7 +308,7 @@
   .account-panel {
     border: 0;
     display: flex;
-    flex: 0 1 auto;
+    flex: 1 1 auto;
     gap: var(--space-200);
     min-width: 0;
     padding: var(--space-100);

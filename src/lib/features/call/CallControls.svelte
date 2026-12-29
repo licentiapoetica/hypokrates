@@ -16,7 +16,7 @@
   import Button from '#lib/ui/primitives/Button.svelte';
   import Tooltip from '#lib/ui/primitives/Tooltip.svelte';
 
-  import { longPress } from '#lib/ui/long-press.svelte.js';
+  import { longPress, mouseContextMenu } from '#lib/ui/long-press.svelte.js';
 
   import CallAudioPanel from './CallAudioPanel.svelte';
   import CallDeviceMenu from './CallDeviceMenu.svelte';
@@ -46,6 +46,8 @@
     onHangUp?: () => void;
     onSwitchDevice?: (kind: MediaDeviceKind, deviceId: string) => void;
     onOpenSettings?: (event: MouseEvent) => void;
+    /** Right-clicking the microphone or deafen button opens the settings of that device. */
+    onOpenDeviceSettings?: (kind: 'audioinput' | 'audiooutput') => void;
     onOpenReactions?: (event: MouseEvent) => void;
     onReportProblem?: () => void;
     /** Replaces the start and stop labels when the button only arms sharing. */
@@ -73,6 +75,7 @@
     onHangUp,
     onSwitchDevice,
     onOpenSettings,
+    onOpenDeviceSettings,
     onOpenReactions,
     onReportProblem,
     screenShareLabel,
@@ -94,6 +97,14 @@
     if (talking === held) return;
     talking = held;
     onPushToTalk?.(held, talkSource);
+  }
+
+  function deviceSettingsMenu(kind: 'audioinput' | 'audiooutput') {
+    if (!onOpenDeviceSettings) return undefined;
+    return mouseContextMenu((event: MouseEvent) => {
+      event.preventDefault();
+      onOpenDeviceSettings(kind);
+    });
   }
 
   let micLabel = $derived(i18n.t(microphoneEnabled ? 'call.microphoneOn' : 'call.microphoneOff'));
@@ -181,6 +192,7 @@
         label={micLabel}
         aria-disabled={ready ? undefined : 'true'}
         onclick={ready ? onToggleMicrophone : undefined}
+        oncontextmenu={deviceSettingsMenu('audioinput')}
       >
         {#if microphoneEnabled}
           <MicrophoneIcon />
@@ -217,6 +229,7 @@
           {size}
           label={deafenLabel}
           onclick={onToggleDeafen}
+          oncontextmenu={deviceSettingsMenu('audiooutput')}
         >
           <HeadphonesIcon weight={deafened ? 'fill' : 'regular'} />
         </IconButton>

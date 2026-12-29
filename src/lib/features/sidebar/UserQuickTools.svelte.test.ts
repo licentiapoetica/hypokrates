@@ -7,7 +7,7 @@ vi.mock('$app/state', () => import('#lib/test-support/app-state.js'));
 vi.mock('$app/navigation', () => import('#lib/test-support/app-navigation.js'));
 
 import { visit } from '#lib/test-support/app-state.js';
-import { resetNavigation } from '#lib/test-support/app-navigation.js';
+import { goto, resetNavigation } from '#lib/test-support/app-navigation.js';
 vi.mock('#lib/i18n.js', () => import('#lib/test-support/i18n.js'));
 vi.mock('#lib/rooms/room-list.svelte.js', () => ({
   useRoomList: () => ({ rooms: [], notificationMode: () => 'all_messages' }),
@@ -175,6 +175,33 @@ test('the account row mutes and deafens', async () => {
   expect(call.setDeafened).toHaveBeenCalledWith(true);
   expect(screen.queryByRole('button', { name: 'call.cameraOff' })).toBeNull();
   expect(screen.getByText('call.inVoice')).toBeInTheDocument();
+});
+
+test.each([
+  ['call.microphoneOn', 'call-input-device'],
+  ['call.deafen', 'call-output-device'],
+])('right-clicking %s opens the settings at %s', async (name, focus) => {
+  const call = {
+    active: false,
+    microphoneOn: true,
+    deafened: false,
+    toggleMicrophone: vi.fn(),
+    setDeafened: vi.fn(),
+  };
+  setup({ mobile: false, call: call as unknown as CallSession });
+
+  // false: the browser's own menu is suppressed
+  expect(await fireEvent.contextMenu(screen.getByRole('button', { name }))).toBe(false);
+
+  expect(goto).toHaveBeenCalledExactlyOnceWith(
+    expect.stringContaining(`settings/calls?focus=${focus}`),
+    expect.objectContaining({
+      shallow: true,
+      state: expect.objectContaining({ settings: { section: 'calls', focus } }) as unknown,
+    })
+  );
+  expect(call.toggleMicrophone).not.toHaveBeenCalled();
+  expect(call.setDeafened).not.toHaveBeenCalled();
 });
 
 test('the account row leaves the inbox and room switcher to the rail', () => {
