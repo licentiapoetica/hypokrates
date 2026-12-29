@@ -111,6 +111,8 @@
     if (!contextPanels) return undefined;
     return mouseContextMenu((event: MouseEvent) => {
       event.preventDefault();
+      // A right-click doesn't count as a click outside, so the other panel would stay open.
+      audioPanels[kind === 'audioinput' ? 'audiooutput' : 'audioinput'].open = false;
       const panel = audioPanels[kind];
       panel.anchor = event.currentTarget as HTMLElement;
       panel.open = true;

@@ -50,6 +50,18 @@ function setup(
   render(UserQuickToolsHarness, props, { wrapper: TooltipProvider });
 }
 
+function stubMediaDevices(): void {
+  const original = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+  Object.defineProperty(navigator, 'mediaDevices', {
+    configurable: true,
+    value: { enumerateDevices: () => Promise.resolve([]) },
+  });
+  onTestFinished(() => {
+    if (original) Object.defineProperty(navigator, 'mediaDevices', original);
+    else Reflect.deleteProperty(navigator, 'mediaDevices');
+  });
+}
+
 test('the mobile bar links navigation and inbox as pages, not overlays', async () => {
   setup();
 
@@ -191,15 +203,7 @@ test.each([
     focus: 'call-output-device',
   },
 ])('right-clicking $button opens its audio panel', async ({ button, shown, hidden, focus }) => {
-  const original = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
-  Object.defineProperty(navigator, 'mediaDevices', {
-    configurable: true,
-    value: { enumerateDevices: () => Promise.resolve([]) },
-  });
-  onTestFinished(() => {
-    if (original) Object.defineProperty(navigator, 'mediaDevices', original);
-    else Reflect.deleteProperty(navigator, 'mediaDevices');
-  });
+  stubMediaDevices();
   const call = {
     active: false,
     // Off, so the panel doesn't open a microphone to measure its level.
@@ -226,6 +230,29 @@ test.each([
     expect.stringContaining(`settings/calls?focus=${focus}`),
     expect.objectContaining({ shallow: true })
   );
+});
+
+test('right-clicking the other audio button swaps the open panel', async () => {
+  stubMediaDevices();
+  const call = { active: false, microphoneOn: false, deafened: false };
+  setup({ mobile: false, call: call as unknown as CallSession });
+  const microphone = screen.getByRole('button', { name: 'call.microphoneOff' });
+  const headphones = screen.getByRole('button', { name: 'call.deafen' });
+  const input = () => document.querySelector('[aria-label="call.inputVolume"]');
+  const output = () => document.querySelector('[aria-label="settings.callOutputVolume"]');
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
+
+  for (const [button, shown, hidden] of [
+    [microphone, input, output],
+    [headphones, output, input],
+    [microphone, input, output],
+  ] as const) {
+    await fireEvent.pointerDown(button, { button: 2, pointerType: 'mouse' });
+    await fireEvent.contextMenu(button, { button: 2 });
+    await settle();
+    expect(shown()).not.toBeNull();
+    expect(hidden()).toBeNull();
+  }
 });
 
 test('the account row leaves the inbox and room switcher to the rail', () => {
