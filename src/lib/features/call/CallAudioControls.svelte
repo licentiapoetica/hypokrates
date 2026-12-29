@@ -24,6 +24,7 @@
   onToggleCamera={() => {}}
   onToggleScreenShare={() => {}}
   onToggleDeafen={() => session.setDeafened(!session.deafened)}
+  onSwitchDevice={(kind, deviceId) => void session.switchDevice(kind, deviceId)}
   onOpenDeviceSettings={(kind) =>
     showSettingsOver('calls', kind === 'audioinput' ? 'call-input-device' : 'call-output-device')}
 />

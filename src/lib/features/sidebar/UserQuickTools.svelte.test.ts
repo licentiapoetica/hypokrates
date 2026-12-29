@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { fireEvent, render, screen } from '@testing-library/svelte';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 
 vi.mock('$app/state', () => import('#lib/test-support/app-state.js'));
 vi.mock('$app/navigation', () => import('#lib/test-support/app-navigation.js'));
@@ -178,30 +178,54 @@ test('the account row mutes and deafens', async () => {
 });
 
 test.each([
-  ['call.microphoneOn', 'call-input-device'],
-  ['call.deafen', 'call-output-device'],
-])('right-clicking %s opens the settings at %s', async (name, focus) => {
+  {
+    button: 'call.microphoneOn',
+    shown: 'call.inputVolume',
+    hidden: 'settings.callOutputVolume',
+    focus: 'call-input-device',
+  },
+  {
+    button: 'call.deafen',
+    shown: 'settings.callOutputVolume',
+    hidden: 'call.inputVolume',
+    focus: 'call-output-device',
+  },
+])('right-clicking $button opens its audio panel', async ({ button, shown, hidden, focus }) => {
+  const original = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+  Object.defineProperty(navigator, 'mediaDevices', {
+    configurable: true,
+    value: { enumerateDevices: () => Promise.resolve([]) },
+  });
+  onTestFinished(() => {
+    if (original) Object.defineProperty(navigator, 'mediaDevices', original);
+    else Reflect.deleteProperty(navigator, 'mediaDevices');
+  });
   const call = {
     active: false,
-    microphoneOn: true,
+    // Off, so the panel doesn't open a microphone to measure its level.
+    microphoneOn: button !== 'call.microphoneOn',
     deafened: false,
     toggleMicrophone: vi.fn(),
     setDeafened: vi.fn(),
+    switchDevice: vi.fn(),
   };
   setup({ mobile: false, call: call as unknown as CallSession });
+  const name = button === 'call.microphoneOn' ? 'call.microphoneOff' : button;
 
   // false: the browser's own menu is suppressed
   expect(await fireEvent.contextMenu(screen.getByRole('button', { name }))).toBe(false);
 
-  expect(goto).toHaveBeenCalledExactlyOnceWith(
-    expect.stringContaining(`settings/calls?focus=${focus}`),
-    expect.objectContaining({
-      shallow: true,
-      state: expect.objectContaining({ settings: { section: 'calls', focus } }) as unknown,
-    })
-  );
+  expect(await screen.findByRole('slider', { name: shown })).toBeInTheDocument();
+  expect(screen.queryByRole('slider', { name: hidden })).toBeNull();
+  expect(goto).not.toHaveBeenCalled();
   expect(call.toggleMicrophone).not.toHaveBeenCalled();
   expect(call.setDeafened).not.toHaveBeenCalled();
+
+  await fireEvent.click(screen.getByText('call.voiceSettings'));
+  expect(goto).toHaveBeenCalledExactlyOnceWith(
+    expect.stringContaining(`settings/calls?focus=${focus}`),
+    expect.objectContaining({ shallow: true })
+  );
 });
 
 test('the account row leaves the inbox and room switcher to the rail', () => {

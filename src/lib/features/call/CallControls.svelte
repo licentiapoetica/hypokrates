@@ -23,6 +23,8 @@
   import { supportsDeviceSelection } from './devices';
   import { shortcutHint } from './shortcut-hint';
 
+  type AudioKind = 'audioinput' | 'audiooutput';
+
   interface Props {
     microphoneEnabled: boolean;
     cameraEnabled: boolean;
@@ -46,8 +48,8 @@
     onHangUp?: () => void;
     onSwitchDevice?: (kind: MediaDeviceKind, deviceId: string) => void;
     onOpenSettings?: (event: MouseEvent) => void;
-    /** Right-clicking the microphone or deafen button opens the settings of that device. */
-    onOpenDeviceSettings?: (kind: 'audioinput' | 'audiooutput') => void;
+    /** The settings link in the panels that right-clicking a compact audio button opens. */
+    onOpenDeviceSettings?: (kind: AudioKind) => void;
     onOpenReactions?: (event: MouseEvent) => void;
     onReportProblem?: () => void;
     /** Replaces the start and stop labels when the button only arms sharing. */
@@ -87,6 +89,12 @@
   let devices = $derived(compact ? undefined : onSwitchDevice);
   const selectable = supportsDeviceSelection();
   let grouped = $derived(devices !== undefined && selectable);
+  // Compact buttons have no room for a caret, so their panels open on right-click.
+  let contextPanels = $derived(compact && onSwitchDevice !== undefined && selectable);
+  const audioPanels = $state<Record<AudioKind, { open: boolean; anchor: HTMLElement | null }>>({
+    audioinput: { open: false, anchor: null },
+    audiooutput: { open: false, anchor: null },
+  });
   let pending = $derived(ready ? '' : ` · ${i18n.t('call.waitingForMedia')}`);
   let micMenu = $state(false);
   let cameraMenu = $state(false);
@@ -99,11 +107,13 @@
     onPushToTalk?.(held, talkSource);
   }
 
-  function deviceSettingsMenu(kind: 'audioinput' | 'audiooutput') {
-    if (!onOpenDeviceSettings) return undefined;
+  function audioContextMenu(kind: AudioKind) {
+    if (!contextPanels) return undefined;
     return mouseContextMenu((event: MouseEvent) => {
       event.preventDefault();
-      onOpenDeviceSettings(kind);
+      const panel = audioPanels[kind];
+      panel.anchor = event.currentTarget as HTMLElement;
+      panel.open = true;
     });
   }
 
@@ -140,6 +150,21 @@
     {#if grouped && menu}<span class="divider" aria-hidden="true"></span>{/if}
     {@render menu?.()}
   </div>
+{/snippet}
+
+{#snippet contextPanel(kind: AudioKind)}
+  {#if contextPanels && onSwitchDevice}
+    <CallAudioPanel
+      bind:open={audioPanels[kind].open}
+      anchor={audioPanels[kind].anchor}
+      {kind}
+      {microphoneEnabled}
+      {deafened}
+      {onToggleDeafen}
+      {onSwitchDevice}
+      onOpenSettings={onOpenDeviceSettings ? () => onOpenDeviceSettings(kind) : undefined}
+    />
+  {/if}
 {/snippet}
 
 <div class={['controls', { compact, fill }]}>
@@ -192,7 +217,7 @@
         label={micLabel}
         aria-disabled={ready ? undefined : 'true'}
         onclick={ready ? onToggleMicrophone : undefined}
-        oncontextmenu={deviceSettingsMenu('audioinput')}
+        oncontextmenu={audioContextMenu('audioinput')}
       >
         {#if microphoneEnabled}
           <MicrophoneIcon />
@@ -220,6 +245,7 @@
       devices ? () => (micMenu = true) : undefined,
       microphoneEnabled ? 'neutral' : 'danger'
     )}
+    {@render contextPanel('audioinput')}
 
     {#if onToggleDeafen && !deafenInPanel}
       {#snippet deafenButton(props: Record<string, unknown>)}
@@ -229,12 +255,13 @@
           {size}
           label={deafenLabel}
           onclick={onToggleDeafen}
-          oncontextmenu={deviceSettingsMenu('audiooutput')}
+          oncontextmenu={audioContextMenu('audiooutput')}
         >
           <HeadphonesIcon weight={deafened ? 'fill' : 'regular'} />
         </IconButton>
       {/snippet}
       {@render control(`${deafenLabel}${shortcutHint('call.toggleDeafen')}`, deafenButton)}
+      {@render contextPanel('audiooutput')}
     {/if}
   {/if}
 

@@ -17,6 +17,10 @@
 
   interface Props {
     open?: boolean;
+    /** Opens beside this element, in place of the panel's own caret button. */
+    anchor?: HTMLElement | null;
+    /** Limits the panel to the microphone or the speakers. */
+    kind?: 'audioinput' | 'audiooutput';
     /** The level is only measured while on, so a muted microphone is never opened. */
     microphoneEnabled: boolean;
     deafened: boolean;
@@ -27,6 +31,8 @@
 
   let {
     open = $bindable(false),
+    anchor,
+    kind,
     microphoneEnabled,
     deafened,
     onToggleDeafen,
@@ -54,7 +60,9 @@
         ? 'isolation'
         : 'suppression'
   );
-  let measuring = $derived(open && microphoneEnabled);
+  let showInput = $derived(kind !== 'audiooutput');
+  let showOutput = $derived(kind !== 'audioinput');
+  let measuring = $derived(open && microphoneEnabled && showInput);
   let inputDevice = $derived(preferences.audioInputDevice);
 
   function deviceOptions(kind: 'audioinput' | 'audiooutput'): Option[] {
@@ -147,8 +155,22 @@
   </div>
 {/snippet}
 
+{#snippet caret({ props }: { props: Record<string, unknown> })}
+  <IconButton
+    {...props}
+    variant="ghost"
+    size="small"
+    class="device-caret"
+    label={i18n.t('call.audioOptions')}
+  >
+    <CaretUpIcon weight="bold" />
+  </IconButton>
+{/snippet}
+
 <ResponsivePopover
   bind:open
+  {anchor}
+  trigger={anchor === undefined ? caret : undefined}
   side="top"
   align="start"
   sideOffset={12}
@@ -157,66 +179,62 @@
   label={i18n.t('call.audioOptions')}
   closeLabel={i18n.t('common.dismiss')}
 >
-  {#snippet trigger({ props })}
-    <IconButton
-      {...props}
-      variant="ghost"
-      size="small"
-      class="device-caret"
-      label={i18n.t('call.audioOptions')}
-    >
-      <CaretUpIcon weight="bold" />
-    </IconButton>
-  {/snippet}
-
   <div class="panel">
-    {@render choice(
-      i18n.t('call.inputDevice'),
-      deviceOptions('audioinput'),
-      preferences[DEVICE_PREFERENCE.audioinput],
-      (value) => onSwitchDevice('audioinput', value)
-    )}
-    {@render choice(
-      i18n.t('call.inputProfile'),
-      PROFILES.map(({ value, label }) => ({ value, label: i18n.t(label) })),
-      profile,
-      selectProfile
-    )}
-    {@render choice(
-      i18n.t('call.outputDevice'),
-      deviceOptions('audiooutput'),
-      preferences[DEVICE_PREFERENCE.audiooutput],
-      (value) => onSwitchDevice('audiooutput', value)
-    )}
+    {#if showInput}
+      {@render choice(
+        i18n.t('call.inputDevice'),
+        deviceOptions('audioinput'),
+        preferences[DEVICE_PREFERENCE.audioinput],
+        (value) => onSwitchDevice('audioinput', value)
+      )}
+      {@render choice(
+        i18n.t('call.inputProfile'),
+        PROFILES.map(({ value, label }) => ({ value, label: i18n.t(label) })),
+        profile,
+        selectProfile
+      )}
+    {/if}
+    {#if showOutput}
+      {@render choice(
+        i18n.t('call.outputDevice'),
+        deviceOptions('audiooutput'),
+        preferences[DEVICE_PREFERENCE.audiooutput],
+        (value) => onSwitchDevice('audiooutput', value)
+      )}
+    {/if}
 
     <hr />
 
-    {@render volume(
-      i18n.t('call.inputVolume'),
-      preferences.microphoneVolume,
-      MAX_INPUT_VOLUME,
-      (value) => setPreference('microphoneVolume', value)
-    )}
-    <div class="field">
-      <p>{i18n.t('settings.callMicTestLevel')}</p>
-      <div
-        class="meter"
-        role="meter"
-        aria-label={i18n.t('settings.callMicTestLevel')}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.min(Math.round(level * 100), 100)}
-      >
-        {#each { length: METER_BARS }, index (index)}
-          <span class={{ lit: level * METER_BARS > index }}></span>
-        {/each}
+    {#if showInput}
+      {@render volume(
+        i18n.t('call.inputVolume'),
+        preferences.microphoneVolume,
+        MAX_INPUT_VOLUME,
+        (value) => setPreference('microphoneVolume', value)
+      )}
+      <div class="field">
+        <p>{i18n.t('settings.callMicTestLevel')}</p>
+        <div
+          class="meter"
+          role="meter"
+          aria-label={i18n.t('settings.callMicTestLevel')}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.min(Math.round(level * 100), 100)}
+        >
+          {#each { length: METER_BARS }, index (index)}
+            <span class={{ lit: level * METER_BARS > index }}></span>
+          {/each}
+        </div>
       </div>
-    </div>
-    {@render volume(i18n.t('settings.callOutputVolume'), outputVolume(), 1, setOutputVolume)}
+    {/if}
+    {#if showOutput}
+      {@render volume(i18n.t('settings.callOutputVolume'), outputVolume(), 1, setOutputVolume)}
+    {/if}
 
     <hr />
 
-    {#if onToggleDeafen}
+    {#if showOutput && onToggleDeafen}
       <button
         type="button"
         class="row"
