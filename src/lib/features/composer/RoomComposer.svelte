@@ -1543,7 +1543,12 @@
           {/key}
         {/if}
         {#if onDismissPreview && context?.kind !== 'edit' && shownLinks.length > 0}
-          <ComposerLinkPreviews urls={shownLinks} onDismiss={onDismissPreview} {loadLinkPreview} />
+          <ComposerLinkPreviews
+            urls={shownLinks}
+            {encrypted}
+            onDismiss={onDismissPreview}
+            {loadLinkPreview}
+          />
         {/if}
         {#if error}
           <ComposerError
